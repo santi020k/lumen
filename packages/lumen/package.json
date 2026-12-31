@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "Umbrella package for the Lumen multi-framework primitive UI system.",
   "keywords": [
     "accessible-ui",
@@ -35,7 +35,8 @@
     "./styles/world-map.css",
     "./tailwind.css",
     "./styles/**/*.css",
-    "./mascot/lu.css"
+    "./mascot/lu.css",
+    "./styles/scenes.css"
   ],
   "type": "module",
   "exports": {
@@ -92,7 +93,8 @@
     "./lu/styles.css": "./mascot/lu.css",
     "./lu/sprites.webp": "./mascot/lu-sprites.webp",
     "./lu/still.webp": "./mascot/lu-still.webp",
-    "./lu/manifest.json": "./dist/lu-manifest.json"
+    "./lu/manifest.json": "./dist/lu-manifest.json",
+    "./styles/scenes.css": "./styles/scenes.css"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",

@@ -107,3 +107,16 @@ test('tracks the section passing below the measured sticky navigation', () => {
   expect(getActivePageSection([{ id: 'setup', top: 900 }], 180)).toBe('setup')
   expect(getActivePageSection([], 180)).toBeUndefined()
 })
+
+test('active navigation stops measuring after the first heading below the reading line', () => {
+  const sections = [
+    { id: 'preview', top: 500 },
+    {
+      id: 'reference',
+      get top(): number {
+        throw new Error('Offscreen heading was measured')
+      }
+    }
+  ]
+  expect(getActivePageSection(sections, 120)).toBe('preview')
+})

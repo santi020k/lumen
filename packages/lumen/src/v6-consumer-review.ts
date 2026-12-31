@@ -161,6 +161,10 @@ const tagSetsHidden = (source: string, name: string): boolean => {
     if (/[\w$.:-]/u.test(source.charAt(cursor))) continue
 
     const tag = source.slice(start, start + maxTourTagLength)
+
+    // Only parse windows that can contain both a literal attribute name and a complete tag.
+    if (!tag.includes('hidden') || !tag.includes('>')) continue
+
     const attributesStart = skipTypeArguments(tag, open.length)
     const tagEnd = findMarkupTagEnd(tag, attributesStart, true)
 

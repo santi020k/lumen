@@ -14,6 +14,7 @@ export interface DesignNode {
 }
 
 export interface Finding {
+  deprecated?: boolean
   nodeId: string
   name: string
   status: 'verified' | 'inferred' | 'unsupported' | 'review'
@@ -36,6 +37,8 @@ export type PluginMessage =
   | { type: 'selection'; name: string | null }
   | { type: 'result'; result: PluginResult }
   | { type: 'error'; message: string }
+  | { type: 'preferences'; target: ExportTarget }
+  | { type: 'notice'; message: string }
 
 export type PluginResult = Pick<Analysis, 'target' | 'code' | 'layout' | 'handoff' | 'findings' | 'lumenVersion'> & {
   selectionName: string
@@ -44,13 +47,39 @@ export type PluginResult = Pick<Analysis, 'target' | 'code' | 'layout' | 'handof
 export interface PluginBridge {
   analyze: (target: ExportTarget) => void
   subscribe: (listener: (message: PluginMessage) => void) => () => void
+  /** Scrolls the canvas to a node from the latest inspected findings without changing the selection. */
+  locate?: (nodeId: string) => void
+  /** Saves the export choices, never design data, for the next session. */
+  remember?: (target: ExportTarget) => void
 }
+
+/** Figma node IDs are short, such as `12:34` or `I12:34;56:78` for nested instances. */
+const maxNodeIdLength = 512
+
+export const isNodeId = (value: unknown): value is string =>
+  typeof value === 'string' && value.length > 0 && value.length <= maxNodeIdLength
+
+/** Rebuilds a target from only its known fields, so stored or posted data never carries extra keys. */
+export const readExportTarget = (value: unknown): ExportTarget | null => {
+  if (!isRecord(value)) return null
+
+  return readTarget(value.platform, value.version, value.appearance, value.scheme, value.palette)
+}
+
+/** Notices are short status lines; longer text is cut rather than rejected. */
+const maxNoticeLength = 500
+
+export const noticeMessage = (message: string): PluginMessage => ({
+  type: 'notice',
+  message: message.slice(0, maxNoticeLength)
+})
 
 export const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const isFinding = (value: unknown): value is Finding =>
   isRecord(value) &&
+  (value.deprecated === undefined || typeof value.deprecated === 'boolean') &&
   typeof value.nodeId === 'string' &&
   typeof value.name === 'string' &&
   typeof value.message === 'string' &&
@@ -74,6 +103,10 @@ export const isPluginMessage = (value: unknown): value is PluginMessage => {
   if (value.type === 'selection') return value.name === null || typeof value.name === 'string'
 
   if (value.type === 'error') return typeof value.message === 'string'
+
+  if (value.type === 'notice') return typeof value.message === 'string' && value.message.length <= maxNoticeLength
+
+  if (value.type === 'preferences') return readExportTarget(value.target) !== null
 
   return value.type === 'result' && isResult(value.result)
 }

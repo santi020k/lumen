@@ -1,0 +1,97 @@
+@import "@santi020k/lumen-react/styles/components/alert.css";
+@import "@santi020k/lumen-react/styles/components/button.css";
+@import "@santi020k/lumen-react/styles/components/card.css";
+@import "@santi020k/lumen-react/styles/components/card-content.css";
+@import "@santi020k/lumen-react/styles/components/card-description.css";
+@import "@santi020k/lumen-react/styles/components/card-header.css";
+@import "@santi020k/lumen-react/styles/components/card-title.css";
+@import "@santi020k/lumen-react/styles/components/checkbox.css";
+@import "@santi020k/lumen-react/styles/components/error-summary.css";
+@import "@santi020k/lumen-react/styles/components/field.css";
+@import "@santi020k/lumen-react/styles/components/field-error.css";
+@import "@santi020k/lumen-react/styles/components/form.css";
+@import "@santi020k/lumen-react/styles/components/input.css";
+@import "@santi020k/lumen-react/styles/components/label.css";
+@import "@santi020k/lumen-react/styles/components/radio-group.css";
+@import "@santi020k/lumen-react/styles/components/stepper.css";
+@import "@santi020k/lumen-react/styles/components/textarea.css";
+@import "@santi020k/lumen-react/styles/components/descriptions.css";
+
+/*
+ * Recoverable project request. Lumen components own their surfaces, controls, and type; these rules
+ * only place them. Every color, radius, and space comes from the selected theme.
+ */
+.lumen-recoverable-form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.lumen-recoverable-form__body,
+.lumen-recoverable-form__form,
+.lumen-recoverable-form__step,
+.lumen-recoverable-form__autosave {
+  display: grid;
+  gap: var(--ui-space-md);
+  min-width: 0;
+}
+
+.lumen-recoverable-form__autosave {
+  gap: var(--ui-space-xs);
+}
+
+/* Inactive steps stay in the form for FormData and validation, but out of view and the tab order. */
+.lumen-recoverable-form__step[hidden] {
+  display: none;
+}
+
+.lumen-recoverable-form__step {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lumen-recoverable-form__legend {
+  padding: 0;
+  margin-block-end: var(--ui-space-md);
+}
+
+.lumen-recoverable-form__legend h3 {
+  margin: 0;
+  font-size: var(--ui-text-lg, 1.125rem);
+}
+
+/* Focus moves to the step heading after Continue or Back so screen readers hear the new step. */
+.lumen-recoverable-form__legend h3:focus-visible,
+.lumen-recoverable-form__failure:focus-visible {
+  border-radius: var(--ui-radius-sm);
+  outline: 2px solid hsl(var(--brand));
+  outline-offset: 2px;
+}
+
+.lumen-recoverable-form__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-xs);
+}
+
+.lumen-recoverable-form__hint {
+  margin: 0;
+  color: hsl(var(--ink-muted));
+  font-size: var(--ui-text-sm, 0.875rem);
+}
+
+.lumen-recoverable-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-sm);
+}
+
+/* Present for assistive technology; the visible screen already shows each result. */
+.lumen-recoverable-form__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

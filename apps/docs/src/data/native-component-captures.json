@@ -3090,6 +3090,22 @@
       "width": 900
     },
     {
+      "alt": "Color scale rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/color-scale-dark.webp",
+        "sha256": "0d9a70934d7866c1216735eda6913c752a943ab6f7d493e23214fd5560b2be40",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "4f408ae1fca3ba8b5db64f80b97d8ff382bd0aebb3fa63bef217f9a397ce36f6",
+      "slug": "color-scale",
+      "src": "/native-components/apple/color-scale.webp",
+      "width": 900
+    },
+    {
       "alt": "Combo chart rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3119,6 +3135,22 @@
       "sha256": "6acdc5cbc885b434ce6d115ebca26a2c7429ef1a3de928b101322c664cdc472d",
       "slug": "command",
       "src": "/native-components/apple/command.webp",
+      "width": 900
+    },
+    {
+      "alt": "Data legend rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/data-legend-dark.webp",
+        "sha256": "d4d1719a46019bdd3c586c6e7c1937fbea91eed14ca7312825bb81cec87bb57c",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "e39acadcfd00172fdea1a1d2edc6196d14fb1e84b5233f923545076c72c2f41f",
+      "slug": "data-legend",
+      "src": "/native-components/apple/data-legend.webp",
       "width": 900
     },
     {
@@ -3522,6 +3554,22 @@
       "width": 900
     },
     {
+      "alt": "Gauge chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/gauge-chart-dark.webp",
+        "sha256": "bbf5a7e723a1742f0580c47bbc0fb61fbf1bd2c5dadbe25206f67431f3ba542f",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "f731f4dea5f35ac882531239dcbee844847d4414be4e960c20fc6637389fe4c4",
+      "slug": "gauge-chart",
+      "src": "/native-components/apple/gauge-chart.webp",
+      "width": 900
+    },
+    {
       "alt": "Graphic rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -3922,6 +3970,22 @@
       "width": 900
     },
     {
+      "alt": "Metric comparison card rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/metric-comparison-card-dark.webp",
+        "sha256": "0a1d3d17e6379967de30f4a4da0963fe8ae3383dfec353305a30a1ecea741a11",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "ad7ef0262169559ae4832150773283637623fffb50a4e8085cf82dce65ce6d1c",
+      "slug": "metric-comparison-card",
+      "src": "/native-components/apple/metric-comparison-card.webp",
+      "width": 900
+    },
+    {
       "alt": "Multi select rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -4066,6 +4130,22 @@
       "width": 900
     },
     {
+      "alt": "Progress ring rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/progress-ring-dark.webp",
+        "sha256": "a4be01df138cfc2ae8b2cc7f273d7e4b631abff1b88120689a075ab4c8ecb478",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "cd622a884b219a06ddccbd8ac187b689ca634f4b4e3b35ae1331339673d627ca",
+      "slug": "progress-ring",
+      "src": "/native-components/apple/progress-ring.webp",
+      "width": 900
+    },
+    {
       "alt": "Prompt composer rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -4111,6 +4191,22 @@
       "sha256": "3d2aa51b6fd9278f1b9760703cb177dd4afee803c3722fd41d1d0bb1e809531a",
       "slug": "qr-code",
       "src": "/native-components/apple/qr-code.webp",
+      "width": 900
+    },
+    {
+      "alt": "Radar chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/radar-chart-dark.webp",
+        "sha256": "04bbd7d355b9aef719494f837af908074b613c3a9be077c6daa98f3db92d5d5e",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "74dea4fb1de70a5b8e9acf645d73b54894b0ca53e215d03c80d0fdbb55c531e6",
+      "slug": "radar-chart",
+      "src": "/native-components/apple/radar-chart.webp",
       "width": 900
     },
     {
@@ -4409,6 +4505,22 @@
       "sha256": "a9f40d2350e58fcb446985ebe95b1a4232287ed3d3fed0cf592a30f5ba0172a3",
       "slug": "slider",
       "src": "/native-components/apple/slider.webp",
+      "width": 900
+    },
+    {
+      "alt": "Slope chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/slope-chart-dark.webp",
+        "sha256": "e1c5c839a30a9dd388103b3701db33c7a81a3dd68094fd7816155c2f52187c68",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "78775caa9fbe16e0412dd6d96e2a21fe6d9ee35aa04923d01dc78fed6b2bd9c6",
+      "slug": "slope-chart",
+      "src": "/native-components/apple/slope-chart.webp",
       "width": 900
     },
     {
@@ -5030,6 +5142,38 @@
       "width": 900
     },
     {
+      "alt": "Treemap rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/treemap-dark.webp",
+        "sha256": "ba3aa35561e8d9e1cd67806d1358c3fdbf72c4aac67e77c3b9517b1654d6c2bd",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "bc90a0ba678a31cd5ac77ae94a327dec2ff4518bfc05f6a3ee15de594214b815",
+      "slug": "treemap",
+      "src": "/native-components/apple/treemap.webp",
+      "width": 900
+    },
+    {
+      "alt": "Waffle chart rendered in the iPhone simulator Lumen playground",
+      "device": "iPhone simulator",
+      "dark": {
+        "src": "/native-components/apple/waffle-chart-dark.webp",
+        "sha256": "d2f7321e258990569434f780736e873df60b4afd75cda2c758fa5b1961f4927f",
+        "width": 900,
+        "height": 1955
+      },
+      "height": 1955,
+      "platform": "apple",
+      "sha256": "187857127ce2e3d28e82d52b5437e577b1a0a5b35c6cbc2b6549b15154d6a7b5",
+      "slug": "waffle-chart",
+      "src": "/native-components/apple/waffle-chart.webp",
+      "width": 900
+    },
+    {
       "alt": "Waterfall chart rendered in the iPhone simulator Lumen playground",
       "device": "iPhone simulator",
       "dark": {
@@ -5242,13 +5386,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/agenda-dark.webp",
-        "sha256": "566820202d044e3bb3fcb4e4c943bf51109dafbafb7bf7894a7365ba215fba67",
+        "sha256": "88ed10ae6565ac4a925cd7715004322631c3225b83f6ef69af715b33a900cc51",
         "width": 652,
-        "height": 1302
+        "height": 1434
       },
-      "height": 1302,
+      "height": 1434,
       "platform": "react-native",
-      "sha256": "5c10b2b2370f458f41c84e46c9c5cb71fea484ca704b367d325a4eb96417499e",
+      "sha256": "bee6a5eec67705dca6da97a3893825cf7a4c1ed71d0675e6d2c824bc14495228",
       "slug": "agenda",
       "src": "/native-components/react-native/agenda.webp",
       "width": 652
@@ -5290,13 +5434,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/animated-number-dark.webp",
-        "sha256": "9b150fdff16d9472ff740849d638131b67e8200bc5b321dfc0269a37ff75049a",
+        "sha256": "e56e674abe73872b741a04f2ceb8f3209acafe150fa29e9a34fda0f2d60fe75a",
         "width": 652,
-        "height": 644
+        "height": 776
       },
-      "height": 644,
+      "height": 776,
       "platform": "react-native",
-      "sha256": "3eddab66c716bcd73b1e2eec615ca747273b8a8baeb7d349f700c4223c2dca71",
+      "sha256": "33fd0f9f3e159efb9d626794d4af5af158dfe8356088b011c00d65a6b55b3eee",
       "slug": "animated-number",
       "src": "/native-components/react-native/animated-number.webp",
       "width": 652
@@ -5322,13 +5466,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/attachment-dark.webp",
-        "sha256": "d527f392858a2cf86fdaa9b0a87f0dc3989bd0b18f93a3c3c05e578ebafe09c4",
+        "sha256": "f4184dafc9c76ed0e3c2dec1f0658f688fdba329dcacc1264a3045dde8ac0571",
         "width": 652,
-        "height": 542
+        "height": 668
       },
-      "height": 542,
+      "height": 668,
       "platform": "react-native",
-      "sha256": "cf13d47f5f9c08378d6148ef00ff4a2d3150982bd44b3f19aadd852c0aefddbc",
+      "sha256": "6f9656e12f5f0d8528a498607cabd8f12ba894d04c50dce8e4a4a11e80af695c",
       "slug": "attachment",
       "src": "/native-components/react-native/attachment.webp",
       "width": 652
@@ -5466,13 +5610,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/breadcrumb-dark.webp",
-        "sha256": "4a3f22ed9ef3352fbdcb9105c9c4d33f1802be686819da958f9cacc6d477cdd8",
+        "sha256": "6aa7ad75fbf452004882bd841a37cc3dd38290aa9bd4ac1fe7c4285e47b5fd3b",
         "width": 652,
-        "height": 478
+        "height": 610
       },
-      "height": 478,
+      "height": 610,
       "platform": "react-native",
-      "sha256": "febba0ef796c746a1eaf52f9e053b0b859427fec3a78fad8f753dc6ca71af119",
+      "sha256": "2bd795369b9eda8e7a9149a424f66fb2b1ab952dd1fddd3b4eae1ce07995d1d1",
       "slug": "breadcrumb",
       "src": "/native-components/react-native/breadcrumb.webp",
       "width": 652
@@ -5530,13 +5674,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/calendar-dark.webp",
-        "sha256": "419221cfa8264aa6f01bc05e32e57b4124e1d0fe615b1ed7f33d70266233b22a",
+        "sha256": "17e513d7403768f5138aec409256a1efaa4db233303b40aeb0d05d95a4536a44",
         "width": 652,
-        "height": 1160
+        "height": 1292
       },
-      "height": 1160,
+      "height": 1292,
       "platform": "react-native",
-      "sha256": "b97f061810b933807b792632b52154f9325a14e61f84f46651356c4fe93c4179",
+      "sha256": "ccc1158ec5c78c7a4fdb26e7614a90d4c1ea1ca853ab968b08ddec1bb28c20d4",
       "slug": "calendar",
       "src": "/native-components/react-native/calendar.webp",
       "width": 652
@@ -5578,13 +5722,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/carousel-dark.webp",
-        "sha256": "f35be4ffd12e2c5dceb34d256d96c668a0eaf06bc253eb5a022b2aa73ede9e45",
+        "sha256": "1ba0ee2cd831a0f71c5801a0ba26490df2f2ef477ba35b13a3130f7f72effb87",
         "width": 652,
-        "height": 1112
+        "height": 1260
       },
-      "height": 1112,
+      "height": 1260,
       "platform": "react-native",
-      "sha256": "ef1a776e47aca819a237a6e4ef0e1b0ba44f0a051a628e93be8ee5ed5413ca45",
+      "sha256": "4dbad4d06223de3fab058a9a63e87856b0fe3f6f358826c6e34167d0fc35a0ba",
       "slug": "carousel",
       "src": "/native-components/react-native/carousel.webp",
       "width": 652
@@ -5594,13 +5738,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/cascader-dark.webp",
-        "sha256": "23378504626024bb0453c996994ee00777f365940629535a3322d8cf5c680fcb",
+        "sha256": "c6825a2c6ac3e25beb25f5f754ad2a64ae0c734e350ac72a5ee64b9768d9bb48",
         "width": 652,
-        "height": 596
+        "height": 736
       },
-      "height": 596,
+      "height": 736,
       "platform": "react-native",
-      "sha256": "d9673185046c0e10f798aa67365ea024433215cfe6f25b1ff0355d5b3f15465e",
+      "sha256": "2c4a1bf58475de12bcb24c164ac03104b640a709479de685ce0437b2c0f0d8bf",
       "slug": "cascader",
       "src": "/native-components/react-native/cascader.webp",
       "width": 652
@@ -5610,13 +5754,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/change-summary-dark.webp",
-        "sha256": "2cd07f6d5117a974fd9db08ea9f69ea7d373e343b4f3f71fd9bffda69519551b",
+        "sha256": "bc87514cb862475903505f125b90ad81e887b13014960fd7d6c2258c0248380b",
         "width": 652,
-        "height": 946
+        "height": 1070
       },
-      "height": 946,
+      "height": 1070,
       "platform": "react-native",
-      "sha256": "81fec85be16fa331b646ec513428722e14bd641594d30a5bd3773dff3e593635",
+      "sha256": "e0c08253ab92a38eb00d5303db450942f6fa47b253e785d00c66413bc9a9080a",
       "slug": "change-summary",
       "src": "/native-components/react-native/change-summary.webp",
       "width": 652
@@ -5738,13 +5882,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/color-picker-dark.webp",
-        "sha256": "4b88e2c85e4c1d3bf815196231d7938ef97861262d5c0fada20691b8daa55ab7",
+        "sha256": "90d2f9e6d99c057ccac778179265b5f1e5c7777d24329525d2549969506da013",
         "width": 652,
-        "height": 1526
+        "height": 1666
       },
-      "height": 1526,
+      "height": 1666,
       "platform": "react-native",
-      "sha256": "ca741790eede6c55e98b733921099501dda834f63db7580cc38da32b5270a851",
+      "sha256": "a064f4fc95fcd16e3ff35e683ced112ea8ef2616f31d1397ef7b5f6cf6617cf4",
       "slug": "color-picker",
       "src": "/native-components/react-native/color-picker.webp",
       "width": 652
@@ -5770,13 +5914,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/command-dark.webp",
-        "sha256": "6e46e64e1ef069f92636d6f39bdd41b82b53f069357b0162e185b99255410e54",
+        "sha256": "113ee8e843bd5081e53fadd21f41739f5fc0d14502b1e56d6903480363a22298",
         "width": 652,
-        "height": 500
+        "height": 632
       },
-      "height": 500,
+      "height": 632,
       "platform": "react-native",
-      "sha256": "a5fae98b9f91bb4699442a95483e11432a4fc4cc6829e6fb549df41bcce7e026",
+      "sha256": "b78128f813d5bfc27120db4316860adbc4af55384d48b160e40b26b2c9af2aec",
       "slug": "command",
       "src": "/native-components/react-native/command.webp",
       "width": 652
@@ -5946,13 +6090,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/dot-veil-dark.webp",
-        "sha256": "a0b3f47ce6360b86b47d82afff5c8eab8e2f35ee1acc6b06be27211f2b19fb35",
+        "sha256": "aa702763e6b77a388f9f5a728949afff2e6b511aa0a786cbadc3068af16ad88a",
         "width": 652,
-        "height": 510
+        "height": 634
       },
-      "height": 510,
+      "height": 634,
       "platform": "react-native",
-      "sha256": "0998d34c2b81c19dd4ee21be14477ab9527c9f5af2872e2d88cb7d11edc4ad98",
+      "sha256": "556a931a761e898c8a4cb1c0a90ff39a37b0e9b368fcef262d92021783dcde77",
       "slug": "dot-veil",
       "src": "/native-components/react-native/dot-veil.webp",
       "width": 652
@@ -6026,13 +6170,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/error-summary-dark.webp",
-        "sha256": "2e26430d6395e158ba44f5567b4e639edddc4fdc261bf17e6c72782ff9bef402",
+        "sha256": "68ff7efd0b266f87a3535cbc1fa21f76ace87c090c0ca44b872fe888dafaf4e2",
         "width": 652,
-        "height": 924
+        "height": 1050
       },
-      "height": 924,
+      "height": 1050,
       "platform": "react-native",
-      "sha256": "ee164ff80e725960a6198c08634c4f9ba322b7a09f1441b2c2b5db6884d8a2e3",
+      "sha256": "703399f4bd4500d8702d5b5110301d560228bb02f2ee40e3f704e79fb7ffe19f",
       "slug": "error-summary",
       "src": "/native-components/react-native/error-summary.webp",
       "width": 652
@@ -6074,13 +6218,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/filter-bar-dark.webp",
-        "sha256": "0c27f8787097f3cd93ebff9326b12d30b10b4f29cbe4b8ea1ad022c9082d692e",
+        "sha256": "e2496bb165309bb15069886e8611cb9c2cf4db446ae224c4468091932a7b6694",
         "width": 652,
-        "height": 686
+        "height": 820
       },
-      "height": 686,
+      "height": 820,
       "platform": "react-native",
-      "sha256": "12ea95a7ab0b710149639a99aeec0257f59d06b81474af78b012bb088e832b71",
+      "sha256": "3b529fdf98e73808c3147a086fc9f34c0aab25a5fe530b0f7068d704591cf294",
       "slug": "filter-bar",
       "src": "/native-components/react-native/filter-bar.webp",
       "width": 652
@@ -6090,13 +6234,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/floating-badge-dark.webp",
-        "sha256": "3704cabef2cfed846cffe83369081e85e74b5dc76b614448206f10ab4c98f5da",
+        "sha256": "60e1719dd97d9e2e142e09d16dd5128d9d89b653bef5dc90d312d42991ff93e9",
         "width": 652,
-        "height": 282
+        "height": 408
       },
-      "height": 282,
+      "height": 408,
       "platform": "react-native",
-      "sha256": "92ab157a5a28b1c3004cc7afa3e709eb2ff6496b817fc99137f8dc44c33232cb",
+      "sha256": "d00433299996d9c96a9201a781562a143624003f0ec9f94f22a04bf74acc9204",
       "slug": "floating-badge",
       "src": "/native-components/react-native/floating-badge.webp",
       "width": 652
@@ -6330,13 +6474,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/kanban-board-dark.webp",
-        "sha256": "4935e4e75f8942de2f3d87cfd18a8b646a6cb69baf53fde90d83d899114c84b7",
+        "sha256": "fcfd59ff36424f121e4f16bfaea3014c378d521442fcddf254ea3872adfdbc51",
         "width": 652,
-        "height": 1196
+        "height": 1360
       },
-      "height": 1196,
+      "height": 1360,
       "platform": "react-native",
-      "sha256": "94204799d48ec44f664a08a4462ff243041a2cfd74a4b80eaf982d6377924e3c",
+      "sha256": "acbedefd638d6c42d9ccbd09a3d5cb915b767b47d82c07d0f9ce83043c195420",
       "slug": "kanban-board",
       "src": "/native-components/react-native/kanban-board.webp",
       "width": 652
@@ -6346,13 +6490,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/kanban-column-dark.webp",
-        "sha256": "46a8669e6aec4571c80d576046c85072bbe32bb4e4c5def9aa7b8f1d521d9b01",
+        "sha256": "8ffee0ce9bd2b02a2a817457a26c5d755bf9d892c997db5f2d0c2206360a0643",
         "width": 652,
-        "height": 1144
+        "height": 1300
       },
-      "height": 1144,
+      "height": 1300,
       "platform": "react-native",
-      "sha256": "25d9c41f5500c77eb57a017c54320ee70699d0d18c06bfcabef639c132fe0a96",
+      "sha256": "d24b08b1249de5637b642ac7c2d3287e6c37db30d3f002c3a270578a91dcd032",
       "slug": "kanban-column",
       "src": "/native-components/react-native/kanban-column.webp",
       "width": 652
@@ -6362,13 +6506,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/language-toggle-dark.webp",
-        "sha256": "8d0f6a4aa6ed104c66ca09bd6971470f89b4cf10f954e550432a5b52c96ce8c6",
+        "sha256": "f955975118a37e5e94540e1ff997fc97858f8d9c230fe244ad7cb51ae32115c7",
         "width": 652,
-        "height": 332
+        "height": 456
       },
-      "height": 332,
+      "height": 456,
       "platform": "react-native",
-      "sha256": "291dec5cbb5a1f98cd2bc41e7a592508caa4b9ec21aa52ef3152ea821ce715a3",
+      "sha256": "7d7f231190bd04143df140d3046cd409ed14770d85a7a596ece6781c35cfc185",
       "slug": "language-toggle",
       "src": "/native-components/react-native/language-toggle.webp",
       "width": 652
@@ -6394,13 +6538,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/list-box-dark.webp",
-        "sha256": "4d4cc6dbee5555d494fff25b47256bc9f1d69d967738bd7b3ae318df1815370d",
+        "sha256": "c64f4caa6c5526639e743266396e25d9337e14ddc8c58c663c1f2983f3a2279d",
         "width": 652,
-        "height": 1022
+        "height": 1154
       },
-      "height": 1022,
+      "height": 1154,
       "platform": "react-native",
-      "sha256": "28501a431ce09b5f2c535129fd7f897a70379cbad6f28fe4000931eaae86673d",
+      "sha256": "ce986b4cf00296187203246501b38660f96bd39ada7f1ce98367c6e5bf939d1a",
       "slug": "list-box",
       "src": "/native-components/react-native/list-box.webp",
       "width": 652
@@ -6490,13 +6634,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/mentions-dark.webp",
-        "sha256": "ec8af5529ebc5bd440bfa5ee01f184bac3a1e2ab14380a8d19763fa0747fe6ac",
+        "sha256": "ed24db656e7cad86a479472eafafb9020f3d72a0dd9633d3e668ee86fb015df4",
         "width": 652,
-        "height": 1000
+        "height": 1156
       },
-      "height": 1000,
+      "height": 1156,
       "platform": "react-native",
-      "sha256": "4371398b49cb9b3b7c8d2d4d96884b39300dd24e3d9da9031302200a3c483bc7",
+      "sha256": "4f6e43005d05b7f6dd13d5029e0b214bb069f82b23ee5b2071c859a6ea5f8b3b",
       "slug": "mentions",
       "src": "/native-components/react-native/mentions.webp",
       "width": 652
@@ -6746,13 +6890,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/qr-code-dark.webp",
-        "sha256": "c39f38351993ab80c6ec5ac3425a00ecdf1406ab3d31e1b3041c459b8e10f500",
+        "sha256": "9ec4a684f53d2c5ec36ce78e6beba6b8088e39b7df135dfb29db99c1a9190bbc",
         "width": 652,
-        "height": 1284
+        "height": 1448
       },
-      "height": 1284,
+      "height": 1448,
       "platform": "react-native",
-      "sha256": "509fe00e4734ea5d6278c84a207ba25f11bb2018aef1533a957b2f68aa353923",
+      "sha256": "e78d2683e54f2e646f8f5583e190f9b9ff8379256ad8f664e4732dbb2f7fe63c",
       "slug": "qr-code",
       "src": "/native-components/react-native/qr-code.webp",
       "width": 652
@@ -6826,13 +6970,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/rating-dark.webp",
-        "sha256": "795b335501b9e7e1706618a9ece779275f17fb61ad2c7bfdb57e501766f31b6d",
+        "sha256": "6637b2a6d39c92bd822ca673713b23a17cadfabfa8653dd52a4c9c881b2bc6c7",
         "width": 652,
-        "height": 840
+        "height": 996
       },
-      "height": 840,
+      "height": 996,
       "platform": "react-native",
-      "sha256": "afe41080590666f4e9d1605ff48ba83787b041b91d380e29cba46bb00706d7b5",
+      "sha256": "219b6de0fdadc1e2b1c1dd84934af65f87fb3aa17d2bf6ad4457cb4c8f8dcdee",
       "slug": "rating",
       "src": "/native-components/react-native/rating.webp",
       "width": 652
@@ -6890,13 +7034,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/schedule-dark.webp",
-        "sha256": "9e16efac3bf0fd536d77bfb4e3ef8f538402c26c8328bc04f69b4fbc732b4951",
+        "sha256": "9289ae40ff7aedf320bbfdc892a8676c9b34e0cf6a22871b0e7b654c6522a7b4",
         "width": 652,
-        "height": 1576
+        "height": 1716
       },
-      "height": 1576,
+      "height": 1716,
       "platform": "react-native",
-      "sha256": "7b1ca809c45a65460f514b8d4bf43a1a8c1227b27dc60dd48234c4f87f557635",
+      "sha256": "648282ec4bfa780cc1d6fa3e7058e31c0f0c2d76e3f6f913cbc4f77757130f7f",
       "slug": "schedule",
       "src": "/native-components/react-native/schedule.webp",
       "width": 652
@@ -6938,13 +7082,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/secret-value-dark.webp",
-        "sha256": "92ab20ff6098bad699db77c5e9b287a730f51cd813a6719b768e6ed222f0728a",
+        "sha256": "fa889839ea130f1b2fdd50e7bc6f9d9ab314bf481a43f4fd4808b7d9b0bc44e9",
         "width": 652,
-        "height": 554
+        "height": 678
       },
-      "height": 554,
+      "height": 678,
       "platform": "react-native",
-      "sha256": "f29581c794d71f8e2d7c041908051eb6c6b21474ceec423b62367a99f999ae6d",
+      "sha256": "1303e1110853e04bc7a3a8f8ea00b153f3ab8668838c352ae16216f8da2a52ab",
       "slug": "secret-value",
       "src": "/native-components/react-native/secret-value.webp",
       "width": 652
@@ -6986,13 +7130,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/selection-bar-dark.webp",
-        "sha256": "57ca6ea0ddb88b34868f955eb21acd690a101a796ef75974fae41573720d05c4",
+        "sha256": "3479878f70f31920ff64c0e5d9984721bd68ca7c89c178448851e63606badabb",
         "width": 652,
-        "height": 398
+        "height": 532
       },
-      "height": 398,
+      "height": 532,
       "platform": "react-native",
-      "sha256": "049fa13a23eeb0f58a9bb1fa29a016f50e2235f7b270c691f1ef467cf85e64e7",
+      "sha256": "58d5cd7bef966c785d94d6cc834b20cb8e3cb574667483601898e583352a41c7",
       "slug": "selection-bar",
       "src": "/native-components/react-native/selection-bar.webp",
       "width": 652
@@ -7114,13 +7258,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/speed-dial-dark.webp",
-        "sha256": "ebb03b754e6cf70a279e6ef8f10b11362ca9e8ca318a9865a73778b1d47dc060",
+        "sha256": "4dc8ac883aaf36f1fc7ce6eab48a5de67adb6f2b4fb3a469557ed7ce8dcac971",
         "width": 652,
-        "height": 650
+        "height": 776
       },
-      "height": 650,
+      "height": 776,
       "platform": "react-native",
-      "sha256": "8b675948a46e0c4276ad373e5d7403b34bb50f36e050349a1377b1dc310d4184",
+      "sha256": "765263a6775f0cf55b7c2d8984e9a8e263d12b895595f0cc99c070f99561f9a2",
       "slug": "speed-dial",
       "src": "/native-components/react-native/speed-dial.webp",
       "width": 652
@@ -7210,13 +7354,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/stepper-dark.webp",
-        "sha256": "d767ca3758621ce69d1fd79ee29304610e79bbb19b55e232924187a76f84e06a",
+        "sha256": "7144539036ac4cadd9e2fa926f83877e375284192330d018bce3f646e18068a1",
         "width": 652,
-        "height": 1078
+        "height": 1242
       },
-      "height": 1078,
+      "height": 1242,
       "platform": "react-native",
-      "sha256": "9023732e7cd104a7d0dbf147a3795bc77135fd12df0b4d16080ee5d6f0590df8",
+      "sha256": "eccdae635f42258de464439127f2f6fcd603d9fb813ea1f5a5ddfaf2806fb42b",
       "slug": "stepper",
       "src": "/native-components/react-native/stepper.webp",
       "width": 652
@@ -7226,13 +7370,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/steps-dark.webp",
-        "sha256": "0dee377db68ee63f390781c93657f1b5efdbd169e2c466f2535be3238ff41d3a",
+        "sha256": "b59713fbc0619a84e54ec6412a72bb7e8132bc3e1057e057e96f16683553b3db",
         "width": 652,
-        "height": 1210
+        "height": 1336
       },
-      "height": 1210,
+      "height": 1336,
       "platform": "react-native",
-      "sha256": "10d9da95ce574def35f8a18d02fd5df33a078d0fbd5433fef2da3ff13449d6b5",
+      "sha256": "429c109c3bc64379de7271a1776b3b05169d58c5aae3f08c5d27afcae0640e60",
       "slug": "steps",
       "src": "/native-components/react-native/steps.webp",
       "width": 652
@@ -7274,13 +7418,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/swipe-card-dark.webp",
-        "sha256": "303d7cf53839421f8c6e7e67f08a56725dab743c0a5f86b68d943a9d319b4713",
+        "sha256": "4e47e42888bae3dc08c61da6b9d918117fba52f0a77c3dd2b84deb1891f3e9a2",
         "width": 652,
-        "height": 768
+        "height": 900
       },
-      "height": 768,
+      "height": 900,
       "platform": "react-native",
-      "sha256": "6a540abf9e04157a3b25956361604c4de13e583794b0fbc1af7871ea7da32c49",
+      "sha256": "83b21b5a4378130c6496bf41b5d68d675f6bd908983419feaa452b84f090bd18",
       "slug": "swipe-card",
       "src": "/native-components/react-native/swipe-card.webp",
       "width": 652
@@ -7290,13 +7434,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/table-dark.webp",
-        "sha256": "99fee3f8a2ec04e8db59c57f39c1dbf4e03a88203679c00f0afea41afa4f5c75",
+        "sha256": "6b407e1201b28fe3f791147a13a92b3e642ddcc50844eaa3f0141937af5b98be",
         "width": 652,
-        "height": 1356
+        "height": 1504
       },
-      "height": 1356,
+      "height": 1504,
       "platform": "react-native",
-      "sha256": "f32f28b960b0185c4c6f3fd505c136e187fe0b5b8f16b63db52eb06ac82fe95f",
+      "sha256": "5dc2fcc22849b0453ad4c9949221bbd67c12d18a5a62faca4fa37d615a8102ad",
       "slug": "table",
       "src": "/native-components/react-native/table.webp",
       "width": 652
@@ -7322,13 +7466,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/tag-group-dark.webp",
-        "sha256": "df26be0f855b85feb5d1ee791196472c0f26880e46b9b49f474674ea21cbb829",
+        "sha256": "303017978b1a8869a4c49c47c8d9ea3c82106153d2dfe106897428d6815bb0b9",
         "width": 652,
-        "height": 252
+        "height": 376
       },
-      "height": 252,
+      "height": 376,
       "platform": "react-native",
-      "sha256": "4d6ab8f76b47dbf90a4c257c1a59b13490da7671ca97ac333bec08f66ecd5015",
+      "sha256": "e795942bb0a72145622a25cced4bd3d92d57c4b9c45c344d97db31661f175636",
       "slug": "tag-group",
       "src": "/native-components/react-native/tag-group.webp",
       "width": 652
@@ -7418,13 +7562,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/theme-toggle-dark.webp",
-        "sha256": "a5a7ecf406265c732728a37ad55e1ef851adedf4495208a0383e22666b7279e6",
+        "sha256": "f3ee79aa7a8456ee3dd550cd21fd896c1478d9b4534e4d5fd1942b68af93c829",
         "width": 652,
-        "height": 340
+        "height": 464
       },
-      "height": 340,
+      "height": 464,
       "platform": "react-native",
-      "sha256": "12dd4888404c79d0a3e09692573dda9b53af6044cd8db6fdd01c94b99e936ebb",
+      "sha256": "15f8f2066a76ab619a01e4e7f089fc6229f6388468b4cc5e32ececd481574ea6",
       "slug": "theme-toggle",
       "src": "/native-components/react-native/theme-toggle.webp",
       "width": 652
@@ -7450,13 +7594,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/timeline-dark.webp",
-        "sha256": "06c929f5f2e8cdc94ce1f67e6a9468a972c3af2d5580624a00f8f1e83baf4e04",
+        "sha256": "085b1ca301b41c877fb30555d0f4a8064f68b07a05a495d9da2be5ae6a0091d5",
         "width": 652,
-        "height": 1486
+        "height": 1634
       },
-      "height": 1486,
+      "height": 1634,
       "platform": "react-native",
-      "sha256": "546d14300ac7d78aa15a36da886dda3d764f8ff05b3e3566e8bae11b231b6b31",
+      "sha256": "c704cd17f631f27f049bf68971129357fae49266a68a62abb1661b5207e8a15c",
       "slug": "timeline",
       "src": "/native-components/react-native/timeline.webp",
       "width": 652
@@ -7466,13 +7610,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/timer-dark.webp",
-        "sha256": "ac2e3e49d25197fa709ebe7723d9df7163161e430926f561dfe3602c7fa99163",
+        "sha256": "7ef7353bbd145a56416278181cfd529f5f8ccfda36779ed2ab1d50c49027fa90",
         "width": 652,
-        "height": 508
+        "height": 632
       },
-      "height": 508,
+      "height": 632,
       "platform": "react-native",
-      "sha256": "5822ba9c7e0d727ef06d95669b38a179f36c255cedd8a4004600b52dfb1f7f73",
+      "sha256": "e111468baab0603e5b07e66ab4696b609d7d727b1c522b9cdda778a951cb5f00",
       "slug": "timer",
       "src": "/native-components/react-native/timer.webp",
       "width": 652
@@ -7498,13 +7642,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/toast-viewport-dark.webp",
-        "sha256": "38faa00e04554ccd18904395a1fec576397025579ccac1e57743759861885f58",
+        "sha256": "f071bf04a1ca94e3642a845281a731e62ca43d140ae4d4661fa2344a6ef36519",
         "width": 652,
-        "height": 1150
+        "height": 1282
       },
-      "height": 1150,
+      "height": 1282,
       "platform": "react-native",
-      "sha256": "633e6bac4c54db1e79e723114647d9cdbfdacaaf42272d37b4795c3bfcfb1a75",
+      "sha256": "368b60b0ee1f134e06ba97c85a4c80b591a3295134ba23365ec71f814c4a6aad",
       "slug": "toast-viewport",
       "src": "/native-components/react-native/toast-viewport.webp",
       "width": 652
@@ -7578,13 +7722,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/toolbar-dark.webp",
-        "sha256": "1bd19e207d034d0b079552e45391d80f690303d6ea290a36c49bd04b201cd6a2",
+        "sha256": "0fed5ba5897f5ffc7e3e691b6e9635a61046b1bed4efe3eb6ca68afddfcf93fa",
         "width": 652,
-        "height": 336
+        "height": 460
       },
-      "height": 336,
+      "height": 460,
       "platform": "react-native",
-      "sha256": "ab98110f881db8ff5f27e97b5ae9e294c35dd34a0a5f20fb17b326525c85fea9",
+      "sha256": "aff2894db42a1966300f32c1bca20777102983421be854fa3c203d3a61ec9bfd",
       "slug": "toolbar",
       "src": "/native-components/react-native/toolbar.webp",
       "width": 652
@@ -7594,13 +7738,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/tooltip-dark.webp",
-        "sha256": "0264f7d880cf32bbeef1a1300d2dec21731df62c220e3b7fb5b16bf959abb9fd",
+        "sha256": "da11fd7b737f879cdb5923938bf75538db02847844434f1d4b4666deb067b196",
         "width": 652,
-        "height": 604
+        "height": 736
       },
-      "height": 604,
+      "height": 736,
       "platform": "react-native",
-      "sha256": "38f9bbd64c003a12ea473036c527d094c5c2b8740d257c10c9eef2e5c14a7315",
+      "sha256": "8b8985977af73ef27dc881bbcad3c5c62b838ac8172c7d11bd85efd626de05a7",
       "slug": "tooltip",
       "src": "/native-components/react-native/tooltip.webp",
       "width": 652
@@ -7626,13 +7770,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/transfer-dark.webp",
-        "sha256": "cd302eae8fe0e5d52e2a4366ca325daaaf948aeb709f9851c4b091f4b62b2b04",
+        "sha256": "b8a0179599160b3adec053e5f8b280cd0aa107a2e3db2b02dc24a57077ada32b",
         "width": 652,
-        "height": 1108
+        "height": 1240
       },
-      "height": 1108,
+      "height": 1240,
       "platform": "react-native",
-      "sha256": "101eecc6f0f07cb9647f847fbaf5f441685ec22104e43b3f1b0ab3822576111b",
+      "sha256": "417d79b60aea6f9691163d523884968f1cf94874d53ede64533bd6e5d2c6b836",
       "slug": "transfer",
       "src": "/native-components/react-native/transfer.webp",
       "width": 652
@@ -7642,13 +7786,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/tree-dark.webp",
-        "sha256": "889da44c51e8093b82804d2b3a7b301d4faa30046971764518e9bfe20d83b130",
+        "sha256": "d494de07928162526a257499157547fa05cf86b669389eb1ced9a73e8f33872b",
         "width": 652,
-        "height": 704
+        "height": 836
       },
-      "height": 704,
+      "height": 836,
       "platform": "react-native",
-      "sha256": "830baafed9968ff13ba173612d31058968a25be463b7c5596cb03b72189b9add",
+      "sha256": "ea80560716305cb915623b169d0692dfc298229daa1d906bd7e6057a450c5c15",
       "slug": "tree",
       "src": "/native-components/react-native/tree.webp",
       "width": 652
@@ -7658,13 +7802,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/tree-grid-dark.webp",
-        "sha256": "287a2a8f8e854190b4054818373502efbbd231ce7316d16b9e30c16623134151",
+        "sha256": "a615751cad3b936304194743599b2240848a0e1fd5ea3e4185a1b85228bc8f31",
         "width": 652,
-        "height": 1004
+        "height": 1136
       },
-      "height": 1004,
+      "height": 1136,
       "platform": "react-native",
-      "sha256": "17089c6a0728dc437cca29feedc00231a855e3981aec4368ff75faad952cd9f1",
+      "sha256": "50df9a79af8e4f68464273e1a5c3b934bab938a9998a4fcfc4490ed8206d5166",
       "slug": "tree-grid",
       "src": "/native-components/react-native/tree-grid.webp",
       "width": 652
@@ -7674,13 +7818,13 @@
       "device": "Expo web renderer",
       "dark": {
         "src": "/native-components/react-native/tree-select-dark.webp",
-        "sha256": "d2026a4bf42f84cc71f4e93ca88e9bc0fdcb156ef998a8f8decefd62737156f0",
+        "sha256": "abcd359c393198e7a387467953b2d9763ebeb0ea9c0d3942f937bc1c2f434718",
         "width": 652,
-        "height": 668
+        "height": 928
       },
-      "height": 668,
+      "height": 928,
       "platform": "react-native",
-      "sha256": "56e91385fd7103da1c7352e0b6ad1a6358804747ad3ab47186af69f6414765d5",
+      "sha256": "7ca9f7bdae21c78eca753c9bbc6b3c5ec843ec03bf3f7f8399793ec33a6b15c1",
       "slug": "tree-select",
       "src": "/native-components/react-native/tree-select.webp",
       "width": 652

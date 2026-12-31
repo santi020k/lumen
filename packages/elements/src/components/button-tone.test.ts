@@ -29,6 +29,34 @@ describe('Button semantic tone', () => {
     expect(button.classList.contains('ui-button--ghost')).toBe(true)
   })
 
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris', 'orbit', 'shine', 'launch'])(
+    'maps the %s variant to its class',
+    variant => {
+      const button = document.createElement('lumen-button')
+
+      button.setAttribute('variant', variant)
+      document.body.append(button)
+
+      expect(button.classList.contains(`ui-button--${variant}`)).toBe(true)
+      expect(button.classList.contains('ui-button--default')).toBe(false)
+      expect(button.classList.contains('ui-button--pill')).toBe(false)
+    }
+  )
+
+  it('keeps the default variant and adds the pill shape only on request', () => {
+    const button = document.createElement('lumen-button')
+
+    document.body.append(button)
+
+    expect(button.classList.contains('ui-button--default')).toBe(true)
+    expect(button.classList.contains('ui-button--default-size')).toBe(true)
+    expect(button.classList.contains('ui-button--pill')).toBe(false)
+    button.setAttribute('shape', 'pill')
+    expect(button.classList.contains('ui-button--pill')).toBe(true)
+    button.removeAttribute('shape')
+    expect(button.classList.contains('ui-button--pill')).toBe(false)
+  })
+
   it('retains disabled and pending semantics with tone', () => {
     const button = document.createElement('lumen-button')
 

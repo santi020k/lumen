@@ -1,9 +1,14 @@
 import type { LumenSelectionCardVariant } from '@santi020k/lumen-core/form-appearance'
-import { type ReactElement, type ReactNode, use, useState } from 'react'
+import { createContext, type ReactElement, type ReactNode, use, useState } from 'react'
 import { Platform, Pressable, type PressableProps, View, type ViewProps, type ViewStyle } from 'react-native'
 
 import { resolveLumenToggleAccessibility } from './ai-recipes.js'
-import { assertLumenUniqueValues } from './everyday-recipes.js'
+import {
+  assertLumenUniqueValues,
+  type LumenToggleGroupAppearance,
+  resolveLumenToggleButtonEdge,
+  resolveLumenToggleGroupFrame
+} from './everyday-recipes.js'
 import { LumenChoiceRowContext } from './form-appearance-context.js'
 import { LumenGlyphIcon } from './glyph-icon.js'
 import type { LumenIconGraphic } from './icon-primitives.js'
@@ -18,6 +23,7 @@ import {
   resolveLumenSelectionCardContentStyle
 } from './selection-card-recipes.js'
 import { LumenCheckbox, type LumenSelectionOption } from './selection-components.js'
+import { LumenSelectionPop } from './selection-motion.js'
 import { resolveLumenCheckboxBox } from './selection-recipes.js'
 import { LumenCheckIconGraphic } from './static-icons/check.generated.js'
 import type { LumenTheme } from './theme.js'
@@ -42,6 +48,9 @@ const resolveSelectionCardMark = (theme: LumenTheme, checked: boolean): ViewStyl
   checked
     ? { backgroundColor: theme.colors.brand, borderColor: theme.colors.brand }
     : resolveLumenCheckboxBox(theme, false)
+
+// Buttons outside a group, and inside a toolbar, keep the connected look.
+const LumenToggleGroupAppearanceContext = createContext<LumenToggleGroupAppearance>('connected')
 
 export interface LumenToggleButtonProps extends Omit<PressableProps, 'children' | 'disabled' | 'onPress'> {
   label: string
@@ -76,6 +85,7 @@ export const LumenToggleButton = ({
   const [internal, setInternal] = useState(defaultPressed)
   const selected = pressed ?? internal
   const semantics = resolveLumenToggleAccessibility(Platform.OS, selected, disabled)
+  const groupAppearance = use(LumenToggleGroupAppearanceContext)
 
   return (
     <Pressable
@@ -136,10 +146,12 @@ export const LumenToggleButton = ({
               gap: 8,
               paddingVertical: 7,
               paddingHorizontal: 12,
-              borderRadius: theme.radii.sm,
-              borderWidth: resolveLumenBorderWidth(theme),
-              borderColor:
-                selected || down ? mixLumenColors(theme.colors.brand, theme.colors.surface, 0.28) : 'transparent',
+              borderRadius: groupAppearance === 'pill' ? theme.radii.full : theme.radii.sm,
+              borderWidth:
+                groupAppearance === 'separated'
+                  ? Math.max(1, resolveLumenBorderWidth(theme))
+                  : resolveLumenBorderWidth(theme),
+              borderColor: resolveLumenToggleButtonEdge(theme, groupAppearance, selected || down),
               backgroundColor: selected || down ? theme.colors.brandSoft : 'transparent'
             }}
           >
@@ -223,6 +235,8 @@ export interface LumenToggleGroupItem {
   disabled?: boolean
 }
 export interface LumenToggleGroupProps extends Omit<ViewProps, 'children'> {
+  /** Frame style: `connected` (default), `separated` or `pill`. A group inside a toolbar keeps the toolbar look. */
+  appearance?: LumenToggleGroupAppearance
   label: string
   items: readonly LumenToggleGroupItem[]
   value?: readonly string[]
@@ -232,6 +246,7 @@ export interface LumenToggleGroupProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenToggleGroup = ({
+  appearance = 'connected',
   label,
   items,
   value,
@@ -260,34 +275,26 @@ export const LumenToggleGroup = ({
               flexDirection: toolbar.orientation === 'horizontal' ? 'row' : 'column',
               gap: lumenToolbarMetrics.controlGap
             }
-          : {
-              flexDirection: 'row',
-              flexWrap: 'wrap',
-              alignSelf: 'flex-start',
-              gap: 4,
-              padding: 4,
-              borderWidth: resolveLumenBorderWidth(theme),
-              borderColor: theme.colors.line,
-              borderRadius: theme.radii.md,
-              backgroundColor: theme.colors.surface
-            },
+          : resolveLumenToggleGroupFrame(theme, appearance),
         style
       ]}
     >
-      {items.map(item => (
-        <LumenToggleButton
-          key={item.value}
-          label={item.label}
-          {...(item.icon ? { icon: item.icon } : {})}
-          disabled={disabled || item.disabled === true}
-          pressed={selected.includes(item.value)}
-          onPressedChange={() => {
-            const next = toggleValue(selected, item.value)
-            if (value === undefined) setInternal(next)
-            onValueChange?.(next)
-          }}
-        />
-      ))}
+      <LumenToggleGroupAppearanceContext value={toolbar ? 'connected' : appearance}>
+        {items.map(item => (
+          <LumenToggleButton
+            key={item.value}
+            label={item.label}
+            {...(item.icon ? { icon: item.icon } : {})}
+            disabled={disabled || item.disabled === true}
+            pressed={selected.includes(item.value)}
+            onPressedChange={() => {
+              const next = toggleValue(selected, item.value)
+              if (value === undefined) setInternal(next)
+              onValueChange?.(next)
+            }}
+          />
+        ))}
+      </LumenToggleGroupAppearanceContext>
     </View>
   )
 }
@@ -415,6 +422,8 @@ interface SelectionCardProps extends Omit<PressableProps, 'children' | 'disabled
    * label and icon: the description becomes its accessibility hint, and `addon` isn't drawn.
    */
   variant?: LumenSelectionCardVariant
+  /** Pulse a newly selected tile. Disabled and initially checked tiles stay still. */
+  selectionMotion?: 'none' | 'pop'
   invalid?: boolean
   disabled?: boolean
   ref?: LumenViewRef
@@ -486,20 +495,23 @@ const SelectionCard = ({
   icon,
   addon,
   variant = 'outline',
+  selectionMotion = 'none',
   invalid = false,
   disabled = false,
   radio = false,
+  frameStyle,
   ref,
   style,
   onKeyDown,
   ...props
-}: SelectionCardProps & { radio?: boolean }): ReactElement => {
+}: SelectionCardProps & { radio?: boolean; frameStyle?: ViewStyle | null }): ReactElement => {
   const theme = useLumenTheme()
   const layout: LumenSelectionCardLayout = use(LumenChoiceRowContext) ? 'row' : variant
   const chip = layout === 'chip'
   const recipe = resolveLumenSelectionCard(theme, { checked, disabled, invalid }, layout)
   const indicator = <SelectionCardIndicator checked={checked} layout={layout} radio={radio} />
-  return (
+  const pop = selectionMotion === 'pop' && layout === 'tile'
+  const card = (
     <Pressable
       {...props}
       ref={ref}
@@ -521,7 +533,7 @@ const SelectionCard = ({
           onCheckedChange(radio || !checked)
       }}
       style={state => [
-        { minHeight: touchSize(), ...recipe.container },
+        { minHeight: touchSize(), ...recipe.container, ...(pop && { flexGrow: 1 }) },
         typeof style === 'function' ? style(state) : style
       ]}
     >
@@ -548,6 +560,13 @@ const SelectionCard = ({
       {layout === 'row' ? indicator : null}
     </Pressable>
   )
+  return pop ? (
+    <LumenSelectionPop active={!disabled} checked={checked} style={frameStyle}>
+      {card}
+    </LumenSelectionPop>
+  ) : (
+    card
+  )
 }
 export const LumenCheckboxCard = (props: LumenCheckboxCardProps): ReactElement => <SelectionCard {...props} />
 
@@ -560,6 +579,8 @@ export interface LumenRadioCardGroupProps extends Omit<ViewProps, 'children'> {
   value: string
   onValueChange: (value: string) => void
   variant?: LumenSelectionCardVariant
+  /** Pulse a newly selected tile. Disabled and initially checked tiles stay still. */
+  selectionMotion?: 'none' | 'pop'
   orientation?: 'vertical' | 'horizontal'
   errorMessage?: string
   disabled?: boolean
@@ -610,6 +631,7 @@ export const LumenRadioCardGroup = ({
   value,
   onValueChange,
   variant = 'outline',
+  selectionMotion = 'none',
   orientation = 'vertical',
   errorMessage,
   disabled = false,
@@ -652,7 +674,9 @@ export const LumenRadioCardGroup = ({
             disabled={disabled || option.disabled === true}
             variant={variant}
             invalid={Boolean(errorMessage)}
-            style={tileStyle}
+            selectionMotion={selectionMotion}
+            style={selectionMotion === 'pop' ? null : tileStyle}
+            frameStyle={tileStyle}
             tabIndex={
               disabled || option.disabled || index !== (selectedEnabled >= 0 ? selectedEnabled : firstEnabled) ? -1 : 0
             }

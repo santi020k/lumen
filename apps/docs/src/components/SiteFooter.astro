@@ -1,18 +1,18 @@
 ---
-import luStill from '@santi020k/lumen/lu/still.webp'
 import {
   Button,
   ButtonLink,
   DotPhysics,
   DotSequence,
   Icon,
-  Image,
   Link,
   MotionToggle,
   Separator,
   SiteFooter,
   SiteFooterGroup
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
+import { dotsOrigin, studioHref } from '../lib/dots-site'
 
 import DeferredDots from './DeferredDots.astro'
 import LumenLogo from './LumenLogo.astro'
@@ -23,8 +23,9 @@ const footerGroups = [
     links: [
       { href: '/docs', label: 'Introduction' },
       { href: '/docs/components', label: 'Components' },
-      { href: '/playground', label: 'Interaction playground' },
-      { href: '/dots', label: 'Dot Studio' },
+      { href: '/playground', label: 'Playground Studio' },
+      ...(dotsOrigin ? [{ href: dotsOrigin, label: 'Lumen Dots' }] : []),
+      { href: studioHref(), label: 'Dot Studio' },
       { href: '/templates', label: 'Templates' },
       { href: '/docs/foundations', label: 'Foundations' }
     ]
@@ -78,28 +79,27 @@ const getPrimaryAction = (path: string): { href: string; label: string } => {
 }
 
 const primaryAction = getPrimaryAction(currentPath)
+const showDotPlayground = currentPath !== '/'
 ---
 
-<div class="docs-site-footer" data-dot-playground>
-  <DeferredDots margin="0px"><DotPhysics data-play-art data-site-art="fireflies" hidden /></DeferredDots>
+<div class="docs-site-footer" data-dot-playground={showDotPlayground ? '' : undefined}>
+  {showDotPlayground && <DeferredDots margin="0px"><DotPhysics data-play-art data-site-art="fireflies" hidden /></DeferredDots>}
   <div class="
     docs-site-footer__inner mx-auto w-full max-w-7xl px-5
     sm:px-8
   "
   >
-    <div class="docs-site-footer__wave" data-remix-source>
-      <DeferredDots margin="0px">
-        <DotSequence class="docs-site-footer__word" data-site-art="text,wave,network,knot" />
-        <div class="footer-tools">
-          <Link data-remix-art href="/dots?mode=text" aria-label="Remix the Lumen animation in Studio" title="Remix in Studio"><Icon name="sliders-horizontal" decorative /></Link>
-          <Button data-footer-play size="icon" variant="ghost" aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
-        </div>
-        <div class="lu-walk">
-          {Array.from({length: 30}, (_, i) => <span style={`--step: ${i}`}></span>)}
-          <div><Image src={luStill} alt="" width={64} height={70} fit="contain" radius="none" /></div>
-        </div>
-      </DeferredDots>
-    </div>
+    {showDotPlayground && (
+      <div class="docs-site-footer__wave" data-remix-source>
+        <DeferredDots margin="0px">
+          <DotSequence class="docs-site-footer__word" data-site-art="text,wave,network,knot" />
+          <div class="footer-tools">
+            <Link data-remix-art href={studioHref('#mode=text')} aria-label="Remix the Lumen animation in Studio" title="Remix in Studio"><Icon name="sliders-horizontal" decorative /></Link>
+            <Button {...buttons.icon} data-footer-play aria-pressed="false" aria-label="Play with the footer dots" title="Play with the footer dots"><Icon name="sparkles" decorative /></Button>
+          </div>
+        </DeferredDots>
+      </div>
+    )}
     <section
       aria-labelledby="docs-site-footer-title"
       class="docs-site-footer__statement"
@@ -110,13 +110,11 @@ const primaryAction = getPrimaryAction(currentPath)
         <p>Choose a platform, install Lumen, and try a component.</p>
       </div>
         <div class="docs-site-footer__actions">
-          <ButtonLink href={primaryAction.href} showArrow variant="primary">
+          <ButtonLink {...linkPresets.forward} href={primaryAction.href}>
             {primaryAction.label}
           </ButtonLink>
-          <ButtonLink
+          <ButtonLink {...linkPresets.source}
             href="https://github.com/santi020k/lumen"
-            newTab
-            variant="secondary"
           >
             <Icon decorative name="brand:github" size="sm" />
             View on GitHub
@@ -177,68 +175,21 @@ const primaryAction = getPrimaryAction(currentPath)
   </div>
 </div>
 
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const wave = document.querySelector('.docs-site-footer__wave')
-    if (!wave) return
-    const observer = new IntersectionObserver(([entry]) => wave.toggleAttribute('data-walking', entry?.isIntersecting))
-    observer.observe(wave)
-    document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
-  })
-</script>
-
 <style>
+  /* Reserve the mobile footer until it approaches the viewport on long documentation pages. */
+  @media screen and (max-width: 720px) {
+    .docs-site-footer[data-dot-playground] {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 82.5rem;
+    }
+  }
+
  .docs-site-footer {position:relative;isolation:isolate}
+ .docs-site-footer:not([data-dot-playground]) .docs-site-footer__inner { padding-top: 3rem; }
  .docs-site-footer :global([data-play-art]) {position:absolute;inset:0;pointer-events:none;height:100%;z-index:-1}
  .docs-site-footer :global([data-play-art][hidden]) {display:none}
  .docs-site-footer__wave :global(.docs-site-footer__word){width:min(65%,32rem);height:100%;position:absolute;inset-block:0}
  .footer-tools {position:absolute;right:0;display:grid;z-index:2}
  .footer-tools :global(a),.footer-tools :global(button){display:grid;place-items:center;width:2.75rem;height:2.75rem;color:hsl(var(--ink-soft));border-radius:50%}
  .footer-tools :global(a:hover),.footer-tools :global(button[aria-pressed=true]){background:hsl(var(--brand-soft));color:hsl(var(--brand))}
-
-  .lu-walk { display: none; }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(:root:not([data-ui-motion="reduce"])) .lu-walk {
-      display: block;
-      pointer-events: none;
-      position: absolute;
-      inset: auto 0 4px;
-    }
-    .lu-walk > div {
-      width: clamp(2.3rem, 4.7vw, 4rem);
-      position: absolute;
-      bottom: 0;
-      left: -5rem;
-      animation: walk 22s linear infinite;
-    }
-    .lu-walk :global(img) {
-      animation: bob .23s ease-in-out alternate infinite;
-      transform-origin: bottom;
-    }
-    .lu-walk span {
-      position: absolute;
-      left: calc((var(--step) + .5) * 100% / 30);
-      bottom: 0;
-      width: 5px;
-      height: 3px;
-      border-radius: 50%;
-      background: hsl(var(--brand));
-      opacity: 0;
-      animation: print-step 22s linear calc(1s + var(--step) * .33s) infinite;
-    }
-    .lu-walk span:nth-child(even) { bottom: 5px; }
-    .docs-site-footer__wave:not([data-walking]) .lu-walk :global(*) { animation-play-state: paused; }
-    @keyframes walk {
-      0% { left: -5rem; }
-      50%, 100% { left: calc(100% + 1rem); }
-    }
-    @keyframes bob {
-      from { transform: translateY(-.28rem) rotate(-6deg); }
-      to { transform: rotate(5deg); }
-    }
-    @keyframes print-step {
-      0%, 10%, 100% { opacity: 0; }
-      1% { opacity: .9; }
-    }
-  }
 </style>

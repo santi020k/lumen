@@ -126,7 +126,7 @@ import {
 import { enhanceLumenForm } from '@santi020k/lumen-core/form-controller'
 import { loadLumenIcon, renderLoadedLumenIconSvg } from '@santi020k/lumen-core/icon-loader'
 import { bindLumenListBoxProxy } from '@santi020k/lumen-core/list-box'
-import { createLumenRevealController } from '@santi020k/lumen-core/reveal'
+import { bindLumenNumberCount, createLumenRevealController } from '@santi020k/lumen-core/reveal'
 import {
   dispatchLumenRichTextChange,
   getLumenRichTextControlValue,
@@ -1810,14 +1810,6 @@ const elementConfigs = {
     tagName: 'lumen-speed-dial'
   }
 } as const satisfies Record<LumenCatalogElementName, LumenElementConfig>
-
-const parseMotionDuration = (value: string): number => {
-  const parsedDuration = Number.parseFloat(value)
-
-  if (!Number.isFinite(parsedDuration)) return 300
-
-  return value.endsWith('ms') ? parsedDuration : parsedDuration * 1000
-}
 
 // Markup whose behavior another adapter owns, such as a React island, is never enhanced here.
 const isOwnedByAnotherAdapter = (root: Element): boolean => root.hasAttribute('data-ui-owner')
@@ -3596,6 +3588,7 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
 
   const monthLabel = new Intl.DateTimeFormat(locale, {
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(visibleMonth)
@@ -3603,12 +3596,14 @@ const renderCalendar = (root: HTMLElement, requestedFocusDate?: Date | null, sho
   const dayLabel = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'long',
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'long',
     year: 'numeric'
   })
 
   const weekdayLabel = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
     timeZone: 'UTC',
     weekday: 'short'
   })
@@ -4037,6 +4032,7 @@ const initDatePickers = (scope: ParentNode): void => {
               day: 'numeric',
               month: 'short',
               year: 'numeric',
+              calendar: 'gregory',
               timeZone: 'UTC'
             }).format(selected)
           : native.placeholder || labels.chooseDate
@@ -4660,6 +4656,7 @@ const dismissToastElement = (toast: HTMLElement): void => {
 
   clearToastTimer(toast)
 
+  toast.inert = true
   toast.dataset.state = 'closed'
 
   const timer = globalThis.setTimeout(() => {
@@ -4874,6 +4871,7 @@ export const LumenToast: ToastApi = {
     const existingToast = document.getElementById(id)
 
     if (existingToast instanceof HTMLElement && existingToast.hasAttribute('data-ui-toast')) {
+      existingToast.inert = false
       existingToast.dataset.state = 'open'
 
       existingToast.dataset.uiMotionKey = id
@@ -11145,8 +11143,7 @@ const createOdometerOutput = (document: Document, formatted: string): HTMLSpanEl
 }
 
 class LumenAnimatedNumberBehaviorElement extends LumenElement {
-  private animationFrame: number | undefined
-  private observer: IntersectionObserver | undefined
+  private stopCount: (() => void) | undefined
   private reveal: { destroy: () => void } | undefined
 
   override connectedCallback() {
@@ -11168,25 +11165,20 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
   }
 
   override disconnectedCallback() {
-    this.observer?.disconnect()
+    this.#stopAnimation()
+  }
 
+  #stopAnimation() {
+    this.stopCount?.()
+    this.stopCount = undefined
     this.reveal?.destroy()
-
     this.reveal = undefined
-
-    if (this.animationFrame !== undefined) cancelAnimationFrame(this.animationFrame)
   }
 
   #animateValue() {
     if (!hasDocument()) return
 
-    this.observer?.disconnect()
-
-    this.reveal?.destroy()
-
-    this.reveal = undefined
-
-    if (this.animationFrame !== undefined) cancelAnimationFrame(this.animationFrame)
+    this.#stopAnimation()
 
     const from = Number(this.getAttribute('from'))
     const value = Number(this.getAttribute('value'))
@@ -11217,45 +11209,7 @@ class LumenAnimatedNumberBehaviorElement extends LumenElement {
 
     setAttributeIfChanged(this, 'aria-label', finalValue)
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
-      this.textContent = finalValue
-
-      return
-    }
-
-    this.textContent = format(from)
-
-    this.observer = new IntersectionObserver(
-      entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return
-
-        this.observer?.disconnect()
-
-        const durationValue = getComputedStyle(this).getPropertyValue('--ui-motion-duration').trim()
-
-        const duration = parseMotionDuration(durationValue)
-        const startedAt = performance.now()
-
-        const update = (now: number) => {
-          const progress = Math.min(1, (now - startedAt) / Math.max(1, duration))
-
-          const eased = 1 - (1 - progress) ** 3
-
-          this.textContent = format(from + (value - from) * eased)
-
-          if (progress < 1) {
-            this.animationFrame = requestAnimationFrame(update)
-          } else {
-            this.textContent = finalValue
-          }
-        }
-
-        this.animationFrame = requestAnimationFrame(update)
-      },
-      { threshold: 0.15 }
-    )
-
-    this.observer.observe(this)
+    this.stopCount = bindLumenNumberCount(this, this, from, value, format)
   }
 
   /** Reels roll in CSS once the shared reveal controller sees the number; one copy is read aloud. */

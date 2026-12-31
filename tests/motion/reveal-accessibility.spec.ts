@@ -102,13 +102,24 @@ for (const framework of ['astro', 'react', 'elements']) {
 
     await expect(press).toHaveAttribute('data-ui-scroll-reveal-bound', 'true')
     await expect(press).toHaveCSS('opacity', '0')
-    await press.evaluate(element => {
+    await press.evaluate(async element => {
       if (element instanceof HTMLElement) {
         element.style.setProperty('--ui-motion-duration', '30s')
         // Hold the natural CSS transition halfway through its slide until after the press.
         element.style.transitionTimingFunction = 'steps(2, jump-start)'
       }
-      element.scrollIntoView({ block: 'center' })
+      // Jumping straight to the control intentionally finishes one-shot reveals.
+      // Approach at reading speed so a pointer can press during the transition.
+      const bottom = document.documentElement.scrollHeight - window.innerHeight
+      const target = Math.min(bottom, window.scrollY + element.getBoundingClientRect().top - window.innerHeight / 2)
+      while (window.scrollY < target - 1) {
+        await new Promise<void>(resolve => {
+          requestAnimationFrame(() => {
+            window.scrollTo({ top: Math.min(target, window.scrollY + window.innerHeight / 80), behavior: 'instant' })
+            resolve()
+          })
+        })
+      }
     })
     await expect(press).toHaveClass(/is-revealed/)
     await expect(press).toHaveCSS('opacity', '0.5')

@@ -318,13 +318,7 @@
 }
 
 @layer lumen.components {
-  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot {
-    transition: none;
-    animation: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot,
   .ui-seat-map:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-seat-map__dot::after {
     transition: none;
     animation: none;
@@ -494,14 +488,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before {
-      background-color: CanvasText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-seat-map__seat:where([data-status="available"][data-tier-tone="accent"]) > .ui-seat-map__dot::before,
     .ui-seat-map__seat:where([data-status="held"]) > .ui-seat-map__dot {
       background-color: CanvasText;
     }
@@ -529,14 +516,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-seat-map__stage {
-      border: 1px solid CanvasText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-seat-map__stage,
     .ui-seat-map__table {
       border: 1px solid CanvasText;
     }

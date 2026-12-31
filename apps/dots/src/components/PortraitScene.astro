@@ -1,0 +1,52 @@
+---
+import { DotScene } from '@santi020k/lumen-astro'
+import afterglow from '../../../docs/src/data/afterglow.json'
+
+interface Props {
+  config: string
+  paused?: boolean
+}
+const { config, paused = false } = Astro.props
+// Keep the palette and layer settings inline. Share the large pixel array across pages.
+const preview = config.replaceAll(afterglow.pixels, '')
+---
+<DotScene config={preview} {paused} data-afterglow data-loading />
+<script>
+  import pixelsUrl from '../../../docs/src/data/afterglow.json?url'
+
+  const loadPortrait = async (art: HTMLElement) => {
+    try {
+      const response = await fetch(pixelsUrl)
+      if (!response.ok) return
+      const picture: unknown = await response.json()
+      if (!picture || typeof picture !== 'object' || !('pixels' in picture) || typeof picture.pixels !== 'string') return
+      if (!art.isConnected || !art.dataset.config) return
+      // Preserve palette changes made while the image was in flight.
+      const project = JSON.parse(art.dataset.config)
+      project.scenes[0].pixels = picture.pixels
+      art.dataset.config = JSON.stringify(project)
+      art.removeAttribute('data-loading')
+    } catch {
+      // Keep the static portrait and the Studio link available offline.
+    }
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    for (const art of document.querySelectorAll<HTMLElement>('[data-afterglow][data-loading]')) {
+      // The showcase needs its portrait immediately. The gallery can wait to fetch and
+      // parse the full pixel array until scrolling or filtering brings the card near.
+      if (!art.closest('[data-preset-name]') || typeof IntersectionObserver === 'undefined') {
+        void loadPortrait(art)
+        continue
+      }
+
+      const observer = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return
+        observer.disconnect()
+        void loadPortrait(art)
+      }, { rootMargin: '96px' })
+      observer.observe(art)
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true })
+    }
+  })
+</script>

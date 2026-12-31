@@ -41,6 +41,11 @@ for (const framework of ['astro', 'react', 'elements']) {
           await page.evaluate(value => {
             document.documentElement.dataset.theme = value
           }, theme)
+          // Wait for link colors to finish transitioning before measuring contrast.
+          await page.evaluate(async () => {
+            const transitions = document.getAnimations().filter(animation => animation instanceof CSSTransition)
+            await Promise.allSettled(transitions.map(transition => transition.finished))
+          })
           const violations: unknown = await page.evaluate(
             'axe.run("main", { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] } }).then(result => result.violations)'
           )

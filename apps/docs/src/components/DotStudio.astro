@@ -24,8 +24,10 @@ import {
   Segmented,
   Select,
   Slider,
-  Textarea
+  Textarea,
+  VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   type DotProperty,
   dotBrushes,
@@ -37,7 +39,10 @@ import {
 import { interfaceCatalog } from '../data/icon-catalogs'
 import '../styles/studio.css'
 import { maxStudioScenes } from '../lib/dot-studio-scenes'
+import type { StudioHost } from '../lib/studio-document'
+import { photoControls, photoControlText, photoGroups } from '../lib/studio-photo-controls'
 import { presets } from '../lib/studio-presets'
+import StudioLayers from './StudioLayers.astro'
 
 const options = (values: string[]) => values.map(label => ({ label, value: label.toLowerCase() }))
 const title = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replaceAll('-', ' ')
@@ -55,22 +60,25 @@ const symbols = [
   'signature'
 ] as const
 const brushes: DotProperty[] = ['size', 'density', 'opacity', 'glow', 'scale']
+/** Shortcuts under Image to the Style sliders people reach for most with photos. */
+const imageBrushes = [
+  { key: 'density', label: 'Detail' },
+  { key: 'glow', label: 'Glow' }
+] as const
 const motion: DotProperty[] = ['gravity', 'turbulence', 'friction', 'elasticity', 'rotation', 'amplitude']
 const exportSizes = ['1200×630', '1080×1080', '1080×1920', '1920×1080', '2560×1440']
 const formats = ['PNG', 'SVG', 'Animated SVG', 'GIF', 'Video', 'HTML']
 
-interface Props {
-  initialScenes?: string
-}
-const { initialScenes } = Astro.props
+type Props = StudioHost
+const { initialScenes, studioUrl, embedUrl } = Astro.props
 ---
-<div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-catalog={interfaceCatalog.url}>
+<div class:list={['studio', { 'studio--embedded': initialScenes }]} data-dot-studio data-initial-scenes={initialScenes} data-studio-url={studioUrl} data-embed-url={embedUrl} data-catalog={interfaceCatalog.url}>
   <header class="studio-head">
-   <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button size="sm" variant="outline" data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
+   <div class="studio-title">{!initialScenes && <h1>Dot Studio<span>.</span></h1>}<Button {...buttons.compact} data-gallery><Icon name="grid-2x2" decorative size="sm" /> Presets</Button></div>
    <CanvasToolbar class="project-actions" aria-label="Project actions">
-    <Button variant="ghost" size="icon" data-undo disabled aria-label="Undo" title="Undo"><Icon decorative name="undo-2" /></Button>
-    <Button variant="ghost" size="icon" data-redo disabled aria-label="Redo" title="Redo"><Icon decorative name="redo-2" /></Button>
-    <Button variant="ghost" size="icon" data-project aria-label="Save or open a project" title="Save or open a project"><Icon name="folder-open" decorative /></Button>
+    <Button {...buttons.icon} data-undo disabled aria-label="Undo" title="Undo"><Icon decorative name="undo-2" /></Button>
+    <Button {...buttons.icon} data-redo disabled aria-label="Redo" title="Redo"><Icon decorative name="redo-2" /></Button>
+    <Button {...buttons.icon} data-project aria-label="Save or open a project" title="Save or open a project"><Icon name="folder-open" decorative /></Button>
     <span hidden id="studio-link"></span>
     <CopyButton label="Share preset link" target="#studio-link" recoveryLabel="Copy the preset URL" size="sm">
      <Icon name="share-2" size="sm" decorative /> Share<Fragment slot="copied">Link copied</Fragment>
@@ -89,7 +97,7 @@ const { initialScenes } = Astro.props
     <div class="studio-toolbar">
      <span class="studio-live"><span class="studio-led"></span><span data-scene-name aria-live="polite">Spectrum</span></span>
      <div class="studio-tools">
-      <Button data-stop-preview variant="outline" size="sm" hidden>Stop sequence</Button>
+      <Button {...buttons.compact} data-stop-preview hidden>Stop sequence</Button>
       <MotionToggle title="Pause motion" />
      </div>
     </div>
@@ -101,14 +109,22 @@ const { initialScenes } = Astro.props
     <div class="studio-art" data-art="signature" hidden><DotSignature /></div>
     <div class="studio-stage-bottom">
      <span data-studio-hint>1,800 dots</span>
-     <Button size="icon" variant="ghost" data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
+     <Button {...buttons.icon} data-fullscreen aria-label="Expand preview"><Icon decorative name="maximize" size="sm" /></Button>
     </div>
    </div>
    <aside class="studio-controls" aria-label="Inspector">
     <Button data-handle aria-label="Resize preview" variant="ghost"><Icon decorative name="grip-horizontal" /></Button>
-    <div class="studio-row inspector-title"><h2>Inspector</h2><Button variant="ghost" size="sm" data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+    <div class="studio-row inspector-title">
+      <Button {...buttons.compact} data-layers aria-haspopup="dialog" aria-controls="studio-layers">
+        <Icon name="layers" size="sm" decorative/> Layers <span data-layer-count>1</span>
+      </Button><Button {...buttons.compactGhost} data-reset><Icon name="rotate-ccw" size="sm" decorative /> Reset</Button></div>
+    <div data-editing-layer hidden>
+      <Button {...buttons.compactGhost} data-return-foreground aria-label="Return to foreground"><Icon decorative name="arrow-left" size="sm"/>Foreground</Button>
+      <span data-layer-name></span>
+    </div>
     <Segmented aria-label="Inspector" name="inspector" value="source" options={options(['Source','Style','Motion'])} visualSize="sm" />
     <div class="inspector-scroll">
+     <h2><VisuallyHidden>Scene settings</VisuallyHidden></h2>
      <div data-tab="source">
       <div class="setting" data-options="field">
        <Label for="studio-pattern">Pattern</Label>
@@ -129,18 +145,48 @@ const { initialScenes } = Astro.props
        <FileUpload id="studio-file" accept="image/svg+xml,.svg" label="Choose an SVG" hint="Up to 256 KB · processed locally" />
       </div>
       <div class="setting" data-options="image" hidden>
+       <h3 id="studio-import-style">Import style</h3>
+       <Segmented aria-labelledby="studio-import-style" aria-describedby="studio-import-style-hint" name="import-style" options={options(['Photo','Afterglow'])} value="photo" visualSize="sm" />
+       <p id="studio-import-style-hint">Choose a style, then an image. Afterglow follows contours and adds color to ordinary photos.</p>
        <FileUpload id="studio-image" accept="image/jpeg,image/png,image/webp" label="Choose an image" hint="JPEG, PNG or WebP · up to 8 MB" />
-       <p>Only the sampled dots are stored in the preset.</p>
+       <p data-photo-tip>Turn an image into up to 20,000 dots. Only sampled dots are saved.</p>
+       <div class="setting" data-photo-grading hidden>
+        <h3>Detail and glow</h3>
+        {imageBrushes.map(({ key, label }) => (
+          <div class="setting">
+           <div class="studio-row"><Label for={`image-${key}`}>{label}</Label><output for={`image-${key}`}></output></div>
+           <Slider id={`image-${key}`} data-property={key} min={dotFrameRanges[key][0]} max={dotFrameRanges[key][1]} value={dotFrameRanges[key][2]} step={key==='density'?1:.05} />
+          </div>
+        ))}
+        {photoGroups.map(group => (
+          <Fragment>
+           <h3>{group.title}</h3>
+           {group.id === 'palette' && (
+             <div class="setting">
+              <Label for="studio-palette">Image palette</Label>
+              <Select id="studio-palette" aria-describedby="studio-palette-hint" options={options(['Original','Gold','Ultraviolet','Monochrome','Custom'])} value="original" />
+              <p id="studio-palette-hint">Original keeps the imported look. Custom uses the three Color stops below. Every value stays editable.</p>
+             </div>
+           )}
+           {photoControls.filter(item => item.group === group.id).map(item => (
+             <div class="setting">
+              <div class="studio-row"><Label for={`studio-${item.key}`}>{item.label}</Label><output for={`studio-${item.key}`}>{photoControlText(item, item.initial)}</output></div>
+              <Slider id={`studio-${item.key}`} min={item.min} max={item.max} step={item.step} value={item.initial} />
+             </div>
+           ))}
+          </Fragment>
+        ))}
+       </div>
       </div>
       <div class="setting" data-options="icon" hidden>
        <Label for="studio-icon">Search icons</Label>
        <Input id="studio-icon" type="search" placeholder="Search by name…" />
-       <div class="icon-results">{Array.from({length:16},(_,i)=><Button variant="outline" size="icon" data-icon-choice={i} hidden />)}</div>
+       <div class="icon-results">{Array.from({length:16},(_,i)=><Button {...buttons.iconOutline} data-icon-choice={i} hidden />)}</div>
        <span data-icon-status role="status"></span>
       </div>
       <div class="setting" data-options="shape" hidden>
        <Label for="studio-shape">Form</Label>
-       <Select id="studio-shape" value="sphere" options={choices(['sphere','torus','galaxy','helix','terrain','heart','globe','knot','book','palette','phone','code','dashboard','layers',...presets.slice(0,12).map(p=>p.art.pattern??'text')])}/>
+       <Select id="studio-shape" value="sphere" options={choices(['sphere','torus','galaxy','helix','terrain','heart','globe','knot','book','palette','phone','code','dashboard','layers',...presets.filter(p=>!p.sequence&&!p.layers).map(p=>p.art.pattern??'text')])}/>
       </div>
       <div class="setting" data-options="audio" hidden>
        <FileUpload id="studio-audio" accept="audio/*" label="Choose local audio" hint="Up to 12 MB and four minutes" />
@@ -149,12 +195,13 @@ const { initialScenes } = Astro.props
       </div>
       <div class="setting" data-options="signature" hidden>
        <p>Sign directly on the canvas or type a name.</p><Input id="studio-signature" aria-label="Signature text" value="Lumen" maxlength="24"/>
-       <Button data-clear-signature size="sm" variant="outline">Clear signature</Button>
+       <Button {...buttons.compact} data-toggle-signature hidden>Preview layers</Button>
+       <Button {...buttons.compact} data-clear-signature>Clear signature</Button>
       </div>
       <div class="setting" data-options="draw" hidden>
        <p>Drag to draw or erase. Use arrows and Space, or hold Shift while moving.</p>
        <Segmented name="brush" aria-label="Drawing tool" options={options(['Auto','Paint','Erase'])} value="auto" />
-       <div class="studio-row"><Button size="sm" variant="outline" data-clear>Clear</Button><Button size="sm" data-preview-drawing>Animate drawing</Button></div>
+       <div class="studio-row"><Button {...buttons.compact} data-clear>Clear</Button><Button size="sm" data-preview-drawing>Animate drawing</Button></div>
       </div>
       <div class="setting studio-tone">
        <h3>Color</h3>
@@ -180,7 +227,7 @@ const { initialScenes } = Astro.props
     <div class="studio-row scene-header">
      <h2>Scenes <span data-scene-count>1 / 6</span></h2>
      <div class="studio-tools">
-      <Button data-add-scene variant="outline" size="sm"><Icon decorative name="plus" size="sm" /> Add scene</Button>
+      <Button {...buttons.compact} data-add-scene><Icon decorative name="plus" size="sm" /> Add scene</Button>
       <Button data-play-scenes size="sm"><Icon decorative name="play" size="sm" /><span data-play-label>Play</span></Button>
      </div>
     </div>
@@ -194,12 +241,12 @@ const { initialScenes } = Astro.props
     </AnimationTimeline>
     <div class="timeline-settings">
      <div class="setting"><Label for="studio-loop">Playback</Label><Select id="studio-loop" value="loop" options={choices(['loop','reverse','ping-pong','once'])}/></div>
-     <div class="setting"><div class="studio-row"><Label for="scene-time">Scene length</Label><output for="scene-time"></output></div><Slider id="scene-time" min=".5" max="15" value="3" step=".1"/></div>
+     <div class="setting"><div class="studio-row"><Label for="scene-time"><span data-time-label>Scene length</span></Label><output for="scene-time"></output></div><Slider id="scene-time" min=".5" max="15" value="3" step=".1"/></div>
      <div class="setting" data-multi><h3>Transition</h3><Segmented aria-label="Transition into scene" options={options(['Morph','Fade','Wipe','Zoom'])} name="effect" value="morph" visualSize="sm" /></div>
      <div class="setting" data-multi><div class="studio-row"><Label for="scene-duration">Duration</Label><output for="scene-duration"></output></div><Slider id="scene-duration" min="200" max="1600" step="10" value="800"/></div>
      <div class="studio-tools">
-      <Button variant="outline" size="sm" data-toggle-keys aria-expanded="false"><Icon name="sliders-horizontal" size="sm" decorative/> Keyframes</Button>
-      <Button data-remove-scene aria-label="Remove scene" title="Remove scene" variant="ghost" size="icon" data-multi><Icon decorative name="trash" size="sm"/></Button>
+      <Button {...buttons.compact} data-toggle-keys aria-expanded="false"><Icon name="sliders-horizontal" size="sm" decorative/> Keyframes</Button>
+      <Button {...buttons.icon} data-remove-scene aria-label="Remove scene" title="Remove scene" data-multi><Icon decorative name="trash" size="sm"/></Button>
      </div>
     </div>
     <div class="timeline-settings" data-transition-options hidden>
@@ -209,14 +256,14 @@ const { initialScenes } = Astro.props
       <div class="studio-row"><Label for={`studio-${key}`}>{key==='scatter'?'Randomness':'Stagger'}</Label><output for={`studio-${key}`}></output></div>
       <Slider id={`studio-${key}`} min="0" max=".9" step=".01" value=".2"/>
      </div>)}
-     <Button variant="outline" size="sm" data-test-transition>Preview transition</Button>
+     <Button {...buttons.compact} data-test-transition>Preview transition</Button>
     </div>
     <KeyframeEditor aria-label="Keyframes for this scene" hidden>
      <div class="setting"><Label for="key-property">Property</Label><Select id="key-property" options={choices(dotProperties)} value="size"/></div>
      <div class="setting"><div class="studio-row"><Label for="key-position">Position</Label><output for="key-position">50%</output></div><Slider id="key-position" min="0" max="100" value="50" /></div>
      <div class="setting"><div class="studio-row"><Label for="key-value">Value</Label><output for="key-value"></output></div><Slider id="key-value" min=".4" max="6" step=".05" value="3"/></div>
      <Button data-key-add size="sm">Set keyframe</Button><div data-keys></div>
-     <template data-key-template><Button variant="outline" size="sm" data-key></Button></template>
+     <template data-key-template><Button {...buttons.compact} data-key></Button></template>
     </KeyframeEditor>
    </section>
   </section>
@@ -224,24 +271,31 @@ const { initialScenes } = Astro.props
   <div class="studio-code">
    <div class="studio-row">
     <Segmented aria-label="Code target" name="target" options={options(['Astro','React','Elements','Embed'])} visualSize="sm" value="astro" />
-    <CopyButton label="Copy component code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
+    <CopyButton label="Copy code" size="sm" target="#studio-code code" recoveryLabel="Copy the component code">
      <Icon decorative name="copy" size="sm"/> Copy code<Fragment slot="copied">Copied</Fragment>
     </CopyButton>
    </div>
    <Code id="studio-code" code="<DotScene />" variant="block" wrap />
   </div>
+  <StudioLayers />
   <Dialog id="studio-presets" aria-labelledby="preset-title" layout="responsive">
-   <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative/></Button></div>
+   <div class="studio-row"><h2 id="preset-title">Remix a preset</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative/></Button></div>
+   <p>Layered presets and sequences replace the project. Other presets change the selected layer.</p>
    <PresetGallery>
     <Input type="search" placeholder="Find a preset…" aria-label="Find a preset" />
-    {presets.map((item,index)=><Button data-preset={index} variant="outline"><canvas aria-hidden="true" width="260" height="140"></canvas>{item.name}</Button>)}
+    {presets.map((item,index)=><Button data-preset={index} data-project-preset={item.layers ? item.id : undefined} variant="outline">
+      <canvas aria-hidden="true" width="260" height="140"></canvas>
+      <span>{item.name}</span>
+      {item.layers && <span class="layer-badge"><Icon name="layers" decorative size="sm" />{item.layers.length+1}<VisuallyHidden> layers</VisuallyHidden></span>}
+      {item.sequence && <span class="layer-badge"><Icon name="play" decorative size="sm" />{item.sequence().length}<VisuallyHidden> scenes</VisuallyHidden></span>}
+    </Button>)}
     <p data-no-presets>No matching presets.</p>
    </PresetGallery>
   </Dialog>
   <Dialog id="studio-export" aria-labelledby="export-title" layout="responsive">
-   <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+   <div class="studio-row"><h2 id="export-title">Export artwork</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative /></Button></div>
    <div class="setting"><Label for="export-size">Canvas size</Label><Select id="export-size" options={exportSizes} value={exportSizes[0]}/></div>
-   <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Transparent'])} value="midnight"/></div>
+   <div class="setting"><h3>Background</h3><Segmented name="background" aria-label="Export background" options={options(['Midnight','Black','Transparent'])} value="midnight"/></div>
    <div class="export-actions">
     {formats.map(format=><Button data-format={format} variant="outline"><Icon name="download" size="sm" decorative/>{format}</Button>)}
     <Button data-social variant="outline"><Icon decorative name="image" size="sm" />Social card</Button>
@@ -251,10 +305,10 @@ const { initialScenes } = Astro.props
    <output data-export-status aria-live="polite"></output>
   </Dialog>
   <Dialog id="studio-project" aria-labelledby="project-title" layout="responsive">
-    <div class="studio-row"><h2 id="project-title">Local project</h2><Button data-close variant="ghost" size="icon" aria-label="Close"><Icon name="x" decorative /></Button></div>
+    <div class="studio-row"><h2 id="project-title">Local project</h2><Button {...buttons.icon} data-close aria-label="Close"><Icon name="x" decorative /></Button></div>
     <Button data-save><Icon decorative name="save" size="sm"/> Save project</Button>
     <FileUpload id="studio-open" label="Open project" hint="Choose a Dot Studio JSON file" accept=".json,application/json"/>
-    <p>Project files keep your scenes, keyframes and sampled dots. Original media stays on this device.</p>
+    <p>Project files keep all layers, including hidden ones, plus scenes, keyframes and sampled dots. Original media stays on this device.</p>
     <output data-project-status aria-live="polite"></output>
   </Dialog>
   <div data-print-scene hidden></div>
@@ -263,5 +317,6 @@ const { initialScenes } = Astro.props
 <script>
   import { initDotStudio } from '../lib/dot-studio'
 
+  initDotStudio()
   document.addEventListener('astro:page-load', initDotStudio)
 </script>

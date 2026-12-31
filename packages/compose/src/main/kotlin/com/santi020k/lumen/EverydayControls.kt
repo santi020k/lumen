@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.TextStyle
@@ -71,7 +72,36 @@ internal fun lumenAccordionExpansion(items: List<LumenAccordionItem>, expanded: 
     if (type == LumenAccordionType.Multiple) expanded
     else items.firstOrNull { it.value in expanded }?.let { setOf(it.value) } ?: emptySet()
 
-/** Controlled expansion; collapsed bodies leave both the composition and accessibility tree. */
+/**
+ * The accordion indicator at an open progress from 0 (collapsed) to 1 (expanded): the chevron
+ * turns over, the plus's vertical bar turns flat and fades over the minus beneath it, and the
+ * flush variant's brand marker fades into its reserved slot.
+ */
+internal data class LumenAccordionIndicatorLook(
+    val chevronRotation: Float,
+    val plusRotation: Float,
+    val plusAlpha: Float,
+    val markerAlpha: Float
+)
+
+internal fun lumenAccordionIndicatorLook(progress: Float): LumenAccordionIndicatorLook {
+    val open = progress.coerceIn(0f, 1f)
+    return LumenAccordionIndicatorLook(
+        chevronRotation = 180f * open,
+        plusRotation = 90f * (1f - open),
+        plusAlpha = 1f - open,
+        markerAlpha = open
+    )
+}
+
+/** The flush variant's brand marker: 3 × 20 dp, with its slot kept while collapsed so titles never move. */
+internal val LumenAccordionMarkerWidth: Dp = 3.dp
+internal val LumenAccordionMarkerHeight: Dp = 20.dp
+
+/**
+ * Controlled expansion; collapsed bodies leave both the composition and accessibility tree once
+ * they finish closing, and closing bodies ignore touches and are hidden from accessibility.
+ */
 @Composable
 fun LumenAccordion(
     items: List<LumenAccordionItem>, expanded: Set<String>, onExpandedChange: (Set<String>) -> Unit,
@@ -82,6 +112,7 @@ fun LumenAccordion(
     require(items.map { it.value }.distinct().size == items.size) { "Accordion values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val effectiveExpanded = lumenAccordionExpansion(items, expanded, type)
+    val reducedMotion = lumenReducedMotion()
     Column(modifier, verticalArrangement = Arrangement.spacedBy(if (variant == LumenAccordionVariant.Default) LumenSpacing.Md else 0.dp)) {
         items.forEach { item -> key(item.value) {
             val open = item.value in effectiveExpanded
@@ -89,7 +120,8 @@ fun LumenAccordion(
             val focused by interaction.collectIsFocusedAsState()
             val pressed by interaction.collectIsPressedAsState()
             val shape = lumenScopedShape(LumenSurfaceRadius.Lg)
-            val rotation by animateFloatAsState(if (open) 180f else 0f, lumenTween(LumenMotion.FastDurationMillis), label = "accordion indicator")
+            val progress by animateFloatAsState(if (open) 1f else 0f, lumenChevronSpec(reducedMotion), label = "accordion indicator")
+            val look = lumenAccordionIndicatorLook(progress)
             val framed = variant == LumenAccordionVariant.Default
             val named = LocalLumenNamedTheme.current
             val border = lumenCardPalette(colors, LumenCardVariant.Default, named?.elevation, named?.flatCards == true).border
@@ -110,7 +142,11 @@ fun LumenAccordion(
                     .alpha(if (item.disabled) 0.6f else 1f).padding(LumenSpacing.Lg),
                     horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (variant == LumenAccordionVariant.Flush && open) Box(Modifier.size(3.dp, 20.dp).background(colors.brand, CircleShape))
+                    if (variant == LumenAccordionVariant.Flush) Box(
+                        Modifier.size(LumenAccordionMarkerWidth, LumenAccordionMarkerHeight)
+                            .graphicsLayer { alpha = look.markerAlpha; scaleY = look.markerAlpha }
+                            .background(colors.brand, CircleShape)
+                    )
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                         Text(item.title, color = if (variant == LumenAccordionVariant.Hairline && pressed) colors.brand else colors.ink,
                             style = lumenTextStyle(15.sp, LumenTypography.SemiboldWeight))
@@ -120,12 +156,21 @@ fun LumenAccordion(
                         Modifier.size(32.dp).clearAndSetSemantics {}.then(if (framed) Modifier.background(if (open) colors.surfaceStrong else colors.surfaceMuted, CircleShape) else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
-                        LumenGlyph(if (icon == LumenAccordionIcon.Chevron) LumenChromeIcons.ChevronDown else if (open) LumenChromeIcons.Minus else LumenChromeIcons.Plus,
-                            16.dp, if (open) colors.ink else colors.inkMuted, rotation = if (icon == LumenAccordionIcon.Chevron) rotation else 0f)
+                        val tint = if (open) colors.ink else colors.inkMuted
+                        if (icon == LumenAccordionIcon.Chevron) {
+                            LumenGlyph(LumenChromeIcons.ChevronDown, 16.dp, tint, rotation = look.chevronRotation)
+                        } else {
+                            // Keep the horizontal stroke still as the vertical stroke turns flat.
+                            LumenGlyph(LumenChromeIcons.Minus, 16.dp, tint)
+                            LumenGlyph(LumenChromeIcons.Minus, 16.dp, tint,
+                                Modifier.graphicsLayer { alpha = look.plusAlpha }, rotation = look.plusRotation)
+                        }
                     }
                 }
-                if (open) Box(Modifier.padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Lg)) {
-                    LumenSoftContentSlot(colors.inkSoft, lumenTextStyle(14.sp, lineHeight = 22.4.sp)) { content(item) }
+                LumenExpandableBody(open, label = "accordion body") {
+                    Box(Modifier.padding(start = LumenSpacing.Lg, end = LumenSpacing.Lg, bottom = LumenSpacing.Lg)) {
+                        LumenSoftContentSlot(colors.inkSoft, lumenTextStyle(14.sp, lineHeight = 22.4.sp)) { content(item) }
+                    }
                 }
             }
         } }
@@ -155,6 +200,15 @@ fun LumenToggleButton(
     label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier = Modifier,
     icon: LumenIconResource? = null, iconOnly: Boolean = false, enabled: Boolean = true
 ) {
+    LumenToggleButtonImpl(label, pressed, onPressedChange, modifier, icon, iconOnly, enabled, LumenToggleGroupAppearance.Connected)
+}
+
+/** The toggle button, drawn for one group [appearance]; [LumenToggleGroupAppearance.Connected] is the standalone look. */
+@Composable
+private fun LumenToggleButtonImpl(
+    label: String, pressed: Boolean, onPressedChange: (Boolean) -> Unit, modifier: Modifier,
+    icon: LumenIconResource?, iconOnly: Boolean, enabled: Boolean, appearance: LumenToggleGroupAppearance
+) {
     val disabled = !enabled
     if (lumenInToolbar()) {
         LumenToolbarToggleButton(label, pressed, onPressedChange, modifier, icon, iconOnly, disabled)
@@ -165,13 +219,14 @@ fun LumenToggleButton(
     val down by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
     val active = pressed || down
-    val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
+    val shape = if (appearance == LumenToggleGroupAppearance.Pill) CircleShape else lumenScopedShape(LumenSurfaceRadius.Sm)
     val fill by animateColorAsState(if (active) colors.brandSoft else Color.Transparent, lumenTween(LumenMotion.StandardDurationMillis), label = "toggle fill")
     Row(modifier.heightIn(min = LumenMinTouchTarget).widthIn(min = LumenMinTouchTarget)
-        .clip(shape).background(fill).border(1.dp, if (active) colors.brand.copy(alpha = 0.28f) else Color.Transparent, shape)
+        .alpha(if (disabled) LumenGhostDisabledOpacity else 1f)
+        .clip(shape).background(fill).border(1.dp, lumenToggleButtonBorder(colors, appearance, active), shape)
         .toggleable(pressed, interactionSource = interaction, indication = null, enabled = !disabled, role = Role.Button, onValueChange = onPressedChange)
         .semantics(mergeDescendants = true) { contentDescription = label }
-        .lumenFocusRing(focused && !disabled, colors.brand, shape).alpha(if (disabled) 0.6f else 1f)
+        .lumenFocusRing(focused && !disabled, colors.brand, shape)
         .padding(horizontal = LumenSpacing.Md, vertical = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically
     ) {
@@ -181,23 +236,35 @@ fun LumenToggleButton(
     }
 }
 
-/** Independent pressed values; native Tab/directional focus skips disabled buttons. */
+/**
+ * Independent pressed values; native Tab/directional focus skips disabled buttons. [appearance]
+ * changes only how the group is drawn: [LumenToggleGroupAppearance.Connected] frames the buttons in
+ * one box, [LumenToggleGroupAppearance.Separated] gives each button its own edge, and
+ * [LumenToggleGroupAppearance.Pill] draws separate rounded buttons. Inside a toolbar every appearance
+ * takes the toolbar look.
+ */
 @Composable
 fun LumenToggleGroup(label: String, items: List<LumenToggleOption>, pressed: Set<String>, onPressedChange: (Set<String>) -> Unit,
-    modifier: Modifier = Modifier, enabled: Boolean = true) {
+    modifier: Modifier = Modifier, enabled: Boolean = true,
+    appearance: LumenToggleGroupAppearance = LumenToggleGroupAppearance.Connected) {
     val disabled = !enabled
     require(items.map { it.value }.distinct().size == items.size) { "Toggle values must be unique." }
     val colors = LocalLumenTheme.current.colors
     val shape = lumenScopedShape(LumenSurfaceRadius.Md)
     // Inside a toolbar the group is spacing, not a box: it drops its frame and sits 2 dp apart.
     val toolbar = lumenInToolbar()
-    val gap = if (toolbar) LumenToolbarMetrics.Gap else LumenSpacing.Xs
-    FlowRow(modifier.then(if (toolbar) Modifier else Modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs))
+    val framed = !toolbar && appearance == LumenToggleGroupAppearance.Connected
+    val gap = when {
+        toolbar -> LumenToolbarMetrics.Gap
+        framed -> LumenSpacing.Xs
+        else -> LumenSpacing.Sm
+    }
+    FlowRow(modifier.then(if (framed) Modifier.background(colors.surface, shape).border(1.dp, colors.line, shape).padding(LumenSpacing.Xs) else Modifier)
         .semantics { contentDescription = label; isTraversalGroup = true },
         horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(gap)) {
         items.forEach { item -> key(item.value) {
-            LumenToggleButton(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, icon = item.icon,
-                enabled = !disabled && !item.disabled)
+            LumenToggleButtonImpl(item.label, item.value in pressed, { onPressedChange(lumenToggleSelection(pressed, item.value)) }, Modifier,
+                item.icon, false, !disabled && !item.disabled, appearance)
         } }
     }
 }

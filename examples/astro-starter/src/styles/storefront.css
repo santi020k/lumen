@@ -240,6 +240,183 @@
   font-weight: 600;
 }
 
+/* Hero stage. Every theme sees the plain drawing; the Dots theme layers light, dots and an index on it. */
+.starter-hero-stage {
+  position: relative;
+  overflow: clip;
+  border-radius: var(--ui-radius-lg);
+}
+
+.starter-hero-light,
+.starter-hero-index,
+.starter-bag-dots {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-store-hero .ui-hero__title {
+  font-size: clamp(3rem, 1.5rem + 6.5cqi, 5.75rem);
+  letter-spacing: -0.055em;
+  line-height: 0.92;
+}
+
+@media (min-width: 40.0625rem) {
+  :root[data-lumen-preset="dots"] .starter-hero-gallery {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  }
+}
+
+/* Keep the moving light and halftone on the wall behind the solid illustration. */
+:root[data-lumen-preset="dots"] .starter-hero-stage {
+  isolation: isolate;
+  background: hsl(var(--surface-muted));
+}
+
+:where(:root[data-lumen-preset="dots"]) .starter-hero-stage .starter-product-art {
+  background: transparent;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--starter-light-x) var(--starter-light-y),
+    hsl(var(--brand) / 0.36),
+    transparent 65%
+  );
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-light::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(hsl(var(--brand) / 0.38) 1px, transparent 1.5px);
+  background-size: 9px 9px;
+  content: "";
+  mask-image:
+    linear-gradient(transparent 2rem, black 5rem),
+    radial-gradient(circle at var(--starter-light-x) var(--starter-light-y), black, transparent 52%);
+  mask-composite: intersect;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-arch {
+  fill: hsl(var(--surface) / 0.44);
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-glow {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-object {
+  transform: scale(1.2);
+  transform-origin: 160px 330px;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-body {
+  fill: url("#starter-arc-glass");
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage :is(.starter-art-lit, .starter-art-shade) {
+  opacity: 0.26;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-stage .starter-art-metal {
+  fill: url("#starter-arc-steel");
+}
+
+.starter-arc-light {
+  display: none;
+}
+
+:root[data-lumen-preset="dots"] .starter-arc-light {
+  display: block;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-index {
+  position: absolute;
+  inset: 0.875rem 1rem auto;
+  display: flex;
+  justify-content: space-between;
+  color: hsl(var(--ink-muted));
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-lumen-preset="dots"] .starter-hero-caption {
+  background: hsl(var(--surface));
+}
+
+/* The badge keeps the count for assistive technology; the dots draw it. */
+:root[data-lumen-preset="dots"] .starter-bag-count {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:root[data-lumen-preset="dots"] .starter-bag-dots {
+  display: inline-block;
+  /* The canvas starts at 300px until the counter measures its digits on a theme change. */
+  overflow: clip;
+  min-width: 1.5ch;
+  color: hsl(var(--brand));
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The pointer moves the light with a short ease. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"]) .starter-hero-light {
+    transition:
+      --starter-light-x 220ms ease-out,
+      --starter-light-y 220ms ease-out;
+  }
+
+  /* Without a pointer, the light drifts on its own while the hero is visible. */
+  :root[data-lumen-preset="dots"]:not([data-ui-motion="reduce"])
+    .starter-hero-stage[data-visible]:not([data-lit])
+    .starter-hero-light {
+    animation: starter-light-drift 9s ease-in-out infinite alternate;
+  }
+}
+
+@property --starter-light-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+
+@property --starter-light-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 38%;
+}
+
+@keyframes starter-light-drift {
+  from {
+    --starter-light-x: 32%;
+    --starter-light-y: 30%;
+  }
+
+  to {
+    --starter-light-x: 68%;
+    --starter-light-y: 46%;
+  }
+}
+
+@media (forced-colors: active) {
+  :root[data-lumen-preset="dots"] .starter-hero-light {
+    display: none;
+  }
+}
+
 /* Service strip */
 .starter-services {
   display: grid;
@@ -390,6 +567,16 @@
   margin-block-start: auto;
 }
 
+.starter-product-add > .ui-button,
+.starter-quick-view-add > .ui-button {
+  flex: 1 1 auto;
+}
+
+/* Add-to-bag bursts belong to the Dots theme; every other theme keeps its plain button. */
+:root:not([data-lumen-preset="dots"]) .starter-burst > canvas {
+  display: none;
+}
+
 @media (min-width: 52rem) {
   .starter-products {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -469,18 +656,41 @@
   font-weight: 600;
 }
 
+/* Pinned to the bottom of the scrolling dialog, so adding never needs a scroll on short screens. */
 .starter-quick-view-actions {
-  margin-block-start: 0.25rem;
+  --starter-quick-view-pad: 1.75rem;
+
+  position: sticky;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0.25rem calc(var(--starter-quick-view-pad) * -1) calc(var(--starter-quick-view-pad) * -1);
+  padding: 1rem var(--starter-quick-view-pad) var(--starter-quick-view-pad);
+  border-block-start: 1px solid hsl(var(--line));
+  background: hsl(var(--surface));
 }
 
-.starter-quick-view-actions > * {
-  flex: 1 1 auto;
+.starter-quick-view-add {
+  flex: 1 1 9rem;
+}
+
+.starter-quick-view-actions > .ui-button {
+  flex: 0 1 auto;
+}
+
+/* Reserve one line so the confirmation never shifts the buttons. */
+.starter-quick-view-status {
+  flex-basis: 100%;
+  min-block-size: 1lh;
 }
 
 @media (max-width: 40rem) {
   .starter-quick-view.ui-dialog {
     width: 100%;
-    padding-block-end: env(safe-area-inset-bottom, 0px);
+    padding-block-end: 0;
   }
 
   .starter-quick-view-layout {
@@ -490,10 +700,19 @@
   .starter-quick-view-art.starter-product-art {
     min-height: 0;
     aspect-ratio: 16 / 9;
+    max-block-size: 32dvh;
   }
 
   .starter-quick-view-details {
+    gap: 1rem;
     padding: 1rem 1.25rem 1.5rem;
+  }
+
+  .starter-quick-view-actions {
+    --starter-quick-view-pad: 1.25rem;
+
+    margin-block-end: -1.5rem;
+    padding-block-end: calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -757,13 +976,384 @@
   }
 }
 
+/* Editorial hierarchy: the collection title and product names use the theme's display face. */
+.starter-collection-header [data-slot="section-header-title"],
+.starter-product--lead .starter-product-heading h3 {
+  font-family: var(--ui-font-heading, inherit);
+}
+
+/*
+ * The lead piece takes a two-by-two block on wide screens; six products then fill three even rows. Phones keep
+ * the plain two-column grid, so no card sits alone.
+ */
+@media (min-width: 52rem) {
+  .starter-products:not(:has(> [hidden])) > .starter-product--lead {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .starter-products:not(:has(> [hidden])) > .starter-product--lead ~ :nth-child(-n + 3) .starter-product-art {
+    min-height: 15rem;
+    aspect-ratio: 6 / 5;
+  }
+
+  /* Reserve the floor below the legs for Quick view, even on a small laptop. */
+  :where(.starter-products:not(:has(> [hidden])) > .starter-product--lead ~ :nth-child(-n + 3))
+    .starter-product-art
+    > svg {
+    overflow: visible;
+    height: calc(100% - 2rem);
+  }
+
+  /* Like the hero tiles, the lead artwork fills the space its neighbors set without adding height of its own. */
+  .starter-products:not(:has(> [hidden])) > .starter-product--lead .starter-product-media {
+    display: grid;
+    flex: 1 1 auto;
+    min-height: 18rem;
+  }
+
+  .starter-products:not(:has(> [hidden])) > .starter-product--lead .starter-product-media .starter-product-art {
+    position: relative;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  :where(.starter-products:not(:has(> [hidden])) > .starter-product--lead)
+    .starter-product-media
+    .starter-product-art
+    > svg {
+    position: absolute;
+    inset: 0;
+  }
+
+  .starter-product--lead .starter-product-heading h3 {
+    font-size: clamp(1.375rem, 1rem + 1vw, 1.75rem);
+    letter-spacing: -0.025em;
+  }
+
+  .starter-product--lead .starter-product-heading > :last-child {
+    font-size: 1.125rem;
+  }
+
+  .starter-product--lead .starter-product-description {
+    font-size: 0.9375rem;
+  }
+
+  .starter-product--lead .starter-product-add {
+    width: auto;
+    align-self: start;
+  }
+}
+
+/* Product pages */
+.starter-quick-view-more {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.25rem;
+}
+
+.starter-pdp {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: clamp(1.5rem, 4vw, 3rem);
+}
+
+/*
+ * Phones read top to bottom: name and price, pictures, story and finish, the purchase bar, then the fine print.
+ * Wide screens keep the gallery in its own column and stack the rest beside it.
+ */
+.starter-pdp-layout {
+  display: grid;
+  grid-template-areas:
+    "summary"
+    "gallery"
+    "details"
+    "actions"
+    "more";
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+}
+
+.starter-pdp-summary {
+  display: grid;
+  grid-area: summary;
+  gap: 0.375rem;
+}
+
+.starter-pdp-gallery {
+  display: grid;
+  grid-area: gallery;
+  gap: 0.75rem;
+}
+
+.starter-pdp-frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.875rem;
+}
+
+.starter-pdp-frame:first-child {
+  grid-column: 1 / -1;
+}
+
+/* With the script, one picture fills the stage and the thumbnails choose it. */
+.starter-pdp-gallery[data-gallery="single"] .starter-pdp-frames {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.starter-pdp-frame[hidden],
+.starter-pdp-thumbs[hidden] {
+  display: none;
+}
+
+.starter-pdp-frame figure {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.starter-pdp-thumb .starter-product-art {
+  aspect-ratio: 1;
+  border-radius: calc(var(--ui-radius) * 0.75);
+}
+
+.starter-pdp-frame .starter-product-art {
+  aspect-ratio: 1;
+}
+
+.starter-product-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  overflow: hidden;
+  aspect-ratio: 4 / 3.4;
+  border-radius: var(--ui-radius-lg);
+  background: hsl(var(--surface-muted));
+}
+
+.starter-product-pair .starter-product-art {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.starter-pdp-thumb .starter-product-pair {
+  aspect-ratio: 1;
+}
+
+.starter-pdp-frame:first-child .starter-product-art,
+.starter-pdp-gallery[data-gallery="single"] .starter-pdp-frame .starter-product-art {
+  aspect-ratio: 4 / 3.4;
+}
+
+.starter-pdp-thumbs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.starter-pdp-thumbs > legend {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.starter-pdp-thumb > label {
+  position: relative;
+  height: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.375rem;
+  padding: 0.375rem;
+}
+
+/* The radio stays in the accessibility tree and keyboard order; the card's selected and focus styles show it. */
+.starter-pdp-thumb > label > input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.starter-pdp-thumb [data-slot="selection-card-icon"] {
+  display: block;
+  margin: 0;
+}
+
+.starter-pdp-thumb [data-slot="selection-card-label"] {
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.starter-pdp-details {
+  display: grid;
+  grid-area: details;
+  align-content: start;
+  gap: 1rem;
+}
+
+.starter-pdp-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+/* Detail headings use the theme's display face, such as Harbor's serif, and fall back to the body face. */
+.starter-pdp-heading h1 {
+  font-family: var(--ui-font-heading, inherit);
+  font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.starter-pdp-price {
+  font-size: 1.375rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.starter-pdp-story {
+  max-width: 48ch;
+  color: hsl(var(--ink-soft));
+}
+
+.starter-pdp-option {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.starter-pdp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  grid-area: actions;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.starter-pdp-actions-price {
+  display: none;
+}
+
+.starter-pdp-add {
+  flex: 1 1 9rem;
+}
+
+.starter-pdp-more {
+  display: grid;
+  grid-area: more;
+  align-content: start;
+  gap: 1rem;
+}
+
+/* Phones pin the purchase bar to the bottom edge, so adding never needs a scroll back. */
+@media (max-width: 55.99rem) {
+  .starter-pdp-layout :is(input, button, a) {
+    scroll-margin-block: 5rem;
+  }
+
+  .starter-pdp-actions {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 3;
+    flex-wrap: nowrap;
+    margin-inline: calc(var(--ui-container-gutter, 1rem) * -1);
+    padding: 0.75rem var(--ui-container-gutter, 1rem) max(0.75rem, env(safe-area-inset-bottom));
+    border-block-start: 1px solid hsl(var(--line));
+    background: hsl(var(--canvas) / 0.94);
+    backdrop-filter: blur(12px);
+  }
+
+  .starter-pdp-actions-price {
+    display: grid;
+    min-width: 0;
+    flex: 0 1 auto;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .starter-pdp-actions-price > span {
+    overflow: hidden;
+    color: hsl(var(--ink-soft));
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .starter-pdp-bag {
+    flex: none;
+  }
+}
+
+/* The narrowest phones keep the bag icon and count; the label stays in the accessible name. */
+@media (max-width: 26rem) {
+  .starter-pdp-actions {
+    gap: 0.375rem;
+  }
+
+  .starter-pdp-add {
+    flex-basis: auto;
+    flex-shrink: 0;
+  }
+
+  .starter-pdp-actions-price > span {
+    white-space: normal;
+  }
+
+  .starter-pdp-bag-label {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 56rem) {
+  .starter-pdp-layout {
+    grid-template-areas:
+      "gallery summary"
+      "gallery details"
+      "gallery actions"
+      "gallery more";
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .starter-pdp-gallery {
+    align-self: start;
+    position: sticky;
+    top: 5.5rem;
+  }
+}
+
+/* Related products: two even rows on phones, one row of four on wide screens. */
+@media (min-width: 52rem) {
+  .starter-products--related {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2.25rem 1.25rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .starter-pdp-thumb:has(input:checked) {
+    outline: 2px solid Highlight;
+  }
+}
+
 /* Motion stays last: its hover selector is the most specific rule for the artwork. */
 @media (prefers-reduced-motion: no-preference) {
-  .starter-product-media svg {
+  .starter-product-media .starter-product-art > svg {
     transition: transform var(--ui-duration-slow, 240ms) var(--ui-ease, ease);
   }
 
-  .starter-product-card:hover .starter-product-media svg {
+  .starter-product-card:hover .starter-product-media .starter-product-art > svg {
     transform: scale(1.03);
   }
 }

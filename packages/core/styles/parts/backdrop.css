@@ -29,13 +29,7 @@
 }
 
 @layer lumen.components {
-  .ui-backdrop__content {
-    position: relative;
-    z-index: 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-backdrop__content,
   .ui-backdrop > * {
     position: relative;
     z-index: 1;

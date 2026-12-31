@@ -2,6 +2,7 @@
 
 title: Start with the page you need
 description: Why this starter ships five small templates instead of one large theme, and how to shape the one you keep in three passes.
+exercise: templates
 pubDate: 2026-11-24
 tags: [Process, Astro]
 cover: grid
@@ -33,7 +34,7 @@ Start with content, not color. Open the page component, such as `src/components/
 
 ### Remove what you don't use
 
-Delete every section that doesn't serve the sentence you wrote. To drop a whole template, remove its entry from `starterPages` in `src/site.ts` and delete its page file. The navigation, the footer, and the sitemap all follow that list.
+Delete every section that doesn't serve the sentence you wrote. Run `npm run setup` to choose which templates to publish. The routes, navigation, footer links, search results, and sitemap follow that list. Choose just one template to serve it at `/`.
 
 ### Choose a theme last
 

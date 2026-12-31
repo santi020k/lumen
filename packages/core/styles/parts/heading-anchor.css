@@ -84,12 +84,7 @@
 }
 
 @layer lumen.components {
-  .ui-heading-anchor:hover .ui-heading-anchor__actions {
-    opacity: 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-heading-anchor:hover .ui-heading-anchor__actions,
   .ui-heading-anchor:focus-within .ui-heading-anchor__actions {
     opacity: 1;
   }
@@ -104,22 +99,7 @@
 }
 
 @layer lumen.components {
-  .ui-heading-anchor__link {
-    display: inline-grid;
-    min-width: 2rem;
-    min-height: 2rem;
-    padding: 0;
-    border-radius: var(--ui-radius);
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-body);
-    font-weight: 600;
-    line-height: 1;
-    place-items: center;
-    text-decoration: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-heading-anchor__link,
   .ui-heading-anchor__actions .ui-heading-anchor__copy {
     display: inline-grid;
     min-width: 2rem;
@@ -150,15 +130,7 @@
 
 @layer lumen.components {
   @media (pointer: coarse) {
-    .ui-heading-anchor__link {
-      min-width: 2.75rem;
-      min-height: 2.75rem;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (pointer: coarse) {
+    .ui-heading-anchor__link,
     .ui-heading-anchor__actions .ui-heading-anchor__copy {
       min-width: 2.75rem;
       min-height: 2.75rem;
@@ -176,13 +148,7 @@
 }
 
 @layer lumen.components {
-  .ui-heading-anchor__link:hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--brand));
-  }
-}
-
-@layer lumen.components {
+  .ui-heading-anchor__link:hover,
   .ui-heading-anchor__actions .ui-heading-anchor__copy:hover {
     background: hsl(var(--surface-muted));
     color: hsl(var(--brand));
@@ -190,13 +156,7 @@
 }
 
 @layer lumen.components {
-  .ui-heading-anchor__link:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
+  .ui-heading-anchor__link:focus-visible,
   .ui-heading-anchor__actions .ui-heading-anchor__copy:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -245,14 +205,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-heading-anchor__link:focus-visible {
-      outline-color: Highlight;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-heading-anchor__link:focus-visible,
     .ui-heading-anchor__actions .ui-heading-anchor__copy:focus-visible {
       outline-color: Highlight;
     }

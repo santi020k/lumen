@@ -435,6 +435,11 @@ timing when both runtimes initialize on the same page. Keyboard blur remains imm
 Set both `decrement-label` and `increment-label` on `lumen-number-field` to add localized
 step buttons. A field with `step="any"` keeps the plain input.
 
+Set `data-ui-form-preset="soft"` and `data-ui-density="comfortable"` on a form to coordinate
+field frames, control sizes and actions. The other presets are `default`, `minimal`, `elevated`
+and `rounded`. Choose `compact` or `spacious` for tighter or looser spacing.
+[Compare the presets and group layouts](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give the form its own look with `data-ui-field-variant` (`outline`, `filled`, `underline`, `quiet`,
 `soft` or `inset`) and `data-ui-label-placement` (`top`, `inside` or `start`). Without a look, fields
 use the preset’s default. Set `outline` to keep a box across themes.
@@ -1105,7 +1110,7 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
-The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+The plus morph and the built-in open and close transitions respect reduced motion.
 
 ## Threads
 
@@ -1156,6 +1161,8 @@ for moving text. Wrap a preview in `lumen-dot-reveal` or `lumen-dot-dissolve`. G
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
 For a layered canvas or particle sequence, pass a JSON `config` to `lumen-dot-scene` or `lumen-dot-sequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `lumen-dot-text` or `lumen-dot-morph` to draw sampled lettering or
@@ -2136,6 +2143,29 @@ registration does not clone it or maintain a second checked state.
 
 ## Button prominence and tone
 
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
+
+To mix these effects with any variant, add the `orbit`, `shine` and `launch` boolean attributes
+to `<lumen-button>`. Each one is off by default and adds only its `ui-button--effect-*` class.
+Removing an attribute or setting it to `"false"` turns that effect off. They combine with each
+other, `tone`, `shape` and `liquid`. For a rolling label, put a `lumen-text-roll` inside the
+button.
+
+```html
+<lumen-button launch orbit shine variant="outline">
+  <lumen-text-roll text="Get started"></lumen-text-roll>
+  <lumen-icon decorative name="arrow-right"></lumen-icon>
+</lumen-button>
+```
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
@@ -2327,3 +2357,55 @@ existing image instead.
 Place `<lumen-banner sticky aria-label="Archive">Archived version</lumen-banner>` before
 `<lumen-site-header sticky>`. With the catalog registered, sticky notices reserve their
 combined height in `--ui-banner-height`. Removing `sticky` returns a notice to normal flow.
+
+## Summary charts
+
+Register the nine elements once, or pass a list of component names for selective registration.
+Load the summary styles alongside the foundation.
+
+```ts
+import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-core/styles/summary-charts.css'
+import { defineLumenSummaryCharts } from '@santi020k/lumen-elements/summary-charts'
+
+defineLumenSummaryCharts()
+```
+
+```html
+<lumen-waffle-chart label="Visits" data='[{"label":"Direct","value":42}]' total="100"></lumen-waffle-chart>
+<lumen-slope-chart label="Visits" data='[{"label":"Direct","before":38,"after":42}]'></lumen-slope-chart>
+<lumen-data-legend label="Sources" data='[{"label":"Direct","value":42}]'></lumen-data-legend>
+<lumen-radar-chart label="Scores" data='[{"label":"A","value":80},{"label":"B","value":52},{"label":"C","value":70}]'></lumen-radar-chart>
+<lumen-treemap label="Traffic" data='[{"label":"A","value":3},{"label":"B","value":5}]'></lumen-treemap>
+<lumen-color-scale label="Load" stops='[{"label":"Low","color":"green"},{"label":"High","color":"orange"}]'></lumen-color-scale>
+<lumen-gauge-chart label="Capacity" value="72"></lumen-gauge-chart>
+<lumen-progress-ring label="Reviews" value="18" max="24"></lumen-progress-ring>
+<lumen-metric-comparison-card label="Reviews" value="18" previous="14" previous-label="Last week" better="higher"></lumen-metric-comparison-card>
+```
+
+For typed data or custom formatting, set the element's `options` property to a complete props
+object. It takes precedence over attributes until you set it to `undefined`.
+
+## Motion scenes
+
+Install `@santi020k/lumen-core` for the standalone stylesheet. Call the scene registrar with
+no arguments for the full collection, or list just the scenes used on the page.
+
+```ts
+import '@santi020k/lumen-core/styles/scenes.css'
+import { defineLumenScenes } from '@santi020k/lumen-elements/scenes'
+
+defineLumenScenes(['ScrollScene', 'ScrollShrink'])
+```
+
+```html
+<lumen-scroll-scene data-sticky data-duration="200vh">
+  <lumen-scroll-shrink data-to="0.65">Selected work</lumen-scroll-shrink>
+</lumen-scroll-scene>
+```
+
+Use `lumenSceneTags` for the tag map and kebab-case data attributes for
+[scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes).
+Wrap horizontal panels in one focusable div. Make the last preview child inert and hidden
+from assistive technology. For a mosaic use one div per column with two identical groups of
+images inside, marking the second group `aria-hidden="true"`. Keep introductions and guidelines inert.

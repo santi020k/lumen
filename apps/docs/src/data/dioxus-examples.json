@@ -96,7 +96,7 @@
     "group": "content"
   },
   "CodeTabs": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"7.1\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        CodeTabs {\n            storage_key: \"package-manager\",\n            items: vec![\n                CodeTabsItem::new(\"cargo\", \"cargo add lumen-dioxus\").language(\"bash\"),\n                CodeTabsItem::new(\"toml\", \"lumen-dioxus = \\\"7.2\\\"\").language(\"toml\"),\n            ],\n        }\n    }\n}",
     "group": "content"
   },
   "CoverImage": {
@@ -716,11 +716,11 @@
     "group": "motion"
   },
   "DotScene": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotScene { paused: true }\n    }\n}",
     "group": "motion"
   },
   "DotSequence": {
-    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { }\n    }\n}",
+    "code": "use dioxus::prelude::*;\nuse lumen_dioxus::prelude::*;\n\n#[component]\nfn Example() -> Element {\n    rsx! {\n        DotSequence { position: 0.5 }\n    }\n}",
     "group": "motion"
   },
   "DotGeometry": {

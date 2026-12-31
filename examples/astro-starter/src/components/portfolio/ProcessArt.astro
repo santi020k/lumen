@@ -1,0 +1,130 @@
+---
+import type { ProjectData } from '../../content.config'
+
+interface Props {
+  art: ProjectData['art']
+  comparison: NonNullable<ProjectData['comparison']>
+}
+
+const { art, comparison } = Astro.props
+const stages = ['before', 'after'] as const
+---
+
+<div class="process">
+  {stages.map(stage => {
+    const after = stage === 'after'
+    const columns = after ? 2 : 3
+    const pageCrop = art === 'editorial' && after
+    const size = after ? 66 : 44
+    return (
+      <figure>
+        <svg viewBox={pageCrop ? '40 30 160 96' : '0 0 240 144'} aria-hidden="true" fill="currentColor">
+          {art === 'identity' ? (
+            after ? (
+              <>
+                <rect x="12" y="49" width="46" height="46" rx="11" fill="hsl(var(--surface))" />
+                <path d="M95 0v24M201 0v24" stroke="currentColor" stroke-width="3" />
+                <rect x="68" y="23" width="160" height="100" rx="4" fill="hsl(var(--surface))" />
+                {['translate(35 72) scale(.14)', 'translate(148 73)'].map(transform => (
+                  <g transform={transform} fill="none" stroke-width="8">
+                    <circle cx="-20" cy="0" r="37" stroke="currentColor" />
+                    <circle cx="20" cy="0" r="37" stroke="hsl(var(--accent))" />
+                  </g>
+                ))}
+              </>
+            ) : (
+              <g fill="none" stroke-width="8">
+                <circle cx="66" cy="72" r="39" stroke="currentColor" />
+                <circle cx="174" cy="72" r="39" stroke="hsl(var(--accent))" />
+              </g>
+            )
+          ) : (
+            <>
+              <rect x="34" y="14" width="172" height="116" rx="8" fill="hsl(var(--surface))" />
+              <path d="M46 26h28m4 0h4" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+              {art === 'editorial' && (
+                <>
+                  <rect x={after ? 46 : 82} y="38" width={after ? 96 : 72} height="13" rx="2" />
+                  {Array.from({length: 9}, (_, i) => (
+                    <rect x={after ? 46 : 82} y={58+i*(after ? 7 : 5)} width={after ? 102 : 72} height="2.5" opacity=".54" />
+                  ))}
+                  {after ? <path d="M158 58h34m-34 5h24m-24 24h34m-34 5h29" stroke="currentColor" stroke-width="2" /> :
+                    <path d="M44 38h30v78H44zM162 38h34v78h-34z" opacity=".3" />}
+                </>
+              )}
+              {art === 'storefront' && after ? (
+                <>
+                  <rect x="45" y="38" width="78" height="80" rx="4" opacity=".12" />
+                  <path d="M60 77a24 24 0 0 1 48 0zM82 77h4v27h-4zM69 104h30v3H69z" />
+                  <path d="M134 50h60m-60 11h24" stroke="currentColor" stroke-width="5" />
+                  <path d="M134 77h57m-57 6h46" stroke="currentColor" stroke-width="2" opacity=".6" />
+                  <rect x="134" y="96" width="60" height="16" rx="4" />
+                </>
+              ) : (art === 'analytics' || art === 'storefront') && (
+                <>
+                  {after && <rect x="46" y="36" width="100" height="5" rx="2" />}
+                  {Array.from({length: columns ** 2}, (_, i) => (
+                    <g transform={`translate(${46+i%columns*(size+8)} ${(after ? 48 : 37)+Math.floor(i/columns)*(after ? 39 : 29)})`}>
+                      <rect width={size} height={after ? 33 : 24} rx="3" opacity=".12" />
+                      {art === 'analytics' ? (
+                        after ? (
+                          i === 0 ? (
+                            <g>
+                              {[12, 18, 9, 16, 14, 23, 21].map((height, day) => (
+                                <rect x={6 + day * 8} y={28 - height} width="5" height={height} rx="1" />
+                              ))}
+                              <path d="M3 13h60" stroke="hsl(var(--accent))" stroke-dasharray="3 2" stroke-width="1.5" />
+                            </g>
+                          ) : i === 1 ? (
+                            <path d="M8 8h50M8 16h36M8 24h21" stroke="currentColor" stroke-width="4" />
+                          ) : i === 2 ? (
+                            <path d="M6 24l12-9 10 4 12-12 10 6 10-8" fill="none" stroke="currentColor" stroke-width="2" />
+                          ) : (
+                            <path d="M7 20h52" stroke="currentColor" stroke-dasharray="31 3 14 3 1" stroke-width="11" />
+                          )
+                        ) : (
+                          <path d={`M5 18l11 -8 10 ${i%3+3}L39 6`} stroke="currentColor" stroke-width="2" fill="none" />
+                        )
+                      ) : <path d="M15 12a7 7 0 0 1 14 0zM21 12h2v7h-2zM18 19h8v1h-8z" />}
+                    </g>
+                  ))}
+                </>
+              )}
+            </>
+          )}
+        </svg>
+        <figcaption><strong>{after ? 'After' : 'Before'}</strong>{comparison[stage]}</figcaption>
+      </figure>
+    )
+  })}
+</div>
+
+<style>
+  .process {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+  figure { margin: 0; }
+  svg {
+    display: block;
+    width: 100%;
+    border-radius: var(--ui-radius);
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink-muted));
+  }
+  figure:last-child svg {
+    color: hsl(var(--brand));
+    background: hsl(var(--brand-soft));
+  }
+  figcaption {
+    font-size: var(--ui-text-body-sm);
+    color: hsl(var(--ink-soft));
+  }
+  strong {
+    display: block;
+    margin: 0.75rem 0 0.25rem;
+    color: hsl(var(--ink));
+  }
+</style>

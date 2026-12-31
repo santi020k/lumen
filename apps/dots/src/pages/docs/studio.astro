@@ -1,0 +1,50 @@
+---
+import { ButtonLink, Link } from '@santi020k/lumen-astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+---
+<DocsLayout title="Make it in Studio" description="Build dot scenes, layers and sequences in Dot Studio, turn a photo into dots, then save, share or export your work.">
+  <article class="chapters">
+    <h1>Make it in Studio</h1>
+    <p>Dot Studio builds scenes without code. Start from a preset, a word or a photo, then save, share or export the result.</p>
+
+    <section id="studio" aria-labelledby="create">
+      <h2 id="create">Create a scene</h2>
+      <ol>
+        <li>Open a <Link href="/explore">preset</Link> or start from <Link href="/studio?mode=text&word=Hello">a word</Link>. Use the inspector to tune the size, colors and motion.</li>
+        <li>Open <strong>Layers</strong> to add up to three backgrounds that stay in place across scenes. Try <Link href="/studio?preset=northern-lights">Northern Lights</Link> and hide the fireflies to see the difference. Hidden layers stay in the saved project and are left out of shared links.</li>
+        <li>Choose <strong>Add scene</strong> to build a sequence. Set the scene length, choose a transition, then play it back. Focus a scene and press Alt with the left or right arrow to move it.</li>
+        <li>Choose <strong>Export</strong> for a still image, video or interactive HTML file. For a portrait, try the <Link href="#photo">photo effects</Link> below.</li>
+      </ol>
+      <div><ButtonLink href="/studio" showArrow>Open Studio</ButtonLink></div>
+    </section>
+
+    <section id="share" aria-labelledby="share-title">
+      <h2 id="share-title">Save a project or share a scene</h2>
+      <p>Select the folder icon and choose <strong>Save project</strong> to keep an editable copy. To use it on a site, copy the link from <strong>Share</strong> and paste it into the <Link href="/docs/web#preview">web preview</Link>.</p>
+      <p><strong>Share</strong> puts the scene after the # in a link. That part stays out of HTTP requests. Anyone with the full link can read it, including sampled images or drawings. Keep sensitive work in a local project file.</p>
+      <p>A share link and a saved project file use different formats. Keep the project file to reopen your work in Studio with hidden layers, names and lock states intact.</p>
+    </section>
+
+    <section id="photo" aria-labelledby="photo-title">
+      <h2 id="photo-title">Turn a photo into dots</h2>
+      <p>Open <Link href="/studio?preset=afterglow">Afterglow</Link> and replace the image with your own JPEG, PNG or WebP, or go straight to <Link href="/studio?preset=afterglow&upload=1">choosing your photo</Link>. Try a plain wall and light from one side. Studio follows the contours of your image, adds highlights and lets sparks drift away from it. It samples up to 20,000 dots on your device.</p>
+      <p>In <strong>Image</strong>, choose <strong>Afterglow</strong> or select <strong>Photo</strong> to keep the original colors. The choice applies to the next upload. Replacing an image with the same style keeps your edits, layers and motion. <strong>Detail</strong> and <strong>Glow</strong> sit at the top of the image settings.</p>
+      <h3 id="photo-colors">Choose colors and motion</h3>
+      <p>Under <strong>Image palette</strong>, choose Original, Gold, Ultraviolet, Monochrome or Custom. Custom uses the three Color stops. A palette only sets saturation, palette tint, bloom tint and colors, so you can keep editing them. Original returns to the look the image was imported with.</p>
+      <p>Under <strong>Direction and flow</strong>, set <strong>Direction</strong> from 0° (right) clockwise to 360°. <strong>Flow</strong> sets how far sparks drift that way. Afterglow starts at 22%, and 0% holds them still. <strong>Dispersion</strong> scatters more dots.</p>
+      <h3 id="photo-light">Adjust the highlights and background</h3>
+      <p>Under <strong>Light</strong>, use <strong>Fade background</strong> to clear a plain backdrop, <strong>Bright centers</strong> to make round dots sparkle and <strong>Bloom</strong> to spread light around highlights. Raise <strong>Saturation</strong> above 100% for deeper colors. Lower <strong>Bloom tint</strong> to keep nearby colors distinct. At 100%, all highlights cast the last palette color.</p>
+      <p>Image projects start with a black background. In <strong>Export</strong>, choose Black to match the portrait preview, Midnight for a deep blue background, or Transparent to place the artwork over your own page.</p>
+      <p>Each of these controls maps to a scene field, listed under <Link href="/docs/api#image">image settings</Link> in the API reference.</p>
+    </section>
+
+    <section id="next" aria-labelledby="next-title">
+      <h2 id="next-title">Next steps</h2>
+      <ul>
+        <li><Link href="/docs/web">Put your scene on a web page</Link> with a share link and <code>mountDots</code>.</li>
+        <li>Choose <strong>Copy code</strong> in Studio for Astro, React, Web Components or an iframe, then follow the <Link href="/docs/frameworks">frameworks guide</Link>.</li>
+        <li><Link href="/docs/recipes">Try a recipe</Link> for a complete layout built with dots.</li>
+      </ul>
+    </section>
+  </article>
+</DocsLayout>

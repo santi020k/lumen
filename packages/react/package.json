@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-react",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "React primitive components for Lumen UI.",
   "keywords": [
     "accessible-ui",
@@ -104,6 +104,10 @@
     },
     "./styles/data-table-view.css": "./styles/data-table-view.css",
     "./styles/workspace-panel.css": "./styles/workspace-panel.css",
+    "./form-controls": {
+      "types": "./dist/form-controls.d.ts",
+      "import": "./dist/form-controls.js"
+    },
     "./forms": {
       "types": "./dist/form-workflow.d.ts",
       "import": "./dist/form-workflow.js"
@@ -217,6 +221,14 @@
     "./collection-movement": {
       "types": "./dist/collection-movement.d.ts",
       "import": "./dist/collection-movement.js"
+    },
+    "./summary-charts": {
+      "types": "./dist/summary-charts.d.ts",
+      "import": "./dist/summary-charts.js"
+    },
+    "./scenes": {
+      "types": "./dist/scenes.d.ts",
+      "import": "./dist/scenes.js"
     }
   },
   "main": "./dist/index.js",
@@ -247,6 +259,7 @@
     "@tanstack/react-table": "catalog:"
   },
   "devDependencies": {
+    "@tanstack/react-form": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitest/coverage-v8": "catalog:",
@@ -255,6 +268,7 @@
     "motion": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-hook-form": "catalog:",
     "typescript": "catalog:",
     "typescript-7": "catalog:",
     "vitest": "catalog:"

@@ -127,12 +127,14 @@ pub fn Tabs(props: TabsProps) -> Element {
 
     let indicator = props.indicator || props.liquid;
     let behavior = use_web_behavior(indicator.then_some(WebBehavior::TabIndicator));
+    let native = use_scripting() == Some(false);
     let glass = props.glass.class("ui-tabs");
     let class = compose([Some("ui-tabs"), glass.as_deref(), props.class.as_deref()]);
 
     rsx! {
         div {
             "data-ui-tabs": "true",
+            "data-ui-dioxus-native": native.then_some("true"),
             class,
             "data-ui-tab-indicator": indicator.then_some("true"),
             "data-ui-liquid": props.liquid.then_some("true"),
@@ -246,7 +248,7 @@ pub fn TabsTrigger(props: TabsTriggerProps) -> Element {
         button {
             aria_controls: tabs.panel_id(&value),
             aria_selected: if selected { "true" } else { "false" },
-            disabled,
+            disabled: disabled.then_some(true),
             id: tabs.trigger_id(&value),
             role: "tab",
             tabindex: if selected { "0" } else { "-1" },
@@ -311,7 +313,7 @@ pub fn TabsPanel(props: TabsPanelProps) -> Element {
     rsx! {
         div {
             aria_labelledby: tabs.trigger_id(&props.value),
-            hidden: !selected,
+            hidden: (!selected).then_some(true),
             id: tabs.panel_id(&props.value),
             role: "tabpanel",
             tabindex: "0",

@@ -782,6 +782,7 @@ fn ToastItem(record: ToastRecord) -> Element {
             aria_live: announcement,
             class,
             "data-description": description.clone(),
+            inert: (!record.open).then_some(true),
             "data-state": if record.open { "open" } else { "closed" },
             "data-title": record.title.clone(),
             "data-ui-motion-key": id.clone(),

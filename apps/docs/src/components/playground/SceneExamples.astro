@@ -1,0 +1,40 @@
+---
+import {
+  Avatar,
+  Bubble,
+  FeatureGrid,
+  FeatureGridItem,
+  Message,
+  PasswordField,
+  PromptComposer,
+  Sparkline,
+  Stat,
+  StatLabel,
+  StatTrend,
+  StatValue
+} from '@santi020k/lumen-astro'
+---
+<div data-scene-examples hidden>
+  <template data-example="password-field"><PasswordField label="Password" autocomplete="new-password" placeholder="Demo password" /></template>
+  <template data-example="sparkline">
+    <Stat variant="bare">
+      <StatLabel>Weekly downloads</StatLabel><StatValue>18,420</StatValue>
+      <Sparkline area label="Downloads rose from 1820 to 3740" style="width:100%;height:3rem" values={[1820,2160,2480,2240,2860,3120,3740]} />
+    </Stat>
+  </template>
+  <template data-example="stat">
+    <Stat variant="glass"><StatLabel>Active workspaces</StatLabel><StatValue>1,234</StatValue><StatTrend tone="success">Up 8.2%</StatTrend></Stat>
+  </template>
+  <template data-example="feature-grid">
+    <FeatureGrid columns={2} variant="card">
+      <FeatureGridItem title="Unlimited projects" description="Invite your team and share designs." />
+      <FeatureGridItem title="Priority support" description="Get help from a specialist." />
+    </FeatureGrid>
+  </template>
+  <template data-example="message">
+    <Message from="assistant"><Avatar fallback="LU"/><Bubble>Which component would you like to explore?</Bubble></Message>
+  </template>
+  <template data-example="prompt-composer">
+    <PromptComposer label="Message" value="Show me a pricing card." submitOnEnter />
+  </template>
+</div>

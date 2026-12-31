@@ -102,6 +102,19 @@ class WearGalleryInteractionTest {
     }
 
     @Test
+    fun glanceMetricsFollowTheHomeSession() {
+        rule.onNodeWithText("25%").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("45 min").assertExists()
+        action("Start session").performScrollTo().performClick()
+        open("Add 5 minutes")
+        rule.onNodeWithText("33%").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("40 min").assertExists()
+        open("Reset session")
+        rule.onNodeWithText("0%").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("60 min").assertExists()
+    }
+
+    @Test
     fun completedSessionCannotAdvanceOrRestartUntilReset() {
         action("Start session").performScrollTo().performClick()
         repeat(9) { open("Add 5 minutes") }

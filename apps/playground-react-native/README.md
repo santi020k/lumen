@@ -32,20 +32,30 @@ becomes a labeled left rail with its own scrolling region. Screen layouts use th
 remaining width: tablet previews stay in one column, while wider browser windows can show a
 second column. Resizing preserves the mounted screen, project draft, catalog search, and focused
 detail. Web navigation supports arrow keys along its orientation, Home/End, and visible focus.
-Home starts with an editable project preview: change its name, complete the review step, and
-compare the same composition across themes. Theme choices follow the preview, with category and
-example shortcuts below. Every preview uses the public adapter components.
+Open a studio from Home or use `?studio=dots`, `?studio=motion`, `?studio=photos`, `?studio=data`,
+or `?studio=appearance` in the browser. The editable project preview lets you change the project
+name, complete the review step, and compare the same composition across themes.
+Every preview uses the public adapter components.
 Examples provides Release, Health, Profile, and Workspace patterns with switchable loading, empty, error, and
-success states. The Motion pattern demonstrates expandable content, simulated save feedback, and
+success states. The pattern choices wrap so every example stays in view on phones.
+Health leads with a featured component total above the category count and mean components per category. It reads its
+categories from the live catalog, and a chip, list row or chart bar selects one for a share and
+comparison detail. On tablets the category list sits beside that detail. Workspace keeps compact
+record rows and moves its language, direction, and example-state controls into a settings sheet.
+The Motion pattern demonstrates expandable content, simulated save feedback, and
 a native sheet. Demo effects respect the system motion preference and a local reduction toggle;
 sheet presentation follows the operating system. Components combines
-search and category filters with compact grouped rows. Categories use two columns once the available
+search and category filters with compact grouped rows. Switch to the live gallery (`?destination=components&mode=gallery`)
+to try a few interactive highlights from each category in place, each with its detail page and a
+route to the category's full list. Choose a style in a card header, then select **Expand and compare**
+to try a second interactive sample. The two samples stack on narrow screens. **Reset** restores
+that card’s defaults. Searching always lists matching names. Categories use two columns once the available
 content reaches 900 points, returning to one column at doubled text size. Row order and focus stay
 stable as the layout changes. Open a row to mount its interactive detail.
 Back to catalog retains the search, category, scroll position, and originating control focus.
 Details and embedded component previews isolate the selected control; category embeds keep the
 composed section.
-Exact component links still open directly. Settings includes eleven themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
+Exact component links still open directly. Settings includes twelve themes, a locally themed Harbor sheet, system/light/dark appearance, live accessibility context, runtime
 localization, app details, privacy, and resources.
 
 > This checkout uses the local Lumen 7 React Native adapter. Search accepts component IDs and
@@ -124,6 +134,14 @@ pnpm --filter @santi020k/lumen-playground-react-native run generate:assets
 The adaptive and splash artwork stays transparent over the configured Lumen background. The main
 1024-pixel icon stays opaque for iOS and Expo project surfaces.
 
+## Home and studios
+
+Home opens on a tappable dot-field hero, then links to five studios: Dots, Motion, Photos, Data and
+Appearance. Each studio is its own page with a back button (and the Android Back gesture) that returns
+to Home. Home also lists the release highlights and your favorite and recently opened components. A
+component's detail page can add itself to favorites. Shortcuts last for the session only; the
+playground stores nothing.
+
 ## Component coverage
 
 The gallery includes every primary public React Native component: foundations, inputs and
@@ -137,9 +155,13 @@ owns a small `hasProject` toggle: pressing Create project swaps the initial `Lum
 On web, add `?component=<name>` to open a screenshot-ready focused view. Use `category=<name>` for
 category discovery, `destination=home|examples|components|settings` to open an application
 destination, `pattern=release|health|profile|workspace|motion` to select an Examples pattern, and
-`state=loading|empty|error|success` to prepare its state lab. For example:
+`state=loading|empty|error|success` to prepare its state lab. On Home, `studio=dots|motion|photos|data|appearance`
+opens a studio page with its back button, and `locale=es` switches Home, the studios and the navigation to
+Spanish. For example:
 
 ```text
+http://localhost:8081/?studio=dots
+http://localhost:8081/?studio=photos&locale=es
 http://localhost:8081/?component=Alert%20dialog
 http://localhost:8081/?component=Empty%20state
 http://localhost:8081/?component=Illustration

@@ -1,3 +1,4 @@
+// cspell:words Inicio Explorar Crear Biblioteca Ajustes sistema vistazo Flujos producto completos forma propio experimento Cada primitiva vivo Hazlo tuyo Navegar Mostrar galería lista
 import Foundation
 import LumenIcons
 import LumenUI
@@ -24,24 +25,39 @@ let playgroundPageMaximumWidth: CGFloat = {
     #endif
 }()
 
+/// Raw values are the stable `--destination` launch ids and `destination-*` accessibility ids, so
+/// `examples` and `components` keep their names while the visible titles read Explore and Library.
 enum PlaygroundDestination: String, CaseIterable, Identifiable {
     case home
     case examples
+    case create
     case components
     case settings
 
     var id: String { rawValue }
 
+    /// The English title, used where no playground locale is available, such as the Mac menu bar.
     var title: String {
-        rawValue.capitalized
+        title(.english)
     }
 
-    var sidebarDetail: LocalizedStringKey {
+    func title(_ locale: PlaygroundRuntimeLocale) -> String {
         switch self {
-        case .home: "The system at a glance"
-        case .examples: "Composed product flows"
-        case .components: "Every primitive, live"
-        case .settings: "Make it your own"
+        case .home: locale.text("Home", "Inicio")
+        case .examples: locale.text("Explore", "Explorar")
+        case .create: locale.text("Create", "Crear")
+        case .components: locale.text("Library", "Biblioteca")
+        case .settings: locale.text("Settings", "Ajustes")
+        }
+    }
+
+    func sidebarDetail(_ locale: PlaygroundRuntimeLocale) -> String {
+        switch self {
+        case .home: locale.text("The system at a glance", "El sistema de un vistazo")
+        case .examples: locale.text("Composed product flows", "Flujos de producto completos")
+        case .create: locale.text("Shape your own experiment", "Da forma a tu propio experimento")
+        case .components: locale.text("Every primitive, live", "Cada primitiva, en vivo")
+        case .settings: locale.text("Make it your own", "Hazlo tuyo")
         }
     }
 
@@ -50,9 +66,22 @@ enum PlaygroundDestination: String, CaseIterable, Identifiable {
         switch self {
         case .home: .house
         case .examples: .layers
+        case .create: .wandSparkles
         case .components: .blocks
         case .settings: .settings
         }
+    }
+}
+
+/// Light native confirmation when a studio hands its scene to Create.
+@MainActor
+enum PlaygroundCreateFeedback {
+    static func play() {
+        #if os(iOS)
+        UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+        #elseif os(macOS)
+        NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        #endif
     }
 }
 
@@ -129,8 +158,17 @@ struct PlaygroundLaunchConfiguration: Equatable {
     let catalogSection: PlaygroundCatalogSection
     let themePreset: PlaygroundThemePreset
     let forcesDarkAppearance: Bool
+    /// `--studio dots` opens a Home studio directly, for captures and UI tests.
+    let studio: PlaygroundStudio?
+    /// `--language es` selects Spanish copy; otherwise the first preferred language decides.
+    let language: PlaygroundRuntimeLocale
 
-    init(arguments: [String]) {
+    init(arguments: [String], preferredLanguages: [String] = Locale.preferredLanguages) {
+        let studioArgument = arguments.firstIndex(of: "--studio").flatMap { arguments.dropFirst($0 + 1).first }
+        studio = studioArgument.flatMap { PlaygroundStudio(rawValue: $0.lowercased()) }
+        let languageArgument = arguments.firstIndex(of: "--language").flatMap { arguments.dropFirst($0 + 1).first }
+        language = languageArgument.flatMap { PlaygroundRuntimeLocale(rawValue: $0.lowercased()) }
+            ?? PlaygroundRuntimeLocale.preferred(preferredLanguages)
         forcesDarkAppearance = arguments.contains("--dark")
         let section = arguments.firstIndex(of: "--section").flatMap { arguments.dropFirst($0 + 1).first }
         catalogSection = section.flatMap { PlaygroundCatalogSection(rawValue: $0.lowercased()) } ?? .appUI
@@ -160,6 +198,12 @@ struct PlaygroundRootView: View {
     #else
     @Environment(\.colorScheme) private var colorScheme
     #endif
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The most recent Create experiment, as a `PlaygroundStudioSeed` string.
+    @AppStorage(PlaygroundStudioSeed.storageKey) private var latest = PlaygroundStudioSeed.fallback
+    /// A studio cross-link seed; nil means Create opened normally and starts from `latest`.
+    @State private var createSeed: String?
+    @State private var createRequest = UUID()
     @State private var destination: PlaygroundDestination
     @State private var visitedDestinations: Set<PlaygroundDestination>
     @State private var themePreference: LumenColorScheme
@@ -167,9 +211,16 @@ struct PlaygroundRootView: View {
     @State private var catalogCategory = PlaygroundComponentCategory.all
     @State private var catalogSection: PlaygroundCatalogSection
     @State private var catalogRequest = UUID()
+    @State private var catalogQuery = ""
+    @State private var catalogComponent: String? = nil
+    /// Survives fresh catalog requests so a reader who chose the gallery stays in it.
+    @State private var catalogBrowseMode = PlaygroundCatalogBrowseMode.list
     @State private var examplePattern = PlaygroundExamplePattern.release
     @State private var sidebarVisibility = NavigationSplitViewVisibility.all
     @State private var showsAppearance = false
+    @State private var studio: PlaygroundStudio? = nil
+    @State private var locale: PlaygroundRuntimeLocale
+    @State private var library = PlaygroundLibrary()
 
     private let launchConfiguration: PlaygroundLaunchConfiguration
 
@@ -181,6 +232,13 @@ struct PlaygroundRootView: View {
         _visitedDestinations = State(initialValue: [configuration.destination])
         _themePreset = State(initialValue: configuration.themePreset)
         _themePreference = State(initialValue: configuration.forcesDarkAppearance ? .dark : .system)
+        _locale = State(initialValue: configuration.language)
+        var library = PlaygroundLibrary()
+        if let studio = configuration.studio, configuration.destination == .home {
+            _studio = State(initialValue: studio)
+            library.visit(.studio(studio))
+        }
+        _library = State(initialValue: library)
     }
 
     var body: some View {
@@ -196,6 +254,7 @@ struct PlaygroundRootView: View {
                 applicationShell
             }
         }
+        .environment(\.playgroundLocale, locale)
         // On Mac, resolve System independently of the window preference. Clearing the
         // preference to nil can leave the window environment on its previous scheme.
         .lumenTheme(activeTheme, enforceColorScheme: enforcesWindowAppearance)
@@ -230,12 +289,30 @@ struct PlaygroundRootView: View {
                 .navigationSplitViewColumnWidth(min: 220, ideal: 240, max: 280)
         } detail: {
             retainedDestinations
-                .navigationTitle(destination.title)
+                .navigationTitle(navigationTitle)
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
                     #if os(macOS)
+                    ToolbarItemGroup(placement: .navigation) {
+                        // Only the Library offers a gallery; the control leaves the toolbar elsewhere.
+                        if destination == .components {
+                            LumenIconButton(
+                                name: catalogBrowseMode.toggled.icon,
+                                label: .verbatim(catalogBrowseMode == .list
+                                    ? locale.text("Show gallery", "Mostrar galería")
+                                    : locale.text("Show list", "Mostrar lista")),
+                                intent: .quiet,
+                                size: .sm
+                            ) {
+                                catalogBrowseMode = catalogBrowseMode.toggled
+                            }
+                            .keyboardShortcut("g", modifiers: [.command, .shift])
+                            .help(catalogBrowseMode == .list ? "Show the live gallery (⇧⌘G)" : "Show the list (⇧⌘G)")
+                            .accessibilityIdentifier("toolbar-browse-mode")
+                        }
+                    }
                     ToolbarItemGroup(placement: .automatic) {
                         themePicker.frame(width: 150)
                         appearancePicker.frame(width: 155)
@@ -291,7 +368,7 @@ struct PlaygroundRootView: View {
 
     private var navigationSelection: Binding<PlaygroundDestination> {
         Binding(get: { destination }, set: { selected in
-            // Native sheets and alerts retain priority over Command-1…4. The state
+            // Native sheets and alerts retain priority over Command-1…5. The state
             // remains with its visible destination until that presentation is dismissed.
             guard !showsAppearance else { return }
             #if os(macOS)
@@ -299,8 +376,50 @@ struct PlaygroundRootView: View {
             #elseif os(iOS)
             guard !PlaygroundUIKitPresentation.blocksNavigation else { return }
             #endif
-            destination = selected
+            // Choosing Home again while a studio is open returns to Home itself.
+            if selected == .home && destination == .home { studio = nil }
+            select(selected)
         })
+    }
+
+    /// Tab selection keeps TabView's direct binding behavior and adds the normal Create entry.
+    private var tabSelection: Binding<PlaygroundDestination> {
+        Binding(get: { destination }, set: { select($0) })
+    }
+
+    /// Every normal route into a destination. Create entered this way starts from the latest
+    /// experiment; it keeps its mounted state unless a studio cross-link replaced the seed.
+    private func select(_ selected: PlaygroundDestination) {
+        if selected == .create && destination != .create && createSeed != nil {
+            createSeed = nil
+            createRequest = UUID()
+        }
+        destination = selected
+    }
+
+    /// A studio hands its current scene to Create with native feedback and, unless Reduce Motion
+    /// is on, a short cross-fade.
+    private func openCreate(seed: String) {
+        PlaygroundCreateFeedback.play()
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: LumenMotion.standardDuration)) {
+            createSeed = seed
+            createRequest = UUID()
+            destination = .create
+        }
+    }
+
+    private var navigationTitle: String {
+        if destination == .home, let studio { return studio.title(locale) }
+        return destination.title(locale)
+    }
+
+    private func openCatalog(category: PlaygroundComponentCategory = .all, query: String = "", component: String? = nil) {
+        catalogCategory = category
+        catalogSection = .appUI
+        catalogQuery = query
+        catalogComponent = component
+        catalogRequest = UUID()
+        destination = .components
     }
 
     private var sidebarSelection: Binding<PlaygroundDestination?> {
@@ -338,14 +457,14 @@ struct PlaygroundRootView: View {
     }
 
     private var phoneTabs: some View {
-        TabView(selection: $destination) {
+        TabView(selection: tabSelection) {
             ForEach(PlaygroundDestination.allCases) { item in
                 destinationView(item)
                     .background(activeTheme.colors.canvas.ignoresSafeArea())
                     .ignoresSafeArea(.container, edges: .bottom)
                     .tabItem {
                         Label {
-                            Text(item.title)
+                            Text(verbatim: item.title(locale))
                         } icon: {
                             Image(lumenIcon: item.icon)
                         }
@@ -361,29 +480,44 @@ struct PlaygroundRootView: View {
         case .home:
             PlaygroundHomeView(
                 themePreset: $themePreset,
-                openDestination: { destination = $0 },
-                openCategory: { category in
-                    catalogCategory = category
-                    catalogSection = .appUI
-                    catalogRequest = UUID()
-                    destination = .components
-                },
+                themePreference: $themePreference,
+                studio: $studio,
+                library: $library,
+                openDestination: { select($0) },
+                openCategory: { openCatalog(category: $0) },
                 openExample: { pattern in
                     examplePattern = pattern
                     destination = .examples
-                }
+                },
+                openComponent: { name in
+                    library.visit(.component(name))
+                    openCatalog(component: name)
+                },
+                searchCatalog: { openCatalog(query: $0) },
+                openCreate: { openCreate(seed: $0) }
             )
         case .examples:
             PlaygroundExamplesView(pattern: $examplePattern)
+        case .create:
+            // The creator owns its editing state and the `studio.last` value; a new request
+            // remounts it so a studio cross-link always starts from the scene it handed over.
+            StudioCreator(seed: createSeed ?? latest)
+                .id(createRequest)
+                .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity)
+                .accessibilityIdentifier("create-destination")
         case .components:
             ComponentsCatalogView(
                 themePreference: $themePreference,
+                browseMode: $catalogBrowseMode,
                 initialCategory: catalogCategory,
-                initialSection: catalogSection
+                initialSection: catalogSection,
+                initialQuery: catalogQuery,
+                initialComponent: catalogComponent,
+                onOpenComponent: { library.visit(.component($0)) }
             )
                 .id(catalogRequest)
         case .settings:
-            PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset)
+            PlaygroundSettingsView(themePreference: $themePreference, themePreset: $themePreset, locale: $locale)
         }
     }
 
@@ -396,7 +530,7 @@ struct PlaygroundRootView: View {
             HStack(spacing: LumenSpacing.sm) {
                 PlaygroundAppMark(size: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    LumenText("Lumen Playground", variant: .label)
+                    LumenText(.verbatim(PlaygroundLinks.studioName), variant: .label)
                     LumenText(.verbatim(PlaygroundLinks.lumenRelease), variant: .caption, tone: .muted)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -407,7 +541,7 @@ struct PlaygroundRootView: View {
             .padding(.bottom, LumenSpacing.sm)
 
             List(selection: sidebarSelection) {
-                Section("Explore") {
+                Section(locale.text("Navigate", "Navegar")) {
                     ForEach(PlaygroundDestination.allCases) { item in
                         NavigationLink(value: item) {
                             HStack(spacing: LumenSpacing.sm) {
@@ -419,9 +553,9 @@ struct PlaygroundRootView: View {
                                     .frame(width: 20, height: 20)
                                     .accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(LocalizedStringKey(item.title))
+                                    Text(verbatim: item.title(locale))
                                         .font(activeTheme.textStyles.label)
-                                    Text(item.sidebarDetail)
+                                    Text(verbatim: item.sidebarDetail(locale))
                                         .font(activeTheme.textStyles.caption)
                                         .opacity(0.8)
                                 }
@@ -492,6 +626,7 @@ private enum PlaygroundUIKitPresentation {
 /// system accent fill, which cannot safely be paired with Lumen's explicit semantic text colors.
 struct PlaygroundMacSidebar: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     @Binding var selection: PlaygroundDestination
     @FocusState private var focusedDestination: PlaygroundDestination?
 
@@ -500,7 +635,7 @@ struct PlaygroundMacSidebar: View {
             HStack(spacing: LumenSpacing.sm) {
                 PlaygroundAppMark(size: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    LumenText("Lumen Playground", variant: .label)
+                    LumenText(.verbatim(PlaygroundLinks.studioName), variant: .label)
                     LumenText(.verbatim(PlaygroundLinks.lumenRelease), variant: .caption, tone: .soft)
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -510,7 +645,7 @@ struct PlaygroundMacSidebar: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: LumenSpacing.xs) {
-                    LumenText("Explore", variant: .caption, tone: .soft)
+                    LumenText(.verbatim(locale.text("Navigate", "Navegar")), variant: .caption, tone: .soft)
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, LumenSpacing.sm)
                         .padding(.bottom, LumenSpacing.xs)
@@ -544,7 +679,7 @@ struct PlaygroundMacSidebar: View {
         }
         .background(theme.colors.surfaceMuted)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Explore Lumen")
+        .accessibilityLabel(Text(verbatim: PlaygroundLinks.studioName))
         .accessibilityIdentifier("playground-sidebar")
     }
 
@@ -586,6 +721,7 @@ private struct PlaygroundSidebarFocusStyle: ViewModifier {
 
 struct PlaygroundSidebarRow: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     @Environment(\.colorSchemeContrast) private var contrast
     @State private var hovered = false
 
@@ -600,8 +736,8 @@ struct PlaygroundSidebarRow: View {
                 LumenIcon(name: item.icon, size: .sm, color: selected ? theme.colors.brand : theme.colors.inkSoft)
                     .frame(width: 20)
                 VStack(alignment: .leading, spacing: 2) {
-                    LumenText(LocalizedStringKey(item.title), variant: .label)
-                    LumenText(item.sidebarDetail, variant: .caption, tone: .soft)
+                    LumenText(.verbatim(item.title(locale)), variant: .label)
+                    LumenText(.verbatim(item.sidebarDetail(locale)), variant: .caption, tone: .soft)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -625,8 +761,8 @@ struct PlaygroundSidebarRow: View {
             }
         }
         .onHover { hovered = $0 }
-        .accessibilityLabel(LocalizedStringKey(item.title))
-        .accessibilityHint(item.sidebarDetail)
+        .accessibilityLabel(Text(verbatim: item.title(locale)))
+        .accessibilityHint(Text(verbatim: item.sidebarDetail(locale)))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .accessibilityIdentifier("destination-" + item.rawValue)
     }
@@ -818,6 +954,12 @@ enum PlaygroundLinks {
         let version = PlaygroundCatalog.lumenVersion
         return "Lumen " + (version.split(separator: ".").first.map(String.init) ?? version)
     }
+
+    /// Version featured in the curated studio highlights, independent of the installed adapter.
+    static let studioRelease = "7.2"
+
+    /// The in-app brand. A proper name, so it is not translated.
+    static let studioName = "Lumen Studio"
 }
 
 /// A focal destination title. LumenText has no display variant, so on iOS this renders the
@@ -1108,13 +1250,17 @@ struct PlaygroundThemeSwatch: View {
     private var tile: some View {
         let theme = preset.theme(for: scheme)
         let radius = LumenRadius.md
+        // A miniature screen in the theme's own roles: title type, a surface card with ink and
+        // muted text lines, its primary action, and the brand and accent marks.
         return VStack(alignment: .leading, spacing: 0) {
             LumenText(.verbatim("Aa"), variant: .title)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Spacer(minLength: LumenSpacing.xs)
             HStack(spacing: LumenSpacing.xs) {
-                Capsule().fill(theme.colors.brandSolid).frame(width: 22, height: 8)
+                Capsule().fill(theme.colors.brandSolid)
+                    .frame(width: 24, height: 9)
+                    .overlay { Capsule().fill(theme.colors.onBrand).frame(width: 10, height: 2) }
                 Circle().fill(theme.colors.brand).frame(width: 8, height: 8)
                 Circle().fill(theme.colors.accent).frame(width: 8, height: 8)
             }
@@ -1123,14 +1269,20 @@ struct PlaygroundThemeSwatch: View {
         .frame(width: tileWidth, height: tileWidth * 0.72, alignment: .topLeading)
         .background(theme.colors.canvas)
         .overlay(alignment: .topTrailing) {
-            RoundedRectangle(cornerRadius: 4, style: .continuous)
-                .fill(theme.colors.surface)
-                .overlay {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .strokeBorder(theme.colors.line.opacity(0.7), lineWidth: 1)
-                }
-                .frame(width: tileWidth * 0.34, height: tileWidth * 0.26)
-                .padding(LumenSpacing.sm)
+            let cardRadius: CGFloat = 4
+            VStack(alignment: .leading, spacing: 3) {
+                Capsule().fill(theme.colors.ink).frame(width: tileWidth * 0.2, height: 3)
+                Capsule().fill(theme.colors.inkMuted).frame(width: tileWidth * 0.26, height: 2)
+                Capsule().fill(theme.colors.inkMuted.opacity(0.6)).frame(width: tileWidth * 0.16, height: 2)
+            }
+            .padding(5)
+            .frame(width: tileWidth * 0.38, height: tileWidth * 0.3, alignment: .topLeading)
+            .background(RoundedRectangle(cornerRadius: cardRadius, style: .continuous).fill(theme.colors.surface))
+            .overlay {
+                RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
+                    .strokeBorder(theme.colors.line.opacity(0.7), lineWidth: 1)
+            }
+            .padding(LumenSpacing.sm)
         }
         .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         .overlay {

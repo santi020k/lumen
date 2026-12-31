@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.santi020k.lumen.LocalLumenTheme
 import com.santi020k.lumen.LumenCard
+import com.santi020k.lumen.LumenDisclosure
 import com.santi020k.lumen.LumenIcon
 import com.santi020k.lumen.LumenIconResource
 import com.santi020k.lumen.LumenIcons
@@ -216,6 +217,31 @@ internal fun PlaygroundMetricStrip(metrics: List<PlaygroundMetric>, modifier: Mo
         ) {
             metrics.forEach { stat(it, Modifier.weight(1f).fillMaxHeight()) }
         }
+    }
+}
+
+/**
+ * Demo-only switches, such as simulated loading or language, in one collapsible disclosure so the
+ * example itself leads. Every example uses this control, so the affordance reads the same everywhere.
+ */
+@Composable
+internal fun PlaygroundDemoControls(
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = "Demo controls",
+    description: String? = "Simulate states for this local example",
+    content: @Composable () -> Unit
+) {
+    LumenDisclosure(
+        title = title,
+        expanded = expanded,
+        onExpandedChange = onExpandedChange,
+        modifier = modifier.fillMaxWidth(),
+        description = description,
+        graphic = { LumenIcon(LumenIcons.SlidersHorizontal, contentDescription = null, size = LumenIconSize.Md) }
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) { content() }
     }
 }
 
@@ -438,14 +464,39 @@ internal fun ThemeSwatch(
         ) {
             LumenThemeScope(theme.named, preset = theme.shared) {
                 val colors = LocalLumenTheme.current.colors
+                // The miniature stacks the theme's canvas, a raised surface with its heading face
+                // and body text, and its action, link, accent and status colors.
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .background(colors.canvas)
-                        .padding(horizontal = 10.dp, vertical = LumenSpacing.Sm),
+                        .padding(horizontal = LumenSpacing.Sm, vertical = LumenSpacing.Sm),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    LumenText("Aa", variant = LumenTextVariant.Title)
+                    val cardShape = MaterialTheme.shapes.small
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(cardShape)
+                            .background(colors.surface)
+                            .border(1.dp, colors.line, cardShape)
+                            .padding(horizontal = LumenSpacing.Sm, vertical = 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)
+                    ) {
+                        LumenText("Aa", variant = LumenTextVariant.Title)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.8f)
+                                .height(4.dp)
+                                .background(colors.inkSoft.copy(alpha = 0.55f), CircleShape)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.5f)
+                                .height(4.dp)
+                                .background(colors.inkMuted.copy(alpha = 0.4f), CircleShape)
+                        )
+                    }
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Xs),
                         verticalAlignment = Alignment.CenterVertically
@@ -457,6 +508,7 @@ internal fun ThemeSwatch(
                         )
                         Box(modifier = Modifier.size(12.dp).background(colors.brand, CircleShape))
                         Box(modifier = Modifier.size(12.dp).background(colors.accent, CircleShape))
+                        Box(modifier = Modifier.size(12.dp).background(colors.success, CircleShape))
                     }
                 }
             }

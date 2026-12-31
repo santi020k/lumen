@@ -4,6 +4,7 @@ import '../../styles/visual-guides.css'
 import { Icon, Stat, StatGroup } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import PlaygroundNav from '../../components/PlaygroundNav.astro'
 import VisualGuideDirectory from '../../components/VisualGuideDirectory.astro'
 import { visualGuides } from '../../data/visual-guides'
 import DocsLayout from '../../layouts/DocsLayout.astro'
@@ -28,6 +29,7 @@ const includes = ['Live preview', 'Copyable code', 'Usage notes']
   description="Choose a guide to motion, visual effects, chart animation, AI interfaces, or product recipes. Each guide includes a live preview and copyable code."
 >
   <div class="visual-guide-overview" data-visual-guide-overview>
+    <PlaygroundNav current="visual" />
     <DocsPageHero
       compact
       eyebrow="Visual guides"

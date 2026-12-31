@@ -60,19 +60,7 @@
 }
 
 @layer lumen.components {
-  .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]) {
-    align-content: center;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: hsl(var(--ink));
-    padding: 0.625rem 1rem;
-    overflow-wrap: anywhere;
-    transition: background-color 120ms ease;
-  }
-}
-
-@layer lumen.components {
+  .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]),
   .ui-virtual-list > [data-ui-virtual-list-content] > * {
     align-content: center;
     border: 0;
@@ -86,24 +74,14 @@
 }
 
 @layer lumen.components {
-  .ui-virtual-list > :not([data-ui-virtual-list-spacer]) + :not([data-ui-virtual-list-spacer]) {
-    border-block-start: 1px solid hsl(var(--line) / 0.72);
-  }
-}
-
-@layer lumen.components {
+  .ui-virtual-list > :not([data-ui-virtual-list-spacer]) + :not([data-ui-virtual-list-spacer]),
   .ui-virtual-list > [data-ui-virtual-list-content] > :not([data-ui-virtual-list-index="0"]) {
-    border-block-start: 1px solid hsl(var(--line) / 0.72);
+    border-block-start: 1px solid hsl(var(--line) / 0.56);
   }
 }
 
 @layer lumen.components {
-  .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover {
-    background: hsl(var(--surface-muted) / 0.6);
-  }
-}
-
-@layer lumen.components {
+  .ui-virtual-list > :not([data-ui-virtual-list-spacer], [data-ui-virtual-list-content]):hover,
   .ui-virtual-list > [data-ui-virtual-list-content] > :hover {
     background: hsl(var(--surface-muted) / 0.6);
   }

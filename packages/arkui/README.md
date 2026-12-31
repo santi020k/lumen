@@ -30,8 +30,11 @@
 **On this page:** [Status](#status) · [Install](#install) · [Usage](#usage) ·
 [Components](#components) · [Maintainer checks](#maintainer-checks)
 
+**Experimental · development paused.** The existing pilot remains available. New Lumen
+features may omit ArkUI. See the [resumption criteria](../../docs/harmonyos.md).
+
 This HarmonyOS library is the pilot of Lumen's native ArkTS and ArkUI adapter. It carries the
-foundations generated from Lumen's canonical design tokens and all 129 phone/tablet components with the same
+foundations generated from Lumen's canonical design tokens and 132 phone and tablet components with the same
 semantic roles as the React Native, SwiftUI, and Jetpack Compose adapters.
 
 ## Validate and submit a form
@@ -83,7 +86,7 @@ Montserrat, and Geist are bundled and registered by `LumenTheme`. Source coverag
 stable support: native compilation and phone rendering/accessibility are separate gates.
 
 The [native ArkUI playground](../../apps/playground-arkui/README.md) builds the HAR and a consuming
-application with SDK 24 and API 12 compatibility. Its 129 canonical examples also supply the
+application with SDK 24 and API 12 compatibility. Its 132 canonical examples also supply the
 HarmonyOS documentation and MCP snippets. Every build records the exact source snapshot and
 artifact hashes. Phone emulator installation was attempted on December 3, 2026; Huawei's installer
 refused it because that capability is available only in the Chinese mainland. No phone runtime
@@ -191,7 +194,13 @@ ArkUI ignores universal attributes such as `.width()` on a component that takes 
 If your application tracks a Lumen preset, pass its name to the motion helpers. For example,
 `lumenMotionIntensityDuration(160, undefined, 'studio')` returns 120 ms. Aura and Signal default
 to expressive, Studio to calm. An explicit intensity such as `'standard'` takes precedence.
-The host still controls reduced motion and supplies the palette separately.
+The host controls reduced motion and supplies the palette separately.
+
+On API 12, disclosures, accordions, inline help and chart data stay still until the app
+supplies its motion preference. At startup and when the preference changes, call
+`AppStorage.setOrCreate<boolean>('lumenReducedMotion', reducedMotion)`. Set the value to
+`false` to enable the transitions.
+Reasoning and tool activity use the same disclosure behavior.
 
 `LumenTheme` fills its parent unless `fillsParent` is `false`. `LumenSurface` and `LumenCard` hug
 their content unless `fillsWidth` is `true`.
@@ -282,13 +291,16 @@ build() {
 | `LumenTabs`              | Controlled tab selection with a named tab list and active native content panel                                                     |
 | `LumenChip`              | Compact display, selection, and removal with semantic states and a 24-unit minimum remove target                                   |
 | `LumenButtonGroup`       | Horizontal or vertical layout for a small set of related actions                                                                   |
+| `LumenFloatingBadge`     | Capped count over a custom anchor, hidden at zero by default                                                                       |
+| `LumenSteps`             | Ordered instructions with optional rail, custom starting number and body builder                                                   |
+| `LumenChangeSummary`     | Host-reported changes with localized before and after values                                                                       |
 | `LumenBadge`             | Neutral and semantic status tones                                                                                                  |
 | `LumenDivider`           | One-unit semantic separator                                                                                                        |
 | `LumenSpinner`           | Brand-default indeterminate activity with an optional semantic tint                                                                |
 | `LumenCard`              | Neutral or semantic container with optional native action                                                                          |
 | `LumenAlert`             | Default, destructive, success, and warning variants                                                                                |
 | `LumenToast`             | App-controlled transient feedback with semantic tone, optional action, and dismissal                                               |
-| `LumenProgress`          | Determinate normalized value and maximum                                                                                           |
+| `LumenProgress`          | Determinate normalized value and maximum with a continuous or segmented track                                                      |
 | `LumenSkeleton`          | Text, rectangle, and circle loading placeholders with normalized dimensions                                                        |
 | `LumenGraphic`           | Token-aware glow, grid, and orbit presets around application-provided artwork                                                      |
 | `LumenBackdrop`          | Ambient aurora, dots, grid, and rays behind application content with semantic tones and intensity                                  |
@@ -312,7 +324,7 @@ build() {
 | `LumenRangeChart`        | Ordered low-to-high intervals rendered as a tokenized range band                                                                   |
 | `LumenComboChart`        | Mixed bar, line, and area series on one shared value domain                                                                        |
 | `LumenDisclosure`        | Controlled progressive disclosure with title, supporting text, and native content                                                  |
-| `LumenAvatar`            | Native image, fallback, label, and shared sizes                                                                                    |
+| `LumenAvatar`            | Native image, fallback, label, shared sizes and circular or rounded-square crops                                                   |
 | `LumenEmptyState`        | Title, supporting copy, optional graphic, and recovery actions                                                                     |
 | `LumenErrorState`        | Error or offline context with layouts, safe reference, and recovery actions                                                        |
 | `LumenListRow`           | Leading identity, flexible content, and trailing actions                                                                           |
@@ -349,7 +361,7 @@ build() {
 | `LumenTable`             | Stable host-formatted rows and columns in record or horizontal column layouts                                                      |
 | `LumenDataTable`         | Controlled sorting and selection; manual server order or explicit stable client sorting                                            |
 | `LumenTree`              | Controlled expansion and selection over a validated flat graph with stable sibling order and inherited disabled state              |
-| `LumenQRCode`            | Offline UTF-8 QR encoding with correction levels, module quiet zones and safe capacity errors                                      |
+| `LumenQRCode`            | Offline QR with shapes, gradients and marker colors via `qrStyle: LumenQRCodeStyle` and a local `logo`                             |
 | `LumenCascader`          | Controlled leaf path selection with native branch drill-down over validated stable tree identities                                 |
 | `LumenCalendar`          | Controlled Gregorian visible month and selected civil date, bounded navigation and event indicators                                |
 | `LumenAgenda`            | Controlled civil-day agenda groups with chronological timed and all-day events and host event callbacks                            |
@@ -406,6 +418,21 @@ inactive switch thumb uses `surface`, which keeps at least 3:1 contrast on that 
 packaged theme.
 Replacement palettes still need application-level contrast verification.
 
+### Counts, instructions and review
+
+- Wrap an icon button or avatar in `LumenFloatingBadge`. Put the full count in the anchor's
+  accessible name. The pill is decorative unless it has its own `label`. Zero hides by default,
+  and counts above `max` display a plus sign. Use `lumenFloatingBadgeText` for the same behavior
+  outside the component.
+- Use `LumenSteps` for instructions and `LumenStepper` for workflow progress. Set `start` to
+  continue numbering and `layout: LumenStepsLayout.Rail` to connect markers. Use `formatNumber`
+  for visible digits and `formatTitle` for spoken titles. `renderBody` adds custom content below
+  the optional body text.
+- Pass `LumenChangeSummary` a heading and ordered items with `id`, `label`, `before`, `after` and
+  `changed`. The host decides which rows changed. Repeated IDs retain every entry. Localize
+  `beforeLabel`, `afterLabel`, `changedLabel` and `unchangedLabel`. Use `formatRow` to customize
+  the spoken sentence.
+
 ### Icons and icon actions
 
 ```ts
@@ -441,7 +468,7 @@ LumenSkeleton({ blockWidth: 160, blockHeight: 16, pattern: LumenSkeletonPattern.
 LumenSkeleton({ shape: LumenSkeletonShape.Circle, blockHeight: 40 })
 LumenSkeleton({ label: 'Account details', loadingLabel: 'Loading' })
 LumenSpinner({ label: 'Loading account details', indicatorSize: 24 })
-LumenProgress({ label: 'Uploading photos', value: 3, max: 8 })
+LumenProgress({ label: 'Uploading photos', value: 3, max: 8, segments: 8 })
 ```
 
 Import these components and enums from the package root. Badge text follows native font scaling
@@ -463,7 +490,9 @@ units and clamps `value` to the range from zero through `max`. Nonfinite values 
 Nonpositive or nonfinite maxima default to 100. Its fill and track use the active theme’s
 `brandSolid` and `surfaceStrong` colors.
 
-These `.ets` additions passed SDK 24 compilation; device verification remains pending.
+Set `segments` to a whole number from 1 to 24 to divide a bar into equal cells. The default is one
+continuous track. For a rounded-square portrait or initials, set `rounded: true` on `LumenAvatar`.
+The circular crop remains the default.
 
 ### Dots
 

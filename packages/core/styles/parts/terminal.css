@@ -182,12 +182,7 @@
 }
 
 @layer lumen.components {
-  .ui-terminal__line--comment {
-    color: var(--ui-terminal-muted);
-  }
-}
-
-@layer lumen.components {
+  .ui-terminal__line--comment,
   .ui-terminal__line--muted {
     color: var(--ui-terminal-muted);
   }
@@ -242,14 +237,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-terminal {
-      border-color: CanvasText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-terminal,
     .ui-terminal__body {
       border-color: CanvasText;
     }

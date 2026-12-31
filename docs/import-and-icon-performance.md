@@ -46,6 +46,42 @@ the 7.1.0 packages packed at `33c62827c`. Both runs used React and React DOM 19.
 The Elements button now includes liquid interaction support. Its 20,300-byte limit rose to 23,900
 bytes, allowing about 5% for variation. The React byte limit and both 45-module limits stayed the same.
 
+## Docs page sizes in 7.2
+
+The Cloudflare build at `7762cfe1f` measured 1,110 public pages with
+`measurePageSizes` on Node 22.23.5. Component routes now import only the interactive
+widgets they render. The mobile drawer reuses the sidebar links. The playground adds
+scene and modal studios, and the Astro starter templates include new layouts and motion styles.
+
+The 21 routes below still exceeded their earlier budgets. Each new limit adds 5% to
+the measured total and rounds up to the next 50 bytes. HTML and each distinct linked
+stylesheet are gzipped separately. The shared 132,036-byte limit and Lighthouse targets
+stay unchanged.
+
+| Route                                                         |    HTML |    CSS |   Total | Old limit | New limit |
+| ------------------------------------------------------------- | ------: | -----: | ------: | --------: | --------: |
+| `/docs/components`                                            | 111,122 | 59,673 | 170,795 |   162,700 |   179,350 |
+| `/docs/components/button`                                     |  87,431 | 66,058 | 153,489 |   132,036 |   161,200 |
+| `/docs/components/data-table`                                 |  73,625 | 64,669 | 138,294 |   132,036 |   145,250 |
+| `/docs/components/line-chart`                                 |  67,068 | 65,180 | 132,248 |   132,036 |   138,900 |
+| `/docs/components/phone-input`                                |  70,221 | 63,758 | 133,979 |   132,036 |   140,700 |
+| `/docs/components/table`                                      |  88,861 | 62,233 | 151,094 |   148,950 |   158,650 |
+| `/docs/forms`                                                 |  74,376 | 63,758 | 138,134 |   132,036 |   145,050 |
+| `/docs/motion-playground`                                     |  71,072 | 70,742 | 141,814 |   132,036 |   148,950 |
+| `/docs/parity`                                                |  81,948 | 58,208 | 140,156 |   132,036 |   147,200 |
+| `/docs/web/consumer-workflows`                                |  52,871 | 84,722 | 137,593 |   132,036 |   144,500 |
+| `/playground`                                                 |  99,698 | 77,574 | 177,272 |   141,900 |   186,150 |
+| `/starters/astro`                                             |  49,208 | 46,686 |  95,894 |    87,950 |   100,700 |
+| `/starters/astro/blog`                                        |  32,428 | 37,783 |  70,211 |    61,750 |    73,750 |
+| `/starters/astro/blog/a-design-process-that-fits-on-one-page` |  34,166 | 39,877 |  74,043 |    66,850 |    77,750 |
+| `/starters/astro/blog/accessible-defaults`                    |  34,407 | 39,877 |  74,284 |    67,150 |    78,000 |
+| `/starters/astro/blog/start-with-the-page-you-need`           |  34,107 | 39,877 |  73,984 |    67,000 |    77,700 |
+| `/starters/astro/blog/theme-with-semantic-tokens`             |  34,342 | 39,877 |  74,219 |    67,250 |    77,950 |
+| `/starters/astro/blog/write-posts-in-markdown`                |  34,334 | 39,877 |  74,211 |    67,150 |    77,950 |
+| `/starters/astro/dashboard`                                   |  54,102 | 42,458 |  96,560 |    84,714 |   101,400 |
+| `/starters/astro/ecommerce`                                   |  42,791 | 38,768 |  81,559 |    72,550 |    85,650 |
+| `/starters/astro/portfolio`                                   |  47,281 | 40,025 |  87,306 |    75,350 |    91,700 |
+
 ## Docs page sizes in 7.1
 
 On December 26, 2026, the Cloudflare build at `e14a2f435` produced 1,100 public pages.
@@ -78,6 +114,40 @@ and WorldMap renders four maps with country geometry. The playground includes Do
 Shared component styles and the Dots theme also ship in the starter previews. The shared limit
 remains 132,036 bytes. The other 1,085 pages keep their previous limits, including the dashboard
 starter. The mobile Lighthouse limits are unchanged.
+
+The QR code page includes the expanded fallback and styling examples. On the hosted
+Linux build with Node 22.24.0, the page and linked CSS measured 146,059 gzip bytes
+against the 146,050-byte limit in the table. The hosted measurement sets the final
+limit for this route at 153,400 bytes, including 5% headroom rounded up to 50 bytes.
+The shared limit and Lighthouse targets stay unchanged.
+
+## Route and subscribe-form sizes in 7.2
+
+The 7.2 Button adds composable motion effects, fills and variants. Dialog adds layout
+and transition styles. These shared styles also reach the selective subscribe forms.
+The table compares gzip bytes from the 7.1 Astro fixtures and the packed forms above
+with `fea367263` on Node 22.23.5. The affected limits add 5%, rounded up to 50 bytes.
+
+| Fixture                 | 7.1 gzip | 7.2 gzip | Old limit | New limit |
+| ----------------------- | -------: | -------: | --------: | --------: |
+| Static CSS              |    9,574 |   11,422 |     9,600 |    12,000 |
+| Static runtime CSS      |    9,685 |   11,533 |    10,100 |    12,150 |
+| Dialog CSS              |   13,319 |   17,831 |    13,400 |    18,750 |
+| React subscribe form    |   74,429 |   76,928 |    75,000 |    80,800 |
+| Elements subscribe form |   22,719 |   25,061 |    23,900 |    26,350 |
+
+Run `pnpm run measure:route-delivery` and `pnpm run measure:subscribe-form` to repeat.
+For 7.1 route measurements, set `LUMEN_DELIVERY_ASTRO_DIR=apps/figma-plugin/node_modules/lumen-astro-v7-1`
+and `LUMEN_DELIVERY_LABEL=lumen-7.1.0`. React still traverses 44 modules and Elements 39.
+Route JavaScript limits and the 45-module ceiling are unchanged. The forms route now
+loads the separate field description controller alongside validation, so standalone
+fields can associate hints and errors without loading form submission code.
+
+Grouping selectors that share a source rule and a component reduced the Code fixture from
+11,184 to 11,085 gzip bytes and Calendar from 7,928 to 7,886. Dialog fell to 17,819 bytes,
+still 4,500 above 7.1. Static and Static runtime stayed at 11,422 and 11,533 bytes. The
+comparison used the same six fixtures before and after grouping on top of `96f4fc9ad`.
+All six fit the existing 7.2 limits.
 
 ## December 26, 2026 Astro route delivery
 

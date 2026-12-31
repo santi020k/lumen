@@ -70,6 +70,11 @@ const repositoryFixture = async () => {
   await write(root, `${fontPath}/Static.ttf`, staticFont)
   await write(root, `packages/arkui/${namedPalette}`, dotsColors)
   await write(root, `packages/arkui/${defaultPalette}`, 'const brand = "#4A2CDD"')
+  await write(
+    root,
+    `${appPath}/harmony/entry/src/main/ets/examples/ArkUIButtonExample.ets`,
+    'export struct ArkUIButtonExample {}'
+  )
   git(['add', '.'])
   git(['-c', 'user.name=Test Fixture', '-c', 'user.email=fixture@example.com', 'commit', '-m', 'Initial fixture'])
 
@@ -83,6 +88,7 @@ afterEach(async () => {
 test('snapshots exact input bytes and uses separate HAR and consumer projects', async () => {
   const repositoryRoot = await repositoryFixture()
 
+  const example = 'entry/src/main/ets/examples/ArkUIButtonExample.ets'
   await write(repositoryRoot, 'packages/arkui/node_modules/ignored.txt', 'dependency')
   await write(repositoryRoot, 'packages/arkui/build/old.har', 'stale artifact')
 
@@ -96,6 +102,10 @@ test('snapshots exact input bytes and uses separate HAR and consumer projects', 
   assert.deepEqual(JSON.parse(await readFile(join(result.consumerProject, 'build-profile.json5'), 'utf8')), {
     modules: ['entry']
   })
+  assert.deepEqual(
+    await readFile(join(result.consumerProject, 'entry/src/main/resources/rawfile/examples/ArkUIButtonExample.txt')),
+    await readFile(join(result.consumerProject, example))
+  )
   assert.equal(result.evidence.workingTreeDirty, false)
   assert.equal(
     result.evidence.sourceFiles.find(file => file.path === 'packages/arkui/Index.ets').sha256,

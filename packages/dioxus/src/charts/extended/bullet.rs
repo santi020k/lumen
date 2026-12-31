@@ -1,5 +1,6 @@
 //! [`BulletChart`]: an actual value against a target over optional qualitative ranges.
 
+use crate::charts::frame::ChartDisclosure;
 use dioxus::prelude::*;
 
 use super::super::format::{css_percent, js_number};
@@ -355,8 +356,7 @@ pub fn BulletChart(props: BulletChartProps) -> Element {
             }
         }
         if props.show_table {
-            details { class: "ui-chart__data",
-                summary { "{labels.view_data}" }
+            ChartDisclosure { label: labels.view_data.clone(),
                 div { role: "group", tabindex: "0", aria_label: "{labels.chart_data}",
                     table {
                         thead {

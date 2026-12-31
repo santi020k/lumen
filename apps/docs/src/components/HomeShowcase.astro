@@ -1,0 +1,367 @@
+---
+/**
+ * Homepage chapter 01: a 2×2 gallery of the four featured projects. Wide screens show the full
+ * desktop capture; narrow screens turn the Lumen Carousel into a swipeable rail of phone captures,
+ * one at a time with a peek of the next, plus previous and next buttons and a position count.
+ * Each caption links to the project's Community showcase entry, which keeps the site links.
+ */
+import {
+  Button,
+  ButtonLink,
+  Carousel,
+  Eyebrow,
+  Icon,
+  Image,
+  Link,
+  RevealGroup,
+  ScrollReveal,
+  VisuallyHidden
+} from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
+
+import { featuredShowcaseProjects } from '../data/showcase'
+
+const projects = featuredShowcaseProjects.map(project => ({
+  ...project,
+  subject: project.status === 'redesign' ? `${project.name} redesign preview` : `${project.name} website`
+}))
+---
+
+<section class="home-section home-container home-showcase" id="showcase" aria-labelledby="showcase-title">
+  <ScrollReveal animation="slide-up">
+    <div class="home-head home-head--split">
+      <div>
+        <Eyebrow class="home-chapter"><span class="home-chapter__index">01</span> Showcase</Eyebrow>
+        <h2 id="showcase-title">Built with <em>Lumen.</em></h2>
+      </div>
+      <div class="home-head__aside">
+        <ButtonLink {...linkPresets.more} href="/community#showcase">See all projects</ButtonLink>
+      </div>
+    </div>
+  </ScrollReveal>
+
+  <Carousel aria-label="Featured projects" class="home-showcase__carousel" data-home-showcase>
+    <RevealGroup
+      as="ul"
+      class="home-showcase__grid"
+      data-ui-carousel-viewport
+      id="home-showcase-rail"
+      stagger={60}
+    >
+      {projects.map((project, index) => (
+        <li data-active={index === 0 ? "" : undefined} class="home-shot" data-project={project.id}>
+          <figure class="home-shot__figure">
+            <picture class="home-shot__media">
+              <source
+                media="(max-width: 720px)"
+                srcset={project.mobile.src}
+                width={project.mobile.width}
+                height={project.mobile.height}
+              />
+              <Image alt={project.subject} radius="none" {...project.desktop} />
+            </picture>
+            <figcaption class="home-shot__caption">
+              <Link class="home-shot__link" href={`/community#${project.id}`} variant="inherit">
+                {project.name}
+                <Icon decorative name="arrow-right" size="sm" />
+              </Link>
+              <span class="home-shot__meta">
+                {project.status === 'redesign' ? (
+                  <><span class="home-shot__component">{project.component} · </span>Redesign preview</>
+                ) : project.component}
+              </span>
+            </figcaption>
+          </figure>
+        </li>
+      ))}
+    </RevealGroup>
+    <footer class="home-showcase__controls">
+      <p class="home-showcase__position" aria-live="polite" aria-atomic="true">
+        <VisuallyHidden>Project </VisuallyHidden><span data-home-showcase-current>1</span><span
+          aria-hidden="true"> / </span><VisuallyHidden> of </VisuallyHidden>{projects.length}
+      </p>
+      <div class="home-showcase__buttons">
+        <Button
+          {...buttons.iconOutline}
+          aria-controls="home-showcase-rail"
+          aria-disabled="true"
+          aria-label="Previous project"
+          data-home-showcase-prev
+        ><Icon decorative name="chevron-left" /></Button>
+        <Button
+          {...buttons.iconOutline}
+          aria-controls="home-showcase-rail"
+          aria-label="Next project"
+          data-home-showcase-next
+        ><Icon decorative name="chevron-right" /></Button>
+      </div>
+    </footer>
+  </Carousel>
+</section>
+
+<script>
+  // The Lumen Carousel runtime pages by the viewport width with smooth scrolling. The rail snaps one
+  // project at a time, so these buttons step to the neighboring project, respect reduced motion and
+  // keep the position count and end states in sync with swipes.
+  const reducedMotion = () =>
+    document.documentElement.dataset.uiMotion === 'reduce' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  const bind = (root: HTMLElement) => {
+    if (root.dataset.homeShowcaseBound === 'true') return
+
+    const rail = root.querySelector<HTMLElement>('[data-ui-carousel-viewport]')
+    const prev = root.querySelector<HTMLElement>('[data-home-showcase-prev]')
+    const next = root.querySelector<HTMLElement>('[data-home-showcase-next]')
+    const current = root.querySelector<HTMLElement>('[data-home-showcase-current]')
+
+    if (!rail || !prev || !next || !current) return
+
+    root.dataset.homeShowcaseBound = 'true'
+
+    const slides = Array.from(rail.children).filter((child): child is HTMLElement => child instanceof HTMLElement)
+    const last = slides.length - 1
+    // Equal end padding gives every slide a centered snap point, including the first and last.
+    const step = () => (rail.scrollWidth - rail.clientWidth) / last
+    const position = () => {
+      const distance = step()
+      return distance ? Math.max(0, Math.min(last, Math.round(rail.scrollLeft / distance))) : 0
+    }
+    const render = () => {
+      const index = position()
+      const label = String(index + 1)
+      if (current.textContent !== label) current.textContent = label
+      slides.forEach((slide, i) => slide.toggleAttribute('data-active', index === i))
+      prev.setAttribute('aria-disabled', String(index === 0))
+      next.setAttribute('aria-disabled', String(index === last))
+    }
+
+    const go = (index: number, animate = true) => {
+      if (index < 0 || index > last || !step()) return
+      rail.scrollTo({ behavior: animate && !reducedMotion() ? 'smooth' : 'instant', left: step() * index })
+    }
+
+    prev.addEventListener('click', () => go(position() - 1))
+    next.addEventListener('click', () => go(position() + 1))
+    slides.forEach((slide, index) => {
+      slide.addEventListener('focusin', () => go(index, false))
+    })
+    rail.addEventListener('scroll', render, { passive: true })
+    render()
+  }
+
+  const init = () => {
+    for (const root of document.querySelectorAll<HTMLElement>('[data-home-showcase]')) bind(root)
+  }
+
+  init()
+  document.addEventListener('astro:page-load', init)
+</script>
+
+<style>
+  .home-showcase :global(.home-showcase__grid) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(1.75rem, 3.5vw, 3rem) clamp(1rem, 2.5vw, 2rem);
+    overflow: visible;
+    margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+    scroll-snap-type: none;
+  }
+
+  /* Wide screens keep the plain 2×2 grid: undo the Carousel's slide chrome and hide its controls. */
+  .home-shot {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .home-showcase__controls {
+    display: none;
+  }
+
+  .home-shot__figure {
+    position: relative;
+    display: grid;
+    gap: .85rem;
+    margin: 0;
+  }
+
+  /* The screenshot fills its tile edge to edge at its own aspect ratio, so nothing is cropped. */
+  .home-shot__media {
+    overflow: clip;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface-muted));
+    box-shadow: 0 1.5rem 3rem -2rem hsl(var(--docs-shadow-color, var(--ink)) / .4);
+  }
+
+  .home-shot__media :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .home-shot__caption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .25rem .75rem;
+    min-width: 0;
+  }
+
+  .home-shot__caption :global(.home-shot__link) {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    color: hsl(var(--ink));
+    font-family: var(--app-font-display);
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 650;
+    letter-spacing: -.02em;
+    text-decoration: none;
+  }
+
+  /* The caption link also covers the screenshot, so the whole tile is one click target and one tab stop. */
+  .home-shot__caption :global(.home-shot__link::after) {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--ui-radius-lg);
+    content: "";
+  }
+
+  .home-shot__caption :global(.home-shot__link:focus-visible) {
+    outline: none;
+  }
+
+  .home-shot__caption :global(.home-shot__link:focus-visible::after) {
+    outline: 2px solid hsl(var(--brand));
+    outline-offset: 4px;
+  }
+
+  .home-shot:hover .home-shot__caption :global(.home-shot__link),
+  .home-shot__caption :global(.home-shot__link:focus-visible) {
+    color: hsl(var(--brand));
+  }
+
+  .home-shot__meta {
+    color: hsl(var(--ink-muted));
+    font-family: var(--ui-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: .75rem;
+    letter-spacing: .04em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-ui-motion="reduce"])) .home-shot__media {
+      transition: border-color 300ms var(--home-ease);
+    }
+
+    :global(:root:not([data-ui-motion="reduce"])) .home-shot__caption :global(.home-shot__link .ui-icon) {
+      transition: translate 300ms var(--home-ease);
+    }
+
+    :global(:root:not([data-ui-motion="reduce"])) .home-shot:hover .home-shot__caption :global(.home-shot__link .ui-icon),
+    :global(:root:not([data-ui-motion="reduce"])) .home-shot__caption :global(.home-shot__link:focus-visible .ui-icon) {
+      translate: .2rem 0;
+    }
+  }
+
+  .home-shot:hover .home-shot__media {
+    border-color: hsl(var(--brand) / .45);
+  }
+
+  @media (max-width: 980px) {
+    .home-shot__component { display: none; }
+  }
+
+  @media (max-width: 720px) {
+    .home-showcase.home-section#showcase { padding-top: 2rem; }
+    .home-showcase .home-head.home-head--split {
+      position: relative;
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .home-showcase .home-head__aside {
+      position: absolute;
+      right: 0;
+      top: -.8rem;
+    }
+    .home-showcase .home-head__aside :global(a) { font-size: .875rem; }
+
+    .home-showcase :global(.home-showcase__grid) {
+      --shot-width: min(82vw, max(10rem, calc((100svh - 9rem) * 390 / 844)));
+      display: flex;
+      gap: .625rem;
+      overflow-x: auto;
+      overscroll-behavior-inline: contain;
+      margin: 1rem -1rem 0;
+      padding: 6px calc((100cqw - var(--shot-width)) / 2 + 1rem);
+      scroll-padding-inline: 0;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+    }
+
+    .home-shot {
+      flex: 0 0 var(--shot-width);
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+    }
+    .home-shot__media {
+      box-shadow: 0 .75rem 1.5rem -1.25rem hsl(var(--docs-shadow-color, var(--ink)) / .4);
+    }
+    .home-shot__caption {
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .home-shot__caption :global(.home-shot__link) { font-size: 1rem; }
+    .home-shot__caption :global(.ui-icon) { display: none; }
+    .home-shot__meta { letter-spacing: 0; }
+    :global([data-home-showcase-bound]) .home-shot:not([data-active]) .home-shot__media { opacity: .45; }
+    :global([data-home-showcase-bound]) .home-shot:not([data-active]) .home-shot__caption { opacity: 0; }
+
+    :global([data-home-showcase-bound]) .home-showcase__controls {
+      display: flex;
+      position: absolute;
+      inset: auto 0 6px;
+      pointer-events: none;
+      margin: 0;
+    }
+    .home-showcase__buttons {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .home-showcase__buttons :global(button) {
+      pointer-events: auto;
+      width: 2.75rem;
+      height: 2.75rem;
+      border-radius: 50%;
+    }
+    .home-showcase__buttons :global(button[aria-disabled="false"]) {
+      color: hsl(var(--brand));
+      background: hsl(var(--brand-soft));
+      border-color: hsl(var(--brand) / .25);
+    }
+    .home-showcase__buttons :global([aria-disabled="true"]) { opacity: .55; }
+    .home-showcase__position {
+      position: absolute;
+      top: calc(100% + .25rem);
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0;
+      font: .75rem var(--ui-font-mono, monospace);
+      font-variant-numeric: tabular-nums;
+      color: hsl(var(--ink-muted));
+    }
+  }
+  @media (max-width: 365px) {
+    .home-showcase .home-chapter__index::after { width: 1rem; }
+    .home-showcase :global(.home-chapter), .home-showcase .home-chapter__index { gap: .45rem; }
+    .home-showcase .home-head__aside :global(a) { font-size: .8rem; }
+    .home-shot__caption :global(.home-shot__link) { font-size: .925rem; }
+  }
+</style>

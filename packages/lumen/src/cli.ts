@@ -4,7 +4,9 @@ import { resolve } from 'node:path'
 import { auditLumenTheme } from '@santi020k/lumen-core'
 
 import { addLumenRegistryItems, formatLumenAddReport } from './add-report.js'
+import { formatLumenInspectReport, inspectLumenComponent } from './cli-inspect.js'
 import { type ParsedCliOptions, parseCliOptions, resolveAuditRenderedCwd } from './cli-options.js'
+import { detectLumenFramework, resolveLumenAddNames, suggestLumenRegistryNames } from './cli-workflows.js'
 import { consumerRolloutSucceeded, formatConsumerRollout, runConsumerRollout } from './consumer-rollout.js'
 import { formatLumenConsumerUpgradeAudit, inspectLumenConsumerUpgrade } from './consumer-upgrade-audit.js'
 import { createLumenConfig } from './create.js'
@@ -139,7 +141,7 @@ const formatItem = (itemName: string, registry: LumenRegistry = lumenRegistry) =
 }
 
 const formatAddResult = async (registry: LumenRegistry, options: ParsedCliOptions) => {
-  const report = await addLumenRegistryItems(options.names, {
+  const report = await addLumenRegistryItems(resolveLumenAddNames(options.names, registry), {
     ...(options.cwd ? { cwd: options.cwd } : {}),
     conflict: options.conflict,
     dryRun: options.dryRun,
@@ -210,6 +212,91 @@ const formatTokenAudit = async (inputPath: string): Promise<string> => {
   ].join('\n')
 }
 
+const formatInspectResult = (registry: LumenRegistry, options: ParsedCliOptions): string => {
+  const name = options.name
+
+  if (!name) throw new Error('Usage: lumen inspect <component> [--json]')
+
+  const report = inspectLumenComponent(name, registry)
+
+  if (!report) {
+    const suggestions = suggestLumenRegistryNames(name, registry)
+
+    throw new Error(
+      `Unknown Lumen registry item: ${name}${suggestions.length ? `. Did you mean ${suggestions.join(', ')}?` : ''}`
+    )
+  }
+
+  return options.json ? JSON.stringify(report, undefined, 2) : formatLumenInspectReport(report)
+}
+
+const formatInitResult = async (options: ParsedCliOptions): Promise<string> => {
+  const directory = options.cwd ?? process.cwd()
+  const detected = options.frameworkValue ? undefined : await detectLumenFramework(directory)
+
+  if (!options.frameworkValue && !detected) {
+    throw new Error(
+      'Could not detect a framework from package.json. Use --framework astro, react, or elements, or start a new app with lumen create.'
+    )
+  }
+
+  const framework = getFramework(options.frameworkValue ?? detected)
+  const setup = createLumenSetup(framework, options.tailwind)
+
+  if (options.json) {
+    return JSON.stringify(
+      { detected: detected !== undefined, framework, setup, tailwind: options.tailwind, writesFiles: false },
+      undefined,
+      2
+    )
+  }
+
+  return detected ? `Detected ${framework} from package.json. Pass --framework to override.\n\n${setup}` : setup
+}
+
+const formatDoctorResult = async (options: ParsedCliOptions): Promise<string> => {
+  const report = await inspectLumenIntegration(options.cwd ?? process.cwd())
+
+  if (!options.fix) {
+    if (!report.healthy) process.exitCode = 1
+
+    return printableReport(report, options.json, formatLumenDiagnostics)
+  }
+
+  const { fixLumenDiagnostics, formatLumenDoctorFixes } = await import('./doctor-fix.js')
+  const fixes = await fixLumenDiagnostics(report, { dryRun: options.dryRun })
+
+  // A preview changes nothing, so the doctor's status stands. After applying, only what is left can block.
+  const blocked = options.dryRun
+    ? !report.healthy
+    : [...fixes.manual, ...fixes.fixes.filter(fix => fix.status === 'skipped')].some(item => item.severity === 'error')
+
+  if (blocked) process.exitCode = 1
+
+  return options.json ? JSON.stringify(fixes, undefined, 2) : formatLumenDoctorFixes(fixes)
+}
+
+const formatThemeResult = async (options: ParsedCliOptions): Promise<string> => {
+  const [action, file] = options.names
+
+  if (action !== 'import' || !file || options.names.length > 2) {
+    throw new Error('Usage: lumen theme import <brand.json> [--out <file>] [--dry-run] [--force] [--json]')
+  }
+
+  const { formatLumenThemeImport, importLumenBrandTheme } = await import('./theme-import.js')
+
+  const report = await importLumenBrandTheme(file, {
+    ...(options.cwd ? { cwd: options.cwd } : {}),
+    dryRun: options.dryRun,
+    force: options.force,
+    ...(options.outPath ? { out: options.outPath } : {})
+  })
+
+  if (report.status === 'exists' || !report.healthy) process.exitCode = 1
+
+  return options.json ? JSON.stringify(report, undefined, 2) : formatLumenThemeImport(report)
+}
+
 const help = [
   'Lumen registry helper',
   '',
@@ -217,8 +304,12 @@ const help = [
   '  lumen list             List registry items',
   '  lumen list recipes     List recipes with a description and components; filter with --target',
   '  lumen show <name>      Show components and files for an item',
+  '  lumen inspect <name>   Show framework imports, styles, API and examples for a component',
   '  lumen add <name...>    Install recipes or components, then print packages, imports and setup',
+  '                         Short names work too: lumen add dashboard installs dashboard-shell',
   '  lumen install          Print install commands',
+  '  lumen audit-unused     Find unused wrappers and packages, local copies of Lumen components and,',
+  '                         with a build report, the assets each component adds',
   '  lumen audit-tokens     Report incompatible semantic color custom properties',
   '  lumen audit-theme <json>  Check named semantic palettes and text contrast',
   '  lumen audit-rendered <url>  Audit a local route with the project Playwright tool: overflow, errors,',
@@ -227,9 +318,14 @@ const help = [
   '                         Includes v6 behavior reviews when upgrading from earlier adapters',
   '  lumen context [path]   Summarize an app before adding a page or sibling app (needs @santi020k/lumen-mcp)',
   '  lumen doctor           Inspect styles, adapters, runtime mounts, and selector usage',
+  '  lumen doctor --fix     Apply safe fixes for doctor findings; add --dry-run to preview them',
   '  lumen doctor-native    Inspect native versions, package pins, and theme placement',
   '  lumen init             Print canonical framework setup without changing files',
+  '                         Detects the framework from package.json when --framework is omitted',
   '  lumen create           Create a web app, Expo app, Swift package, or Compose screen',
+  '  lumen theme import <brand.json>  Write a palette stylesheet from brand colors, checked for contrast',
+  '  lumen upgrade --preview  Show the dependency diff and source changes for an upgrade, without writing',
+  '                         Add --before, --after and --out to also write a screenshot comparison report',
   '  lumen rollout [version] [repositories...]  Inventory or upgrade pnpm consumers',
   '  lumen codemod react-native-icons  Preview static name to icon prop changes for Lumen 7',
   '  lumen migrate          Retired in Lumen 7. Run lumen doctor and audit-consumer --version 7.0.0',
@@ -238,7 +334,7 @@ const help = [
   '  --cwd <path>           Target directory for lumen add, codemod, context and the audits',
   '  --dry-run              Print files and setup steps without writing files',
   '  --fail-on-conflict     Exit if a target recipe file already exists',
-  '  --force                Overwrite existing recipe files',
+  '  --force                Overwrite existing recipe files, or an existing theme import stylesheet',
   '  --merge                Preserve edited files and show local-to-incoming diffs',
   '  --registry <source>    Load list/show data from a local or remote registry JSON file',
   '  --registry-token <key> Use a bearer token for private remote registries',
@@ -247,11 +343,22 @@ const help = [
   '  --theme <name>         Create: default, glass, paper, santi020k, or custom (web); audit-rendered: light or dark',
   '  --skip <checks>        audit-rendered: turn off words, contrast or consistency (comma-separated)',
   '  --template <name>      Create: blank, analytics-dashboard, saas-admin, or auth-onboarding (web)',
+  '                         saas, finance, productivity, commerce, ai, desktop (React), settings (native)',
   '  --scheme <name>        Create: light or dark; --hue and --accent-hue customize web colors',
   '  --config <file>        Create: read a downloaded lumen-create.json configuration',
   '  --tailwind             Include the verified Tailwind cascade setup in lumen init',
-  '  --json                 Print JSON for add, list, show, create, codemod, context, doctor and audits',
-  '  --version <semver>     Explicit target for audit-consumer (default bundled release)',
+  '  --json                 Print JSON for add, list, show, inspect, init, create, codemod, context, doctor,',
+  '                         theme, upgrade and audits',
+  '  --fix                  doctor: apply safe fixes; with --dry-run, print them without writing',
+  '  --preview              upgrade: print the migration diff (writes only an explicit --out report)',
+  '  --before <file>        upgrade --preview: your local screenshot before the upgrade (PNG, JPEG, GIF',
+  '                         or WebP, up to 8 MiB and 16384 px per side; relative to the current directory)',
+  '  --after <file>         upgrade --preview: your local screenshot after the upgrade (same limits)',
+  '  --out <file>           theme import: stylesheet to write (default src/styles/lumen-<name>.css);',
+  '                         upgrade --preview: new self-contained .html comparison (never overwrites)',
+  '  --build-report <file>  audit-unused: Lumen build report (default .cache/lumen/build-report.json)',
+  '  --build-dir <path>     audit-unused: build output that holds the report assets (default dist)',
+  '  --version <semver>     Explicit target for audit-consumer and upgrade (default bundled release)',
   '  --manifest <path>      Use a specific cross-platform release manifest',
   '  --apply                Apply a rollout or codemod',
   '  --allow-dirty          Allow rollout after recording an uncommitted baseline',
@@ -282,7 +389,6 @@ const run = async () => {
     cwd,
     dryRun,
     excludeValues,
-    frameworkValue,
     json,
     manifestPath,
     name,
@@ -291,7 +397,6 @@ const run = async () => {
     registryToken,
     reportPath,
     rollout,
-    tailwind,
     versionValue
   } = options
 
@@ -378,12 +483,81 @@ const run = async () => {
       break
     }
 
+    case 'audit-unused': {
+      const { auditLumenUnused, formatLumenUnusedAudit } = await import('./cli-unused.js')
+
+      const report = await auditLumenUnused(cwd ?? name ?? process.cwd(), {
+        ...(options.buildReportPath ? { buildReport: options.buildReportPath } : {}),
+        ...(options.buildDir ? { buildDir: options.buildDir } : {})
+      })
+
+      output = printableReport(report, json, formatLumenUnusedAudit)
+
+      break
+    }
+
     case 'doctor': {
-      const report = await inspectLumenIntegration(cwd ?? process.cwd())
+      output = await formatDoctorResult(options)
 
-      output = printableReport(report, json, formatLumenDiagnostics)
+      break
+    }
 
-      if (!report.healthy) process.exitCode = 1
+    case 'inspect': {
+      output = formatInspectResult(registry, options)
+
+      break
+    }
+
+    case 'theme': {
+      output = await formatThemeResult(options)
+
+      break
+    }
+
+    case 'upgrade': {
+      if (!options.preview) {
+        throw new Error(
+          'Usage: lumen upgrade --preview [--version <semver>] [--cwd <path>] [--json] [--before <png> --after <png> --out <report.html>]. Apply with lumen rollout <version> --apply.'
+        )
+      }
+
+      const repository = cwd ?? name ?? process.cwd()
+
+      setTypeScriptProject(repository)
+
+      const { beforePath, afterPath, outPath } = options
+      const comparisonModule =
+        beforePath && afterPath && outPath ? await import('./upgrade-preview-comparison.js') : undefined
+
+      // Check the screenshots and the output path before the slower preview, and write nothing yet.
+      const prepared =
+        comparisonModule && beforePath && afterPath && outPath
+          ? await comparisonModule.prepareLumenUpgradeComparison({
+              after: afterPath,
+              base: process.cwd(),
+              before: beforePath,
+              out: outPath
+            })
+          : undefined
+
+      const { formatLumenUpgradePreview, previewLumenUpgrade } = await import('./upgrade-preview.js')
+      const preview = await previewLumenUpgrade(repository, versionValue, manifestPath)
+
+      const comparison =
+        comparisonModule && prepared ? await comparisonModule.writeLumenUpgradeComparison(prepared, preview) : undefined
+
+      if (json) {
+        output = JSON.stringify(comparison ? { ...preview, visualComparison: comparison } : preview, undefined, 2)
+      } else {
+        const text = formatLumenUpgradePreview(preview)
+
+        output =
+          comparisonModule && comparison
+            ? `${text}\n\n${comparisonModule.formatLumenUpgradeComparison(comparison)}`
+            : text
+      }
+
+      if (preview.source.some(step => step.blocking)) process.exitCode = 1
 
       break
     }
@@ -399,7 +573,7 @@ const run = async () => {
     }
 
     case 'init': {
-      output = createLumenSetup(getFramework(frameworkValue), tailwind)
+      output = await formatInitResult(options)
 
       break
     }

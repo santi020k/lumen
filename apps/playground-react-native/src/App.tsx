@@ -2,7 +2,6 @@ import {
   LumenAlert,
   LumenAlertTitle,
   LumenBadge,
-  LumenBarChart,
   LumenButton,
   LumenCard,
   LumenCheckbox,
@@ -54,7 +53,7 @@ import { LumenSparklesIconGraphic } from '@santi020k/lumen-react-native/icons/sp
 import { LumenZapOffIconGraphic } from '@santi020k/lumen-react-native/icons/zap-off'
 import { StatusBar as ExpoStatusBar } from 'expo-status-bar'
 import { setBackgroundColorAsync } from 'expo-system-ui'
-import { type ReactElement, type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type ReactElement, type ReactNode, useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AccessibilityInfo,
   Linking,
@@ -71,13 +70,13 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import { ButtonToneAudit } from './ButtonToneAudit'
 import { type ButtonToneAuditState, readButtonToneAuditLink } from './button-tone-audit-link'
 import { ComponentsScreen } from './ComponentsScreen'
+import { HealthDashboard } from './HealthDashboard'
 import { type ExamplePatternOption, HomeScreen } from './HomeScreen'
 import { MotionExample } from './MotionExample'
 import { isPlaygroundFontLoaded, PlaygroundFontsContext, usePlaygroundFonts } from './playground-fonts'
 import {
   type AppDestination,
   type ComponentCategory,
-  componentCategories,
   componentNames,
   type ExamplePattern,
   getPlaygroundShellLayout,
@@ -91,10 +90,9 @@ import {
   getThemePresetOption,
   isThemePreset,
   type PlaygroundColorScheme,
-  type ThemePreset,
-  themePresetOptions
+  type ThemePreset
 } from './playground-theme'
-import { GroupedList, IconTile, ScreenHeader, StatGroup } from './playground-ui'
+import { GroupedList, IconTile, ScreenHeader } from './playground-ui'
 import { PlaygroundContentWidthContext, toFontWeight, useWideLayout } from './playground-ui.internal'
 import {
   getInitialComponentQuery,
@@ -103,6 +101,16 @@ import {
   openExternalURL,
   updateWebQueryParameter
 } from './playground-web'
+import { StudioScreen } from './StudioScreens'
+import { type StudioCopy, studioCopy } from './studio-copy'
+import {
+  isPlaygroundLocale,
+  isStudioPage,
+  type PlaygroundLocale,
+  recordRecentComponent,
+  type StudioPage,
+  toggleFavoriteComponent
+} from './studio-model'
 import { ThemeScopePreview } from './ThemeScopePreview'
 import { ThemeSwatchPicker } from './ThemeSwatchPicker'
 import { WorkspaceExample } from './WorkspaceExample'
@@ -118,12 +126,13 @@ const resolvePlaygroundScheme = (
   return systemScheme === 'dark' ? 'dark' : 'light'
 }
 
-const appNavigationItems = [
-  { icon: LumenHouseIconGraphic, label: 'Home', value: 'home' },
-  { icon: LumenLayersIconGraphic, label: 'Examples', value: 'examples' },
-  { icon: LumenBlocksIconGraphic, label: 'Components', value: 'components' },
-  { icon: LumenSettingsIconGraphic, label: 'Settings', value: 'settings' }
-] as const
+const getAppNavigationItems = (copy: StudioCopy) =>
+  [
+    { icon: LumenHouseIconGraphic, label: copy.navigation.home, value: 'home' },
+    { icon: LumenLayersIconGraphic, label: copy.navigation.examples, value: 'examples' },
+    { icon: LumenBlocksIconGraphic, label: copy.navigation.components, value: 'components' },
+    { icon: LumenSettingsIconGraphic, label: copy.navigation.settings, value: 'settings' }
+  ] as const
 
 // Product patterns in the shared playground order; Home lists the same patterns.
 const examplePatternOptions = [
@@ -189,6 +198,19 @@ const getInitialComponentCategory = (): ComponentCategory | 'all' => {
   const category = getWebQueryParameter('category')
 
   return isComponentCategory(category) ? category : 'all'
+}
+
+/** Studios open above Home, so `?studio=` only applies when Home is the launch destination. */
+const getInitialStudio = (): StudioPage | undefined => {
+  const studio = getWebQueryParameter('studio')
+
+  return getInitialDestination() === 'home' && isStudioPage(studio) ? studio : undefined
+}
+
+const getInitialLocale = (): PlaygroundLocale => {
+  const locale = getWebQueryParameter('locale')
+
+  return isPlaygroundLocale(locale) ? locale : 'en'
 }
 
 const platformLabels: Record<string, string> = {
@@ -269,8 +291,6 @@ const isColorScheme = (value: string): value is ColorScheme =>
   value === 'dark' || value === 'light' || value === 'system'
 
 type ExampleState = 'empty' | 'error' | 'loading' | 'success'
-
-type PlaygroundLocale = 'en' | 'es'
 
 interface AccessibilitySnapshot {
   fontScale: number
@@ -456,9 +476,13 @@ const ExampleStatePreview = ({
 }
 
 const ExamplesScreen = ({
+  locale,
+  onBrowseCategory,
   onPatternChange,
   pattern
 }: {
+  locale: PlaygroundLocale
+  onBrowseCategory?: (category: ComponentCategory) => void
   onPatternChange: (pattern: ExamplePattern) => void
   pattern: ExamplePattern
 }): ReactElement => {
@@ -494,149 +518,125 @@ const ExamplesScreen = ({
 
   return (
     <ScreenScroll testID="examples-screen">
-      <ScreenHeader
-        description="Complete product patterns built from Lumen components. All state stays local and disposable."
-        title="Examples"
-      />
-
+      <ScreenHeader title="Examples" />
       <LumenTabs
+        appearance="underline"
         label="Example pattern"
-        onValueChange={value => {
-          if (isExamplePattern(value)) onPatternChange(value)
-        }}
-        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
-        style={{ gap: theme.spacing.xl }}
         value={pattern}
+        options={examplePatternOptions.map(({ label, value }) => ({ label, value }))}
+        onValueChange={next => {
+          const option = examplePatternOptions.find(item => item.value === next)
+          if (option) onPatternChange(option.value)
+        }}
       >
-        {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
+        <View style={{ gap: theme.spacing.xl }}>
+          {pattern === 'motion' && <MotionExample reducedMotion={accessibility.reduceMotion} />}
 
-        {pattern === 'release' && (
-          <View style={styles.patternStack}>
+          {pattern === 'release' && (
+            <View style={styles.patternStack}>
+              <View style={styles.section}>
+                <LumenSectionHeader
+                  subtitle="Prepare a local package review with explicit validation and completion feedback."
+                  title="Release checklist"
+                />
+                <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
+                  <LumenCheckbox
+                    checked={approved}
+                    description="Review labels, focus order, touch targets, and status announcements."
+                    label="Accessibility review complete"
+                    onCheckedChange={setApproved}
+                  />
+                  <LumenStatusBar
+                    message={approved ? 'Release ready for final review' : 'Accessibility review required'}
+                    tone={approved ? 'success' : 'warning'}
+                  />
+                  <LumenButton
+                    disabled={!approved}
+                    onPress={() => {
+                      updateExampleState('success')
+                    }}
+                  >
+                    Prepare release
+                  </LumenButton>
+                </LumenCard>
+              </View>
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'health' && (
+            <View style={styles.patternStack}>
+              <HealthDashboard locale={locale} onBrowseCategory={onBrowseCategory} />
+              <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
+            </View>
+          )}
+
+          {pattern === 'profile' && (
             <View style={styles.section}>
               <LumenSectionHeader
-                subtitle="Prepare a local package review with explicit validation and completion feedback."
-                title="Release checklist"
+                subtitle="Profile details and local preferences remain editable and recoverable."
+                title="Contributor onboarding"
               />
               <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-                <LumenCheckbox
-                  checked={approved}
-                  description="Review labels, focus order, touch targets, and status announcements."
-                  label="Accessibility review complete"
-                  onCheckedChange={setApproved}
+                <LumenFieldGroup
+                  errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
+                  label="Display name"
+                >
+                  <LumenTextField
+                    onChangeText={value => {
+                      setProfileName(value)
+
+                      setProfileSaved(false)
+                    }}
+                    value={profileName}
+                  />
+                </LumenFieldGroup>
+                <LumenSegmentedControl
+                  label="Primary role"
+                  onValueChange={value => {
+                    setProfileRole(value)
+
+                    setProfileSaved(false)
+                  }}
+                  options={[
+                    { label: 'Design', value: 'designer' },
+                    { label: 'Develop', value: 'developer' },
+                    { label: 'Review', value: 'reviewer' }
+                  ]}
+                  value={profileRole}
                 />
-                <LumenStatusBar
-                  message={approved ? 'Release ready for final review' : 'Accessibility review required'}
-                  tone={approved ? 'success' : 'warning'}
+                <LumenToggle
+                  description="This changes local demonstration state only."
+                  label="Show release update examples"
+                  onValueChange={value => {
+                    setUpdatesEnabled(value)
+
+                    setProfileSaved(false)
+                  }}
+                  value={updatesEnabled}
                 />
                 <LumenButton
-                  disabled={!approved}
+                  disabled={profileName.trim().length === 0}
                   onPress={() => {
-                    updateExampleState('success')
+                    setProfileSaved(true)
                   }}
                 >
-                  Prepare release
+                  Save profile
                 </LumenButton>
+                {profileSaved && (
+                  <LumenToast
+                    description={`${profileName} is ready to ${profileRole}.`}
+                    onDismiss={() => {
+                      setProfileSaved(false)
+                    }}
+                    title="Contributor profile saved"
+                    variant="success"
+                  />
+                )}
               </LumenCard>
             </View>
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'health' && (
-          <View style={styles.patternStack}>
-            <View style={styles.section}>
-              <LumenSectionHeader subtitle="The current public React Native catalog." title="Catalog health" />
-              <StatGroup
-                items={[
-                  { label: 'Components', value: String(componentNames.length) },
-                  { label: 'Categories', value: String(componentCategories.length) },
-                  { label: 'Themes', value: String(themePresetOptions.length) }
-                ]}
-              />
-              <LumenBarChart
-                heading="Catalog distribution"
-                label="React Native components by category"
-                series={[
-                  {
-                    data: componentCategories.map(category => ({
-                      x: category.label,
-                      y: category.names.length
-                    })),
-                    id: 'catalog',
-                    label: 'Components'
-                  }
-                ]}
-              />
-            </View>
-            <ExampleStatePreview state={exampleState} onStateChange={updateExampleState} />
-          </View>
-        )}
-
-        {pattern === 'profile' && (
-          <View style={styles.section}>
-            <LumenSectionHeader
-              subtitle="Profile details and local preferences remain editable and recoverable."
-              title="Contributor onboarding"
-            />
-            <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
-              <LumenFieldGroup
-                errorMessage={profileName.trim().length === 0 ? 'Enter a display name.' : undefined}
-                label="Display name"
-              >
-                <LumenTextField
-                  onChangeText={value => {
-                    setProfileName(value)
-
-                    setProfileSaved(false)
-                  }}
-                  value={profileName}
-                />
-              </LumenFieldGroup>
-              <LumenSegmentedControl
-                label="Primary role"
-                onValueChange={value => {
-                  setProfileRole(value)
-
-                  setProfileSaved(false)
-                }}
-                options={[
-                  { label: 'Design', value: 'designer' },
-                  { label: 'Develop', value: 'developer' },
-                  { label: 'Review', value: 'reviewer' }
-                ]}
-                value={profileRole}
-              />
-              <LumenToggle
-                description="This changes local demonstration state only."
-                label="Show release update examples"
-                onValueChange={value => {
-                  setUpdatesEnabled(value)
-
-                  setProfileSaved(false)
-                }}
-                value={updatesEnabled}
-              />
-              <LumenButton
-                disabled={profileName.trim().length === 0}
-                onPress={() => {
-                  setProfileSaved(true)
-                }}
-              >
-                Save profile
-              </LumenButton>
-              {profileSaved && (
-                <LumenToast
-                  description={`${profileName} is ready to ${profileRole}.`}
-                  onDismiss={() => {
-                    setProfileSaved(false)
-                  }}
-                  title="Contributor profile saved"
-                  variant="success"
-                />
-              )}
-            </LumenCard>
-          </View>
-        )}
+          )}
+        </View>
       </LumenTabs>
     </ScreenScroll>
   )
@@ -665,11 +665,15 @@ const SettingsGroup = ({ rows }: { rows: readonly SettingsGroupRow[] }): ReactEl
 }
 
 const SettingsScreen = ({
+  locale,
+  onLocaleChange,
   onSchemeChange,
   onThemePresetChange,
   scheme,
   themePreset
 }: {
+  locale: PlaygroundLocale
+  onLocaleChange: (locale: PlaygroundLocale) => void
   onSchemeChange: (scheme: ColorScheme) => void
   onThemePresetChange: (preset: ThemePreset) => void
   scheme: ColorScheme
@@ -678,7 +682,6 @@ const SettingsScreen = ({
   const theme = useLumenTheme()
   const semibold = toFontWeight(theme.fontWeights.semibold)
   const accessibility = useAccessibilitySnapshot()
-  const [locale, setLocale] = useState<PlaygroundLocale>('en')
   const [releaseNote, setReleaseNote] = useState('')
   const [validated, setValidated] = useState(false)
   const localizedCopy = playgroundLocalizedCopy[locale]
@@ -770,14 +773,14 @@ const SettingsScreen = ({
 
       <View style={styles.section}>
         <LumenSectionHeader
-          subtitle="Switch application-owned copy while the controls remain mounted."
+          subtitle="Switch application-owned copy, including Home and the studios, while the controls remain mounted."
           title="Runtime localization"
         />
         <LumenCard padding="lg" style={{ gap: theme.spacing.lg }}>
           <LumenSegmentedControl
             label="Language"
             onValueChange={value => {
-              if (value === 'en' || value === 'es') setLocale(value)
+              if (isPlaygroundLocale(value)) onLocaleChange(value)
             }}
             options={[
               { label: 'English', value: 'en' },
@@ -940,9 +943,47 @@ const AppShell = ({
   const [destination, setDestination] = useState<AppDestination>(getInitialDestination)
   const [examplePattern, setExamplePattern] = useState<ExamplePattern>(getInitialExamplePattern)
   const [componentCategory, setComponentCategory] = useState<ComponentCategory | 'all'>(getInitialComponentCategory)
+  const [draft, setDraft] = useState({ name: 'My next project', reviewed: false })
+  const [returnPage, setReturnPage] = useState<StudioPage>()
+  const [studio, setStudio] = useState<StudioPage | undefined>(getInitialStudio)
+  const [locale, setLocale] = useState<PlaygroundLocale>(getInitialLocale)
+  // Shortcuts live for the session only: the playground keeps no storage and collects no data.
+  const [favorites, setFavorites] = useState<readonly string[]>([])
+  const [recent, setRecent] = useState<readonly string[]>([])
+  const [shortcutComponent, setShortcutComponent] = useState('')
+  const accessibility = useAccessibilitySnapshot()
+  const copy = studioCopy[locale]
+  const navigationItems = useMemo(() => getAppNavigationItems(copy), [copy])
 
-  const navigate = (value: AppDestination): void => {
+  const changeLocale = (value: PlaygroundLocale): void => {
+    setLocale(value)
+
+    updateWebQueryParameter('locale', value === 'en' ? '' : value)
+  }
+
+  const openStudio = (page: StudioPage): void => {
+    setStudio(page)
+
+    updateWebQueryParameter('studio', page)
+  }
+
+  const closeStudio = useCallback((): void => {
+    setReturnPage(studio)
+    setStudio(undefined)
+
+    updateWebQueryParameter('studio', '')
+  }, [studio])
+
+  const recordRecent = (name: string): void => {
+    setRecent(current => recordRecentComponent(current, name))
+  }
+
+  const navigate = (value: AppDestination, component = ''): void => {
     setDestination(value)
+
+    setShortcutComponent(component)
+
+    closeStudio()
 
     updateWebQueryParameter('destination', value)
 
@@ -953,6 +994,14 @@ const AppShell = ({
     }
 
     if (value !== 'examples') updateWebQueryParameter('state', '')
+  }
+
+  const openComponent = (name: string): void => {
+    recordRecent(name)
+
+    navigate('components', name)
+
+    updateWebQueryParameter('component', name)
   }
 
   const changeExamplePattern = (pattern: ExamplePattern): void => {
@@ -1001,8 +1050,8 @@ const AppShell = ({
                     </LumenText>
                   </View>
                   <LumenNavigationBar
-                    accessibilityLabel="Playground navigation"
-                    items={appNavigationItems}
+                    accessibilityLabel={copy.navigation.label}
+                    items={navigationItems}
                     layout="adaptive"
                     onValueChange={value => {
                       if (isAppDestination(value)) navigate(value)
@@ -1025,9 +1074,41 @@ const AppShell = ({
                 contentWidth ?? Math.max(0, width - insets.left - insets.right - (rail ? shellLayout.railWidth : 0))
               }
             >
-              {destination === 'home' && (
+              {destination === 'home' && studio !== undefined && (
+                <StudioScreen
+                  key={studio}
+                  onOpenStudio={openStudio}
+                  copy={copy}
+                  locale={locale}
+                  onBack={closeStudio}
+                  onOpenHealthExample={() => {
+                    changeExamplePattern('health')
+
+                    navigate('examples')
+                  }}
+                  onOpenSettings={() => {
+                    navigate('settings')
+                  }}
+                  onSchemeChange={onSchemeChange}
+                  onThemePresetChange={onThemePresetChange}
+                  page={studio}
+                  reduceMotion={accessibility.reduceMotion}
+                  scheme={scheme}
+                  themePreset={themePreset}
+                />
+              )}
+              {destination === 'home' && studio === undefined && (
                 <HomeScreen
+                  draft={draft}
+                  onDraftChange={setDraft}
+                  returnPage={returnPage}
+                  reduceMotion={accessibility.reduceMotion}
+                  copy={copy}
                   examples={examplePatternOptions}
+                  favorites={favorites}
+                  onOpenComponent={openComponent}
+                  onOpenStudio={openStudio}
+                  recent={recent}
                   onBrowse={category => {
                     setComponentCategory(category ?? 'all')
 
@@ -1049,19 +1130,40 @@ const AppShell = ({
                 />
               )}
               {destination === 'examples' && (
-                <ExamplesScreen onPatternChange={changeExamplePattern} pattern={examplePattern} />
+                <ExamplesScreen
+                  locale={locale}
+                  onBrowseCategory={category => {
+                    setComponentCategory(category)
+
+                    navigate('components')
+
+                    updateWebQueryParameter('category', category)
+                  }}
+                  onPatternChange={changeExamplePattern}
+                  pattern={examplePattern}
+                />
               )}
               {destination === 'components' && (
                 <ComponentsScreen
+                  favoriteLabels={copy.favorite}
+                  favorites={favorites}
                   initialCategory={componentCategory}
+                  initialComponent={shortcutComponent}
+                  locale={locale}
                   onCategoryChange={setComponentCategory}
+                  onOpenComponent={recordRecent}
                   onSchemeChange={onSchemeChange}
                   onThemePresetChange={onThemePresetChange}
+                  onToggleFavorite={name => {
+                    setFavorites(current => toggleFavoriteComponent(current, name))
+                  }}
                   themePreset={themePreset}
                 />
               )}
               {destination === 'settings' && (
                 <SettingsScreen
+                  locale={locale}
+                  onLocaleChange={changeLocale}
                   onSchemeChange={onSchemeChange}
                   onThemePresetChange={onThemePresetChange}
                   scheme={scheme}

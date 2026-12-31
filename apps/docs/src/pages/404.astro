@@ -1,7 +1,7 @@
 ---
-import { ButtonLink, Card, DotText, Image } from '@santi020k/lumen-astro'
+import { ButtonLink, Card, DotText, Stack } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 
-import luThinking from '../assets/lu/lu-thinking.webp'
 import BaseLayout from '../layouts/BaseLayout.astro'
 ---
 
@@ -14,9 +14,6 @@ import BaseLayout from '../layouts/BaseLayout.astro'
   <main class="not-found-page">
     <Card class="not-found-card" glass="subtle">
       <div class="not-found-code">
-        <span class="not-found-lu" aria-hidden="true">
-          <Image src={luThinking} alt="" width={320} height={352} fit="contain" radius="none" loading="eager" />
-        </span>
         <DotText class="not-found-dots" reveal="rise" text="404" />
       </div>
       <p>Page not found</p>
@@ -25,11 +22,11 @@ import BaseLayout from '../layouts/BaseLayout.astro'
         The page may have moved or the address may be incomplete. Search the documentation or
         continue from one of Lumen’s main starting points.
       </p>
-      <div class="not-found-actions">
-        <ButtonLink href="/docs" showArrow>Browse documentation</ButtonLink>
-        <ButtonLink href="/guides" variant="secondary">Read the guides</ButtonLink>
+      <Stack {...groups.hero.layout} class="not-found-actions" justify="center">
+        <ButtonLink href="/docs" {...groups.hero.primary}>Browse documentation</ButtonLink>
+        <ButtonLink href="/guides" {...groups.hero.secondary}>Read the guides</ButtonLink>
         <ButtonLink href="/" variant="inline">Return home</ButtonLink>
-      </div>
+      </Stack>
     </Card>
   </main>
 </BaseLayout>
@@ -57,22 +54,9 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     gap: clamp(0.75rem, 3vw, 1.5rem);
   }
 
-  /* Lu holds the only light on a lost path: a still thinking pose, decorative beside the code. */
-  .not-found-lu {
-    display: block;
-    flex: none;
-    width: clamp(5rem, 20vw, 8rem);
-  }
-
   :global(.not-found-dots.ui-dot-shape) {
     font-size: clamp(5rem, 22vw, 9rem);
     letter-spacing: 0;
-  }
-
-  .not-found-lu :global(img) {
-    display: block;
-    width: 100%;
-    height: auto;
   }
 
   .not-found-code + p {
@@ -100,11 +84,7 @@ import BaseLayout from '../layouts/BaseLayout.astro'
     line-height: 1.7;
   }
 
-  .not-found-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
+  :global(.not-found-actions) {
     margin-top: 2rem;
   }
 </style>

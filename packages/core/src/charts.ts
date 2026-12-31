@@ -950,9 +950,9 @@ const isLumenChartWideCodePoint = (codePoint: number): boolean =>
 const getLumenChartAxisCharacterWidth = (character: string): number => {
   const codePoint = character.codePointAt(0) ?? 0
 
-  if (isLumenChartCombiningCodePoint(codePoint)) return 0
+  if (codePoint >= 0x0300 && isLumenChartCombiningCodePoint(codePoint)) return 0
 
-  if (isLumenChartWideCodePoint(codePoint)) return chartAxisLabelWideCharacterWidth
+  if (codePoint >= 0x1100 && isLumenChartWideCodePoint(codePoint)) return chartAxisLabelWideCharacterWidth
 
   if (chartAxisLabelWideCharacters.has(character)) return 10
 
@@ -1028,8 +1028,11 @@ interface LumenChartCategoryTickCandidate extends LumenChartCategoryTick {
   width: number
 }
 
-const fitLumenChartLabel = (label: string, maximumWidth: number): string => {
-  if (estimateLumenChartAxisLabelWidth(label) <= maximumWidth) return label
+// Returns the fitted label with its estimated width so each label is measured once when it fits.
+const fitLumenChartLabel = (label: string, maximumWidth: number): Readonly<{ label: string; width: number }> => {
+  const labelWidth = estimateLumenChartAxisLabelWidth(label)
+
+  if (labelWidth <= maximumWidth) return { label, width: labelWidth }
 
   const suffix = '…'
   let result = ''
@@ -1043,7 +1046,9 @@ const fitLumenChartLabel = (label: string, maximumWidth: number): string => {
     result += character
   }
 
-  return result + suffix
+  const fitted = result + suffix
+
+  return { label: fitted, width: estimateLumenChartAxisLabelWidth(fitted) }
 }
 
 const chartCategoryLabelsCollide = (
@@ -1189,11 +1194,11 @@ export const getLumenChartCategoryTicks = (
 
   const candidates = labels.map((label, index): LumenChartCategoryTickCandidate => {
     const fitted = fitLumenChartLabel(label, maximumWidth / fontScale)
-    const width = estimateLumenChartAxisLabelWidth(fitted) * fontScale
+    const width = fitted.width * fontScale
 
     return {
       index,
-      label: fitted,
+      label: fitted.label,
       position: placeChartCategoryLabel(
         resolvedPositions[index] ?? start,
         (width / fontScale) * placementScale,

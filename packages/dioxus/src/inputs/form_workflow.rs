@@ -547,6 +547,21 @@ impl FormController {
         }
     }
 
+    /// Disables or enables a reported control and keeps the value the user may have edited since.
+    fn set_disabled(self, key: usize, name: &str, value: Option<String>, disabled: bool) {
+        let mut values = self.values;
+        let mut list = values.write();
+        if let Some(entry) = list
+            .iter_mut()
+            .find(|entry| entry.key == key && entry.name == name)
+        {
+            entry.disabled = disabled;
+        } else {
+            drop(list);
+            self.set_value(key, name, value, disabled);
+        }
+    }
+
     /// Ignore any pending response for a draft the user has since changed.
     pub(crate) fn invalidate_request(self) {
         let mut pending = self.pending;
@@ -882,6 +897,12 @@ pub(crate) fn use_report_value(
                         .is_none_or(|(known, known_value, _)| known == name && known_value != value)
                 {
                     edit = Some((name.clone(), value.clone(), *disabled));
+                } else if previous
+                    .as_ref()
+                    .is_some_and(|(known, known_value, _)| known == name && known_value == value)
+                {
+                    // Only `disabled` changed. An uncontrolled control keeps what the user typed.
+                    form.set_disabled(key, name, value.clone(), *disabled);
                 } else {
                     form.set_value(key, name, value.clone(), *disabled);
                 }
@@ -942,11 +963,11 @@ mod tests {
     use std::cell::RefCell;
 
     use super::{
-        CheckReason, ErrorState, FormFuture, FormState, FormValues, ValueEntry, apply_check,
-        field_message, in_field_order, link_controls, managed_status, merge_checks, merge_values,
-        settle_form_messages,
+        CheckReason, ErrorState, FormController, FormFuture, FormState, FormValues, ValueEntry,
+        apply_check, field_message, in_field_order, link_controls, managed_status, merge_checks,
+        merge_values, settle_form_messages, use_form_controller,
     };
-    use crate::{Field, FieldGroup, Form, FormErrors, FormFieldError, FormStatus, Input};
+    use crate::{Field, FieldGroup, Form, FormErrors, FormFieldError, FormStatus, Input, Textarea};
     use dioxus::dioxus_core::NoOpMutations;
     use dioxus::prelude::*;
 
@@ -983,6 +1004,90 @@ mod tests {
                 },
             }
         }
+    }
+
+    thread_local! {
+        static CONTROLLER: RefCell<Option<FormController>> = const { RefCell::new(None) };
+    }
+
+    #[component]
+    fn ControllerProbe() -> Element {
+        let form = use_form_controller();
+        CONTROLLER.with(|stored| *stored.borrow_mut() = form);
+        rsx! {}
+    }
+
+    fn edited_form() -> Element {
+        let locked = use_context::<Signal<bool>>();
+
+        rsx! {
+            Form {
+                submit: move |values: FormValues| -> FormFuture {
+                    SUBMITTED.with(|submitted| submitted.borrow_mut().push(values));
+                    Box::pin(async { Ok(FormErrors::default()) })
+                },
+                render: move |state: FormState| {
+                    STATE.with(|stored| *stored.borrow_mut() = Some(state));
+                    rsx! {
+                        ControllerProbe {}
+                        FieldGroup { disabled: locked(), legend: "Card",
+                            Input { name: "note" }
+                            Textarea { name: "bio" }
+                        }
+                        Input { name: "own", disabled: locked() }
+                    }
+                },
+            }
+        }
+    }
+
+    /// Types `value` into the reported control under `name`, as its input handler does.
+    fn type_into(dom: &mut VirtualDom, name: &str, value: &str) {
+        let form = CONTROLLER
+            .with(|stored| *stored.borrow())
+            .expect("the form rendered");
+        dom.in_scope(ScopeId::ROOT, || {
+            let key = form
+                .values
+                .peek()
+                .iter()
+                .find(|entry| entry.name == name)
+                .map(|entry| entry.key)
+                .expect("the control reported a value");
+            form.edit(key, name, Some(value.to_string()), false);
+        });
+        settle(dom);
+    }
+
+    #[tokio::test]
+    async fn toggling_disabled_keeps_values_typed_into_uncontrolled_controls() {
+        SUBMITTED.with(|submitted| submitted.borrow_mut().clear());
+        let mut dom = VirtualDom::new(edited_form);
+        let mut locked = dom.in_scope(ScopeId::ROOT, || Signal::new(false));
+        dom.provide_root_context(locked);
+        dom.rebuild_in_place();
+        settle(&mut dom);
+        type_into(&mut dom, "note", "typed note");
+        type_into(&mut dom, "bio", "typed bio");
+        type_into(&mut dom, "own", "typed own");
+
+        // Disabled directly or through the group, the controls stay out of the request.
+        dom.in_scope(ScopeId::ROOT, || locked.set(true));
+        settle(&mut dom);
+        let (_, values) = submit(&mut dom);
+        let values = values.expect("the request ran");
+        assert_eq!(values.get("note"), None);
+        assert_eq!(values.get("bio"), None);
+        assert_eq!(values.get("own"), None);
+
+        // Enabled again, they submit what the user typed rather than their starting value.
+        dom.in_scope(ScopeId::ROOT, || locked.set(false));
+        settle(&mut dom);
+        let (_, values) = submit(&mut dom);
+        let values = values.expect("the request ran");
+        assert_eq!(values.get("note"), Some("typed note"));
+        assert_eq!(values.get("bio"), Some("typed bio"));
+        assert_eq!(values.get("own"), Some("typed own"));
     }
 
     fn latest_state() -> FormState {

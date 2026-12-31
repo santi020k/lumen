@@ -74,6 +74,24 @@ fn capture_native(output: &Path, targets: &BTreeMap<String, String>) -> CaptureR
         return Err("Dioxus Native capability detection did not settle".into());
     }
 
+    // A visible frame or tab list can mask a collapsed plot or selected panel.
+    for selector in [
+        ".ui-tabs [role=tabpanel]:not([hidden])",
+        ".ui-bar-chart .ui-chart__plot",
+        ".ui-line-chart .ui-chart__plot",
+    ] {
+        let node = doc
+            .query_selector(selector)
+            .ok()
+            .flatten()
+            .and_then(|id| doc.get_node(id))
+            .ok_or_else(|| format!("Blitz could not find {selector}"))?;
+        let size = node.final_layout.size;
+        if size.width <= 0.0 || size.height <= 0.0 {
+            return Err(format!("Blitz collapsed {selector} to {size:?}").into());
+        }
+    }
+
     let mut renderer = VelloImageRenderer::new(WIDTH, HEIGHT);
     for (name, selector) in targets {
         let node = doc

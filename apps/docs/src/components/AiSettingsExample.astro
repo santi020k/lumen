@@ -1,16 +1,6 @@
 ---
-import {
-  Alert,
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Field,
-  Input,
-  Label,
-  Stack
-} from '@santi020k/lumen-astro'
+import { Alert, Button, Card, CardContent, CardHeader, CardTitle, Form, FormActions } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 ---
 
 <Card as="section" aria-labelledby="ai-preferences-title">
@@ -18,22 +8,17 @@ import {
     <CardTitle as="h2" id="ai-preferences-title">Notification preferences</CardTitle>
   </CardHeader>
   <CardContent>
-    <form id="ai-preferences-form">
-      <Stack gap="group">
-        <Field>
-          <Label for="ai-preferences-email">Email address</Label>
-          <Input id="ai-preferences-email" name="email" required type="email" value="ada@example.com" />
-        </Field>
-        <Stack direction="horizontal" gap="related" wrap>
-          <Button aria-controls="ai-delivery-details" aria-expanded="false" id="ai-details-toggle" type="button" variant="outline">
-            Show delivery details
-          </Button>
-          <Button type="submit">Save preferences</Button>
-        </Stack>
-        <p hidden id="ai-delivery-details">Weekly summaries arrive on Monday.</p>
-        <Alert hidden id="ai-preferences-result" role="status" variant="success" />
-      </Stack>
-    </form>
+    <Form preset="soft" enhance={false} id="ai-preferences-form">
+      <TextField label="Email address" id="ai-preferences-email" name="email" required type="email" value="ada@example.com" />
+      <FormActions>
+        <Button aria-controls="ai-delivery-details" aria-expanded="false" id="ai-details-toggle" variant="outline">
+          Show delivery details
+        </Button>
+        <Button type="submit">Save preferences</Button>
+      </FormActions>
+      <p hidden id="ai-delivery-details">Weekly summaries arrive on Monday.</p>
+      <Alert hidden id="ai-preferences-result" role="status" variant="success" />
+    </Form>
   </CardContent>
 </Card>
 

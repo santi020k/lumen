@@ -50,6 +50,7 @@ export const classifyReleasePackages = packageNames => {
       '@santi020k/lumen-react',
       '@santi020k/lumen-react-hook-form',
       '@santi020k/lumen-elements',
+      '@santi020k/lumen-dots',
       '@santi020k/lumen-icons-brand'
     ])
   }

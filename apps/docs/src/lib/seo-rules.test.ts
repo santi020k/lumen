@@ -5,7 +5,8 @@ import path from 'node:path'
 import type { AuditedPage } from '@santi020k/og/audit'
 import { expect, test } from 'vitest'
 
-import { auditSearchSnippets, auditSocialCardMetadata, decodeMetadataText } from '../../scripts/seo-rules.mjs'
+import { decodeMetadataText } from '../../scripts/decode-metadata-text.mjs'
+import { auditSearchSnippets, auditSocialCardMetadata } from '../../scripts/seo-rules.mjs'
 
 test('decodes HTML entities exactly once for readable social images', () => {
   expect(decodeMetadataText('Charts &amp; reporting &#8212; UI')).toBe('Charts & reporting — UI')

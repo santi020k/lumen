@@ -68,7 +68,7 @@ import { resolveLumenRating } from './rating-recipes.js'
 import { mixLumenColors, resolveLumenShadowStyle } from './recipes.js'
 import { useLumenSafeAreaInsets } from './safe-area.js'
 import { LumenCheckbox, LumenRadioGroup, LumenSegmentedControl, LumenTabs } from './selection-components.js'
-import { LumenProgress } from './shared-components.js'
+import { LumenAvatar, LumenProgress } from './shared-components.js'
 import { LumenBrandGithubIconGraphic } from './static-icons/brand-github.generated.js'
 import { LumenLinkBrokenIconGraphic } from './static-icons/link-broken.generated.js'
 import { LumenSearchIconGraphic } from './static-icons/search.generated.js'
@@ -491,6 +491,58 @@ test.each([
     expect(readProp(progress, 'aria-valuenow')).toBe(expected)
   }
 )
+
+const isProgressCell = (instance: TestInstance): boolean => {
+  const style = readProp(instance, 'style')
+
+  return (
+    readProp(instance, 'importantForAccessibility') === 'no-hide-descendants' &&
+    typeof style === 'object' &&
+    style !== null &&
+    !Array.isArray(style) &&
+    'flex' in style &&
+    style.flex === 1
+  )
+}
+
+test('progress keeps the plain track by default', async () => {
+  const root = await renderNative(<LumenProgress label="Upload" value={3} />)
+
+  expect(root.container.queryAll(isProgressCell)).toHaveLength(0)
+})
+
+test.each([
+  { segments: 1, cells: 0 },
+  { segments: Number.NaN, cells: 0 },
+  { segments: 4, cells: 4 },
+  { segments: 4.8, cells: 4 },
+  { segments: 100, cells: 24 }
+])('segmented progress draws $cells cells for $segments and keeps one range', async ({ segments, cells }) => {
+  nativePlatform.OS = 'ios'
+
+  const root = await renderNative(<LumenProgress label="Upload" max={8} segments={segments} value={3} />)
+  const progress = findByAccessibilityRole(root, 'progressbar')
+
+  expect(readProp(progress, 'accessibilityLabel')).toBe('Upload')
+  expect(readProp(progress, 'accessibilityValue')).toEqual({ max: 8, min: 0, now: 3 })
+  expect(root.container.queryAll(isProgressCell)).toHaveLength(cells)
+})
+
+test('rounded avatars take the bounded medium radius and round avatars stay circular', async () => {
+  const theme = createLumenTheme('light')
+  const radiusOf = (root: Root, label: string): unknown => {
+    const style = readProp(findByAccessibilityLabel(root, label), 'style')
+    const base: unknown = Array.isArray(style) ? style[0] : style
+
+    return typeof base === 'object' && base !== null && 'borderRadius' in base ? base.borderRadius : undefined
+  }
+
+  const round = await renderNative(<LumenAvatar fallback="LM" label="Round" />)
+  const rounded = await renderNative(<LumenAvatar fallback="LM" label="Rounded" rounded />)
+
+  expect(radiusOf(round, 'Round')).toBe(theme.radii.full)
+  expect(radiusOf(rounded, 'Rounded')).toBe(Math.min(10, theme.radii.md))
+})
 
 const findByAccessibilityLabel = (root: Root, label: string): TestInstance => {
   const matches = root.container.queryAll(instance => readProp(instance, 'accessibilityLabel') === label)
@@ -4315,6 +4367,18 @@ describe('v6 selection visuals', () => {
 
     return typeof style === 'function' ? Reflect.apply(style, undefined, [{ pressed: false }]) : style
   }
+  // Merges a style the way React Native does, so later entries and overrides win.
+  const flattenStyle = (style: unknown, result: Record<string, unknown> = {}): Record<string, unknown> => {
+    if (Array.isArray(style)) {
+      const items: readonly unknown[] = style
+
+      for (const item of items) flattenStyle(item, result)
+    } else if (typeof style === 'object' && style !== null) {
+      Object.assign(result, style)
+    }
+
+    return result
+  }
 
   it('tabs sit on a muted track and the selected tab lifts onto the surface without a weight jump', async () => {
     const theme = createLumenTheme('light')
@@ -4335,21 +4399,31 @@ describe('v6 selection visuals', () => {
     )
     const tabList = findByAccessibilityRole(root, 'tablist')
 
-    expect(readProp(tabList, 'style')).toMatchObject({
+    expect(flattenStyle(readProp(tabList, 'style'))).toMatchObject({
+      alignSelf: 'flex-start',
       backgroundColor: theme.colors.surfaceMuted,
       borderColor: 'transparent',
-      borderRadius: theme.radii.md
+      borderRadius: theme.radii.md,
+      maxWidth: '100%'
     })
-    expect(readProp(tabList, 'contentContainerStyle')).toEqual({ gap: 4, padding: 4 })
+    expect(readProp(tabList, 'contentContainerStyle')).toEqual({ flexGrow: 0, gap: 4, padding: 4 })
     const [selected, idle] = root.container.queryAll(instance => readProp(instance, 'accessibilityRole') === 'tab')
 
     if (!selected || !idle) throw new Error('Expected two tabs.')
 
-    expect(pressableStyle(selected)).toEqual([
-      expect.objectContaining({ backgroundColor: theme.colors.surface, borderRadius: theme.radii.sm, minHeight: 36 }),
-      resolveLumenShadowStyle(theme, 'sm')
-    ])
-    expect(pressableStyle(idle)).toEqual([expect.objectContaining({ backgroundColor: 'transparent' }), {}])
+    const shadow = resolveLumenShadowStyle(theme, 'sm')
+
+    expect(Object.keys(shadow).length).toBeGreaterThan(0)
+    expect(flattenStyle(pressableStyle(selected))).toMatchObject({
+      ...shadow,
+      backgroundColor: theme.colors.surface,
+      borderRadius: theme.radii.sm,
+      minHeight: 36
+    })
+    const idleStyle = flattenStyle(pressableStyle(idle))
+
+    expect(idleStyle).toMatchObject({ backgroundColor: 'transparent', minHeight: 36 })
+    for (const key of Object.keys(shadow)) expect(idleStyle).not.toHaveProperty(key)
     expect(readProp(selected, 'hitSlop')).toEqual({ bottom: 4, top: 4 })
     const labelStyle = (tab: TestInstance): unknown => {
       const text = tab.queryAll(instance => instance.type === 'Text')[0]
@@ -4366,11 +4440,7 @@ describe('v6 selection visuals', () => {
       expect.arrayContaining([expect.objectContaining({ color: theme.colors.inkSoft, fontWeight: '600' })])
     )
     expect(
-      root.container.queryAll(instance => {
-        const style = readProp(instance, 'style')
-
-        return typeof style === 'object' && style !== null && 'borderBottomWidth' in style
-      })
+      root.container.queryAll(instance => 'borderBottomWidth' in flattenStyle(pressableStyle(instance)))
     ).toHaveLength(0)
   })
 

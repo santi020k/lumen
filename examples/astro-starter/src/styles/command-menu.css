@@ -6,8 +6,6 @@
 
 /* Header trigger: icon, label, and shortcut on wide headers; icon only once space runs short. */
 .starter-command-trigger {
-  --ui-button-gap: 0.5rem;
-
   color: hsl(var(--ink-soft));
   font-weight: 500;
 }
@@ -22,7 +20,14 @@
     padding: 0;
   }
 
-  .starter-command-trigger-label,
+  .starter-command-trigger-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
   .starter-command-trigger-kbd {
     display: none;
   }

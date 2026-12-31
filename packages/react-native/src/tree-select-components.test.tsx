@@ -291,7 +291,7 @@ test('the trigger draws field chrome that focuses while its panel is open', () =
   expect(motion.timings).toEqual([])
 })
 
-test('the trigger chevron turns with the standard motion token when motion is allowed', async () => {
+test('the chevron and measured panel turn and reveal together when motion is allowed', async () => {
   motion.reduced = false
 
   const root = await renderSettled({ value: null, placeholder: 'Choose' })
@@ -303,12 +303,25 @@ test('the trigger chevron turns with the standard motion token when motion is al
   expect(motion.timings).toEqual([
     expect.objectContaining({ duration: theme.durations.standard, toValue: 180, useNativeDriver: true })
   ])
-  expect(motion.values.map(entry => entry.value)).toEqual([180])
+  const body = all(root, 'View').find(
+    node => typeof read(node, 'onLayout') === 'function' && read(node, 'aria-hidden') === false
+  )
+  const measure = body && read(body, 'onLayout')
+
+  if (typeof measure !== 'function') throw new Error('Missing tree panel layout')
+
+  act(() => {
+    Reflect.apply(measure, undefined, [{ nativeEvent: { layout: { height: 120 } } }])
+  })
+  expect(motion.timings[1]).toMatchObject({ duration: theme.durations.standard, toValue: 1, useNativeDriver: false })
 
   press(find(root, 'Team: Choose'))
 
-  expect(motion.timings.map(timing => timing.toValue)).toEqual([180, 0])
-  expect(motion.values.map(entry => entry.value)).toEqual([0])
+  expect(motion.timings.map(timing => timing.toValue)).toEqual([180, 1, 0, 0])
+  expect(motion.values.map(entry => entry.value)).toEqual([0, 0])
+  expect(
+    all(root, 'View').some(node => typeof read(node, 'onLayout') === 'function' && read(node, 'aria-hidden') === true)
+  ).toBe(true)
 })
 
 test('options are quiet indented rows with brand-soft selection and faded blocked rows in a framed panel', () => {

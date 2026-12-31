@@ -1,10 +1,10 @@
 ---
 import { Breadcrumb, Callout, Card, Link, Table } from '@santi020k/lumen-astro'
-
 import CodeBlock from '../../../components/CodeBlock.astro'
 import DocsActionLink from '../../../components/DocsActionLink.astro'
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import InstallCommandList from '../../../components/InstallCommandList.astro'
+import Playground from '../../../components/Playground.astro'
 import {
   gpuiAssetSourceSnippet,
   gpuiCargoAllFeaturesToml,
@@ -31,6 +31,7 @@ import {
   lumenGpuiWidgets
 } from '../../../data/gpui'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+import { gpuiExamples } from '../../../lib/playground-targets'
 ---
 
 <DocsLayout
@@ -335,6 +336,7 @@ import DocsLayout from '../../../layouts/DocsLayout.astro'
         </Card>
         <Card variant="muted" class="space-y-2">
           <p class="text-xs font-black tracking-[0.14em] text-ink-muted uppercase">Set up the app</p>
+          <Playground name="GPUI" examples={[{label:'GPUI',code:lumenGpuiInitSnippet},{label:'GPUI CE',code:lumenGpuiCeSnippet},...gpuiExamples]} simulation />
           <CodeBlock code={lumenGpuiInitSnippet} lang="rust" />
         </Card>
         <Card variant="muted" class="space-y-2">

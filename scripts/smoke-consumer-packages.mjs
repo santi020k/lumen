@@ -5,7 +5,10 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
+import { checkCliWorkflows } from './consumer-cli-workflows.mjs'
+import { checkMcpRecipes } from './consumer-mcp-recipes.mjs'
 import { checkHookFormConsumer } from './react-hook-form-consumer.mjs'
+import { checkStarterConsumer } from './starter-consumer.mjs'
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const temporaryRoot = await mkdtemp(join(tmpdir(), 'lumen-consumer-packages-'))
@@ -18,6 +21,7 @@ const packageDirectories = [
   { directory: 'astro', name: '@santi020k/lumen-astro' },
   { directory: 'react', name: '@santi020k/lumen-react' },
   { directory: 'react-hook-form', name: '@santi020k/lumen-react-hook-form' },
+  { directory: 'dots', name: '@santi020k/lumen-dots' },
   { directory: 'elements', name: '@santi020k/lumen-elements' },
   { directory: 'icons-brand', name: '@santi020k/lumen-icons-brand' }
 ]
@@ -75,7 +79,7 @@ const testCli = !requestedPackages || requestedPackages.has('@santi020k/lumen')
 const reactDependencies = ['react@19.2.3', 'react-dom@19.2.3']
 
 const consumerDependencies = subscribeOnly
-  ? reactDependencies
+  ? [...reactDependencies, 'typescript@6.0.3']
   : [
       ...reactDependencies,
       '@hookform/resolvers@5.9.1',
@@ -198,6 +202,11 @@ const smoke = async () => {
 
     await measureSubscribeForm(consumerDirectory)
 
+    // The motion lane already installs Chromium and WebKit alongside these packed dependencies.
+    const { checkRecordsBrowser } = await import('./consumer-records-browser.mjs')
+
+    await checkRecordsBrowser(consumerDirectory)
+
     return
   }
 
@@ -214,6 +223,7 @@ import { useForm } from 'react-hook-form'
 import { addLumenRegistryItem, lumen } from '@santi020k/lumen'
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { renderLumenIconSvg } from '@santi020k/lumen-core/icons'
+import { mountDots } from '@santi020k/lumen-dots'
 import { registerLumenBrandIcons } from '@santi020k/lumen-icons-brand'
 import { Badge, Card } from '@santi020k/lumen-react'
 import { ImageComparison } from '@santi020k/lumen-react/components/image-comparison'
@@ -228,6 +238,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import * as yup from 'yup'
 import * as z from 'zod'
 
+assert.equal(typeof mountDots, 'function')
 assert.equal(lumen.name, 'Lumen')
 assert.ok(lumenComponentNames.includes('Card'))
 assert.match(renderToStaticMarkup(createElement(ImageComparison, { label: 'Compare', before: 'Before', after: 'After' })), /ui-image-comparison/)
@@ -532,7 +543,14 @@ export default function Page() {
 `
   )
 
-  if (testCli) await checkEditedButton()
+  if (testCli) {
+    await checkEditedButton()
+
+    // Fixtures go under temporaryRoot, outside the consumer that Astro and Next.js build below.
+    const icon = await checkStarterConsumer({ archives, publishedPackageSpecs, consumerDirectory, temporaryRoot, run })
+    await checkCliWorkflows({ consumerDirectory, temporaryRoot, icon, run })
+    await checkMcpRecipes({ consumerDirectory, run })
+  }
 
   run(process.execPath, ['smoke.mjs'], consumerDirectory)
 
@@ -579,7 +597,7 @@ export default function Page() {
   await checkHookFormConsumer({ archives, publishedPackageSpecs, temporaryRoot, run })
 
   process.stdout.write(
-    'Packed Core, umbrella, React, React Hook Form, Elements, Astro, Next.js, and brand-icon packages passed clean-consumer smoke tests\n'
+    'Packed Core, Dots, umbrella, React, React Hook Form, Elements, Astro, Next.js, and brand-icon packages passed clean-consumer smoke tests\n'
   )
 }
 

@@ -27,6 +27,10 @@ env:
   DOCS_DIST_DIR: apps/docs/cloudflare/dist
   NODE_VERSION: 22.x
   PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL || 'https://lumen.santi020k.com' }}
+  # Empty keeps the docs' own /dots page. Set the repository variable to the Dots origin only after
+  # Deploy Dots succeeded: /dots then forwards legacy links, hashes included, and leaves the sitemap.
+  # The build refuses to switch until the destination answers, and changing the variable redeploys.
+  PUBLIC_DOTS_URL: ${{ vars.PUBLIC_DOTS_URL || '' }}
 
 jobs:
   plan:
@@ -38,19 +42,31 @@ jobs:
       contents: read
       deployments: read
     outputs:
-      deploy: ${{ steps.plan.outputs.any }}
+      deploy: ${{ steps.guard.outputs.action == 'deploy' && (steps.plan.outputs.any == 'true' || steps.dots.outputs.changed == 'true') }}
     steps:
-      # Quality's reusable deploy plan downloads every old file version, which takes about 100 seconds
-      # here. The plan compares commits, so this job fetches the history without them.
+      # Quality compares commits and reads the workspace graph. Leave site assets for the build job.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            **/package.json
+            **/turbo.json
+            **/turbo.jsonc
+            /.github/scripts/docs-dots-switch.mjs
+            /.github/scripts/deployment-guard.mjs
           persist-credentials: false
 
+      - name: Skip outdated revisions before building
+        id: guard
+        run: node .github/scripts/deployment-guard.mjs --target docs --on-stale skip
+
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
 
       - name: Compare against the last recorded deployment
         id: plan
@@ -64,10 +80,19 @@ jobs:
           fi
           quality deploy plan "${args[@]}"
 
+      # The plan compares commits only. Redeploy when the live /dots page disagrees with
+      # PUBLIC_DOTS_URL, so setting or clearing the variable reaches the site without a commit.
+      - name: Compare the live Dots switch with PUBLIC_DOTS_URL
+        id: dots
+        run: node .github/scripts/docs-dots-switch.mjs plan "$PUBLIC_SITE_URL"
+
   build:
     needs: plan
     if: github.ref == 'refs/heads/main' && needs.plan.outputs.deploy == 'true'
     name: Build docs artifact
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
@@ -83,7 +108,7 @@ jobs:
           filter: blob:none
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: ${{ env.NODE_VERSION }}
@@ -104,6 +129,10 @@ jobs:
       - name: Prepare native previews
         run: pnpm --filter @santi020k/lumen-docs run prepare:native-live-previews
 
+      # A forwarding /dots page must never point at a site that is not deployed yet.
+      - name: Verify the Dots destination before switching
+        run: node .github/scripts/docs-dots-switch.mjs verify
+
       - name: Render fresh docs
         run: pnpm --filter @santi020k/lumen-docs exec astro build
 
@@ -123,11 +152,27 @@ jobs:
           key: docs-og-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.card-renderer.outputs.digest }}-${{ github.sha }}
           restore-keys: docs-og-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.card-renderer.outputs.digest }}-
 
+      - name: Recover the card index after cache eviction
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/restore-card-index.sh "${{ steps.card-renderer.outputs.digest }}" || echo "::warning::Card index unavailable. Rendering fresh cards."
+
       - name: Generate and synchronize social images
         run: pnpm --filter @santi020k/lumen-docs run generate:og
 
       - name: Audit every rendered page
         run: pnpm --filter @santi020k/lumen-docs run postbuild
+
+      - name: Keep the verified card index outside the shared cache
+        if: github.event_name == 'push'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs-card-index-${{ steps.card-renderer.outputs.digest }}
+          path: apps/docs/.og-cache.json
+          include-hidden-files: true
+          overwrite: true
+          retention-days: 30
 
       - name: Assemble the deployment from fresh output
         run: pnpm --filter @santi020k/lumen-docs run prepare:cloudflare
@@ -172,8 +217,12 @@ jobs:
           filter: blob:none
           persist-credentials: false
 
+      # A retry can restore an archive days after the original run.
+      - name: Reject outdated archives before delivery
+        run: node .github/scripts/deployment-guard.mjs --target docs
+
       - name: Set up the lockfile-pinned deployment tool
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           install-filter: "@santi020k/lumen-root>wrangler"
           install-ignore-scripts: "true"
@@ -181,7 +230,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
 
       - name: Restore this run's built docs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -212,16 +261,45 @@ jobs:
         run: |
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
           quality deploy run --target docs --skip-build --force
+
+  # A metadata or navigation failure should retry just the public checks.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
+      - name: Confirm the public revision before inspecting it
+        run: |
+          live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)"
+          test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"
+
+      - name: Confirm the live /dots page follows PUBLIC_DOTS_URL
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checking Dots navigation (attempt $attempt of 3)"
+            node .github/scripts/docs-dots-switch.mjs check "$PUBLIC_SITE_URL" && exit 0
+            sleep 10
+          done
+          exit 1
 
       # Inspects the social and search metadata of the live home page and the first pages of its
       # sitemap. The deployment is already recorded, so a failure here reports the live site and
       # does not hold the next deployment back.
       - name: Inspect the live docs metadata
-        uses: santi020k/quality/actions/inspect-metadata@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/inspect-metadata@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           urls: https://lumen.santi020k.com/
           sitemap: true
-          # The OG version that pnpm-workspace.yaml's catalog pins, on the Node.js already set up.
+          # The OG version that pnpm-workspace.yaml's catalog pins, with the same Node.js as the build.
           og-version: 2.0.1
-          node-version: ""
+          node-version: ${{ env.NODE_VERSION }}

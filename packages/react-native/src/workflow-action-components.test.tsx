@@ -539,6 +539,14 @@ describe('LumenSpeedDial', () => {
     expect(prevented).toHaveBeenCalledTimes(3)
   })
 
+  it('keeps the floating trigger still while pressed under reduced motion', () => {
+    const root = render(dial())
+    const style = prop(trigger(root), 'style')
+    if (typeof style !== 'function') throw new Error('Missing trigger style')
+
+    expect(flatten(Reflect.apply(style, undefined, [{ pressed: true }]))).toMatchObject({ transform: [{ scale: 1 }] })
+  })
+
   it('staggers the entrance once placed and holds still under reduced motion', () => {
     const reduced = render(dial({ defaultOpen: true }))
 

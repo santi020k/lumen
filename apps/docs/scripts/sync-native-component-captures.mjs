@@ -12,6 +12,25 @@ const publicRoot = join(docsRoot, 'public', 'native-components')
 const manifestPath = join(docsRoot, 'src', 'data', 'native-component-captures.json')
 const checkOnly = process.argv.includes('--check')
 const compareOnly = process.argv.includes('--compare')
+const compareDark = process.argv.includes('--compare-dark')
+const captureDirectory = process.env.LUMEN_COMPARE_DIRECTORY
+if (
+  (compareDark || captureDirectory) &&
+  (!compareOnly || (!process.argv.includes('--source=default') && captureDirectory))
+) {
+  throw new Error('Dark verification requires --compare. A custom capture directory also requires --source=default.')
+}
+// A retrying caller names a fresh file here. It receives the slugs whose pixels moved beyond the
+// tolerance, and only when every other check passed; scripts/native-capture-retry.sh reads it.
+const failuresPath = process.env.LUMEN_CAPTURE_FAILURES || undefined
+if (
+  failuresPath &&
+  (!compareOnly ||
+    !process.argv.some(argument => argument.startsWith('--platform=')) ||
+    !process.argv.some(argument => argument.startsWith('--tolerance=')))
+) {
+  throw new Error('LUMEN_CAPTURE_FAILURES requires --compare, --platform, and --tolerance.')
+}
 const chartsOnly = process.argv.includes('--charts')
 const darkOnly = process.argv.includes('--dark-only')
 const metadataOnly = process.argv.includes('--metadata-only')
@@ -42,7 +61,47 @@ if (
   )
 }
 
-const getComponentsWithCapturesForPlatform = platform => getNativeComponentsForPlatform(platform)
+// Playground-only previews have no documentation page, but each platform gallery that captures them
+// still needs a committed reference. Names and slugs come from the generated capture catalog.
+const previewCaptureCatalogs = {
+  apple: join(repositoryRoot, 'apps/playground-apple/scripts/component-capture-catalog.generated.txt')
+}
+const playgroundCatalog = JSON.parse(
+  await readFile(join(repositoryRoot, 'registry/native-playground-catalog.json'), 'utf8')
+)
+if (playgroundCatalog.schemaVersion !== 1 || !Array.isArray(playgroundCatalog.categories)) {
+  throw new Error('Unsupported native playground catalog.')
+}
+const previewIds = playgroundCatalog.categories.flatMap(category => category.previewIds ?? [])
+const previewComponents = Object.fromEntries(
+  await Promise.all(
+    knownPlatforms.map(async platform => {
+      const catalogPath = previewCaptureCatalogs[platform]
+      if (!catalogPath) return [platform, []]
+      const captured = new Map(
+        (await readFile(catalogPath, 'utf8'))
+          .split(/\r?\n/u)
+          .filter(Boolean)
+          .map(name => [name.toLowerCase().replaceAll(' ', '-'), name])
+      )
+      const documented = new Set(getNativeComponentsForPlatform(platform).map(component => component.slug))
+      const previews = previewIds.filter(slug => !documented.has(slug))
+      const uncaptured = previews.filter(slug => !captured.has(slug))
+      if (uncaptured.length > 0) {
+        throw new Error(`The ${platform} capture catalog is missing playground previews: ${uncaptured.join(', ')}`)
+      }
+      return [platform, previews.map(slug => ({ name: captured.get(slug), slug }))]
+    })
+  )
+)
+const previewKeys = new Set(
+  knownPlatforms.flatMap(platform => previewComponents[platform].map(component => `${platform}:${component.slug}`))
+)
+
+const getComponentsWithCapturesForPlatform = platform => [
+  ...getNativeComponentsForPlatform(platform),
+  ...previewComponents[platform]
+]
 
 const chartSlugs = new Set([
   'sparkline',
@@ -91,7 +150,7 @@ if (selectedPlatform && !knownPlatforms.includes(selectedPlatform)) {
   throw new Error(`Unsupported native capture platform: ${selectedPlatform}`)
 }
 
-if (selectedSource && selectedSource !== 'default') {
+if (selectedSource && !['default', 'special'].includes(selectedSource)) {
   throw new Error(`Unsupported native capture source: ${selectedSource}`)
 }
 
@@ -179,7 +238,7 @@ const sourceFor = (platform, slug) => {
   if (!mapping) {
     return {
       device: configuration.device,
-      path: join(configuration.default, `${slug}.png`)
+      path: join(captureDirectory ?? configuration.default, `${slug}.png`)
     }
   }
 
@@ -188,50 +247,94 @@ const sourceFor = (platform, slug) => {
   return { device, path: join(configuration.variants[variant], filename) }
 }
 
+// Only publication sync may reuse an encoding. Comparisons always process the fresh PNG.
+const cachePath = join(repositoryRoot, '.cache/native-component-encodings.json')
+const syncing = !checkOnly && !compareOnly && !metadataOnly
+const encodingCache = new Map()
+if (syncing && (await exists(cachePath))) {
+  try {
+    for (const [key, value] of JSON.parse(await readFile(cachePath, 'utf8'))) encodingCache.set(key, value)
+  } catch {
+    encodingCache.clear()
+  }
+}
+const recipe = syncing
+  ? createHash('sha256')
+      .update(await readFile(import.meta.filename))
+      .update(JSON.stringify(sharp.versions))
+      .digest('hex')
+  : ''
+const encode = async (sourcePath, outputPath) => {
+  const bytes = await readFile(sourcePath)
+  const image = sharp(bytes)
+  const metadata = await image.metadata()
+  if (!metadata.width || !metadata.height) throw new Error(`Missing capture dimensions: ${sourcePath}`)
+  const width = Math.min(metadata.width, 900)
+  const height = Math.round(metadata.height * (width / metadata.width))
+  const key = relative(publicRoot, outputPath)
+  const source = createHash('sha256').update(recipe).update(bytes).digest('hex')
+  const cached = encodingCache.get(key)
+  if (syncing && cached?.source === source && (await exists(outputPath))) {
+    const digest = createHash('sha256')
+      .update(await readFile(outputPath))
+      .digest('hex')
+    if (digest === cached.digest) return { width, height, digest }
+  }
+  const rendered = await image.resize({ width, withoutEnlargement: true }).webp({ effort: 5, quality: 82 }).toBuffer()
+  const digest = createHash('sha256').update(rendered).digest('hex')
+  if (syncing) {
+    await mkdir(dirname(outputPath), { recursive: true })
+    await writeFile(outputPath, rendered)
+    encodingCache.set(key, { source, digest })
+  }
+  return { width, height, digest }
+}
+
 const renderDarkCapture = async (platform, slug, sourcePath) => {
   const darkSource = join(dirname(sourcePath), 'dark', `${slug}.png`)
   if (!(await exists(darkSource))) return
 
-  const image = sharp(darkSource)
-  const metadata = await image.metadata()
-  if (!metadata.width || !metadata.height) throw new Error(`Missing dark capture dimensions: ${darkSource}`)
-
-  const width = Math.min(metadata.width, 900)
-  const rendered = await image.resize({ width, withoutEnlargement: true }).webp({ effort: 5, quality: 82 }).toBuffer()
   const outputPath = join(publicRoot, platform, `${slug}-dark.webp`)
-  await mkdir(dirname(outputPath), { recursive: true })
-  await writeFile(outputPath, rendered)
-
-  return {
-    src: `/native-components/${platform}/${slug}-dark.webp`,
-    sha256: createHash('sha256').update(rendered).digest('hex'),
-    width,
-    height: Math.round(metadata.height * (width / metadata.width))
-  }
+  const { width, height, digest } = await encode(darkSource, outputPath)
+  return { src: `/native-components/${platform}/${slug}-dark.webp`, sha256: digest, width, height }
 }
 
 const isDefaultSource = (platform, slug) => !platformSources[platform].mappings[slug]
 let comparedCaptures = new Map()
+// Pixel differences beyond the tolerance. Every other comparison failure stops at once.
+const mismatches = []
 
 const normalizedVisualDifference = async (leftPath, rightPath) => {
   const normalize = path =>
     sharp(path).resize(360, 800, { background: '#ffffff', fit: 'contain' }).ensureAlpha().raw().toBuffer()
 
   const [left, right] = await Promise.all([normalize(leftPath), normalize(rightPath)])
+  const delta = Buffer.alloc(left.length)
+  const tiles = new Uint32Array(9 * 20)
   let difference = 0
 
   for (let index = 0; index < left.length; index += 1) {
-    difference += Math.abs(left[index] - right[index])
+    const channel = Math.abs(left[index] - right[index])
+    difference += channel
+    const pixel = Math.floor(index / 4)
+    const tile = Math.floor(pixel / (360 * 40)) * 9 + Math.floor((pixel % 360) / 40)
+    tiles[tile] += channel
+    delta[index] = index % 4 === 3 ? 255 : Math.min(255, channel * 4)
   }
 
-  return difference / (left.length * 255)
+  return { difference: difference / (left.length * 255), peak: Math.max(...tiles) / (40 * 40 * 4 * 255), delta }
 }
 
 const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePath, width }) => {
-  const expected = comparedCaptures.get(`${platform}:${slug}`)
+  const entry = comparedCaptures.get(`${platform}:${slug}`)
+  const expected = compareDark ? entry?.dark : entry
 
   if (!expected) throw new Error(`Missing committed native capture: ${platform}:${slug}`)
 
+  const committedPath = join(docsRoot, 'public', expected.src)
+  const baseline = await readFile(committedPath)
+  if (createHash('sha256').update(baseline).digest('hex') !== expected.sha256)
+    throw new Error(`Stale baseline digest: ${expected.src}`)
   const changed = expected.sha256 !== digest || expected.width !== width || expected.height !== renderedHeight
 
   if (!changed) return
@@ -240,14 +343,26 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
     throw new Error(`Native capture changed: ${platform}:${slug}`)
   }
 
-  const committedPath = join(docsRoot, 'public', expected.src)
-  const difference = await normalizedVisualDifference(sourcePath, committedPath)
-
-  if (difference > visualTolerance) {
-    throw new Error(
-      `Native capture changed beyond tolerance: ${platform}:${slug} ` +
-        `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
+  const { difference, peak, delta } = await normalizedVisualDifference(sourcePath, committedPath)
+  // Observe localized changes before enforcing a threshold across different renderers.
+  const aspect = (width * expected.height) / (renderedHeight * expected.width)
+  if (peak > 0.2 || Math.abs(aspect - 1) > 0.01)
+    process.stdout.write(
+      `Review ${expected.src} (peak tile ${peak.toFixed(4)}, aspect ratio factor ${aspect.toFixed(4)})\n`
     )
+  if (difference > visualTolerance || !Number.isFinite(aspect)) {
+    const directory = join(dirname(sourcePath), 'differences')
+    await mkdir(directory, { recursive: true })
+    await writeFile(join(directory, `${slug}-expected.webp`), baseline)
+    await sharp(delta, { raw: { width: 360, height: 800, channels: 4 } })
+      .png()
+      .toFile(join(directory, `${slug}-diff.png`))
+    mismatches.push({
+      slug,
+      message:
+        `Native capture changed beyond tolerance: ${platform}:${slug} ` +
+        `(difference ${difference.toFixed(4)}, tolerance ${visualTolerance})`
+    })
   }
 }
 
@@ -306,7 +421,7 @@ if (checkOnly) {
       }
     }
 
-    if (chartSlugs.has(capture.slug)) {
+    if (chartSlugs.has(capture.slug) || previewKeys.has(`${capture.platform}:${capture.slug}`)) {
       const digestKey = `${capture.platform}:${digest}`
       const duplicateSlug = chartCaptureDigests.get(digestKey)
 
@@ -380,7 +495,12 @@ if (!checkOnly)
 
       if (selectedSource === 'default' && !isDefaultSource(platform, component.slug)) continue
 
+      if (selectedSource === 'special' && isDefaultSource(platform, component.slug)) continue
       const source = sourceFor(platform, component.slug)
+      if (compareDark) {
+        if (selectedSource === 'special' && !comparedCaptures.get(`${platform}:${component.slug}`)?.dark) continue
+        source.path = join(dirname(source.path), 'dark', `${component.slug}.png`)
+      }
       const outputPath = join(publicRoot, platform, `${component.slug}.webp`)
 
       if (metadataOnly) {
@@ -422,19 +542,7 @@ if (!checkOnly)
         continue
       }
 
-      const image = sharp(source.path)
-      const metadata = await image.metadata()
-      const width = Math.min(metadata.width ?? 1080, 900)
-
-      const rendered = await image
-        .resize({ width, withoutEnlargement: true })
-        .webp({ effort: 5, quality: 82 })
-        .toBuffer()
-
-      const digest = createHash('sha256').update(rendered).digest('hex')
-
-      const renderedHeight =
-        metadata.height && metadata.width ? Math.round(metadata.height * (width / metadata.width)) : undefined
+      const { width, height: renderedHeight, digest } = await encode(source.path, outputPath)
 
       if (compareOnly) {
         await compareCapture({
@@ -468,10 +576,6 @@ if (!checkOnly)
         src: `/native-components/${platform}/${component.slug}.webp`,
         width
       })
-
-      await mkdir(dirname(outputPath), { recursive: true })
-
-      await writeFile(outputPath, rendered)
     }
   }
 
@@ -486,7 +590,12 @@ const manifest = `${JSON.stringify({ schemaVersion: 1, captures: captureEntries 
 if (!checkOnly && !compareOnly) {
   await mkdir(dirname(manifestPath), { recursive: true })
 
-  await writeFile(manifestPath, manifest)
+  if (!(await exists(manifestPath)) || (await readFile(manifestPath, 'utf8')) !== manifest)
+    await writeFile(manifestPath, manifest)
+  if (syncing) {
+    await mkdir(dirname(cachePath), { recursive: true })
+    await writeFile(cachePath, JSON.stringify([...encodingCache]))
+  }
 
   if (!metadataOnly)
     for (const platform of ['react-native', 'apple', 'android']) {
@@ -516,6 +625,18 @@ if (checkOnly) {
 } else if (compareOnly) {
   action = 'Compared'
 
+  if (!comparedCount) throw new Error('No captures were compared.')
+  if (selectedPlatform && selectedComponents && comparedCount !== selectedComponents.size)
+    throw new Error('Not every selected component was compared.')
+  if (mismatches.length > 0) {
+    const slugs = mismatches.map(mismatch => mismatch.slug)
+    if (slugs.some(slug => !/^[a-z0-9]+(?:-[a-z0-9]+)*$/u.test(slug)) || new Set(slugs).size !== slugs.length) {
+      throw new Error('Native capture mismatches have invalid or duplicate slugs.')
+    }
+    // `wx` refuses an existing file, so a caller never reads a list from an earlier run.
+    if (failuresPath) await writeFile(failuresPath, `${slugs.join('\n')}\n`, { flag: 'wx' })
+    throw new Error(mismatches.map(mismatch => mismatch.message).join('\n'))
+  }
   finalCount = comparedCount
 } else if (metadataOnly) {
   action = 'Refreshed metadata for'

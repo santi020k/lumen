@@ -9,7 +9,7 @@
 
 @layer lumen.components {
   .ui-animated-portrait {
-    animation: ui-animated-portrait-reveal 400ms ease-out both;
+    animation: ui-animated-portrait-reveal var(--ui-duration-slow) var(--ui-ease-emphasized) both;
     isolation: isolate;
     margin-inline: auto;
     max-width: 22rem;
@@ -19,27 +19,9 @@
 }
 
 @layer lumen.components {
-  .ui-animated-portrait__glow {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
-  .ui-animated-portrait__orbit {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
-  .ui-animated-portrait__grid {
-    pointer-events: none;
-    position: absolute;
-  }
-}
-
-@layer lumen.components {
+  .ui-animated-portrait__glow,
+  .ui-animated-portrait__orbit,
+  .ui-animated-portrait__grid,
   .ui-animated-portrait__wash {
     pointer-events: none;
     position: absolute;
@@ -108,14 +90,16 @@
     overflow: hidden;
     padding: 0.75rem;
     position: relative;
-    transition: box-shadow 500ms ease;
+    transition: box-shadow var(--ui-duration-slow) var(--ui-ease);
     z-index: 0;
   }
 }
 
 @layer lumen.components {
-  .ui-animated-portrait__card:hover {
-    box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+  @media (hover: hover) {
+    .ui-animated-portrait__card:hover {
+      box-shadow: 0 20px 60px -15px hsl(var(--brand) / 0.15);
+    }
   }
 }
 
@@ -219,12 +203,7 @@
 }
 
 @layer lumen.components {
-  .ui-animated-portrait__location {
-    margin: 0.5rem 0 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-animated-portrait__location,
   .ui-animated-portrait__experience {
     margin: 0.5rem 0 0;
   }
@@ -336,38 +315,10 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__glow {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__orbit {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-animated-portrait__badge {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-animated-portrait,
+    .ui-animated-portrait__glow,
+    .ui-animated-portrait__orbit,
+    .ui-animated-portrait__badge,
     .ui-animated-portrait__status {
       animation: none;
     }
@@ -379,5 +330,24 @@
     .ui-animated-portrait__card {
       transition: none;
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)
+    :is(
+      .ui-animated-portrait__glow,
+      .ui-animated-portrait__orbit,
+      .ui-animated-portrait__badge,
+      .ui-animated-portrait__status
+    ) {
+    animation: none;
+  }
+}
+
+@layer lumen.components {
+  .ui-animated-portrait:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-animated-portrait__card {
+    transition: none;
   }
 }

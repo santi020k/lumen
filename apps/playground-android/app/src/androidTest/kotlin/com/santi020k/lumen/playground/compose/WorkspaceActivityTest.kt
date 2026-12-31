@@ -24,19 +24,19 @@ class WorkspaceActivityTest {
 
     @Test
     fun workspaceHeaderRespectsStatusBarInsets() {
-        composeRule.onNodeWithText("Examples", substring = false).performClick()
+        composeRule.onNodeWithText("Explore", substring = false).performClick()
         composeRule.onNodeWithText("Workspace", substring = false).performClick()
         val statusBarInset = requireNotNull(
             ViewCompat.getRootWindowInsets(composeRule.activity.window.decorView)
         ).getInsets(WindowInsetsCompat.Type.statusBars()).top
-        val header = composeRule.onNodeWithText("Back to examples").fetchSemanticsNode()
+        val header = composeRule.onNodeWithText("Back to Explore").fetchSemanticsNode()
         assertTrue("Workspace header overlaps the status bar", header.boundsInWindow.top >= statusBarInset)
     }
 
     @Test
     fun keyboardEditingKeepsSaveReachableAndPreservesLongNotes() {
         val note = "A long keyboard-edited note. ".repeat(40)
-        composeRule.onNodeWithText("Examples", substring = false).performClick()
+        composeRule.onNodeWithText("Explore", substring = false).performClick()
         composeRule.onNodeWithText("Workspace", substring = false).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Search records"))
             .performTextReplacement("Lumen 200")
@@ -60,7 +60,7 @@ class WorkspaceActivityTest {
     @Test
     fun activityRecreationKeepsNavigationAndUnsavedWorkspaceDraft() {
         val note = "A long keyboard-edited note. ".repeat(40)
-        composeRule.onNodeWithText("Examples", substring = false).performClick()
+        composeRule.onNodeWithText("Explore", substring = false).performClick()
         composeRule.onNodeWithText("Workspace", substring = false).performClick()
         composeRule.onNode(hasSetTextAction() and hasText("Search records")).performTextReplacement("Lumen 200")
         composeRule.onNode(hasText("Lumen 200") and !hasSetTextAction()).performClick()

@@ -1,9 +1,12 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "agentGuidance": false,
-  "cacheMaxAge": "14d",
-  "cacheMaxSize": "8GB",
+  "cacheMaxAge": "7d",
+  "cacheMaxSize": "3GB",
   "globalEnv": ["CI", "VITEST", "QUALITY_TASK_RUNTIME"],
+  "remoteCache": {
+    "uploadTimeout": 180
+  },
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
@@ -39,6 +42,11 @@
     "preview": {
       "cache": false,
       "persistent": true
+    },
+    "//#test:visual": {
+      "cache": false,
+      "env": ["LUMEN_VISUAL_EXAMPLES"],
+      "passThroughEnv": ["PLAYWRIGHT_BROWSERS_PATH", "LUMEN_VISUAL_PORT", "LUMEN_PLAYWRIGHT_WORKERS"]
     },
     "//#lint:spell": {
       "outputLogs": "errors-only"

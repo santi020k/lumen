@@ -1,0 +1,144 @@
+{
+  "workflow": "gpui-theme.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": null,
+  "baseFromPlanStep": true,
+  "shared": [
+    ".quality-version",
+    "package.json",
+    "packages/**/package.json",
+    "apps/**/package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "turbo.json",
+    "quality.yml",
+    ".node-version",
+    ".nvmrc",
+    "vendor/**",
+    "**/rust-toolchain*",
+    "**/.cargo/**",
+    "**/rustfmt.toml",
+    "**/clippy.toml",
+    "fonts/**",
+    "icons/**",
+    "tokens/**",
+    "packages/gpui-theme/**",
+    "packages/gpui-fonts/**"
+  ],
+  "ignore": [
+    "docs/**",
+    ".changeset/*.md",
+    "apps/docs/src/pages/**",
+    "tests/a11y/**",
+    "tests/editorial/**",
+    "tests/product-workflows/**",
+    "tests/visual/**",
+    "packages/dioxus/**",
+    "packages/compose/**",
+    "packages/swift/**",
+    "apps/playground-*/**",
+    "packages/react-native/**",
+    "packages/react/**",
+    "packages/astro/**",
+    "packages/lumen/**",
+    "packages/mcp/**",
+    "apps/next-smoke/**",
+    "apps/figma-plugin/**",
+    "scripts/check-docs-performance.mjs",
+    "scripts/check-release-workflows.test.mjs",
+    "tests/frameworks/**",
+    "apps/docs/src/styles/**",
+    ".github/workflows/dioxus-visual.yml",
+    "packages/core/src/**",
+    "packages/core/CHANGELOG.md",
+    "apps/docs/src/components/**",
+    "apps/docs/src/layouts/**",
+    "apps/docs/src/lib/**",
+    "examples/astro-starter/src/**",
+    "scripts/check-framework-contracts.mjs",
+    "scripts/workflow-scope.test.mjs",
+    "tilde.toml",
+    "registry/lumen-7-contract.json",
+    "registry/web-api-baseline.json",
+    "scripts/smoke-swift-package-candidate.mjs",
+    "scripts/swift-destination-builds.mjs",
+    "scripts/swift-api-products.mjs",
+    "scripts/swift-api-products.test.mjs",
+    "scripts/apple-capture-catalog.test.mjs",
+    ".github/workflows/apple-native.yml",
+    ".github/scripts/apple-capture-evidence.mjs",
+    ".github/scripts/apple-capture-evidence.test.mjs",
+    "scripts/pre-push.mjs",
+    "scripts/lib/parallel-hooks.mjs",
+    "scripts/lib/push-retry.mjs",
+    "scripts/pre-push-rust.sh",
+    "scripts/pre-push-android.sh",
+    "scripts/pre-push-react-native.sh",
+    "scripts/ci-retries.json",
+    "quality-readiness.json",
+    "scripts/quality-pilots.test.mjs",
+    "scripts/pilot-release-readiness.mjs",
+    "docs/release-readiness.md",
+    ".github/workflows/release-readiness.yml",
+    "scripts/pre-push-apple.sh",
+    "scripts/pre-push-web.sh",
+    "scripts/pre-push.test.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "scripts/ci-reuse-policy.test.mjs",
+    "scripts/canary-browser-matrix.mjs",
+    "scripts/consumer-records-browser.mjs",
+    "scripts/incremental-*.json",
+    "CONTRIBUTING.md",
+    "apps/docs/scripts/capture-stable-frame.mjs",
+    "apps/docs/scripts/sync-native-component-captures.mjs",
+    "apps/docs/public/native-components/**",
+    "apps/docs/public/og/**",
+    "apps/docs/src/data/native-component-capture*",
+    "apps/dots/**",
+    "examples/astro-starter/**",
+    "tests/motion/**",
+    "tests/figma/**"
+  ],
+  "jobs": {
+    "rust": {
+      "name": "Compile and test lumen-gpui-theme",
+      "paths": ["packages/gpui-theme/**", "packages/gpui-fonts/**"]
+    },
+    "msrv": {
+      "name": "MSRV compatibility",
+      "paths": ["packages/gpui-theme/**", "packages/gpui-fonts/**"]
+    },
+    "examples": {
+      "paths": ["packages/gpui-theme/**", "scripts/apple-toolchain.mjs"],
+      "lanes": {
+        "showcase": {
+          "name": "GPUI example (showcase)",
+          "matrix": {
+            "example": "showcase"
+          }
+        },
+        "gpui-ce": {
+          "name": "GPUI example (gpui-ce)",
+          "matrix": {
+            "example": "gpui-ce"
+          }
+        }
+      }
+    },
+    "gpui": {
+      "name": "lumen-gpui crate",
+      "paths": ["packages/gpui/**", "scripts/apple-toolchain.mjs"]
+    },
+    "gpui-ce": {
+      "name": "lumen-gpui-ce crate",
+      "paths": [
+        "packages/gpui-ce/**",
+        "packages/gpui/src/ai/state.rs",
+        "packages/gpui/src/form/state.rs",
+        "packages/gpui/src/dots/model.rs",
+        "packages/gpui/src/dots/scene.rs",
+        "scripts/apple-toolchain.mjs"
+      ]
+    }
+  }
+}

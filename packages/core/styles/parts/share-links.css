@@ -37,27 +37,14 @@
 }
 
 @layer lumen.components {
-  .ui-share-links__item[hidden] {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-share-links__item[hidden],
   .ui-share-links__native[hidden] {
     display: none;
   }
 }
 
 @layer lumen.components {
-  .ui-share-links__item > * {
-    min-block-size: max(
-      var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
-      var(--ui-density-target-min, 0rem)
-    );
-  }
-}
-
-@layer lumen.components {
+  .ui-share-links__item > *,
   .ui-share-links__native {
     min-block-size: max(
       var(--ui-density-control-height, var(--_ui-control-height, 2.5rem)),
@@ -110,40 +97,8 @@
 }
 
 @layer lumen.components {
-  .ui-share-links__native::before {
-    content: "";
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-    background-color: currentColor;
-    /* Lucide link */
-    -webkit-mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-}
-
-@layer lumen.components {
-  .ui-share-links__link[data-target="email"]::before {
-    content: "";
-    width: 1rem;
-    height: 1rem;
-    flex: none;
-    background-color: currentColor;
-    /* Lucide link */
-    -webkit-mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E")
-      center / contain no-repeat;
-  }
-}
-
-@layer lumen.components {
+  .ui-share-links__native::before,
+  .ui-share-links__link[data-target="email"]::before,
   .ui-share-links__link[target="_blank"]::after {
     content: "";
     width: 1rem;
@@ -274,14 +229,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-share-links__link[data-target="email"]::before {
-      background-color: LinkText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-share-links__link[data-target="email"]::before,
     .ui-share-links__link[target="_blank"]::after {
       background-color: LinkText;
     }

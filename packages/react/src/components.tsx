@@ -106,6 +106,8 @@ import {
   tokenizeLumenCode
 } from '@santi020k/lumen-core'
 import {
+  ArrowRight,
+  ArrowUpRight,
   Calendar as CalendarIcon,
   Check,
   ChevronLeft,
@@ -131,6 +133,7 @@ import {
 import {
   formatLumenPhoneNumber,
   getLoadedLumenPhoneEngine,
+  getLumenPhoneCaret,
   getLumenPhoneCountries,
   type LumenPhoneCountry,
   type LumenPhoneCountryOptions,
@@ -140,6 +143,7 @@ import {
   resolveLumenPhoneBackspace
 } from '@santi020k/lumen-core/phone-loader'
 import {
+  bindLumenNumberCount,
   createLumenRevealController,
   type LumenRevealAnimation,
   type LumenRevealDistance,
@@ -3113,6 +3117,7 @@ const formatDatePickerDisplayValue = (
   return new Intl.DateTimeFormat(getCalendarLocale(locale === undefined || locale === '' ? 'en' : locale), {
     day: 'numeric',
     month: 'short',
+    calendar: 'gregory',
     timeZone: 'UTC',
     year: 'numeric'
   }).format(date)
@@ -3176,8 +3181,30 @@ export const DatePicker = ({
   const hasSelectedValue = selectedValue !== ''
   const dateLabels = { ...resolveDateControlLabels(locale === undefined || locale === '' ? 'en' : locale), ...labels }
   const placeholderText = placeholder ?? dateLabels.chooseDate
-  const maxStr = stringifyDatePickerConstraint(max)
-  const minStr = stringifyDatePickerConstraint(min)
+  // DateRangePicker tightens the native limits when the opposite endpoint changes.
+  const subscribeBounds = useCallback(
+    (notify: () => void) => {
+      const input = nativeInputRef.current
+      if (!input || !isOpen) return () => undefined
+
+      const observer = new MutationObserver(notify)
+      observer.observe(input, { attributes: true, attributeFilter: ['min', 'max'] })
+      return () => {
+        observer.disconnect()
+      }
+    },
+    [isOpen]
+  )
+  const maxStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('max') ?? stringifyDatePickerConstraint(max),
+    () => stringifyDatePickerConstraint(max)
+  )
+  const minStr = useSyncExternalStore(
+    subscribeBounds,
+    () => nativeInputRef.current?.getAttribute('min') ?? stringifyDatePickerConstraint(min),
+    () => stringifyDatePickerConstraint(min)
+  )
   const accessibleLabel = props['aria-label']
   const consumerInvalid = props['aria-invalid']
   const invalidAttemptedRef = useRef(false)
@@ -3330,6 +3357,9 @@ export const DatePicker = ({
 
   const selectDate = (nextValue: string) => {
     if (disabled || readOnly) return
+
+    const input = nativeInputRef.current
+    if ((input?.min && nextValue < input.min) || (input?.max && nextValue > input.max)) return
 
     const activeBefore = getActiveFocus(rootRef.current)
 
@@ -3522,7 +3552,7 @@ const getDateRangeState = (start: string, end: string): string => {
   return end ? 'complete' : 'selecting-end'
 }
 
-const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } => {
+const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start?: string } | undefined => {
   const inputs = [...root.querySelectorAll<HTMLInputElement>('[data-ui-date-picker-native]')]
 
   const start = inputs[0]
@@ -3539,6 +3569,9 @@ const syncDateRangePickerElement = (root: HTMLDivElement): { end?: string; start
   syncLumenDateRangeBounds(start, end)
 
   root.dataset.rangeState = getDateRangeState(start.value, end.value)
+
+  // Editable native inputs can emit out-of-range values before browser validation.
+  if ([start, end].some(input => input.validity.rangeUnderflow || input.validity.rangeOverflow)) return undefined
 
   const range: { end?: string; start?: string } = {}
 
@@ -3583,7 +3616,7 @@ export const DateRangePicker = ({ className, onInput, onRangeChange, ...props }:
 
         const range = syncDateRangePickerElement(event.currentTarget)
 
-        onRangeChange?.(range)
+        if (range) onRangeChange?.(range)
       }}
       ref={rootRef}
       {...props}
@@ -4094,8 +4127,10 @@ export const Form = (props: FormProps) => {
     className,
     enhance = false,
     errors,
+    density,
     failureMessage,
     fieldVariant,
+    preset,
     labelPlacement,
     messages,
     onSuccess,
@@ -4108,7 +4143,7 @@ export const Form = (props: FormProps) => {
   // Presence, not value: a form whose errors start undefined must not remount when they arrive.
   const managed = ['errors', 'messages', 'submit', 'validate'].some(name => name in props)
 
-  const appearance = resolveLumenFormAppearance({ fieldVariant, labelPlacement })
+  const appearance = resolveLumenFormAppearance({ density, fieldVariant, labelPlacement, preset })
 
   if (managed || typeof children === 'function') {
     return (
@@ -5157,7 +5192,18 @@ const MetadataPhoneInput = ({
         ? resolveLumenPhoneBackspace(phoneValue.nationalNumber, input.value, input.selectionStart ?? input.value.length)
         : null
 
-    commitValue(resolver.resolveOffered(phoneValue.country, edit?.value ?? input.value))
+    const raw = edit?.value ?? input.value
+    const caret = edit?.caret ?? input.selectionStart ?? raw.length
+    const next = resolver.resolveOffered(phoneValue.country, raw)
+    commitValue(next)
+    if (caret < raw.length) {
+      const position = getLumenPhoneCaret(raw, caret, next.nationalNumber)
+      // React restores the controlled value after the input event.
+      queueMicrotask(() => {
+        if (numberRef.current === input && input.value === next.nationalNumber && input.type === 'tel')
+          input.setSelectionRange(position, position)
+      })
+    }
   }
 
   // Until the phone engine loads, a number can't be checked, so it isn't reported invalid.
@@ -5731,7 +5777,16 @@ export const Schedule = ({ className, glass = false, ...props }: ScheduleProps) 
 export interface SelectProps
   extends Omit<
       NativeSelectProps,
-      'defaultValue' | 'disabled' | 'id' | 'name' | 'onChange' | 'options' | 'placeholder' | 'required' | 'value'
+      | 'defaultValue'
+      | 'disabled'
+      | 'id'
+      | 'name'
+      | 'onBlur'
+      | 'onChange'
+      | 'options'
+      | 'placeholder'
+      | 'required'
+      | 'value'
     >,
     SelectOptions {
   /** Shown in the open listbox when there are no options. Localize it with the surrounding copy. */
@@ -5840,6 +5895,7 @@ export const Select = ({
   id,
   inputRef,
   name,
+  onBlur,
   onChange,
   onFocus,
   onValueChange,
@@ -5853,6 +5909,7 @@ export const Select = ({
   const sourceOptions = useSelectSourceOptions(children, options, placeholder)
 
   const select = useSelect({
+    onBlur,
     defaultValue,
     disabled,
     id,
@@ -7744,14 +7801,6 @@ type MotionAnimation = LumenRevealAnimation
 
 type MotionDuration = LumenMotionDuration
 
-const parseMotionDuration = (value: string): number => {
-  const parsedDuration = Number.parseFloat(value)
-
-  if (!Number.isFinite(parsedDuration)) return 300
-
-  return value.endsWith('ms') ? parsedDuration : parsedDuration * 1000
-}
-
 export interface ScrollRevealProps extends ComponentPropsWithoutRef<'div'> {
   animation?: MotionAnimation
   delay?: number
@@ -7976,58 +8025,9 @@ export const AnimatedNumber = ({
 
     const format = (current: number) => `${prefix}${formatter.format(current)}${suffix}`
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || typeof IntersectionObserver === 'undefined') {
-      output.textContent = format(value)
-
-      return
-    }
-
-    output.textContent = format(from)
-
     const root = output.parentElement
 
-    if (!root) return
-
-    // Cancel a running count on cleanup, so switching to the odometer never writes into its reels.
-    let frame: number | undefined
-
-    const observer = new IntersectionObserver(
-      entries => {
-        if (!entries.some(entry => entry.isIntersecting)) return
-
-        observer.disconnect()
-
-        const durationValue = getComputedStyle(root).getPropertyValue('--ui-motion-duration').trim()
-
-        const durationMs = parseMotionDuration(durationValue)
-        const startedAt = performance.now()
-
-        const update = (now: number) => {
-          const progress = Math.min(1, (now - startedAt) / Math.max(1, durationMs))
-
-          const eased = 1 - (1 - progress) ** 3
-
-          output.textContent = format(from + (value - from) * eased)
-
-          if (progress < 1) {
-            frame = requestAnimationFrame(update)
-          } else {
-            output.textContent = format(value)
-          }
-        }
-
-        frame = requestAnimationFrame(update)
-      },
-      { threshold: 0.15 }
-    )
-
-    observer.observe(root)
-
-    return () => {
-      observer.disconnect()
-
-      if (frame !== undefined) cancelAnimationFrame(frame)
-    }
+    if (root) return bindLumenNumberCount(root, output, from, value, format)
   }, [formatter, from, prefix, safeVariant, suffix, value])
 
   return (
@@ -8164,8 +8164,25 @@ export const Rating = ({
   ...props
 }: RatingProps) => {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const inputRef = useRef<HTMLInputElement | null>(null)
   const [score, setScore, restoreScore] = useControllableState<number>({ defaultValue, onChange: onValueChange, value })
   const checkedStar = Math.floor(score)
+  // Each pick gets one commit to take effect, even if a controlled parent rejects it.
+  const [pick, setPick] = useState<{ star: number }>()
+  const handledPick = useRef(pick)
+
+  useLayoutEffect(() => {
+    if (!pick || handledPick.current === pick) return
+
+    handledPick.current = pick
+    const input = inputRef.current
+
+    if (pick.star !== score || !input) return
+
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  }, [pick, score])
+
   // One tab stop: the selected star, or the first one while nothing is selected.
   const tabStop = Math.max(1, checkedStar)
   const stars = Array.from({ length: max }, (_, i) => i + 1)
@@ -8192,7 +8209,10 @@ export const Rating = ({
   }, [defaultValue, restoreScore])
 
   const select = (star: number): void => {
-    if (star !== score) setScore(star)
+    if (star === score) return
+
+    setPick({ star })
+    setScore(star)
   }
 
   const handleStarKeyDown = (event: KeyboardEvent<HTMLButtonElement>, star: number): void => {
@@ -8222,7 +8242,9 @@ export const Rating = ({
     'data-readonly': readonly ? 'true' : 'false'
   }
 
-  const formInput = name && <input data-ui-rating-input disabled={score <= 0} name={name} type="hidden" value={score} />
+  const formInput = name && (
+    <input data-ui-rating-input disabled={score <= 0} name={name} ref={inputRef} type="hidden" value={score} />
+  )
 
   if (readonly) {
     return (
@@ -8387,9 +8409,35 @@ export const AnimatedPortrait = ({ className, ...props }: AnimatedPortraitProps)
 
 export type ButtonLinkProps = ComponentPropsWithRef<'a'> & {
   asChild?: boolean
+  /** Opens the link in a new tab and adds `noreferrer noopener` to `rel`. */
+  newTab?: boolean
   shape?: 'default' | 'icon'
+  /** Draws a decorative trailing arrow: `arrow-up-right` with `newTab`, otherwise `arrow-right`. */
+  showArrow?: boolean
   variant?: 'ghost' | 'inline' | 'outline' | 'primary' | 'secondary' | 'unstyled'
 }
+
+type ButtonLinkChildProps = ButtonChildProps & { rel?: string | undefined; target?: string | undefined }
+
+const getButtonLinkNewTabRel = (...values: (string | undefined)[]): string => {
+  const tokens = new Set(['noreferrer', 'noopener'])
+
+  for (const rel of values) {
+    for (const token of rel?.split(/\s+/) ?? []) {
+      if (token) tokens.add(token)
+    }
+  }
+
+  return [...tokens].join(' ')
+}
+
+const ButtonLinkArrow = ({ newTab }: { newTab: boolean }) => (
+  <Icon
+    className="size-4 shrink-0 transition-transform duration-200 motion-safe:group-hover:translate-x-0.5 motion-reduce:transition-none"
+    decorative
+    icon={newTab ? ArrowUpRight : ArrowRight}
+  />
+)
 
 const getButtonLinkVariantClass = (variant: NonNullable<ButtonLinkProps['variant']>): string => {
   if (variant === 'unstyled') return 'ui-button-link--unstyled'
@@ -8403,8 +8451,12 @@ export const ButtonLink = ({
   asChild = false,
   children,
   className,
+  newTab = false,
   ref,
+  rel,
   shape = 'default',
+  showArrow = false,
+  target,
   variant: variantProp = 'primary',
   ...props
 }: ButtonLinkProps) => {
@@ -8426,28 +8478,48 @@ export const ButtonLink = ({
   if (asChild) {
     const child = children
 
-    if (!isValidElement<ButtonChildProps>(child)) {
+    if (!isValidElement<ButtonLinkChildProps>(child)) {
       throw new Error('ButtonLink with asChild requires exactly one valid React element child.')
     }
 
     const ChildComponent = child.type
 
+    const linkProps = newTab
+      ? { rel: getButtonLinkNewTabRel(child.props.rel, rel), target: '_blank' }
+      : { rel: rel ?? child.props.rel, target: target ?? child.props.target }
+
     return (
       <ChildComponent
         {...child.props}
         {...props}
+        {...linkProps}
         className={composeClassName(buttonLinkClassName, child.props.className)}
         data-slot="button-link"
         ref={ref as Ref<HTMLElement>}
       >
-        {child.props.children}
+        {showArrow ? (
+          <>
+            {child.props.children}
+            <ButtonLinkArrow newTab={newTab} />
+          </>
+        ) : (
+          child.props.children
+        )}
       </ChildComponent>
     )
   }
 
   return (
-    <a className={buttonLinkClassName} data-slot="button-link" ref={ref} {...props}>
+    <a
+      className={buttonLinkClassName}
+      data-slot="button-link"
+      ref={ref}
+      {...props}
+      rel={newTab ? getButtonLinkNewTabRel(rel) : rel}
+      target={newTab ? '_blank' : target}
+    >
       {children}
+      {showArrow ? <ButtonLinkArrow newTab={newTab} /> : null}
     </a>
   )
 }
@@ -10325,8 +10397,27 @@ export const Mentions = ({
     setActiveIndex(-1)
   }
 
+  // Moving the caret without typing (arrows, Home/End, pointer) changes which mention the list belongs to.
+  const syncQueryToCaret = (input: HTMLTextAreaElement): void => {
+    const match = matchLumenMention(input.value, input.selectionStart, trigger)
+    const nextQuery = match ? match.query.toLowerCase() : null
+
+    if (nextQuery === query) return
+
+    setQuery(nextQuery)
+
+    setActiveIndex(nextQuery === null ? -1 : 0)
+  }
+
   const insertMention = (mention: string): void => {
     const caret = inputRef.current?.selectionStart ?? currentValue.length
+
+    // The caret may have left the mention since the list was filtered.
+    if (!matchLumenMention(currentValue, caret, trigger)) {
+      closeList()
+
+      return
+    }
 
     const next = insertLumenMention(currentValue, caret, trigger, mention)
 
@@ -10365,6 +10456,15 @@ export const Mentions = ({
     }
 
     if (event.key === 'Enter' && activeOption) {
+      const caret = event.currentTarget.selectionStart
+
+      // A stale list must not swallow Enter once the caret is outside every mention.
+      if (!matchLumenMention(event.currentTarget.value, caret, trigger)) {
+        closeList()
+
+        return
+      }
+
       event.preventDefault()
 
       insertMention(activeOption.value)
@@ -10408,6 +10508,9 @@ export const Mentions = ({
           setActiveIndex(nextQuery === null ? -1 : 0)
         }}
         onKeyDown={handleKeyDown}
+        onSelect={event => {
+          syncQueryToCaret(event.currentTarget)
+        }}
         placeholder={placeholder}
         ref={inputRef}
         role="combobox"

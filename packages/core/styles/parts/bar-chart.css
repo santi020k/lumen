@@ -10,7 +10,7 @@
 @layer lumen.components {
   .ui-bar-chart__marks rect {
     fill: var(--ui-chart-color);
-    rx: 3px;
+    rx: 5px;
   }
 }
 

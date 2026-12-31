@@ -183,6 +183,7 @@ export {
   LumenImageComparison,
   type LumenImageComparisonProps
 } from './comparison-components.js'
+export { LumenConfetti, type LumenConfettiProps } from './confetti.js'
 export {
   LumenBackdrop,
   type LumenBackdropProps,
@@ -247,6 +248,7 @@ export {
   LumenTagGroup,
   type LumenTagGroupProps
 } from './everyday-data.js'
+export type { LumenToggleGroupAppearance } from './everyday-recipes.js'
 export {
   LumenSearchField,
   type LumenSearchFieldProps,
@@ -271,6 +273,8 @@ export {
   LumenFormSection,
   type LumenFormSectionProps
 } from './form-layout.js'
+export type { LumenTextFieldAppearance } from './form-look-recipes.js'
+export type { LumenToggleAppearance } from './form-recipes.js'
 export {
   LumenDialogForm,
   type LumenDialogFormProps,
@@ -314,6 +318,7 @@ export {
   type LumenKanbanMoveInput
 } from './kanban-recipes.js'
 export { LumenPageHeader, type LumenPageHeaderProps, LumenStack, type LumenStackProps } from './layout-primitives.js'
+export { LumenLeaderboard, type LumenLeaderboardEntry, type LumenLeaderboardProps } from './leaderboard.js'
 export { LumenLink, type LumenLinkProps } from './link-components.js'
 export {
   LumenImage,
@@ -431,8 +436,9 @@ export {
   lumenQRCodePath
 } from './qrcode-recipes.js'
 export { LumenRating, type LumenRatingProps } from './rating-components.js'
-export { resolveLumenRating } from './rating-recipes.js'
+export { type LumenRatingAppearance, resolveLumenRating } from './rating-recipes.js'
 export { mixLumenColors } from './recipes.js'
+export { LumenRewardReveal, type LumenRewardRevealProps } from './reward-reveal.js'
 export { useLumenSafeAreaInsets } from './safe-area.js'
 export { LumenSchedule, type LumenScheduleProps } from './schedule-components.js'
 export { type LumenScheduleDay, type LumenSchedulePlacement, lumenScheduleLayout } from './schedule-recipes.js'
@@ -448,6 +454,12 @@ export {
   LumenTabs,
   type LumenTabsProps
 } from './selection-components.js'
+export type {
+  LumenCheckboxAppearance,
+  LumenRadioAppearance,
+  LumenSegmentedControlAppearance,
+  LumenTabsAppearance
+} from './selection-recipes.js'
 export {
   LumenAlert,
   LumenAlertDescription,
@@ -498,6 +510,9 @@ export {
   type LumenSwipeCardAction,
   type LumenSwipeCardDirection,
   type LumenSwipeCardProps,
+  LumenSwipeCardStack,
+  type LumenSwipeCardStackItem,
+  type LumenSwipeCardStackProps,
   type LumenSwipeCardTone
 } from './swipe-card-components.js'
 export {
@@ -656,6 +671,7 @@ export {
   LumenSlider,
   type LumenSliderProps
 } from './value-components.js'
+export type { LumenSliderAppearance } from './value-recipes.js'
 export {
   LumenSelectionBar,
   type LumenSelectionBarProps,

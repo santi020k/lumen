@@ -16,6 +16,7 @@ import {
   Timeline,
   TimelineItem
 } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import MetricGrid from '../components/MetricGrid.astro'
 import StatusTable from '../components/StatusTable.astro'
@@ -158,7 +159,7 @@ const activity = [
       <Eyebrow>This week’s focus</Eyebrow>
       <h2 id="workspace-focus">Make room for the next milestone.</h2>
       <p>Mobile checkout is nearly ready. Resolve the billing retry decision to keep the team moving.</p>
-      <ButtonLink href="#schedule" showArrow variant="secondary">Explore workstreams</ButtonLink>
+      <ButtonLink {...linkPresets.related} href="#schedule">Explore workstreams</ButtonLink>
     </div>
     <Stat class="template-focus__stat" variant="bare">
       <StatLabel>Mobile checkout</StatLabel>

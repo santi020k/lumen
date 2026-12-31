@@ -1,0 +1,51 @@
+---
+import { Button, Form, FormActions, Stepper } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form enhance={false} method="dialog" preset="soft" data-workspace-steps>
+  <div data-details class="space-y-4">
+    <Stepper currentStep={0} steps={['Workspace', 'Review']} />
+    <TextField label="Workspace name" name="workspace" required />
+    <FormActions><Button type="submit">Continue</Button></FormActions>
+  </div>
+  <div data-review class="space-y-4" hidden>
+    <Stepper currentStep={1} steps={['Workspace', 'Review']} />
+    <p tabindex="-1">Create <strong data-name></strong>?</p>
+    <FormActions>
+      <Button data-back variant="secondary">Back</Button>
+      <Button type="submit">Create workspace</Button>
+    </FormActions>
+  </div>
+</Form>
+
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-workspace-steps]')) {
+    const details = form.querySelector<HTMLElement>('[data-details]')
+    const review = form.querySelector<HTMLElement>('[data-review]')
+    const name = form.querySelector('[data-name]')
+    const input = form.querySelector('input')
+
+    if (!details || !review || !name || !input) continue
+
+    const back = () => {
+      details.hidden = false
+      review.hidden = true
+      input.focus()
+    }
+
+    form.querySelector('[data-back]')?.addEventListener('click', back)
+    form.addEventListener('submit', event => {
+      if (details.hidden) {
+        back()
+        return
+      }
+
+      event.preventDefault()
+      name.textContent = input.value
+      details.hidden = true
+      review.hidden = false
+      review.querySelector('p')?.focus()
+    })
+  }
+</script>

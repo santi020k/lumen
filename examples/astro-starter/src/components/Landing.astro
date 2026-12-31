@@ -1,4 +1,5 @@
 ---
+import { hero, links } from '../lib/buttons'
 import '../styles/landing.css'
 
 import Accordion from '@santi020k/lumen-astro/components/Accordion'
@@ -27,6 +28,7 @@ import { starterThemes } from '../scripts/themes'
 import { type StarterPageId, site, starterHref, starterPages } from '../site'
 import BrandPalette from './landing/BrandPalette.astro'
 import HeroPreview from './landing/HeroPreview.astro'
+import Lighthouse from './landing/Lighthouse.astro'
 import Pricing from './landing/Pricing.astro'
 import TemplateArt from './landing/TemplateArt.astro'
 import ThemeGallery from './landing/ThemeGallery.astro'
@@ -38,7 +40,7 @@ interface Props {
 const { basePath } = Astro.props
 
 type StarterPage = (typeof starterPages)[number]
-type TemplatePage = Exclude<StarterPage, { id: 'landing' }>
+type TemplatePage = StarterPage & { id: TemplateId }
 type TemplateId = Exclude<StarterPageId, 'landing'>
 
 const isTemplatePage = (page: StarterPage): page is TemplatePage => page.id !== 'landing'
@@ -93,6 +95,12 @@ const templateList = listFormat.format(templatePages.map(page => lowercase(page.
 const downloadHref = 'https://lumen.santi020k.com/downloads/lumen-astro-starter.zip'
 const guideHref = 'https://lumen.santi020k.com/guides/build-an-astro-starter'
 const docsHref = 'https://lumen.santi020k.com/docs/frameworks/astro'
+/** `features.starterPromo` in `site.config.json`: the starter's own pitch, FAQ, and setup commands. */
+const promo = site.features.starterPromo
+const demoDescription =
+  templatePages.length > 0
+    ? `${templateCount} editable Astro templates: this page, the ${templateList}. Pick a look below and every template follows.`
+    : 'One editable Astro landing page. Pick a look below and make it yours.'
 
 const features = [
   {
@@ -145,77 +153,94 @@ const features = [
 <Container size="lg" class="starter-landing-hero">
   <Hero
     layout="split"
-    eyebrow="Astro starter · Lumen UI 7"
-    footnote="Free for personal and commercial use · MIT"
+    {...(promo ? { eyebrow: 'Astro starter · Lumen UI 7', footnote: 'Free for personal and commercial use · MIT' } : {})}
   >
     <Fragment slot="title">
-      <SplitText as="span" text="Your next site," trigger="load" />{' '}
-      <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
+      {promo ? (
+        <>
+          <SplitText as="span" text="Your next site," trigger="load" />{' '}
+          <SplitText as="span" class="starter-landing-emphasis" offset={3} text="in your colors." trigger="load" />
+        </>
+      ) : site.name}
     </Fragment>
     <Fragment slot="description">
-      {templateCount} editable Astro templates in {familyCount} themes. Pick a look for this landing page, then try
-      it on the {templateList}.
+      {promo ? demoDescription : landingPage?.description ?? site.description}
     </Fragment>
     <Fragment slot="actions">
-      <ButtonLink href="#get-started" showArrow>Use this starter</ButtonLink>
-      <ButtonLink href="#templates" variant="outline">Browse templates</ButtonLink>
+      {promo ? (
+        <>
+          <ButtonLink href="#get-started" {...hero.primary}>Use this starter</ButtonLink>
+          {templatePages.length > 0 && (
+            <ButtonLink href="#templates" {...hero.secondary}>Browse templates</ButtonLink>
+          )}
+          <ButtonLink href="#themes" variant="outline">Customize the look</ButtonLink>
+        </>
+      ) : templatePages.map(page => (
+        <ButtonLink href={starterHref(basePath, page.path)} {...hero.primary}>{page.label}</ButtonLink>
+      ))}
     </Fragment>
-    <HeroPreview slot="aside" />
+    <Fragment slot="aside">
+      {promo ? <HeroPreview /> : <Lighthouse />}
+    </Fragment>
   </Hero>
 </Container>
 
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
+{/* Keep the demo sections editable when the site switches to production branding. */}
+{promo && <Fragment>
+<Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-customize" id="themes">
   <ScrollReveal>
     <SectionHeader
       class="starter-section-header"
-      eyebrow="Templates"
-      title="Choose a starting point"
-      description="Open a template to see how your theme looks on a different page."
-    />
-  </ScrollReveal>
-  <ScrollReveal>
-    <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
-      {templatePages.map(page => (
-        <FeatureGridItem
-          class="starter-landing-template-card"
-          description={templateDetails[page.id].pitch}
-          href={starterHref(basePath, page.path)}
-          title={page.label}
-        >
-          <TemplateArt page={page.id} />
-          <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
-            {templateDetails[page.id].highlights.map(highlight => (
-              <li>
-                <Pill variant="outline">{highlight}</Pill>
-              </li>
-            ))}
-          </ul>
-        </FeatureGridItem>
-      ))}
-    </FeatureGrid>
-  </ScrollReveal>
-</Container>
-
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="themes">
-  <ScrollReveal>
-    <SectionHeader
-      class="starter-section-header"
-      eyebrow="Themes"
-      title={`Explore ${familyCount} theme families`}
-      description="Choose a family to change the type, colors and shape of every template."
+      eyebrow="Make it yours"
+      title={`Pick one of ${familyCount} themes`}
+      description="Each family sets the type, colors and shape of every template, in light and dark."
     />
   </ScrollReveal>
   <ThemeGallery />
+  <p class="starter-fine starter-landing-brand-hint">
+    Need your own color? <Link href="#brand">Open the brand editor</Link>.
+  </p>
   <script>
     import '../scripts/landing'
   </script>
-  <p class="starter-fine starter-landing-theme-hint">
-    <Icon name="sun-moon" size="sm" />
-    Switch light and dark with the toggle in the header. Every swatch follows the mode you pick.
-  </p>
 </Container>
 
-<Container as="section" size="lg" class="starter-section starter-landing-section" id="brand">
+{templatePages.length > 0 && (
+  <Container as="section" size="lg" class="starter-section starter-landing-section" id="templates">
+    <ScrollReveal>
+      <SectionHeader
+        class="starter-section-header"
+        eyebrow="Templates"
+        title="Choose a starting point"
+        description="Open one to see your look on a different kind of page."
+      />
+    </ScrollReveal>
+    <ScrollReveal>
+      <FeatureGrid class="starter-landing-template-grid" columns={2} variant="card">
+        {templatePages.map(page => (
+          <FeatureGridItem
+            class="starter-landing-template-card"
+            description={templateDetails[page.id].pitch}
+            href={starterHref(basePath, page.path)}
+            title={page.label}
+          >
+            <TemplateArt page={page.id} />
+            <ul class="starter-landing-tag-list" aria-label={`${page.label} template highlights`}>
+              {templateDetails[page.id].highlights.map(highlight => (
+                <li>
+                  <Pill variant="outline">{highlight}</Pill>
+                </li>
+              ))}
+            </ul>
+          </FeatureGridItem>
+        ))}
+      </FeatureGrid>
+    </ScrollReveal>
+  </Container>
+)}
+
+{/* The brand editor is the advanced step: readers see the theme gallery and the templates first. */}
+<Container as="section" size="lg" class="starter-section starter-landing-section starter-landing-brand" id="brand">
   <BrandPalette />
 </Container>
 
@@ -225,7 +250,7 @@ const features = [
       class="starter-section-header"
       eyebrow="Included"
       title="The details are already done."
-      description="Accessibility, metadata, and content tooling come set up, so your time goes to the work itself."
+      description="Accessibility, metadata, and content tooling come set up."
     />
   </ScrollReveal>
   <RevealGroup as="ul" class="starter-landing-bento" stagger={60}>
@@ -371,8 +396,8 @@ const features = [
         description="One command creates your project and installs its dependencies. Add your identity and make it yours."
       >
         <Fragment slot="actions">
-          <ButtonLink href={astroThemesUrl} showArrow>View on Astro Themes</ButtonLink>
-          <ButtonLink href={guideHref} showArrow variant="secondary">Read the walkthrough</ButtonLink>
+          <ButtonLink href={astroThemesUrl} {...hero.primary}>View on Astro Themes</ButtonLink>
+          <ButtonLink href={guideHref} {...links.related}>Read the walkthrough</ButtonLink>
         </Fragment>
         <div slot="footnote" class="starter-landing-closing-run">
           <p>Node.js 22.23.4 or newer. No global install required.</p>
@@ -392,3 +417,4 @@ const features = [
     </VisualEffect>
   </ScrollReveal>
 </Container>
+</Fragment>}

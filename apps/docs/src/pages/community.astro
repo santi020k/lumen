@@ -8,8 +8,10 @@ import {
   Icon,
   Image,
   Link,
+  Stack,
   VisuallyHidden
 } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups, lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import NewsletterSignup from '../components/NewsletterSignup.astro'
 import SiteDotArt from '../components/SiteDotArt.astro'
@@ -67,17 +69,15 @@ const waysToJoin = [
             Share an app, report a rough edge, or suggest a missing component. Your experience
             helps shape the next release of Lumen.
           </p>
-          <div class="community-actions">
-            <ButtonLink
+          <Stack {...groups.hero.layout} class="community-actions">
+            <ButtonLink {...linkPresets.external}
               data-exposure-event="community-submit-project"
               href="https://github.com/santi020k/lumen/issues/new?template=showcase.yml"
-              newTab
-              showArrow
             >
               Submit your project
             </ButtonLink>
-            <ButtonLink href="/guides" variant="secondary">Build something first</ButtonLink>
-          </div>
+            <ButtonLink href="/guides" {...groups.hero.secondary}>Build something first</ButtonLink>
+          </Stack>
         </div>
         <div class="community-hero__loop" aria-label="How the community improves Lumen">
           <span>How to contribute</span>
@@ -122,7 +122,7 @@ const waysToJoin = [
       <header class="community-section__heading">
         <div>
           <Badge dot variant="success">Community showcase</Badge>
-          <h2 id="community-showcase-title">Made with Lumen 6</h2>
+          <h2 id="community-showcase-title">Built with Lumen</h2>
         </div>
         <p>
           Explore our projects on desktop and mobile. Each example links to the component it uses.
@@ -208,12 +208,10 @@ const waysToJoin = [
               <h3>{item.label}</h3>
               <p>{item.description}</p>
             </div>
-            <ButtonLink
+            <ButtonLink {...linkPresets.related}
               data-exposure-event={`community-${item.icon}`}
               href={item.href}
               newTab={item.href.startsWith('https:')}
-              showArrow
-              variant="secondary"
             >
               {item.label}
             </ButtonLink>
@@ -359,10 +357,7 @@ const waysToJoin = [
     line-height: 1.5;
   }
 
-  .community-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  :global(.community-actions) {
     margin-top: 2rem;
   }
 

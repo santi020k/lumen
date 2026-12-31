@@ -9,6 +9,7 @@ use gpui_component::spinner::Spinner;
 use gpui_component::{ActiveTheme as _, Icon, Sizable as _, h_flex, v_flex};
 use gpui_kit_assets::IconName;
 
+use super::reveal;
 use super::state::ToolActivityStatus;
 use super::{StatusTone, status_tag};
 
@@ -16,6 +17,9 @@ type ToggleHandler = Rc<dyn Fn(&bool, &mut Window, &mut App)>;
 
 /// One tool call in an agent run, with its status and an expandable body for its input or output,
 /// like Lumen's `ToolActivity` on the web.
+///
+/// The body fades in as it opens and is removed at once as it closes, so it can't be pressed,
+/// focused or read while hidden. With `App::reduce_motion` it appears without motion.
 ///
 /// ```no_run
 /// # use gpui_kit::{Context, IntoElement, ParentElement as _, Render, Window};
@@ -110,14 +114,16 @@ const fn status_style(status: ToolActivityStatus) -> (StatusTone, &'static str, 
 }
 
 impl RenderOnce for ToolActivity {
-    fn render(self, _window: &mut Window, cx: &mut App) -> impl IntoElement {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let open = self.open;
+        let has_body = !self.children.is_empty();
+        let shows_body = open && has_body;
+        let shown = reveal::shown(&self.id, shows_body, window, cx);
         let theme = cx.theme();
         let (tone, default_label, icon) = status_style(self.status);
         let status_label = self
             .status_label
             .unwrap_or_else(|| SharedString::from(default_label));
-        let open = self.open;
-        let has_body = !self.children.is_empty();
         let on_toggle = self.on_toggle;
         let interactive = has_body && on_toggle.is_some();
 
@@ -166,8 +172,8 @@ impl RenderOnce for ToolActivity {
                     .child(header)
                     .child(status_tag(tone, status_label)),
             )
-            .when(open && has_body, |this| {
-                this.child(
+            .when(shows_body || shown.visible(), |this| {
+                this.child(shown.body(shows_body, || {
                     div()
                         .px_3()
                         .py_2()
@@ -177,8 +183,8 @@ impl RenderOnce for ToolActivity {
                         .text_sm()
                         .text_color(theme.muted_foreground)
                         .font_family(theme.mono_font_family.clone())
-                        .children(self.children),
-                )
+                        .children(self.children)
+                }))
             })
     }
 }

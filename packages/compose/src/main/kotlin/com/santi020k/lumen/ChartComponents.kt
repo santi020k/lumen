@@ -523,7 +523,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
     val shape = lumenScopedShape(LumenSurfaceRadius.Sm)
     val rotation by animateFloatAsState(
         lumenDisclosureIndicatorRotation(expanded),
-        lumenTween(LumenMotion.StandardDurationMillis),
+        lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
         label = "chart data indicator"
     )
     val foreground = if (active) colors.ink else colors.inkSoft
@@ -563,7 +563,7 @@ internal fun LumenChartDataDisclosure(title: String, content: @Composable () -> 
                 LumenGlyph(LumenChromeIcons.ChevronDown, 14.dp, foreground, rotation = rotation)
             }
         }
-        if (expanded) content()
+        LumenExpandableBody(expanded, durationMillis = LumenMotion.StandardDurationMillis, label = "chart data body", content = content)
     }
 }
 
@@ -706,7 +706,7 @@ internal val LumenChartPointStrokeWidth = 2.dp
 /**
  * Draws one line series. Each run of available points is its own path, so a missing value breaks
  * the line cleanly while its category keeps its label. An area fades from the series color at
- * [LumenChartMetrics.AreaOpacity] to transparent at the baseline, and [markers] ring every point.
+ * [LumenChartMetrics.AreaOpacity] to transparent at the baseline, and markers ring every point.
  */
 private fun DrawScope.drawLumenLineSeries(
     series: LumenChartSeries,
@@ -833,6 +833,18 @@ fun LumenSparkline(
 internal val LumenSparklineHeight = 40.dp
 internal val LumenSparklineEndpointRadius = 3.5.dp
 
+internal fun LumenThemeValues.lineMarkerColor(datum: LumenChartDatum, customColor: Color?): Color? =
+    customColor ?: datum.tone?.let { chartColor(it) }
+
+internal fun lumenLineDomain(values: List<Double?>, yRange: ClosedFloatingPointRange<Double>?): LumenChartDomain {
+    if (yRange != null && yRange.start.isFinite() && yRange.endInclusive.isFinite() &&
+        yRange.start < yRange.endInclusive && values.all { it == null || !it.isFinite() || it in yRange }
+    ) {
+        return LumenChartDomain(yRange.start, yRange.endInclusive)
+    }
+    return lumenChartAxisDomain(values, includeZero = false)
+}
+
 @Composable
 fun LumenLineChart(
     series: List<LumenChartSeries>,
@@ -848,11 +860,35 @@ fun LumenLineChart(
     selection: LumenChartSelection? = null,
     onSelectionChange: ((LumenChartSelection) -> Unit)? = null
 ) {
+    LumenLineChart(
+        series, label, null, modifier, heading, description, summary, labels, area, reference,
+        showData, selection, onSelectionChange = onSelectionChange
+    )
+}
+
+/** Use [yRange] when it contains all finite readings and the reference, otherwise scale automatically. */
+@Composable
+fun LumenLineChart(
+    series: List<LumenChartSeries>,
+    label: String,
+    yRange: ClosedFloatingPointRange<Double>?,
+    modifier: Modifier = Modifier,
+    heading: String? = null,
+    description: String? = null,
+    summary: String? = null,
+    labels: LumenChartLabels = LumenChartLabels(),
+    area: Boolean = false,
+    reference: LumenChartReference? = null,
+    showData: Boolean = true,
+    selection: LumenChartSelection? = null,
+    pointColor: (LumenChartDatum) -> Color? = { null },
+    onSelectionChange: ((LumenChartSelection) -> Unit)? = null
+) {
     val theme = LocalLumenTheme.current
     val axis = lumenChartValueAxis(
-        lumenChartAxisDomain(
+        lumenLineDomain(
             series.flatMap { item -> item.data.map { it.y } } + listOf(reference?.value),
-            includeZero = false
+            yRange
         ),
         labels
     )
@@ -908,17 +944,17 @@ fun LumenLineChart(
                     markerFill = theme.colors.surface
                 )
                 item.data.forEach { datum ->
-                    val datumTone = datum.tone ?: return@forEach
+                    val datumValue = datum.y?.takeIf(Double::isFinite) ?: return@forEach
+                    val marker = theme.lineMarkerColor(datum, pointColor(datum)) ?: return@forEach
                     val datumIndex = categories.indexOf(datum.x)
                     if (datumIndex < 0) return@forEach
-                    val datumValue = datum.y?.takeIf(Double::isFinite) ?: return@forEach
 
                     drawLumenChartPoint(
                         Offset(
                             lumenChartPointX(datumIndex, categories, plot, inset, centerInBands = false),
                             lumenChartScale(datumValue, axis.domain, plot.bottom, plot.top)
                         ),
-                        theme.chartColor(datumTone),
+                        marker,
                         fill = null
                     )
                 }

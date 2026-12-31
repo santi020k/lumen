@@ -76,13 +76,6 @@
   line-height: 1.7;
 }
 
-.template-gallery__hero-actions,
-.template-gallery-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
-
 .template-gallery__hero-actions {
   margin-top: 1.75rem;
 }
@@ -1005,8 +998,7 @@
 /* biome-ignore-end lint/style/noDescendingSpecificity: unrelated focus screen copy rule above; no cascade-safe reorder */
 
 .template-onboarding__form {
-  display: grid;
-  gap: var(--ui-space-xl);
+  --ui-form-gap: var(--ui-space-xl);
 }
 
 .template-onboarding__choices {
@@ -1023,7 +1015,6 @@
 }
 
 .template-onboarding__actions {
-  display: flex;
   justify-content: space-between;
   padding-block-start: var(--ui-space-md);
 }

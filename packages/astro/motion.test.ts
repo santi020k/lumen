@@ -6,7 +6,134 @@ import { cleanupMotionControllers, initMotionControllers } from './runtime/contr
 afterEach(() => {
   cleanupMotionControllers()
   vi.unstubAllGlobals()
+  document.documentElement.removeAttribute('data-ui-motion')
   document.body.replaceChildren()
+})
+
+/** Mounts an AnimatedNumber with controllable observer and animation frames. */
+const mountAnimatedNumber = () => {
+  document.body.innerHTML =
+    '<div data-ui-animated-number data-ui-animated-number-from="0" data-ui-animated-number-value="100"><span data-ui-animated-number-output>0</span></div>'
+
+  const root = document.querySelector<HTMLElement>('[data-ui-animated-number]')
+  const output = document.querySelector<HTMLElement>('[data-ui-animated-number-output]')
+
+  if (!root || !output) throw new Error('Expected animated number fixture')
+
+  const callbacks: IntersectionObserverCallback[] = []
+  const observers: CountObserver[] = []
+  const frames = new Map<number, FrameRequestCallback>()
+  let nextFrame = 0
+
+  const preference = Object.assign(new EventTarget(), { matches: false })
+  vi.stubGlobal('matchMedia', () => preference)
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    const id = ++nextFrame
+
+    frames.set(id, callback)
+
+    return id
+  })
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => {
+    frames.delete(id)
+  })
+  class CountObserver implements IntersectionObserver {
+    root = null
+    rootMargin = '0px'
+    scrollMargin = '0px'
+    thresholds = [0.15]
+    disconnect = vi.fn()
+    observe = vi.fn()
+    unobserve = vi.fn()
+    takeRecords = (): IntersectionObserverEntry[] => []
+
+    constructor(callback: IntersectionObserverCallback) {
+      callbacks.push(callback)
+      observers.push(this)
+    }
+  }
+  vi.stubGlobal('IntersectionObserver', CountObserver)
+
+  const reveal = (): void => {
+    const callback = callbacks.at(-1)
+    const observer = observers.at(-1)
+
+    if (!callback || !observer) throw new Error('Expected observer')
+
+    callback(
+      [
+        {
+          boundingClientRect: root.getBoundingClientRect(),
+          intersectionRatio: 1,
+          intersectionRect: root.getBoundingClientRect(),
+          isIntersecting: true,
+          rootBounds: null,
+          target: root,
+          time: 0
+        }
+      ],
+      observer
+    )
+  }
+
+  const runFrame = (now: number): void => {
+    const [entry] = frames
+
+    if (!entry) throw new Error('Expected a pending frame')
+
+    frames.delete(entry[0])
+
+    entry[1](now)
+  }
+
+  return { frames, observers, output, preference, reveal, root, runFrame }
+}
+
+test('AnimatedNumber shows the final value without observing when the page motion is paused', () => {
+  document.documentElement.setAttribute('data-ui-motion', 'reduce')
+
+  const { frames, observers, output } = mountAnimatedNumber()
+
+  initMotionControllers(document)
+
+  expect(output.textContent).toBe('100')
+  expect(observers).toHaveLength(0)
+  expect(frames.size).toBe(0)
+})
+
+test('AnimatedNumber settles on the final value when motion is paused before it scrolls into view', () => {
+  const { frames, output, reveal } = mountAnimatedNumber()
+
+  initMotionControllers(document)
+
+  expect(output.textContent).toBe('0')
+
+  document.documentElement.setAttribute('data-ui-motion', 'reduce')
+
+  reveal()
+
+  expect(output.textContent).toBe('100')
+  expect(frames.size).toBe(0)
+})
+
+test('AnimatedNumber stops mid-count on the final value when motion is paused', async () => {
+  const { frames, output, reveal, runFrame } = mountAnimatedNumber()
+
+  initMotionControllers(document)
+
+  reveal()
+
+  runFrame(performance.now())
+
+  expect(frames.size).toBe(1)
+  expect(output.textContent).not.toBe('100')
+
+  document.documentElement.setAttribute('data-ui-motion', 'reduce')
+
+  await Promise.resolve()
+
+  expect(output.textContent).toBe('100')
+  expect(frames.size).toBe(0)
 })
 
 test('uses the latest visibility change in an observer batch', () => {
@@ -53,54 +180,8 @@ test('uses the latest visibility change in an observer batch', () => {
 })
 
 test('cleanupMotionControllers disconnects pending AnimatedNumber observer, cancels RAF, clears bound state, and allows re-init', () => {
-  document.body.innerHTML =
-    '<div data-ui-animated-number data-ui-animated-number-from="0" data-ui-animated-number-value="100"><span data-ui-animated-number-output>0</span></div>'
-
-  const root = document.querySelector<HTMLElement>('[data-ui-animated-number]')
-  const output = document.querySelector<HTMLElement>('[data-ui-animated-number-output]')
-
-  if (!root || !output) throw new Error('Expected animated number fixture')
-
-  const callbacks: IntersectionObserverCallback[] = []
-  const frames = new Map<number, FrameRequestCallback>()
-  let nextFrame = 0
-
-  class AnimatedNumberObserver implements IntersectionObserver {
-    root = null
-    rootMargin = '0px'
-    scrollMargin = '0px'
-    thresholds = [0.15]
-    disconnect = vi.fn()
-    observe = vi.fn()
-    unobserve = vi.fn()
-    takeRecords = (): IntersectionObserverEntry[] => []
-
-    constructor(callback: IntersectionObserverCallback) {
-      callbacks.push(callback)
-      observers.push(this)
-    }
-  }
-
-  const observers: AnimatedNumberObserver[] = []
-
-  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
-  vi.stubGlobal(
-    'requestAnimationFrame',
-    vi.fn((callback: FrameRequestCallback) => {
-      const id = ++nextFrame
-
-      frames.set(id, callback)
-
-      return id
-    })
-  )
-  vi.stubGlobal(
-    'cancelAnimationFrame',
-    vi.fn((id: number) => {
-      frames.delete(id)
-    })
-  )
-  vi.stubGlobal('IntersectionObserver', AnimatedNumberObserver)
+  const { frames, observers, reveal, root } = mountAnimatedNumber()
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame')
 
   initMotionControllers(document)
 
@@ -120,25 +201,7 @@ test('cleanupMotionControllers disconnects pending AnimatedNumber observer, canc
   // Re-initialize, trigger intersection so RAF is active, then cleanup mid-animation.
   initMotionControllers(document)
 
-  const secondObserver = observers[1]
-  const secondCallback = callbacks[1]
-
-  if (!secondObserver || !secondCallback) throw new Error('Expected re-initialized observer')
-
-  secondCallback(
-    [
-      {
-        boundingClientRect: root.getBoundingClientRect(),
-        intersectionRatio: 1,
-        intersectionRect: root.getBoundingClientRect(),
-        isIntersecting: true,
-        rootBounds: null,
-        target: root,
-        time: 0
-      }
-    ],
-    secondObserver
-  )
+  reveal()
 
   expect(frames.size).toBe(1)
 
@@ -146,7 +209,8 @@ test('cleanupMotionControllers disconnects pending AnimatedNumber observer, canc
 
   cleanupMotionControllers()
 
-  expect(cancelAnimationFrame).toHaveBeenCalledWith(activeId)
+  expect(cancel).toHaveBeenCalledWith(activeId)
+  cancel.mockRestore()
   expect(frames.size).toBe(0)
   expect(root.dataset.uiBound).toBeUndefined()
 
@@ -154,4 +218,15 @@ test('cleanupMotionControllers disconnects pending AnimatedNumber observer, canc
   initMotionControllers(document)
   expect(root.dataset.uiBound).toBe('true')
   expect(observers).toHaveLength(3)
+})
+
+test('AnimatedNumber cancels a pending frame on a system motion change', () => {
+  const { frames, output, preference, reveal } = mountAnimatedNumber()
+  initMotionControllers(document)
+  reveal()
+  expect(frames.size).toBe(1)
+  preference.matches = true
+  preference.dispatchEvent(Object.assign(new Event('change'), { matches: true }))
+  expect(output.textContent).toBe('100')
+  expect(frames.size).toBe(0)
 })

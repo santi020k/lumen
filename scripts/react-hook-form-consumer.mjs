@@ -48,7 +48,7 @@ export const checkHookFormConsumer = async ({ archives, publishedPackageSpecs, t
       '@types/node@26.6.4',
       '@types/react@19.2.18',
       '@types/react-dom@19.2.7',
-      'typescript@6.0.3'
+      'typescript@7.1.2'
     ],
     directory
   )

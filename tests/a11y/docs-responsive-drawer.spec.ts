@@ -13,6 +13,21 @@ const expectDrawerClosed = async (page: Page): Promise<void> => {
   await expect(page.locator('#docs-mobile-navigation:modal')).toHaveCount(0)
 }
 
+test('the mobile drawer copies navigation once on first keyboard activation', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/docs/components/button')
+  const navigation = page.locator('#docs-mobile-navigation [data-docs-nav]')
+  const trigger = page.locator('[data-ui-drawer-trigger="docs-mobile-navigation"]')
+  await expect(navigation).toHaveCount(0)
+  for (const key of ['Enter', 'Space']) {
+    await trigger.press(key)
+    await expect(navigation).toHaveCount(1)
+    await expect(navigation.locator('a[aria-current="page"]').first()).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expectDrawerClosed(page)
+  }
+})
+
 test('the docs drawer closes at the desktop breakpoint and transfers keyboard navigation', async ({ page }) => {
   await page.goto('/docs')
 

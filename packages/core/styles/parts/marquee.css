@@ -191,14 +191,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-marquee__set[data-copy] {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-marquee__set[data-copy],
     .ui-marquee__control {
       display: none;
     }
@@ -233,15 +226,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-marquee__item[data-outline] {
-      color: CanvasText;
-      -webkit-text-stroke: 0;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-marquee__item[data-outline],
     .ui-marquee__separator {
       color: CanvasText;
       -webkit-text-stroke: 0;
@@ -361,12 +346,7 @@
 }
 
 @layer lumen.components {
-  .ui-marquee .ui-marquee__track:focus-within {
-    animation-play-state: paused;
-  }
-}
-
-@layer lumen.components {
+  .ui-marquee .ui-marquee__track:focus-within,
   .ui-marquee .ui-marquee__track:focus-within > .ui-marquee__set {
     animation-play-state: paused;
   }

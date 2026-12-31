@@ -1,3 +1,5 @@
+@import "@santi020k/lumen-react/styles/components/accordion.css";
+@import "@santi020k/lumen-react/styles/components/combobox.css";
 /* Bundle the React examples together so shared component styles load once. */
 @import "@santi020k/lumen-react/styles/components/alert.css";
 @import "@santi020k/lumen-react/styles/components/alert-dialog.css";

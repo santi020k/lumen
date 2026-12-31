@@ -1,4 +1,8 @@
 name: Figma plugin candidate
+# The PR object in the runs API follows the live branch. The plan job's first step records the event base.
+run-name: >-
+  Build and verify the Figma plugin ·
+  ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
 
 on:
   pull_request:
@@ -17,6 +21,13 @@ on:
       - "apps/playground-*/**"
       - "registry/release-manifest.json"
       - "registry/figma-design-map.json"
+      - "tokens/**"
+      - "fonts/**"
+      - "icons/**"
+      - "packages/lumen/styles.css"
+      - "packages/lumen/styles/**"
+      - "scripts/incremental-figma-plugin.json"
+      - "scripts/quality/incremental-ci.mjs"
       - "tests/figma/**"
       - "playwright.figma.config.ts"
       - "package.json"
@@ -38,6 +49,13 @@ on:
       - "apps/playground-*/**"
       - "registry/release-manifest.json"
       - "registry/figma-design-map.json"
+      - "tokens/**"
+      - "fonts/**"
+      - "icons/**"
+      - "packages/lumen/styles.css"
+      - "packages/lumen/styles/**"
+      - "scripts/incremental-figma-plugin.json"
+      - "scripts/quality/incremental-ci.mjs"
       - "tests/figma/**"
       - "playwright.figma.config.ts"
       - "package.json"
@@ -54,13 +72,46 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  plan:
+    # The planner trusts the recorded base only from the job named exactly Plan.
+    name: Plan
+    if: github.event_name == 'pull_request'
+    permissions:
+      actions: read
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      jobs: ${{ steps.plan.outputs.jobs }}
+    steps:
+      # The planner reads the event base from this step name on later runs. Keep it first.
+      - name: Record PR base ${{ github.event.pull_request.base.sha }}
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "Comparing against [\`${BASE_SHA:0:8}\`]($REPOSITORY_URL/commit/$BASE_SHA)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - name: Decide which checks can reuse earlier results
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-figma-plugin.json
+
   apple-exports:
+    # Let the Linux web checks start first so native capture products can build immediately.
+    needs: [plan, web]
     # A draft release pull request runs no macOS jobs; marking it ready runs them on the revision that can merge.
-    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && needs.web.result != 'failure' && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['apple-exports']) }}
     runs-on: xcode-27
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     steps:
       - name: Check out candidate
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,10 +119,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
+
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Build Core for the export generator
         run: pnpm --filter @santi020k/lumen-core run build
@@ -80,6 +134,8 @@ jobs:
         run: pnpm --filter @santi020k/lumen-figma-plugin run verify:native apple
 
   mobile-exports:
+    needs: plan
+    if: ${{ !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs)['mobile-exports']) }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -89,12 +145,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           problem-matcher: true
           distribution: temurin
@@ -113,8 +170,10 @@ jobs:
           pnpm exec turbo run build --filter=@santi020k/lumen-react-native
           pnpm --filter @santi020k/lumen-figma-plugin run verify:native react-native
 
-  candidate:
-    needs: [apple-exports, mobile-exports]
+  web:
+    needs: plan
+    name: Figma web adapters
+    if: ${{ !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) && !cancelled() && (needs.plan.result != 'success' || fromJSON(needs.plan.outputs.jobs).web) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -124,7 +183,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -137,10 +196,45 @@ jobs:
           pnpm exec pawl check apps/figma-plugin
 
       - name: Install browser
-        run: pnpm exec playwright install --with-deps chromium
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
 
-      - name: Verify exports against all supported web adapters
+      - name: Verify exports against all supported web adapters (${{ github.sha }})
         run: pnpm run test:figma-plugin
+
+  candidate:
+    needs: [plan, apple-exports, mobile-exports, web]
+    if: ${{ !cancelled() && !(github.event.pull_request.draft && startsWith(github.head_ref, 'release/')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Require all exports or verified reuse
+        if: github.event_name == 'pull_request'
+        uses: santi020k/quality/actions/incremental-ci@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          command: gate
+          needs: ${{ toJSON(needs) }}
+      - name: Require fresh exports outside pull requests
+        if: github.event_name != 'pull_request'
+        run: |
+          test "${{ needs.apple-exports.result }}" = success
+          test "${{ needs.mobile-exports.result }}" = success
+          test "${{ needs.web.result }}" = success
+
+      - name: Check out candidate
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Build plugin dependencies for this revision
+        run: pnpm exec turbo run build --filter='@santi020k/lumen-figma-plugin^...'
 
       - name: Package candidate with revision and checksums
         run: pnpm --filter @santi020k/lumen-figma-plugin run package

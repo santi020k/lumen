@@ -150,14 +150,7 @@
 }
 
 @layer lumen.components {
-  .ui-skeleton--dots:where(:not([data-state])) {
-    mask: var(--_ui-skeleton-dot-mask, none);
-    background: var(--_ui-skeleton-dot-fill);
-    animation: var(--_ui-skeleton-dot-motion);
-  }
-}
-
-@layer lumen.components {
+  .ui-skeleton--dots:where(:not([data-state])),
   .ui-skeleton--dots[data-state]::before {
     mask: var(--_ui-skeleton-dot-mask, none);
     background: var(--_ui-skeleton-dot-fill);
@@ -195,16 +188,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
-    .ui-skeleton[data-state] > * {
-      transition:
-        opacity var(--ui-duration-slow) var(--ui-ease),
-        visibility var(--ui-duration-slow);
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) {
+    .ui-skeleton[data-state] > *,
     .ui-skeleton[data-state]::before {
       transition:
         opacity var(--ui-duration-slow) var(--ui-ease),
@@ -214,12 +198,7 @@
 }
 
 @layer lumen.components {
-  .ui-skeleton:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
-    animation: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-skeleton:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *),
   .ui-skeleton[data-state]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *)::before {
     animation: none;
   }
@@ -227,14 +206,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-skeleton {
-      animation: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-skeleton,
     .ui-skeleton[data-state]::before {
       animation: none;
     }

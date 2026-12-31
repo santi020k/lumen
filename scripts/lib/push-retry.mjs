@@ -1,98 +1,271 @@
-// cspell:words rustc
+// cspell:words rustc rustup RUSTFLAGS RUSTDOCFLAGS
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { release } from 'node:os'
+import { readFileSync, statSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import { join } from 'node:path'
+import { selectXcode } from '../apple-toolchain.mjs'
+import { changedPaths } from '../classify-workflow-paths.mjs'
+import { selectLocalCaptures } from '../local-capture-scope.mjs'
+import { cachedCheck, pushKey } from './parallel-hooks.mjs'
+import { pushChecksDirectory, toolRuntime, workspaceKey } from './validation-stamp.mjs'
 
-import { cleanTree } from './validation-stamp.mjs'
+// A previous pass for one component must never satisfy a full capture. Verify the same
+// selection as verify-phone-captures.sh, including the main revision it compared against.
+// A new branch has no verified push range and always checks the full catalog.
+export function captureInputs(cwd, [script, mode], env) {
+  let platform
+  if (script === 'scripts/pre-push-apple.sh' && mode === 'captures') platform = 'apple'
+  if (script === 'scripts/pre-push-android.sh' && mode === 'device') platform = 'android'
+  if (script === 'scripts/pre-push-react-native.sh' && !mode) platform = 'react-native'
+  if (!platform || !env.QUALITY_PUSH_BASE) return []
+  const main = execFileSync('git', ['rev-parse', '--verify', 'refs/remotes/origin/main^{commit}'], {
+    cwd,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore']
+  }).trim()
+  return [main, selectLocalCaptures(platform, changedPaths(main, env.QUALITY_PUSH_HEAD, cwd))]
+}
 
-// A full local run can exceed 90 minutes. Never extend the lifetime on a hit.
-const retryWindow = 4 * 60 * 60 * 1000
-const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
-
-const runtime = (script, env) => {
+const runtime = (cwd, [script, mode], env, deviceTestsOnly = false) => {
   const version = (command, args, environment = env) =>
     execFileSync(command, args, { encoding: 'utf8', env: environment, stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-  const tools = [process.version, process.platform, process.arch, release(), version('pnpm', ['--version'])]
+  // Include the installed dependency layout and ignored environment files as well as
+  // the tracked pins. The same commit can see different tools on a later push.
+  const workspace = workspaceKey(cwd, env)
+  const local = toolRuntime(cwd, env)
+  if (!workspace || !local) return
+  const tools = [workspace, local]
 
-  if (script === 'scripts/pre-push-rust.sh') tools.push(version('rustc', ['+stable', '--version']))
+  if (script === 'scripts/pre-push-rust.sh')
+    tools.push(version('rustc', ['+stable', '--version']), version('rustup', ['toolchain', 'list', '-v']))
 
-  if (script === 'scripts/pre-push-apple.sh' && process.platform === 'darwin') {
-    const developer = '/Applications/Xcode_27.2.app/Contents/Developer'
-    const selected = existsSync(developer) ? developer : version('xcode-select', ['-p'])
-    const developerDirectory =
-      env.DEVELOPER_DIR ||
-      (selected === '/Library/Developer/CommandLineTools' ? '/Applications/Xcode.app/Contents/Developer' : selected)
+  if (process.platform === 'darwin' && ['scripts/pre-push-apple.sh', 'scripts/pre-push-rust.sh'].includes(script)) {
+    // The same selection as the hook: an explicit stable DEVELOPER_DIR or the newest stable Xcode.
+    // Installing a newer Xcode changes the identity, so an earlier pass is never reused.
+    const { developerDirectory } = selectXcode({ env })
 
-    tools.push(developerDirectory, version('xcodebuild', ['-version'], { ...env, DEVELOPER_DIR: developerDirectory }))
+    const selected = { ...env, DEVELOPER_DIR: developerDirectory }
+    tools.push(developerDirectory, version('xcodebuild', ['-version'], selected))
+    if (script === 'scripts/pre-push-apple.sh' && ['watch', 'captures'].includes(mode)) {
+      const platform = mode === 'watch' ? 'watchOS' : 'iOS'
+      tools.push(version(process.execPath, ['scripts/apple-toolchain.mjs', 'runtime', platform], selected))
+    }
   }
 
   if (script === 'scripts/pre-push-android.sh') {
     const home = env.JAVA_HOME || (process.platform === 'darwin' ? version('/usr/libexec/java_home', ['-v', '21']) : '')
     const java = home ? join(home, 'bin', 'java') : 'java'
 
-    tools.push(env.ANDROID_HOME, env.ANDROID_SDK_ROOT, home, version(java, ['--version']))
+    const sdk =
+      env.ANDROID_HOME ||
+      env.ANDROID_SDK_ROOT ||
+      join(env.HOME, process.platform === 'darwin' ? 'Library/Android/sdk' : 'Android/Sdk')
+    tools.push(sdk, env.ANDROID_SDK_ROOT, home, version(java, ['--version']))
+    if (mode === 'device') {
+      const abi = process.arch === 'arm64' ? 'arm64-v8a' : 'x86_64'
+      for (const source of ['platform-tools', 'emulator', `system-images/android-35/google_apis/${abi}`])
+        tools.push(readFileSync(join(sdk, source, 'source.properties'), 'utf8'))
+    }
   }
 
-  // A run restricted to a subset of browsers or devices must never satisfy a full run.
-  const settings = Object.keys(env)
-    .filter(name => name.startsWith('LUMEN_') || name.startsWith('PLAYWRIGHT_'))
-    .sort()
-    .map(name => [name, env[name]])
+  // An installed browser can be updated in place while its configured path stays the same.
+  if (script === 'scripts/pre-push-performance.sh') {
+    const chrome = env.CHROME_PATH ?? createRequire(import.meta.url)('@playwright/test').chromium.executablePath()
+    const binary = statSync(chrome)
+    tools.push(chrome, binary.size, binary.mtimeMs, binary.ino)
+  }
 
-  return [...tools, env.PATH, settings]
+  return [
+    ...tools,
+    ...(deviceTestsOnly ? [] : captureInputs(cwd, [script, mode], env)),
+    env.RUSTFLAGS,
+    env.RUSTDOCFLAGS,
+    env.RUSTUP_TOOLCHAIN,
+    env.CARGO_BUILD_TARGET,
+    env.JAVA_TOOL_OPTIONS,
+    env.GRADLE_OPTS
+  ]
 }
 
-const identity = (cwd, args, env) => {
-  // Quality supplies these only for a single verified, clean fast-forward push.
-  // Manual step runs, new branches and unverified updates must always run live.
-  if (env.QUALITY_HOOK !== 'pre-push' || !env.QUALITY_PUSH_BASE || !env.QUALITY_PUSH_HEAD) return
+// Omit only platform sources that these checks cannot read. All shared inputs,
+// fixture data, build scripts, dependency pins and generated files remain keyed.
+// The browser motion specs run only in Playwright, which none of these native checks start.
+const browserMotionSpecs = 'tests/motion'
+// The native comparators read docs data, shared assets and reference captures, never the
+// presentation code of either website. Keep the catalogs, build scripts and data keyed.
+const sitePresentation = [
+  'apps/docs/src/components',
+  'apps/docs/src/layouts',
+  'apps/docs/src/pages',
+  'apps/docs/src/styles',
+  'apps/dots/src',
+  'examples/astro-starter/src'
+]
+// Docs embeds StudioRedirect, which imports lib/studio-links. Both remain inputs.
+const dotsOnly = ['apps/dots/src/pages', 'apps/dots/src/data', 'apps/dots/public']
+const rustSources = ['packages/dioxus/src', 'packages/gpui/src', 'packages/gpui-ce/src']
+const rustModes = ['lint', 'tests', 'crates']
+// These browser suites build the docs, React, Elements, Next.js smoke app and Figma plugin. None
+// of those builds, servers or specs reads the Swift tests or the Compose library sources, and no
+// JavaScript workspace depends on them. The Swift sources, the Compose phone module, the MCP
+// generator inputs and every other suite stay keyed. Recheck the reads before adding a mode.
+const nativeOnlyWebModes = [
+  'motion',
+  'motion-primitives',
+  'motion-chromium',
+  'motion-mobile-chromium',
+  'motion-webkit',
+  'route-delivery',
+  'subscribe-form',
+  'interactions',
+  'frameworks',
+  'a11y',
+  'editorial',
+  'product-workflows',
+  'portable-editorial',
+  'rendered-audit'
+]
+// The docs and dots audits serve built sites with Lighthouse. Neither Astro build reads the Swift
+// tests, the Compose library sources or the Playwright motion specs. The deployment preparation
+// that writes the docs output never reuses a pass, so it always rebuilds what the docs audit reads.
+const performanceModes = ['docs', 'dots']
+// Swift package tests, the watchOS UI tests and the iPhone and iPad captures build only the Swift
+// package and the Apple playground, then compare captures with the docs tooling. The Swift tests
+// stay keyed: the root Package.swift declares them.
+const appleModes = ['swift-package', 'watch', 'captures']
+// The Compose packages, instrumentation and captures build only Compose, the Android playground and
+// the React Native Android package. The Swift sources stay keyed for the Figma and React Native
+// native consumers.
+const androidModes = ['packages', 'device']
 
+export function independentDirectories([script, mode, ...rest]) {
+  if (rest.length) return []
+  if (script === 'scripts/pre-push-rust.sh' && rustModes.includes(mode))
+    return [
+      'packages/swift/Sources',
+      'packages/swift/Tests',
+      'packages/compose/src',
+      browserMotionSpecs,
+      ...sitePresentation
+    ]
+  if (script === 'scripts/pre-push-web.sh' && nativeOnlyWebModes.includes(mode))
+    return ['packages/swift/Tests', 'packages/compose/src', ...dotsOnly]
+  if (script === 'scripts/pre-push-performance.sh' && performanceModes.includes(mode)) {
+    // Keep the shared docs components and the Studio redirect in both keys.
+    const otherSite =
+      mode === 'docs'
+        ? dotsOnly
+        : [
+            'examples/astro-starter',
+            'apps/docs/src/pages/docs',
+            'apps/docs/src/pages/guides',
+            'apps/docs/src/pages/starters'
+          ]
+    return ['packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...otherSite]
+  }
+  if (script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)) {
+    const independent = [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
+    if (mode === 'watch')
+      independent.push('apps/playground-apple/Sources/LumenApplePlayground', 'apps/playground-apple/UITests')
+    if (mode === 'captures') independent.push('apps/playground-apple/WatchUITests')
+    return independent
+  }
+  if (script === 'scripts/pre-push-android.sh' && androidModes.includes(mode)) {
+    const independent = [...rustSources, 'packages/swift/Tests', browserMotionSpecs, ...sitePresentation]
+    if (mode === 'device') independent.push('apps/playground-apple/WatchUITests')
+    return independent
+  }
+  // The packed React Native captures run the Expo web build of the packed packages. Nothing they
+  // pack or serve contains the Rust crates, Swift tests or Compose library sources.
+  if (script === 'scripts/pre-push-react-native.sh' && mode === undefined)
+    return [...rustSources, 'packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
+  return []
+}
+
+// Only the advisory readiness workflow reads these files. Keep their exact paths here
+// so edits to other workflows and policy files still invalidate every pass.
+export function sourceInputs(args) {
+  const independent = independentDirectories(args)
+  if (!independent.length) return {}
+  return {
+    independent,
+    independentFiles: [
+      '.github/workflows/release-readiness.yml',
+      'quality-readiness.json',
+      'scripts/ci-retries.json',
+      'docs/release-readiness.md'
+    ]
+  }
+}
+
+// A change to the gallery must run the comparator, but does not change the iPhone
+// and iPad navigation tests or the Android instrumentation suite. Both records
+// still require a successful job on this destination with the same toolchain.
+export function deviceTestInputs(args) {
+  const [script, mode] = args
+  if (
+    args.length !== 2 ||
+    !(
+      (script === 'scripts/pre-push-apple.sh' && mode === 'captures') ||
+      (script === 'scripts/pre-push-android.sh' && mode === 'device')
+    )
+  )
+    return
+  const { independent, independentFiles } = sourceInputs(args)
+  return {
+    independent: [
+      ...independent,
+      'apps/docs/public/native-components',
+      'packages/astro/components',
+      'packages/react/src'
+    ],
+    independentFiles: [
+      ...independentFiles,
+      'apps/docs/src/data/native-component-captures.json',
+      'CONTRIBUTING.md',
+      'docs/playgrounds.md'
+    ]
+  }
+}
+
+export function runPushStep(cwd, args, env, run, record) {
+  let directory
   try {
-    const head = execFileSync('git', ['rev-parse', 'HEAD'], { cwd, encoding: 'utf8' }).trim()
-
-    if (head !== env.QUALITY_PUSH_HEAD || !cleanTree(cwd)) return
-
-    return digest([env.QUALITY_PUSH_BASE, head, args, runtime(args[0], env)])
+    // Shared by every worktree. Each key still names its runtime, installation and push scope.
+    directory = pushChecksDirectory(cwd)
   } catch {
-    // Missing tools or an unreadable checkout must never turn into a cache hit.
+    process.stdout.write(`Running ${args.join(' ')}: the Git directory could not be read\n`)
+    return run()
   }
-}
+  const inputs = sourceInputs(args)
+  // Only reviewed source checks opt into reuse across consecutive pushes. The
+  // workspace build, deployment and live release checks do not use this path.
+  const lineage = Boolean(inputs.independent)
+  const identity = (files, deviceTestsOnly) => explain =>
+    pushKey({
+      cwd,
+      args,
+      env,
+      record,
+      explain,
+      lineage,
+      runtime: () => runtime(cwd, args, env, deviceTestsOnly),
+      ...files
+    })
 
-const fresh = (file, key) => {
-  try {
-    const [saved, timestamp] = readFileSync(file, 'utf8').split(' ')
-    const age = Date.now() - Number(timestamp)
+  const options = { directory, args, identity: identity(inputs, false), maxAge: null, explain: true }
+  const device = deviceTestInputs(args)
+  if (!device || !env.QUALITY_PUSH_BASE) return cachedCheck(options, run)
 
-    return key === saved && age >= 0 && age < retryWindow
-  } catch {
-    return false
-  }
-}
-
-/** Keep just the most recent successful run of each independent local gate. */
-export const runPushStep = (cwd, args, env, run) => {
-  const directory = join(cwd, 'node_modules', '.cache', 'lumen', 'pre-push')
-  const file = join(directory, digest(args))
-  const key = identity(cwd, args, env)
-
-  if (key && fresh(file, key)) {
-    process.stdout.write(`Reusing passed ${args.join(' ')} for the same clean push.\n`)
-
-    return 0
-  }
-
-  // Invalidate before starting, including when a manual rerun fails or is interrupted.
-  rmSync(file, { force: true })
-
-  const status = run()
-
-  if (status === 0 && key && identity(cwd, args, env) === key) {
-    mkdirSync(directory, { recursive: true })
-
-    writeFileSync(file, `${key} ${Date.now()}\n`)
-  }
-
-  return status
+  // On a full hit both records advance to this head. Only the combination of a
+  // device-test hit and a comparison miss asks the launcher to try cached images.
+  return cachedCheck(
+    {
+      ...options,
+      args: [...args, 'device-tests'],
+      identity: identity(device, true),
+      onReuse: () => cachedCheck(options, () => run(true))
+    },
+    () => cachedCheck(options, run)
+  )
 }

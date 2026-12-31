@@ -61,6 +61,7 @@ interface Props {
     href: string
     label: string
   }[]
+  contentLayout?: 'docs' | 'home'
   description: string
   noindex?: boolean
   socialImage?: string
@@ -72,6 +73,7 @@ interface Props {
 const {
   article,
   breadcrumbs = [],
+  contentLayout,
   description,
   noindex = false,
   socialImage,
@@ -268,10 +270,10 @@ const structuredData = composeJsonLd(
       }
     </script>
   </head>
-  <body class:list={[templatePreview && 'docs-template-preview']}>
+  <body data-content-layout={contentLayout} class:list={[templatePreview && 'docs-template-preview']}>
     <UIPrimitives />
     <div class="docs-loading" hidden>
-      <DotStatus pattern="ripple" label="Loading page" />
+      <template><DotStatus pattern="ripple" label="Loading page" /></template>
     </div>
     <SkipLink class="docs-skip-link" href={`#${skipTargetId}`}>Skip to main content</SkipLink>
     <slot name="header">
@@ -296,6 +298,9 @@ const structuredData = composeJsonLd(
   import {initSiteArt, setDotOrigin} from '../lib/site-particles'
   document.addEventListener('astro:page-load',initSiteArt)
   import { applyLumenMotionPause, isLumenMotionPaused, runLumenThemeDots } from '@santi020k/lumen-core'
+
+  import { bindDocsNavigationMotion } from '../lib/docs-navigation-motion'
+  import { showDeferredDots } from '../lib/deferred-dots'
 
   import {
     defaultThemeFamily,
@@ -381,11 +386,10 @@ const structuredData = composeJsonLd(
 
     root.classList.toggle('dark', theme.mode === 'dark')
 
-    // The canvas token already has its final color while the background is transitioning.
-    const canvas = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()
+    // Use the same canvas swatch as the pre-paint script, even before a new page is attached.
+    const canvas = theme.family.colors[theme.mode][0]
 
-    targetDocument.querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', `hsl(${canvas})`)
+    if (canvas) targetDocument.querySelector('meta[name="theme-color"]')?.setAttribute('content', canvas)
 
     syncThemeToggles(theme, targetDocument)
 
@@ -402,7 +406,12 @@ const structuredData = composeJsonLd(
     targetDocument.querySelector('[data-docs-sidebar] [data-docs-nav]')
   )
 
+  // The sidebar only shows at this width (global.css). Below it, measuring would force a page layout for nothing.
+  const docsSidebarMedia = window.matchMedia('(min-width: 64rem)')
+
   const revealCurrentDocsLink = (scroller: HTMLElement | null): void => {
+    if (!docsSidebarMedia.matches) return
+
     const currentLink = scroller?.querySelector<HTMLElement>('[aria-current="page"]')
 
     if (!scroller || !currentLink) return
@@ -430,6 +439,8 @@ const structuredData = composeJsonLd(
   applyTheme(getPreferredTheme())
 
   revealCurrentDocsLink(getDocsSidebarScroller())
+
+  bindDocsNavigationMotion()
 
   document.addEventListener('click', event => {
     const toggle = event.target instanceof Element ?
@@ -487,7 +498,11 @@ const structuredData = composeJsonLd(
       const load = event.loader
 
       event.loader = async () => {
-        const timer = window.setTimeout(() => { indicator.hidden = false }, 220)
+        const timer = window.setTimeout(() => {
+          const template = indicator.querySelector('template')
+          if (template) showDeferredDots(template)
+          indicator.hidden = false
+        }, 220)
 
         try {
           await load()

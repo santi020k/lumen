@@ -274,6 +274,24 @@ test('invalid locale tags use deterministic English amount presentation and pars
   }
 })
 
+test('cached locale metadata keeps precision validation and survives eviction', () => {
+  // Precision is validated per call even when the locale metadata is already cached.
+  expect(parseLumenAmountDraft('1', { fractionDigits: 2 })).toBe('1')
+  expect(() => parseLumenAmountDraft('not digits', { fractionDigits: 21 })).toThrow(RangeError)
+  expect(() => formatLumenAmountDraft('1', { fractionDigits: -1 })).toThrow(RangeError)
+
+  const german = { locale: 'de-DE', allowNegative: true }
+
+  expect(parseLumenAmountDraft('-1.234,5', german)).toBe('-1234.5')
+
+  // More locales than the cache holds evict the German entry; rebuilding it gives the same answers.
+  for (let index = 0; index < 80; index += 1) formatLumenAmountDraft('1000', { locale: `en-x-a${index}` })
+
+  expect(parseLumenAmountDraft('-1.234,5', german)).toBe('-1234.5')
+  expect(formatLumenAmountDraft('-1234.5', german)).toBe('-1.234,5')
+  expect(formatLumenAmountDraft('1234.50', { locale: 'en_US' })).toBe('1,234.50')
+})
+
 test('amount refresh moves reset ownership and cannot resurrect a destroyed controller', async () => {
   const frame = document.createElement('iframe')
   const form = document.createElement('form')

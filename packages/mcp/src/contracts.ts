@@ -328,7 +328,21 @@ export const componentsOutputSchema = z.strictObject({
   sharedApiReference: z.array(apiReferenceRowSchema).optional(),
   styleNote: textSchema.optional(),
   styles: stringsSchema,
-  /** React: the Lumen types every listed component, part and hook names, each declaration once. */
+  /** The requested task recipe: composition steps, compositions to avoid, icons and starter recipes. */
+  task: z
+    .strictObject({
+      avoid: stringsSchema,
+      frameworkNote: textSchema.optional(),
+      icons: z.array(z.strictObject({ code: textSchema, name: textSchema })),
+      id: textSchema,
+      recipes: z.array(z.strictObject({ install: textSchema, name: textSchema })),
+      steps: stringsSchema,
+      summary: textSchema,
+      title: textSchema,
+      unavailable: stringsSchema.optional()
+    })
+    .optional(),
+  /** React: the Lumen types every listed component, rendered part and hook names, each declaration once. */
   types: typesSchema.optional()
 })
 export const nativeComponentOutputSchema = z.union([

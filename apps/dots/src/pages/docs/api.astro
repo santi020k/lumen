@@ -1,0 +1,394 @@
+---
+import { Code, Link } from '@santi020k/lumen-astro'
+import {
+  type DotProperty,
+  dotBrushes,
+  dotFonts,
+  dotFrameRanges,
+  dotGestures,
+  dotPlayback,
+  dotArtPatterns as patterns
+} from '@santi020k/lumen-core/dot-studio'
+import DocsReferenceTable from '../../../../docs/src/components/DocsReferenceTable.astro'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+
+interface Field {
+  name: string
+  type: string
+  values: string
+  effect: string
+}
+
+interface FieldTable {
+  id: string
+  section: 'config' | 'scroll' | 'page'
+  title: string
+  intro: string
+  rows: Field[]
+}
+
+const choices = (values: readonly string[]) => `${values.join(', ')}. Default ${values[0]}`
+
+const parameter = (name: DotProperty, effect: string): Field => {
+  const [min, max, initial] = dotFrameRanges[name]
+  return { name, type: 'number', values: `${min}–${max}, default ${initial}`, effect }
+}
+
+const motion = (name: string, values: string, effect: string): Field => ({ name, type: 'number', values, effect })
+
+const tables: FieldTable[] = [
+  {
+    id: 'scene',
+    section: 'config',
+    title: 'Look and motion',
+    intro:
+      'These numeric fields are the DotsProperty values that keyframes can animate. Out-of-range numbers are clamped and anything that is not a finite number uses the default.',
+    rows: [
+      {
+        name: 'pattern',
+        type: 'DotsPattern',
+        values: 'Default spectrum',
+        effect: 'The generated shape. See the pattern list below.'
+      },
+      { name: 'shape', type: 'DotsShape', values: choices(dotBrushes), effect: 'The brush each dot is drawn with.' },
+      {
+        name: 'gesture',
+        type: 'DotsGesture',
+        values: choices(dotGestures),
+        effect: 'How the dots answer a pointer or a tap.'
+      },
+      {
+        name: 'colors',
+        type: 'string[]',
+        values: 'Up to six #rrggbb values',
+        effect: 'The palette. Other strings are dropped. An empty list uses violet, pink and teal.'
+      },
+      parameter('size', 'Dot radius.'),
+      parameter(
+        'density',
+        'The ribbon pattern allows up to 20,000 dots. Image scenes use the sampled count as their limit.'
+      ),
+      parameter('opacity', 'Overall opacity.'),
+      parameter('glow', 'Soft light around each dot.'),
+      parameter('gravity', 'Pull up or down.'),
+      parameter('turbulence', 'Random drift.'),
+      parameter('friction', 'How quickly disturbed dots slow down.'),
+      parameter('elasticity', 'How strongly dots spring back to the shape.'),
+      parameter('rotation', 'Spin speed and direction.'),
+      parameter('amplitude', 'Depth of waves and folds.'),
+      parameter('speed', 'Animation speed.'),
+      parameter('scale', 'Size of the shape within the canvas.')
+    ]
+  },
+  {
+    id: 'drawn-content',
+    section: 'config',
+    title: 'Text and drawn content',
+    intro: 'Used by the text, draw, icon, signature, image and audio patterns. Studio fills these in for you.',
+    rows: [
+      {
+        name: 'text',
+        type: 'string',
+        values: 'Up to 96 characters, default Lumen',
+        effect: 'Text drawn by the text pattern.'
+      },
+      { name: 'font', type: 'string', values: choices(dotFonts), effect: 'Font family for text.' },
+      { name: 'weight', type: 'number', values: '100–900, default 800', effect: 'Font weight.' },
+      { name: 'spacing', type: 'number', values: '−5–24, default 0', effect: 'Letter spacing.' },
+      { name: 'align', type: "'left' | 'center' | 'right'", values: 'Default center', effect: 'Text alignment.' },
+      { name: 'cells', type: 'string', values: 'Packed drawing cells', effect: 'A drawing from Studio.' },
+      {
+        name: 'pixels',
+        type: 'string',
+        values: 'Packed samples from Studio',
+        effect: 'Sampled image, icon or signature data, up to 20,000 colored dots.'
+      },
+      {
+        name: 'levels',
+        type: 'number[]',
+        values: 'Up to 2,400 values, 0–1',
+        effect: 'Audio levels for the audio pattern.'
+      }
+    ]
+  },
+  {
+    id: 'image',
+    section: 'config',
+    title: 'Image settings',
+    intro:
+      'Apply only to image scenes with sampled pixels. They change how the dots look and leave the sampled colors and positions intact. For a monochrome image layer, set saturation, bloomTint and brilliance to 0.',
+    rows: [
+      motion('exposure', '0.25–3, default 1', 'Brightness.'),
+      motion('contrast', '0.5–2, default 1', 'Contrast.'),
+      motion('saturation', '0–2, default 1', '0 is gray, above 1 deepens colors.'),
+      motion('cutoff', '0–1, default 0', 'Hides dots darker than this.'),
+      motion('tint', '0–1, default 0', 'Mixes in the scene palette.'),
+      motion('backdrop', '0–1, default 0', 'Fades similar colors connected to the edges of a plain background.'),
+      motion('dispersion', '0–1, default 0', 'Scatters dots in the flow direction.'),
+      motion('flow', '0–1, default 0', 'Sends a looping wave through the dots in the flow direction.'),
+      motion(
+        'flowDirection',
+        '0–360, default 0',
+        'Degrees clockwise from 0 (right). Separate from direction, which steers scene transitions.'
+      ),
+      motion('brilliance', '0–1, default 0', 'Brightens the centers of round dots.'),
+      motion('bloom', '0–1, default 0', 'Surrounds the brightest areas with light.'),
+      motion('bloomTint', '0–1, default 1', '0 follows local colors and 1 uses the last palette color.'),
+      {
+        name: 'imageStyle',
+        type: "'photo' | 'afterglow'",
+        values: 'No default',
+        effect: 'Studio’s choice for the next import. Changing it alone leaves the artwork intact.'
+      }
+    ]
+  },
+  {
+    id: 'sequence',
+    section: 'config',
+    title: 'Sequence and transitions',
+    intro: 'Set on each scene of a project. The transition fields describe how the scene enters.',
+    rows: [
+      motion('seconds', '0.5–240, default 3', 'How long the scene plays before the next one.'),
+      {
+        name: 'keyframes',
+        type: 'DotsKeyframe[]',
+        values: 'Up to 36',
+        effect:
+          'Each moves one property to a value at a position from 0 to 1 within the scene. Values are clamped to the property’s range.'
+      },
+      {
+        name: 'effect',
+        type: "'morph' | 'fade' | 'zoom' | 'wipe'",
+        values: 'Default morph',
+        effect: 'The transition into this scene.'
+      },
+      {
+        name: 'ease',
+        type: "'smooth' | 'linear' | 'spring' | 'out'",
+        values: 'Default smooth',
+        effect: 'Transition easing.'
+      },
+      {
+        name: 'direction',
+        type: "'left' | 'right' | 'center' | 'random'",
+        values: 'Default left',
+        effect: 'Where the transition starts.'
+      },
+      motion('duration', '0.1–4, default 0.85', 'Transition length in seconds.'),
+      motion('scatter', '0–1, default 0.14', 'How far dots spread during the transition.'),
+      motion('stagger', '0–0.9, default 0.28', 'Delay spread between dots.')
+    ]
+  },
+  {
+    id: 'project',
+    section: 'config',
+    title: 'DotsProject',
+    intro:
+      'A project plays its scenes in turn over its layers. Without a non-empty scenes list, the object is read as a single scene.',
+    rows: [
+      {
+        name: 'scenes',
+        type: 'DotsScene[]',
+        values: 'Up to six',
+        effect: 'Played in order. Extra scenes are ignored.'
+      },
+      {
+        name: 'layers',
+        type: 'DotsScene[]',
+        values: 'Up to three',
+        effect: 'Backgrounds that stay in place across scenes.'
+      },
+      { name: 'playback', type: 'DotsPlayback', values: choices(dotPlayback), effect: 'How the sequence repeats.' }
+    ]
+  },
+  {
+    id: 'frame',
+    section: 'scroll',
+    title: 'DotScrollFrame',
+    intro: 'The object passed to the update function.',
+    rows: [
+      {
+        name: 'intro',
+        type: 'number',
+        values: '0–1',
+        effect:
+          'Rises linearly over about 1.4 seconds while the root is on screen and the tab is visible. Finishes within 240 ms once the reader scrolls or when the page opens partway down, and never plays again. Always 1 under reduced motion.'
+      },
+      {
+        name: 'progress',
+        type: 'number',
+        values: '0 to the last stop index',
+        effect:
+          'Starts at 0. Each section adds 1 as it reaches the top of the viewport. Halfway to the second section the value is 0.5.'
+      },
+      {
+        name: 'reduced',
+        type: 'boolean',
+        values: '',
+        effect: 'True for the system setting or data-ui-motion="reduce" on the root or an ancestor.'
+      },
+      { name: 'width', type: 'number', values: 'CSS pixels', effect: 'Viewport width.' },
+      { name: 'height', type: 'number', values: 'CSS pixels', effect: 'Viewport height.' }
+    ]
+  },
+  {
+    id: 'attributes',
+    section: 'page',
+    title: 'Data attributes',
+    intro: 'Set these attributes on the container or the sections that mark scroll positions.',
+    rows: [
+      {
+        name: 'data-paused',
+        type: 'Mounted element',
+        values: 'Present or absent',
+        effect: 'Holds a still frame. Remove it to resume.'
+      },
+      {
+        name: 'data-assembly',
+        type: 'Mounted element',
+        values: '0–1, default 1',
+        effect: '0 scatters or hides the dots and 1 forms the artwork. Stays at 1 under reduced motion.'
+      },
+      {
+        name: 'data-ui-motion="reduce"',
+        type: 'Element or ancestor',
+        values: '',
+        effect:
+          'Holds a still frame and reports reduced in bindDotScroll and DotSequence, as set by Lumen’s motion toggle.'
+      },
+      {
+        name: 'data-dot-stop',
+        type: 'Section inside the scroll root',
+        values: '',
+        effect: 'Marks a scroll stop for bindDotScroll and DotSequence.'
+      }
+    ]
+  }
+]
+
+const inSection = (section: FieldTable['section']) => tables.filter(table => table.section === section)
+---
+<DocsLayout title="API reference" description="Use mountDots, bindDotScroll and DotSequence in @santi020k/lumen-dots. Look up scene fields, transition timing, defaults, projects and data attributes.">
+  <article class="chapters">
+    <h1>API reference</h1>
+    <p><code>@santi020k/lumen-dots</code> exports three functions and their TypeScript types. Importing it changes nothing until you call one of them.</p>
+
+    <nav aria-label="API sections" class="api-links">
+      <Link href="#mount-dots">mountDots</Link>
+      <Link href="#config">Configuration</Link>
+      <Link href="#image">Image settings</Link>
+      <Link href="#bind-dot-scroll">bindDotScroll</Link>
+      <Link href="#dot-sequence">DotSequence</Link>
+      <Link href="#page-controls">Data attributes</Link>
+      <Link href="#types">Types</Link>
+    </nav>
+    <section id="mount-dots" aria-labelledby="mount-dots-title">
+      <h2 id="mount-dots-title">mountDots</h2>
+      <Code variant="block" label="TypeScript" language="ts" code="mountDots(element: HTMLElement, config?: DotsConfig): DotsCleanup" />
+      <p>Draws a scene or project on a canvas behind the content of <code>element</code>. The element keeps its children and listeners and should already have a size.</p>
+      <ul>
+        <li>The animation follows the element’s size, stops while it is off screen or the tab is hidden, and holds still for reduced motion or <code>data-paused</code>.</li>
+        <li>Pointer movement and taps disturb the dots unless motion is reduced. The canvas never takes pointer events and taps never block scrolling.</li>
+        <li>Mounting the same element again replaces the earlier animation.</li>
+        <li>It throws a <code>TypeError</code> when <code>element</code> isn’t an HTML element, such as the <code>null</code> from a missed lookup.</li>
+        <li>On the server, or without <code>ResizeObserver</code> and <code>IntersectionObserver</code>, it draws nothing and returns a cleanup that does nothing.</li>
+      </ul>
+      <h3 id="cleanup">The returned cleanup</h3>
+      <p><code>DotsCleanup</code> removes the canvas and its listeners and restores the inline styles and attributes <code>mountDots</code> changed. Calling it again does nothing. Call it before removing the element.</p>
+      <h3 id="styling">Styling and accessibility</h3>
+      <p>You don’t need any CSS. While mounted, <code>mountDots</code> sets <code>position: relative</code> on a static element and <code>isolation: isolate</code> so the canvas sits behind the content. The canvas has <code>aria-hidden="true"</code>, so describe any meaning the animation carries in the page itself.</p>
+      <p>Don’t mount on an element whose <code>data-slot</code> names a Lumen dot component, such as <code>dot-signature</code>. That slot changes how the dots behave.</p>
+    </section>
+
+    <section id="config" aria-labelledby="config-title">
+      <h2 id="config-title">DotsConfig</h2>
+      <p>A <code>DotsScene</code>, a <code>DotsProject</code>, or either one as a JSON string. Every field is optional. Lumen fills in defaults and clamps each value to its range. Config text longer than 1,800,000 characters, invalid JSON, or an object that can’t become JSON draws the default scene.</p>
+      <Code variant="block" label="JavaScript" copy wrap code={`mountDots(document.getElementById('hero'), {
+  scenes: [{ pattern: 'text', text: 'Hi', seconds: 4 }, { pattern: 'heart', effect: 'zoom' }],
+  layers: [{ pattern: 'starfield', opacity: 0.4 }],
+  playback: 'ping-pong'
+})`} />
+      <h3 id="patterns">Patterns</h3>
+      <p>{patterns.map((pattern, index) => <>{index > 0 && ', '}<code>{pattern}</code></>)}. Unknown names use <code>spectrum</code>. Patterns such as <code>image</code>, <code>draw</code> and <code>signature</code> need data that Studio creates, so copy them from a <Link href="/docs/web#preview">share link</Link>.</p>
+      {inSection('config').map(table => (
+        <>
+          <h3 id={table.id}>{table.title}</h3>
+          <p>{table.intro}</p>
+          <DocsReferenceTable labelledBy={table.id} columns={['Field', 'Type', 'Values', 'Effect']}
+            rows={table.rows.map(row => [row.name, row.type, row.values || '—', row.effect])} />
+        </>
+      ))}
+    </section>
+
+    <section id="bind-dot-scroll" aria-labelledby="bind-dot-scroll-title">
+      <h2 id="bind-dot-scroll-title">bindDotScroll</h2>
+      <Code variant="block" label="TypeScript" language="ts" code="bindDotScroll(root: HTMLElement, update: (frame: DotScrollFrame) => void): DotsCleanup" />
+      <p>Reports a load intro and the reader’s progress through the <code>[data-dot-stop]</code> sections inside <code>root</code>. It draws nothing, only reads layout and scroll position, and returns a cleanup that removes every listener and observer. Pair it with <code>data-assembly</code> as in the <Link href="/docs/web#scroll">scroll example</Link>.</p>
+      <ul>
+        <li><code>update</code> runs in an animation frame and only when a value changed. Scrolling never forces layout.</li>
+        <li>Stops are measured when the window, the root, the page or a stop resizes, or when stops are added or removed. Nothing runs while the root is off screen or the tab is hidden.</li>
+        <li>It reads the window’s scroll position and never scrolls or blocks scrolling. It doesn’t follow scroll containers, <code>scroll-margin</code> or sticky headers, so offset those in your update function.</li>
+        <li>Progress still follows the scroll under reduced motion. Turning motion back on doesn’t replay the intro.</li>
+        <li>On the server it returns a cleanup that does nothing. Without the observers it still follows scroll and window resizes, but treats the root as always on screen.</li>
+      </ul>
+      {inSection('scroll').map(table => (
+        <>
+          <h3 id={table.id}>{table.title}</h3>
+          <p>{table.intro}</p>
+          <DocsReferenceTable labelledBy={table.id} columns={['Field', 'Type', 'Values', 'Effect']}
+            rows={table.rows.map(row => [row.name, row.type, row.values || '—', row.effect])} />
+        </>
+      ))}
+    </section>
+
+    <section id="dot-sequence" aria-labelledby="dot-sequence-title">
+      <h2 id="dot-sequence-title">DotSequence</h2>
+      <Code variant="block" label="TypeScript" language="ts" wrap code="DotSequence(root: HTMLElement, update: (frame: DotSequenceFrame) => void, options?: DotSequenceOptions): DotsCleanup" />
+      <p>Use <Link href="#bind-dot-scroll">bindDotScroll</Link> for direct scroll readings. Use <code>DotSequence</code> to time a series of reversible transitions. The page scrolls normally. The artwork follows slow swipes, eases through fast ones and settles when you pause near either end. Your callback draws the artwork.</p>
+      <p>By default each transition spans the distance between two consecutive <code>data-dot-stop</code> elements. Pass <code>options.transitions</code> to choose a window in each interval, starting with the first. Each window must satisfy <code>{'0 ≤ start < end ≤ 1'}</code>. Intervals beyond the list have no transition.</p>
+      <p>Each frame includes the original <code>DotScrollFrame</code> fields and three more values.</p>
+      <ul>
+        <li><code>position</code> counts transitions shown. At rest, 0 is the first scene and 1 is the second. A value of 1.5 means halfway from the second scene to the third.</li>
+        <li><code>transition</code> is <code>undefined</code> at a scene. During a transition, <code>leg</code> counts from 1 and <code>t</code> is the fraction completed.</li>
+        <li><code>settling</code> is true while the artwork catches up or settles. The callback can keep running after <code>progress</code> stops changing.</li>
+      </ul>
+      <p>With reduced motion, timing follows the scroll directly. Use <code>reduced</code> to show still art. Call the returned cleanup to cancel pending frames and remove listeners. Try the <Link href="/docs/web#sequence">three-section example</Link>.</p>
+    </section>
+
+    <section id="page-controls" aria-labelledby="page-controls-title">
+      <h2 id="page-controls-title">Page controls</h2>
+      {inSection('page').map(table => (
+        <>
+          <h3 id={table.id}>{table.title}</h3>
+          <p>{table.intro}</p>
+          <DocsReferenceTable labelledBy={table.id} columns={['Field', 'Set on', 'Values', 'Effect']}
+            rows={table.rows.map(row => [row.name, row.type, row.values || '—', row.effect])} />
+        </>
+      ))}
+    </section>
+
+    <section id="types" aria-labelledby="types-title">
+      <h2 id="types-title">TypeScript types</h2>
+      <p>The package declarations stand alone, so they need no other Lumen package.</p>
+      <Code variant="block" label="TypeScript" language="ts" copy code={`import type {
+  DotScrollFrame, DotSequenceFrame, DotSequenceOptions, DotSequenceTransition,
+  DotSequenceWindow, DotsCleanup, DotsConfig, DotsGesture, DotsKeyframe, DotsPattern,
+  DotsPlayback, DotsProject, DotsProperty, DotsScene, DotsShape
+} from '@santi020k/lumen-dots'`} />
+      <ul>
+        <li><code>DotsProperty</code> is the union of the twelve numeric fields under <Link href="#scene">look and motion</Link>.</li>
+        <li><code>DotsKeyframe</code> is <code>{'{ at: number; property: DotsProperty; value: number }'}</code>.</li>
+        <li><code>DotsConfig</code> is <code>DotsScene | DotsProject | string</code>.</li>
+      </ul>
+    </section>
+
+    <section id="support" aria-labelledby="support-title">
+      <h2 id="support-title">Browser support</h2>
+      <p>Any browser with <code>ResizeObserver</code> and <code>IntersectionObserver</code>. The package is for browsers. Native apps use Lumen’s platform packages, described in the <Link href="/docs/frameworks#native">frameworks guide</Link>.</p>
+    </section>
+  </article>
+</DocsLayout>
+
+<style>
+  .api-links {display:flex;flex-wrap:wrap;gap:.75rem 1.25rem}
+</style>

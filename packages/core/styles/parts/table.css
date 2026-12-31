@@ -11,7 +11,11 @@
   .ui-table-wrap {
     --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem 1rem);
     /* Opaque, so a sticky header covers the rows that scroll under it. */
-    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 64%, hsl(var(--surface)));
+    --_ui-table-head-fill: color-mix(in srgb, hsl(var(--surface-muted)) 76%, hsl(var(--surface)));
+    /* Sorted headers and totals take opaque tints too, so stuck and pinned cells still cover rows. */
+    --_ui-table-sorted-fill: color-mix(in srgb, hsl(var(--brand-soft)) 64%, var(--_ui-table-head-fill));
+    --_ui-table-total-fill: color-mix(in srgb, hsl(var(--surface-muted)) 44%, hsl(var(--surface)));
+    --_ui-table-row-line: hsl(var(--line) / 0.56);
     /* Avatars in rows default one step smaller, beside a name on a 1.25rem line. */
     --ui-avatar-size: 2rem;
 
@@ -20,6 +24,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 }
 
@@ -51,18 +56,8 @@
 }
 
 @layer lumen.components {
-  .ui-table-wrap--sticky-column {
-    container: ui-table / inline-size;
-  }
-}
-
-@layer lumen.components {
-  .ui-table-wrap--records {
-    container: ui-table / inline-size;
-  }
-}
-
-@layer lumen.components {
+  .ui-table-wrap--sticky-column,
+  .ui-table-wrap--records,
   .ui-table-wrap--condensed {
     container: ui-table / inline-size;
   }
@@ -201,15 +196,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-table-wrap--sticky-column {
-      max-height: none;
-      overflow: visible;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-table-wrap--sticky-column,
     .ui-table-wrap--sticky-header {
       max-height: none;
       overflow: visible;
@@ -219,14 +206,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child {
-      position: static;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) tr > :is(th, td):first-child,
     .ui-table-wrap--sticky-header :where(thead) th {
       position: static;
     }
@@ -256,6 +236,7 @@
     border: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-radius: var(--ui-radius-lg);
     background: hsl(var(--surface));
+    box-shadow: var(--ui-shadow-sm);
   }
 }
 
@@ -263,6 +244,7 @@
   .ui-table-scroll > :is(.ui-table-wrap, .ui-data-table) {
     border: 0;
     border-radius: inherit;
+    box-shadow: none;
   }
 }
 
@@ -284,7 +266,7 @@
 @layer lumen.components {
   :is(.ui-table-wrap, .ui-data-table) tbody .ui-table__cell--title {
     color: hsl(var(--ink));
-    font-weight: 500;
+    font-weight: 550;
   }
 }
 
@@ -330,15 +312,7 @@
 
 @layer lumen.components {
   @container ui-table (width < 48rem) {
-    .ui-table-wrap--records table {
-      display: block;
-      min-width: 0;
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records table,
     .ui-table-wrap--records :is(tbody, tfoot) {
       display: block;
       min-width: 0;
@@ -397,14 +371,15 @@
 
 @layer lumen.components {
   @container ui-table (width < 48rem) {
-    .ui-table-wrap--records :is(tbody, tfoot) tr + tr {
-      border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
+    .ui-table-wrap--records tfoot tr {
+      background: var(--_ui-table-total-fill);
     }
   }
 }
 
 @layer lumen.components {
   @container ui-table (width < 48rem) {
+    .ui-table-wrap--records :is(tbody, tfoot) tr + tr,
     .ui-table-wrap--records tbody + tfoot > tr:first-child {
       border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     }
@@ -505,6 +480,7 @@
     .ui-table-wrap--records tfoot tr > :is(th, td) {
       flex: 0 1 auto;
       border-top: 0;
+      background: transparent;
     }
   }
 }
@@ -728,7 +704,7 @@
 
 @layer lumen.components {
   .ui-table-wrap td {
-    border-bottom: 1px solid hsl(var(--line) / 0.72);
+    border-bottom: 1px solid var(--_ui-table-row-line);
     color: hsl(var(--ink-soft));
     padding: var(--ui-table-cell-padding);
   }
@@ -763,8 +739,11 @@
   .ui-table-wrap tfoot :is(th, td) {
     border-top: var(--ui-border-width, 1px) solid var(--_ui-surface-line);
     border-bottom: 0;
+    background: var(--_ui-table-total-fill);
     color: hsl(var(--ink));
     font-weight: 600;
+    /* Totals are figures; tabular digits keep them under the column's values. */
+    font-variant-numeric: tabular-nums;
   }
 }
 
@@ -853,6 +832,32 @@
 }
 
 @layer lumen.components {
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])) {
+    padding-inline-start: calc(max(1.5rem, var(--ui-density-target-min, 0rem)) + 0.125rem);
+  }
+}
+
+@layer lumen.components {
+  .ui-data-table .ui-table__value:has(> .ui-data-table__expand:not([hidden])) + .ui-table__meta {
+    padding-inline-start: calc(max(1.5rem, var(--ui-density-target-min, 0rem)) + 0.125rem);
+  }
+}
+
+@layer lumen.components {
+  @container ui-table (width < 30rem) {
+    .ui-table-wrap--condensed table {
+      --ui-table-cell-padding: var(--ui-density-table-padding, 0.625rem);
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-table__skeleton-row :is(.ui-table__cell--trailing, [data-numeric="true"]) > :where(.ui-skeleton) {
+    margin-inline-start: auto;
+  }
+}
+
+@layer lumen.components {
   @container ui-table (width < 48rem) {
     .ui-table-wrap--records tbody tr:where(:not([data-ui-datatable-detail])):hover > :is(th, td) {
       background: transparent;
@@ -864,6 +869,30 @@
   @container ui-table (width < 48rem) {
     .ui-table-wrap--records tbody tr:has(.ui-table__row-link):hover {
       background: hsl(var(--surface-muted));
+    }
+  }
+}
+
+@layer lumen.components {
+  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records table tbody tr:where([data-expanded="true"]) > :is(th, td) {
+      background: transparent;
+    }
+  }
+}
+
+@layer lumen.components {
+  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records table tbody tr[data-state="selected"] {
+      background-image: var(--_ui-table-selection-mark);
+    }
+  }
+}
+
+@layer lumen.components {
+  @container ui-table (width < 48rem) {
+    .ui-table-wrap--records table tbody tr[data-state="selected"] > :first-child {
+      background-image: none;
     }
   }
 }
@@ -888,7 +917,7 @@
 
 @layer lumen.components {
   .ui-table-wrap tbody th {
-    border-bottom-color: hsl(var(--line) / 0.72);
+    border-bottom-color: var(--_ui-table-row-line);
   }
 }
 
@@ -900,6 +929,7 @@
 
 @layer lumen.components {
   .ui-table-wrap thead th:is([aria-sort="ascending"], [aria-sort="descending"]):not(:has(.ui-data-table__sort)) {
+    background: var(--_ui-table-sorted-fill);
     color: hsl(var(--ink));
   }
 }
@@ -911,8 +941,23 @@
 }
 
 @layer lumen.components {
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records) :where(tfoot) tr > :is(th, td):first-child {
+    background: var(--_ui-table-total-fill);
+  }
+}
+
+@layer lumen.components {
   .ui-table-wrap tbody:is(:last-child, :has(+ tfoot)) > tr:last-child > th {
     border-bottom: 0;
+  }
+}
+
+@layer lumen.components {
+  .ui-table-wrap--sticky-column:not(.ui-table-wrap--records)
+    thead
+    tr
+    > th:first-child:where([aria-sort="ascending"], [aria-sort="descending"], [data-ui-datatable-sort-direction]) {
+    background: var(--_ui-table-sorted-fill);
   }
 }
 

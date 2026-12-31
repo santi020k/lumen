@@ -18,7 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -35,7 +42,7 @@ import com.google.zxing.EncodeHintType
 import com.google.zxing.WriterException
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import com.google.zxing.qrcode.encoder.Encoder
-import kotlin.math.round
+import kotlin.math.roundToInt
 
 /** Offline QR result; host state is never rewritten when encoding fails. */
 sealed interface LumenQRCodeResult {
@@ -46,7 +53,9 @@ sealed interface LumenQRCodeResult {
 enum class LumenQRCodeCorrection { Low, Medium, Quartile, High }
 
 fun encodeLumenQRCode(value: String, correction: LumenQRCodeCorrection = LumenQRCodeCorrection.Medium,
-                     quietZone: Int = 4): LumenQRCodeResult {
+                     quietZone: Int = 4): LumenQRCodeResult = encodeMatrix(value, correction, quietZone, false)
+
+private fun encodeMatrix(value: String, correction: LumenQRCodeCorrection, quietZone: Int, logo: Boolean): LumenQRCodeResult {
     if (quietZone !in 4..32) return LumenQRCodeResult.Error.Options
     if (value.isEmpty()) return LumenQRCodeResult.Error.Empty
     if (value.length > 7089) return LumenQRCodeResult.Error.Capacity
@@ -57,7 +66,12 @@ fun encodeLumenQRCode(value: String, correction: LumenQRCodeCorrection = LumenQR
         LumenQRCodeCorrection.High -> ErrorCorrectionLevel.H
     }
     return try {
-        val matrix = Encoder.encode(value, level, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8")).matrix
+        val hints = mutableMapOf<EncodeHintType, Any>(EncodeHintType.CHARACTER_SET to "UTF-8")
+        var matrix = Encoder.encode(value, level, hints).matrix
+        if (logo && matrix.width < 29) {
+            hints[EncodeHintType.QR_VERSION] = 3
+            matrix = Encoder.encode(value, level, hints).matrix
+        }
         val side = matrix.width + 2 * quietZone
         LumenQRCodeResult.Ready(List(side) { y -> List(side) { x ->
             x in quietZone until side - quietZone && y in quietZone until side - quietZone &&
@@ -76,9 +90,39 @@ fun LumenQRCode(
     quietZone: Int = 4,
     errorLabel: String = "Unable to generate QR code",
     showValue: Boolean = true
+) = LumenQRCode(value, label, defaultQRStyle, modifier, size, correction, quietZone, errorLabel, showValue)
+
+private val defaultQRStyle = LumenQRCodeStyle()
+
+internal fun qrOrigin(width: Float, height: Float): Offset {
+    val side = minOf(width, height)
+    return Offset((width - side) / 2, (height - side) / 2)
+}
+
+private fun qrColor(rgb: Int) = Color(rgb or (0xff shl 24))
+
+private fun qrPath(data: String) = PathParser().parsePathString(data).toPath().apply {
+    fillType = PathFillType.EvenOdd
+}
+
+@Composable
+fun LumenQRCode(
+    value: String,
+    label: String,
+    style: LumenQRCodeStyle,
+    modifier: Modifier = Modifier,
+    size: Dp = 160.dp,
+    correction: LumenQRCodeCorrection = LumenQRCodeCorrection.Medium,
+    quietZone: Int = 4,
+    errorLabel: String = "Unable to generate QR code",
+    showValue: Boolean = true
 ) {
     val theme = LocalLumenTheme.current
-    val result = remember(value, correction, quietZone) { encodeLumenQRCode(value, correction, quietZone) }
+    val logo = style.logo
+    val level = if (logo == null) correction else LumenQRCodeCorrection.High
+    val result = remember(value, level, quietZone, logo != null) {
+        encodeMatrix(value, level, quietZone, logo != null)
+    }
     val ready = (result as? LumenQRCodeResult.Ready)?.takeIf { size.value.isFinite() && size.value > 0 && size.value <= 4096 }
     val drawable = ready != null
     val tileWidth = size + LumenQRCodeFramePadding * 2
@@ -88,27 +132,43 @@ fun LumenQRCode(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         if (ready != null) {
-            // A framed white tile, as the web: modules stay dark on white in every theme so the
-            // code scans, and the padding adds to the encoded quiet zone.
+            val colors = remember(style) { QRColors(style) }
+            val drawing = remember(ready, quietZone, style.shape, style.corners, logo?.let { style.logoSize }) {
+                QRDrawing(ready.modules, quietZone, style.shape, style.corners, logo?.let { style.logoSize })
+            }
+            val modules = remember(drawing) { qrPath(drawing.modules) }
+            val markers = remember(drawing) { qrPath(drawing.markers) }
             Box(
                 Modifier
                     .clip(RoundedCornerShape(LumenRadius.Md))
-                    .background(Color.White)
+                    .background(qrColor(colors.background))
                     .border(1.dp, theme.colors.line, RoundedCornerShape(LumenRadius.Md))
                     .padding(LumenQRCodeFramePadding)
             ) {
                 Canvas(Modifier.size(size).semantics { role = Role.Image; contentDescription = "$label: $value" }) {
-                    val side = ready.modules.size
-                    val unit = this.size.width / side
-                    // Module edges snap to whole pixels so neighbors meet without hairline seams.
-                    fun edge(index: Int): Float = round(index * unit)
-                    ready.modules.forEachIndexed { y, row -> row.forEachIndexed { x, dark ->
-                        if (dark) drawRect(
-                            Color.Black,
-                            Offset(edge(x), edge(y)),
-                            Size(edge(x + 1) - edge(x), edge(y + 1) - edge(y))
-                        )
-                    } }
+                    val side = drawing.side.toFloat()
+                    val ink = qrColor(colors.ink)
+                    val brush = colors.end?.let {
+                        val stops = listOf(ink, qrColor(it))
+                        if (style.gradient == "radial") {
+                            Brush.radialGradient(stops, Offset(side / 2, side / 2), side / 2)
+                        } else Brush.linearGradient(stops, Offset.Zero, Offset(side, side))
+                    } ?: SolidColor(ink)
+                    val unit = this.size.minDimension / side
+                    val origin = qrOrigin(this.size.width, this.size.height)
+                    translate(origin.x, origin.y) {
+                        scale(unit, unit, Offset.Zero) {
+                            drawPath(modules, brush)
+                            drawPath(markers, colors.accent?.let { SolidColor(qrColor(it)) } ?: brush)
+                        }
+                    }
+                    if (logo != null) {
+                        val ratio = drawing.logo * unit / maxOf(logo.width, logo.height)
+                        val w = (logo.width * ratio).roundToInt().coerceAtLeast(1)
+                        val h = (logo.height * ratio).roundToInt().coerceAtLeast(1)
+                        drawImage(logo, dstOffset = IntOffset(((this.size.width - w) / 2).roundToInt(),
+                            ((this.size.height - h) / 2).roundToInt()), dstSize = IntSize(w, h))
+                    }
                 }
             }
         } else {

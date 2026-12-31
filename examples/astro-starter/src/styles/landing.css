@@ -31,6 +31,75 @@
   max-width: 32rem;
 }
 
+/*
+ * One coordinated entrance. The eyebrow leads, SplitText raises the title word by word (40 ms apart),
+ * and the copy, actions and print follow the last word instead of competing with it. The print opens
+ * from its lamp side while the title is still settling. Reduced motion and a MotionToggle pause show
+ * everything at once; the content is in the markup either way.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero {
+    --starter-hero-enter: var(--ui-duration-slow, 420ms);
+    --starter-hero-ease: var(--ui-ease-emphasized, cubic-bezier(0.22, 1, 0.36, 1));
+  }
+
+  :root:not([data-ui-motion="reduce"])
+    .starter-landing-hero
+    :is(.ui-hero__eyebrow, .ui-hero__description, .ui-hero__actions, .ui-hero__footnote) {
+    animation: starter-hero-rise var(--starter-hero-enter) var(--starter-hero-ease) var(--starter-hero-delay, 0ms)
+      backwards;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__description {
+    --starter-hero-delay: 260ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__actions {
+    --starter-hero-delay: 340ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .ui-hero__footnote {
+    --starter-hero-delay: 420ms;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .starter-print {
+    animation: starter-hero-print calc(var(--starter-hero-enter) * 1.8) var(--starter-hero-ease) 120ms backwards;
+  }
+
+  :root:not([data-ui-motion="reduce"]) .starter-landing-hero .starter-landing-preview figcaption {
+    animation: starter-hero-rise var(--starter-hero-enter) var(--starter-hero-ease) 520ms backwards;
+  }
+}
+
+/* Keep the hero copy readable from first paint, including during the stagger. */
+@keyframes starter-hero-rise {
+  from {
+    opacity: 0.85;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* The print opens from the lighthouse side, so the art lands with the headline's last words. */
+@keyframes starter-hero-print {
+  from {
+    clip-path: inset(var(--starter-hero-clip, 0 0 0 100%) round var(--ui-radius-lg));
+    opacity: 0.4;
+    transform: scale(1.03);
+  }
+
+  to {
+    clip-path: inset(0 0 0 0 round var(--ui-radius-lg));
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:dir(rtl):not([data-ui-motion="reduce"]) .starter-landing-hero .starter-print {
+    --starter-hero-clip: 0 100% 0 0;
+  }
+}
+
 .starter-landing-preview {
   display: grid;
   gap: var(--ui-space-md);
@@ -58,7 +127,6 @@
   flex: none;
   min-width: 2.75rem;
   min-height: 2.75rem;
-  border-radius: 50%;
 }
 
 .starter-landing-preview-colors {
@@ -70,6 +138,9 @@
   width: 1.5rem;
   height: 1.5rem;
   border: 2px solid hsl(var(--canvas));
+}
+
+.starter-landing-preview [data-starter-step] {
   border-radius: 50%;
 }
 
@@ -77,7 +148,7 @@
   margin-inline-start: -0.375rem;
 }
 
-@container (width < 21rem) {
+@container (width < 30rem) {
   .starter-landing-preview-colors {
     display: none;
   }
@@ -98,6 +169,22 @@
   .starter-landing-hero ~ .starter-section-tight {
     content-visibility: auto;
     contain-intrinsic-block-size: auto 50rem;
+  }
+
+  /* The gallery starts near the viewport, but its later rows can skip their miniature layouts. */
+  .starter-landing-template-card {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto 19rem;
+  }
+
+  /* A shorter phone page: tighter sections, and the decorative extras give way to the copy. */
+  .starter-section.starter-landing-section {
+    padding-block: clamp(2.25rem, 9vw, 3rem);
+  }
+
+  .starter-landing-template-grid .starter-landing-template-card .starter-landing-tag-list,
+  .starter-landing-bento-card .starter-landing-bento-art {
+    display: none;
   }
 }
 
@@ -532,19 +619,51 @@
   grid-column: 1 / -1;
 }
 
-/* An odd last family sits centered at the same width instead of alone at the start of its row. */
-.starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+/* The collapsed gallery hides the remaining families until the reader asks for them. */
+.starter-landing-theme-card[hidden] {
+  display: none;
+}
+
+.starter-landing-theme-more {
+  display: flex;
+  justify-content: center;
+}
+
+/* Points to the advanced brand editor, which follows the templates. */
+.starter-landing-brand-hint {
+  text-align: center;
+}
+
+.starter-landing-theme-more .ui-icon {
+  transition: transform var(--ui-duration-fast, 160ms) var(--ui-ease, ease);
+}
+
+.starter-landing-theme-more :where([data-state="open"]) .ui-icon {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .starter-landing-theme-more .ui-icon {
+    transition: none;
+  }
+}
+
+/* An odd last family in the full gallery sits centered at the same width instead of alone at the start of its row. */
+.starter-landing-theme-options:not([data-starter-collapsed])
+  > .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
   grid-column: 1 / -1;
   justify-self: center;
   width: calc((100% - clamp(0.625rem, 1.5vw, 1rem)) / 2);
 }
 
+/* Three columns keep the six collapsed families in two even rows on tablets. */
 @media (min-width: 46rem) {
   .starter-landing-theme-options {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
-  .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
+  .starter-landing-theme-options:not([data-starter-collapsed])
+    > .starter-landing-theme-card:last-of-type:nth-of-type(odd) {
     grid-column: auto;
     justify-self: stretch;
     width: auto;
@@ -649,6 +768,11 @@
   gap: 0.3rem;
 }
 
+.starter-landing-swatch[data-lumen-preset="dots"] .starter-landing-swatch-card {
+  background-image: radial-gradient(hsl(var(--brand) / 0.32) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
 .starter-landing-swatch-type {
   display: block;
   font-family: var(--ui-font-heading, inherit);
@@ -737,12 +861,6 @@
   .starter-landing-swatch-type {
     font-size: 1.125rem;
   }
-}
-
-.starter-landing-theme-hint {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 /* Features */
@@ -1030,4 +1148,10 @@
   flex-wrap: wrap;
   justify-content: center;
   column-gap: 0.75rem;
+}
+
+.starter-landing-closing-run a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
 }

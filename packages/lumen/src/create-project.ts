@@ -2,7 +2,7 @@ import { readFile, stat } from 'node:fs/promises'
 
 import { valid } from 'semver'
 
-import { createLumenConfig, isLumenCreateWeb, type LumenCreateConfig } from './create.js'
+import { createLumenConfig, isApplicationTemplate, isLumenCreateWeb, type LumenCreateConfig } from './create.js'
 import { createNativeStarterFiles, type LumenStarterRelease } from './create-native.js'
 import { createWebStarterFiles } from './create-web.js'
 import { addLumenRegistryItem, getFilesForItem, type LumenAddResult } from './installer.js'
@@ -94,8 +94,12 @@ const starterInstructions = (config: LumenCreateConfig): string[] => {
   if (config.framework === 'compose')
     return [
       'Open an existing Compose application using Android compile SDK 37.1 or newer.',
-      'Move LumenStarter.kt into the app source set and choose the application package name.',
-      'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
+      config.template === 'settings'
+        ? 'Move LumenStarter.kt, ProfileForm.kt, SettingsScreens.kt and SettingsModel.kt into the app source set. Use the same package name in all four files.'
+        : 'Move LumenStarter.kt into the app source set and choose the application package name.',
+      config.template === 'settings'
+        ? 'Add both dependencies from lumen-dependency.gradle.kts, including lumen-compose-icons. Configure Maven Central.'
+        : 'Add the dependency from lumen-dependency.gradle.kts and ensure Maven Central is configured.',
       'Render LumenStarter() from the app content. Run lumen doctor-native, then ./gradlew assembleDebug.',
       'The output is an editable screen, not a generated Android application or Gradle wrapper.'
     ]
@@ -120,7 +124,25 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
   const release = await readStarterRelease()
   const recipeFiles: LumenRegistryFile[] = []
 
-  if (isLumenCreateWeb(config.framework) && config.template !== 'blank') {
+  if (isApplicationTemplate(config.template)) {
+    const path = `src/lumen/${config.template}.tsx`
+    const root = new URL(`../templates/starters/${config.template}/`, import.meta.url)
+
+    recipeFiles.push({ path, source: await readFile(new URL(path, root), 'utf8') })
+
+    recipeFiles.push({
+      path: 'src/application.css',
+      source: await readFile(new URL('../application.css', root), 'utf8')
+    })
+
+    if (config.template === 'desktop') {
+      for (const name of ['Cargo.toml', 'build.rs', 'icons.mjs', 'tauri.conf.json', 'src/main.rs']) {
+        const desktopPath = `src-tauri/${name}`
+
+        recipeFiles.push({ path: desktopPath, source: await readFile(new URL(desktopPath, root), 'utf8') })
+      }
+    }
+  } else if (isLumenCreateWeb(config.framework) && config.template !== 'blank') {
     const item = getLumenRegistryItem(config.template)
 
     if (!item) throw new Error('The selected starter recipe is missing from the bundled registry.')
@@ -146,6 +168,30 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
   )
 
   const instructions = starterInstructions(config)
+
+  if (config.template === 'desktop') {
+    instructions.push(
+      'With Tauri 2 prerequisites installed, run cargo run --manifest-path src-tauri/Cargo.toml after pnpm run build. Change the example application identifier before distribution.'
+    )
+  }
+
+  if (config.template === 'settings') {
+    if (config.framework === 'compose')
+      instructions.push('Saved profiles and preferences stay on this device in SharedPreferences. Use sample data.')
+    if (config.framework === 'swiftui')
+      instructions.push(
+        'Saved profiles and preferences stay on this device in UserDefaults. SceneStorage may restore small unsaved drafts. Use sample data.'
+      )
+    if (config.framework === 'react-native')
+      instructions.push('Profiles and preferences stay in memory and reset when the app restarts.')
+  }
+
+  if (isApplicationTemplate(config.template) || config.template === 'settings') {
+    instructions.push(
+      'These examples use local sample data. Connect your own services and authorization before collecting personal information or processing payments.'
+    )
+  }
+
   let kind: LumenCreatePlan['kind'] = 'application'
 
   if (config.framework === 'swiftui') kind = 'swift-package'
@@ -156,7 +202,7 @@ export const planLumenProject = async (input: LumenCreateConfig): Promise<LumenC
     { path: 'lumen-create.json', source: `${JSON.stringify({ schemaVersion: 1, ...config }, null, 2)}\n` },
     {
       path: '.gitignore',
-      source: 'node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n.env*\n!.env.example\n'
+      source: `node_modules/\ndist/\n.astro/\n.expo/\n.build/\n.gradle/\nbuild/\n${config.template === 'desktop' ? 'src-tauri/target/\nsrc-tauri/gen/schemas/\n' : ''}.env*\n!.env.example\n`
     },
     {
       path: 'README.md',

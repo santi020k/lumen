@@ -163,16 +163,7 @@
 }
 
 @layer lumen.components {
-  .ui-menu__separator {
-    height: 1px;
-    margin-block: 0.25rem;
-    margin-inline: -0.25rem;
-    border: 0;
-    background: var(--_ui-surface-line);
-  }
-}
-
-@layer lumen.components {
+  .ui-menu__separator,
   .ui-menu [role="separator"] {
     height: 1px;
     margin-block: 0.25rem;
@@ -187,12 +178,14 @@
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
       transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      overlay var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 }
 
 @layer lumen.components {
   .ui-menu[data-ui-dropdown-menu] > [role="menu"][data-state="closed"] {
+    pointer-events: none;
     opacity: 0;
     transform: translateY(-0.25rem) scale(0.98);
   }
@@ -204,6 +197,12 @@
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-menu[data-ui-dropdown-menu] > [role="menu"]:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
   }
 }
 

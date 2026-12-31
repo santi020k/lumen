@@ -7,7 +7,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! lumen-dioxus = "7.1"
+//! lumen-dioxus = "7.2"
 //! ```
 //!
 //! Render [`LumenStyles`] once near the root, wrap the app in [`LumenTheme`], and use the
@@ -41,7 +41,8 @@
 //! fonts, including `JetBrains Mono`, so every renderer can draw them. The default `locale-data`
 //! feature enables localized numbers and percentages. Without it, these use English.
 //!
-//! Icons live in [`icons`]; brand icons need the `brand-icons` feature. On Dioxus Native,
+//! Icons live in [`icons`]; brand icons need the `brand-icons` feature. Waffle, slope, radar,
+//! treemap, gauge, and other dashboard summaries live in [`summary_charts`]. On Dioxus Native,
 //! check controls render as ARIA buttons, glass needs a renderer with `backdrop-filter` support,
 //! placeholders do not show yet, and web platform APIs such as the clipboard fall back to a
 //! documented state. The crate README lists every component and the renderer notes.
@@ -58,6 +59,7 @@ mod tabs;
 pub mod hooks;
 pub mod icons;
 pub mod overlay;
+pub mod summary_charts;
 pub mod time;
 
 mod theme;
@@ -74,7 +76,7 @@ mod pickers;
 
 use dioxus::prelude::*;
 
-pub use button::{Button, ButtonProps, ButtonSize, ButtonTone, ButtonVariant};
+pub use button::{Button, ButtonProps, ButtonShape, ButtonSize, ButtonTone, ButtonVariant};
 pub use class::{Glass, Orientation};
 pub use feedback::{
     Avatar, AvatarProps, AvatarSize, Progress, ProgressProps, ProgressState, Separator,
@@ -148,11 +150,11 @@ pub mod prelude {
         self, Icon, IconData, IconSize, LivingIcon, LivingIconPreset, LivingIconTransition,
     };
     pub use crate::{
-        Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonSize,
-        ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription, CardFooter,
-        CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError, FieldSpan,
-        Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner, Switch, Tabs,
-        TabsList, TabsPanel, TabsTrigger, Textarea,
+        Alert, AlertVariant, Avatar, AvatarSize, Badge, BadgeVariant, Button, ButtonShape,
+        ButtonSize, ButtonTone, ButtonVariant, Card, CardContent, CardDensity, CardDescription,
+        CardFooter, CardHeader, CardTitle, CardVariant, Checkbox, ControlSize, Field, FieldError,
+        FieldSpan, Glass, Input, Label, LumenStyles, Orientation, Progress, Separator, Spinner,
+        Switch, Tabs, TabsList, TabsPanel, TabsTrigger, Textarea,
     };
     pub use crate::{LumenPreset, LumenScheme, LumenTheme};
 

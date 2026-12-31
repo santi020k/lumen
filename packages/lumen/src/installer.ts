@@ -1,11 +1,12 @@
 import { constants, type Dirent, type Stats } from 'node:fs'
 import { lstat, mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { dirname, join, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { lumenComponentNames } from '@santi020k/lumen-core'
 import { componentCssName, getComponentEntry } from '@santi020k/lumen-core/component-delivery'
 
+import { readDependencies } from './cli-workflows.js'
 import {
   getLumenRegistryItem,
   type LumenRegistry,
@@ -201,6 +202,27 @@ const createComponentFile = (name: string, target: LumenAddTarget): LumenRecipeF
 const lumenAddTargets: readonly LumenAddTarget[] = ['astro', 'react', 'elements']
 
 const isLumenAddTarget = (value: string): value is LumenAddTarget => lumenAddTargets.some(target => target === value)
+
+// Only match the static import lines used in Lumen's own TypeScript templates.
+// Next resolves './model.js' literally, while NodeNext requires that suffix.
+const siblingImport = /^(import [^\r\n]*? from |\} from )'([.][/][a-zA-Z0-9_-]+)\.js'$/gmu
+
+const adaptRecipeForNext = (files: LumenRecipeFile[]): LumenRecipeFile[] => {
+  const paths = new Set(files.map(file => file.path))
+
+  return files.map(file => {
+    if (!file.path.endsWith('.tsx') && !file.path.endsWith('.ts')) return file
+
+    const directory = posix.dirname(file.path)
+    const source = file.source.replaceAll(siblingImport, (line: string, prefix: string, sibling: string) => {
+      const base = posix.join(directory, sibling)
+
+      return paths.has(`${base}.ts`) || paths.has(`${base}.tsx`) ? `${prefix}'${sibling}'` : line
+    })
+
+    return { ...file, source }
+  })
+}
 
 const findFilesForItem = async (item: LumenRegistryEntry, target: LumenAddTarget): Promise<LumenRecipeFile[]> => {
   if (item.type === 'component') return [createComponentFile(item.name, target)]
@@ -470,9 +492,15 @@ const planItems = async (
 
   const owners = new Map<string, { item: LumenRegistryEntry; source: string }>()
   const planned: PlannedItem[] = []
+  const nextConsumer =
+    target === 'react' &&
+    (options.registry ?? lumenRegistry) === lumenRegistry &&
+    items.some(item => item.type === 'recipe') &&
+    (await readDependencies(options.cwd ?? process.cwd())).has('next')
 
   for (const item of items) {
-    const files = await getFilesForItem(item, target)
+    const original = await getFilesForItem(item, target)
+    const files = nextConsumer && item.type === 'recipe' ? adaptRecipeForNext(original) : original
 
     if (!files.length) throw new Error(`Registry item cannot be installed yet: ${item.name}`)
 

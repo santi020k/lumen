@@ -1,0 +1,106 @@
+---
+import { ButtonLink, Code, CodeTabs, Link } from '@santi020k/lumen-astro'
+import { nativeComponentDocs } from '../../../../docs/src/data/native-components'
+import dotText from '../../../../docs/src/examples/DotText.astro?raw'
+import { buildSnippets } from '../../../../docs/src/lib/snippets'
+import DocsLayout from '../../layouts/DocsLayout.astro'
+import { dotsCatalog } from '../../lib/dots-catalog'
+
+const lumenDocs = 'https://lumen.santi020k.com/docs'
+
+const webCode = buildSnippets('DotText', dotText, { dioxus: true }).map(({ code, label, lang }) => ({
+  label,
+  code,
+  language: lang,
+  value: label.toLowerCase()
+}))
+const nativeDots = nativeComponentDocs.filter(component => component.slug.startsWith('dot-'))
+const platforms = [
+  ['apple', 'SwiftUI'],
+  ['android', 'Compose'],
+  ['react-native', 'React Native'],
+  ['harmonyos', 'ArkUI']
+] as const
+const nativeCode = platforms.flatMap(([value, label]) => {
+  const examples = nativeDots.flatMap(component => component.implementations[value] ?? [])
+  const first = examples[0]
+  return first
+    ? [{ label, value, language: first.language, code: examples.map(item => item.example).join('\n\n') }]
+    : []
+})
+const packageReadme = (name: string) => `https://github.com/santi020k/lumen/tree/main/packages/${name}#readme`
+---
+<DocsLayout title="Frameworks and native apps" description="Set up Lumen's dot components in Astro, React and Web Components, choose between them and mountDots, and use the native SwiftUI, Compose and React Native ports.">
+  <article class="chapters">
+    <h1>Frameworks and native apps</h1>
+    <p>All {dotsCatalog.length} <Link href="/docs/components">dot components</Link> ship with Lumen’s Astro, React and Web Components packages. Each component page has a live example and code for each framework. The examples below use <Link href="/docs/components/dot-text">DotText</Link>.</p>
+
+    <section id="choose" aria-labelledby="choose-title">
+      <h2 id="choose-title">Components or mountDots?</h2>
+      <ul>
+        <li><strong>Dot components</strong> draw text, progress indicators, charts and backgrounds that follow your theme and Lumen’s motion toggle. Keep your existing Lumen imports.</li>
+        <li><strong><code>@santi020k/lumen-dots</code></strong> draws a Studio scene behind any element on any site, with no Lumen setup. It runs the same renderer. See <Link href="/docs/web">the web guide</Link>.</li>
+        <li>In Studio, <strong>Copy code</strong> gives the current scene for Astro, React, Web Components or an iframe.</li>
+      </ul>
+    </section>
+
+    <section id="astro" aria-labelledby="astro-title">
+      <h2 id="astro-title">Astro</h2>
+      <p>Components import their own styles. Mount <code>UIPrimitives</code> once in your main layout so it animates the dots on every page.</p>
+      <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-astro" />
+      <Code variant="block" copy label="Layout.astro" language="astro" code={`---\nimport UIPrimitives from '@santi020k/lumen-astro/runtime'\n---\n<UIPrimitives />\n<slot />`} />
+    </section>
+
+    <section id="react" aria-labelledby="react-title">
+      <h2 id="react-title">React</h2>
+      <p>Import the shared foundation once, then the stylesheet of each component you use. In a server-rendering framework, render dot components in a client component.</p>
+      <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-react" />
+      <Code variant="block" copy label="Styles" language="tsx" code={`import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-react/styles/components/dot-text.css'`} />
+    </section>
+
+    <section id="elements" aria-labelledby="elements-title">
+      <h2 id="elements-title">Web Components</h2>
+      <p>Register only the elements you use from your browser entry file. For example, DotText uses <code>&lt;lumen-dot-text&gt;</code>.</p>
+      <Code variant="block" copy label="Terminal" code="pnpm add @santi020k/lumen-elements" />
+      <Code variant="block" copy label="main.ts" language="ts" code={`import '@santi020k/lumen-elements/styles/foundation.css'
+import '@santi020k/lumen-elements/styles/components/dot-text.css'
+import { defineLumenElements } from '@santi020k/lumen-elements/define'
+
+defineLumenElements(['DotText'])`} />
+    </section>
+
+    <section id="dot-text" aria-labelledby="dot-text-title">
+      <h2 id="dot-text-title">Try DotText</h2>
+      <CodeTabs ariaLabel="DotText by framework" items={webCode} storageKey="lumen-dots-framework" recoveryLabel="Select the code" />
+    </section>
+
+    <section id="motion" aria-labelledby="motion-title">
+      <h2 id="motion-title">Motion and accessibility</h2>
+      <p>Every dot component holds a still frame when the visitor asks for reduced motion or an ancestor has <code>data-ui-motion="reduce"</code>. For a large animated area, offer Lumen’s <Link href={`${lumenDocs}/components/motion-toggle`}>MotionToggle</Link> so readers can pause it. Text components such as DotText keep their text selectable and readable by assistive technology.</p>
+    </section>
+
+    <section id="native" aria-labelledby="native-title">
+      <h2 id="native-title">Native apps</h2>
+      <p><code>@santi020k/lumen-dots</code> is for browsers. Choose a platform below to see its examples from Lumen’s native catalog.</p>
+      <ul>
+        {nativeDots.map(component => <li><strong>{component.name}</strong> {component.summary}</li>)}
+      </ul>
+      <CodeTabs ariaLabel="Native dot components by platform" items={nativeCode} recoveryLabel="Select and copy the example" storageKey="lumen-dots-native" />
+      <p>Native components respect the system’s reduced motion setting. A DotStatus without a <code>label</code> is decoration, and a vector DotShape needs one unless it is decoration. A DotSurface announces its label when it changes, so set the label and status together from the real request.</p>
+      <ul>
+        <li><Link href={`${lumenDocs}/apple`}>Apple platforms</Link>: SwiftUI on iOS, macOS and visionOS.</li>
+        <li><Link href={`${lumenDocs}/android`}>Android</Link>: Jetpack Compose.</li>
+        <li><Link href={`${lumenDocs}/react-native`}>React Native</Link>: <code>@santi020k/lumen-react-native</code>.</li>
+        <li><Link href={packageReadme('arkui')}>HarmonyOS ArkUI</Link>: the ArkUI pilot adapter.</li>
+        <li><Link href={packageReadme('dioxus')}>Dioxus</Link>: the <code>lumen-dioxus</code> crate mirrors every dot component with the React markup.</li>
+      </ul>
+    </section>
+
+    <section id="next" aria-labelledby="next-title">
+      <h2 id="next-title">Find a component</h2>
+      <p>Browse the catalog for a live example and code to copy. Each guide includes the component’s API reference.</p>
+      <div><ButtonLink href="/docs/components" showArrow>All {dotsCatalog.length} components</ButtonLink></div>
+    </section>
+  </article>
+</DocsLayout>

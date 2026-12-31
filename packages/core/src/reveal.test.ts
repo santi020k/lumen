@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { createLumenRevealController, normalizeLumenRevealThreshold } from './reveal.js'
+import { createLumenRevealController, type LumenRevealOptions, normalizeLumenRevealThreshold } from './reveal.js'
 
 interface ObserverRecord {
   callback: IntersectionObserverCallback
@@ -67,14 +67,45 @@ const pressKey = (): void => {
   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab' }))
 }
 
+// A clock that only moves forward, so no catch-up window carries over between tests.
+let clock = 0
+
+const setScroll = (y: number): void => {
+  Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: y })
+}
+
+/** One window scroll event, `after` milliseconds after the previous one. */
+const scrollWindowTo = (y: number, after = 16): void => {
+  clock += after
+  setScroll(y)
+  window.dispatchEvent(new Event('scroll'))
+}
+
+/** Frames of a steady scroll covering `step` pixels each. */
+const scrollSteadily = (from: number, step: number, frames: number): number => {
+  let y = from
+
+  for (let frame = 0; frame < frames; frame += 1) {
+    y += step
+    scrollWindowTo(y)
+  }
+
+  return y
+}
+
 beforeEach(() => {
   records.length = 0
+  clock += 100_000
+  setScroll(0)
+  vi.spyOn(window.performance, 'now').mockImplementation(() => clock)
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
   vi.stubGlobal('IntersectionObserver', Observer)
 })
 
 afterEach(() => {
   for (const destroy of cleanup.splice(0)) destroy()
+
+  setScroll(0)
 
   // The latest input is tracked per document, so a press must not leak into the next test.
   pressKey()
@@ -249,10 +280,14 @@ test('unreachable tall groups stay visible without lowering the requested thresh
   expect(root.dataset.uiRevealThreshold).toBe('0.8')
 })
 
-test('defers bounds reads inside skipped content and checks the threshold when it renders', () => {
+test.each([
+  ['an ordinary reveal', false],
+  ['a reveal group', true]
+])('defers bounds reads inside skipped content for %s and checks the threshold when it renders', (_label, group) => {
   const parent = document.createElement('div')
   const root = fixture(4000)
 
+  if (group) root.dataset.uiRevealGroup = ''
   document.body.append(parent)
   parent.append(root)
   parent.style.overflowY = 'hidden'
@@ -413,6 +448,225 @@ test('still reveals a group that starts below the viewport', () => {
   deliver(root, 1)
 
   expect(root.classList.contains('is-revealed')).toBe(true)
+})
+
+/** Creates a reveal and returns a way to report its visibility to its own observer. */
+const reveal = (options: LumenRevealOptions = {}): { root: HTMLElement; report: (ratio: number) => void } => {
+  const root = fixture()
+
+  cleanup.push(createLumenRevealController(root, options).destroy)
+
+  const record = records.at(-1)
+
+  if (!record) throw new Error('Expected active reveal observer')
+
+  const report = (ratio: number): void => {
+    const bounds = root.getBoundingClientRect()
+
+    record.callback(
+      [
+        {
+          target: root,
+          isIntersecting: ratio > 0,
+          intersectionRatio: ratio,
+          boundingClientRect: bounds,
+          intersectionRect: bounds,
+          rootBounds: null,
+          time: clock
+        }
+      ],
+      record.observer
+    )
+  }
+
+  return { root, report }
+}
+
+/** Shown at once: revealed and unbound, so no transition or delay applies. */
+const shownAtOnce = (root: HTMLElement): boolean =>
+  root.classList.contains('is-revealed') && root.dataset.uiScrollRevealBound === undefined
+
+/** Entering normally: revealed while still bound to its entrance. */
+const entering = (root: HTMLElement): boolean =>
+  root.classList.contains('is-revealed') && root.dataset.uiScrollRevealBound === 'true'
+
+test('slow scrolling keeps the normal entrance', () => {
+  const { root, report } = reveal()
+
+  scrollSteadily(0, 10, 6)
+  report(1)
+
+  expect(entering(root)).toBe(true)
+})
+
+test('content reached by a jump of more than one and a half viewports shows at once', () => {
+  const { root, report } = reveal()
+
+  scrollWindowTo(window.innerHeight * 1.6)
+  report(1)
+
+  expect(shownAtOnce(root)).toBe(true)
+})
+
+test('a jump that lands with content partly in view, below the threshold, shows it at once', () => {
+  const desktop = reveal()
+  const phone = reveal()
+
+  scrollWindowTo(window.innerHeight * 1.6)
+  desktop.report(0.06)
+  phone.report(0.13)
+
+  expect(shownAtOnce(desktop.root)).toBe(true)
+  expect(shownAtOnce(phone.root)).toBe(true)
+})
+
+test('a jump leaves content that is not intersecting hidden', () => {
+  const { root, report } = reveal()
+
+  scrollWindowTo(window.innerHeight * 1.6)
+  report(0)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
+test('slow scrolling still waits for the threshold before a partly visible entrance', () => {
+  const { root, report } = reveal()
+
+  scrollSteadily(0, 10, 6)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+
+  report(0.15)
+
+  expect(entering(root)).toBe(true)
+})
+
+test('repeating reveals keep waiting for the threshold during a jump', () => {
+  const { root, report } = reveal({ once: false })
+
+  scrollWindowTo(window.innerHeight * 2)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+})
+
+test('catch-up never shows a partly visible pressed target early', () => {
+  const { root, report } = reveal()
+  const matches = root.matches.bind(root)
+
+  // A press held on the content without moving focus into it.
+  vi.spyOn(root, 'matches').mockImplementation(selector => selector === ':active' || matches(selector))
+  scrollWindowTo(window.innerHeight * 2)
+  report(0.06)
+
+  expect(root.classList.contains('is-revealed')).toBe(false)
+  expect(root.dataset.uiScrollRevealBound).toBe('true')
+})
+
+test('content reached during a fling shows at once, then entrances resume once it settles', () => {
+  const flung = reveal()
+  const settled = reveal()
+  const y = scrollSteadily(0, 60, 4)
+
+  flung.report(1)
+
+  expect(shownAtOnce(flung.root)).toBe(true)
+
+  // The fling slows to a crawl; after the short settling grace, entrances play again.
+  scrollWindowTo(y + 2, 400)
+  settled.report(1)
+
+  expect(entering(settled.root)).toBe(true)
+})
+
+test('an entrance that just started finishes when a fling begins; older ones are left alone', () => {
+  const older = reveal()
+
+  older.report(1)
+  clock += 3000
+
+  const recent = reveal()
+
+  recent.report(1)
+
+  expect(entering(older.root)).toBe(true)
+  expect(entering(recent.root)).toBe(true)
+
+  // The first step after the pause only restarts the speed sample.
+  scrollSteadily(0, 60, 5)
+
+  expect(shownAtOnce(recent.root)).toBe(true)
+  expect(entering(older.root)).toBe(true)
+})
+
+test('an anchor landing shows reached content at once', () => {
+  const { root, report } = reveal()
+
+  window.dispatchEvent(new HashChangeEvent('hashchange'))
+  report(1)
+
+  expect(shownAtOnce(root)).toBe(true)
+})
+
+test('repeating reveals keep their entrance during a fling', () => {
+  const { root, report } = reveal({ once: false })
+
+  scrollWindowTo(window.innerHeight * 2)
+  report(1)
+
+  expect(entering(root)).toBe(true)
+})
+
+test('catch-up never moves content under a pointer press', () => {
+  const { root, report } = reveal()
+
+  root.innerHTML = '<button>Open</button>'
+
+  const button = root.querySelector('button')
+
+  if (!button) throw new Error('Expected control')
+
+  report(1)
+  press(button)
+  scrollWindowTo(window.innerHeight * 2)
+
+  expect(entering(root)).toBe(true)
+})
+
+test('reveals share one passive scroll listener per document and remove it when done', () => {
+  const add = vi.spyOn(window, 'addEventListener')
+  const remove = vi.spyOn(window, 'removeEventListener')
+  const scrollListeners = (calls: readonly (readonly unknown[])[]): number =>
+    calls.filter(([type]) => type === 'scroll').length
+  const first = createLumenRevealController(fixture())
+  const second = createLumenRevealController(fixture())
+
+  expect(scrollListeners(add.mock.calls)).toBe(1)
+  expect(add).toHaveBeenCalledWith('scroll', expect.any(Function), expect.objectContaining({ passive: true }))
+
+  first.destroy()
+
+  expect(scrollListeners(remove.mock.calls)).toBe(0)
+
+  second.destroy()
+
+  expect(scrollListeners(remove.mock.calls)).toBe(1)
+})
+
+test('a finished entrance releases the listener once it can no longer be caught up', () => {
+  const remove = vi.spyOn(window, 'removeEventListener')
+  const { report } = reveal()
+
+  report(1)
+  scrollWindowTo(5, 100)
+
+  expect(remove.mock.calls.some(([type]) => type === 'scroll')).toBe(false)
+
+  scrollWindowTo(10, 3000)
+
+  expect(remove.mock.calls.some(([type]) => type === 'scroll')).toBe(true)
 })
 
 test('destroy removes hiding and ignores queued observer entries', () => {

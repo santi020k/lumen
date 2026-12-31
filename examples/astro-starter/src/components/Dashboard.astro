@@ -9,6 +9,10 @@ import CardDescription from '@santi020k/lumen-astro/components/CardDescription'
 import CardHeader from '@santi020k/lumen-astro/components/CardHeader'
 import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotChart from '@santi020k/lumen-astro/components/DotChart'
+import DotCounter from '@santi020k/lumen-astro/components/DotCounter'
+import DotFlow from '@santi020k/lumen-astro/components/DotFlow'
+import DotStatus from '@santi020k/lumen-astro/components/DotStatus'
 import Field from '@santi020k/lumen-astro/components/Field'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
@@ -17,11 +21,11 @@ import Label from '@santi020k/lumen-astro/components/Label'
 import LineChart from '@santi020k/lumen-astro/components/LineChart'
 import Meter from '@santi020k/lumen-astro/components/Meter'
 import PageHeader from '@santi020k/lumen-astro/components/PageHeader'
+import Progress from '@santi020k/lumen-astro/components/Progress'
 import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Select from '@santi020k/lumen-astro/components/Select'
 import Sidebar from '@santi020k/lumen-astro/components/Sidebar'
 import SidebarItem from '@santi020k/lumen-astro/components/SidebarItem'
-import SidebarTrigger from '@santi020k/lumen-astro/components/SidebarTrigger'
 import Sparkline from '@santi020k/lumen-astro/components/Sparkline'
 import Stat from '@santi020k/lumen-astro/components/Stat'
 import StatDescription from '@santi020k/lumen-astro/components/StatDescription'
@@ -49,9 +53,6 @@ import {
   periods,
   summarizePeriod
 } from './dashboard/data'
-
-// The sheet sidebar and both of its triggers share this id.
-const navigationId = 'starter-dashboard-nav'
 
 const usd = new Intl.NumberFormat('en-US', { currency: 'USD', maximumFractionDigits: 0, style: 'currency' })
 
@@ -92,11 +93,15 @@ const trendOf = (change: number) => {
 const metricsFor = (period: DashboardPeriod) => {
   const summary = summarizePeriod(period)
 
+  // Revenue leads; each metric keeps its own chart color so the four tiles read apart at a glance.
   return [
     {
       label: 'Revenue',
       icon: 'circle-dollar-sign',
+      primary: true,
+      tone: 'brand',
       value: summary.revenue,
+      dots: false,
       decimals: 0,
       prefix: '$',
       suffix: '',
@@ -107,7 +112,11 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Orders',
       icon: 'shopping-bag',
+      primary: false,
+      tone: 'series-2',
       value: summary.orders,
+      // Whole counts read cleanly in dots; the Dots theme draws this one with DotCounter.
+      dots: true,
       decimals: 0,
       prefix: '',
       suffix: '',
@@ -118,7 +127,10 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Average order',
       icon: 'receipt',
+      primary: false,
+      tone: 'series-3',
       value: summary.averageOrder,
+      dots: false,
       decimals: 2,
       prefix: '$',
       suffix: '',
@@ -129,7 +141,10 @@ const metricsFor = (period: DashboardPeriod) => {
     {
       label: 'Conversion',
       icon: 'mouse-pointer-click',
+      primary: false,
+      tone: 'series-4',
       value: summary.conversion,
+      dots: false,
       decimals: 1,
       prefix: '',
       suffix: '%',
@@ -137,13 +152,14 @@ const metricsFor = (period: DashboardPeriod) => {
       changeText: `${pointChange.format(summary.conversionChange)} pts`,
       points: period.conversion
     }
-  ]
+  ] as const
 }
 
 const pointsFor = (period: DashboardPeriod, values: readonly number[]) =>
   values.map((y, index) => ({ x: period.labels[index] ?? String(index + 1), y }))
 
-// The previous period draws in a neutral tone so the current one keeps the brand color.
+// The previous period draws in a neutral tone so the current one keeps the brand color. Both charts use a
+// narrower drawing than the 640-unit default, so axis labels stay legible when a phone scales the chart down.
 const revenueSeries = (period: DashboardPeriod) => [
   { id: 'current', label: 'This period', tone: 'brand' as const, data: pointsFor(period, period.revenue) },
   {
@@ -197,22 +213,44 @@ const goalText = (goal: DashboardGoal, value: number) => {
 }
 
 const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.target) * 100)
+
+// The Dots command center: each step's revenue flows into the categories it was spent on. Both sides
+// sum to the same period total in the sample data.
+const revenueFlow = (period: DashboardPeriod) => ({
+  from: period.revenue.map((value, index) => ({
+    label: period.labels[index] ?? String(index + 1),
+    value,
+    valueLabel: usd.format(value)
+  })),
+  to: rankCategories(period).map(category => ({
+    label: category.label,
+    value: category.value,
+    valueLabel: usd.format(category.value)
+  }))
+})
+
+// One dot per sample order, gathered by the step it was placed in.
+const orderDots = (period: DashboardPeriod) =>
+  period.orders.flatMap((count, index) =>
+    Array.from({ length: count }, () => ({ step: period.labels[index] ?? String(index + 1) }))
+  )
+
+const stepNouns = { Daily: 'day', Monthly: 'month', Weekly: 'week' } as const
 ---
 
 <Container size="lg" class="starter-dashboard">
-  <Sidebar aria-label="Dashboard" class="starter-dashboard-sidebar" collapse="sheet" id={navigationId}>
+  <Sidebar aria-label="Dashboard" class="starter-dashboard-sidebar">
     <div class="starter-dashboard-sidebar__head">
       <p class="starter-workspace">
         <span aria-hidden="true" class="starter-workspace__mark">f</span>
         <span>form <small>studio</small></span>
       </p>
-      <SidebarTrigger action="close" label="Close dashboard menu" target={navigationId} />
     </div>
     <nav aria-label="Dashboard sections">
       <SidebarItem current href="#overview" label="Overview">
         <Icon slot="icon" name="layout-dashboard" size="sm" />
       </SidebarItem>
-      <SidebarItem href="#revenue" label="Revenue">
+      <SidebarItem href="#revenue" label="Performance">
         <Icon slot="icon" name="chart-spline" size="sm" />
       </SidebarItem>
       <SidebarItem href="#categories" label="Categories">
@@ -239,17 +277,17 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
 
   <div class="starter-dashboard-content" id="overview">
     <div class="starter-dashboard-bar">
-      <SidebarTrigger target={navigationId}>
-        <Icon name="panel-left" size="sm" />
-        Dashboard menu
-      </SidebarTrigger>
       <Badge variant="secondary">
         <StatusDot tone="neutral" />
         Illustrative data
       </Badge>
     </div>
 
-    <PageHeader eyebrow="form studio" title="Your store at a glance">
+    <PageHeader eyebrow="form studio">
+      <Fragment slot="title">
+        <span class="starter-wide-title">Your store at a glance</span>
+        <span class="starter-phone-title">Form Studio</span>
+      </Fragment>
       <span slot="description" data-period-status role="status">
         Illustrative results for the last 30 days, compared with the period before.
       </span>
@@ -267,6 +305,8 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
       const days = period.label.toLowerCase()
       const isDefault = period.id === defaultPeriod
       const top = topCategory(period)
+      const flow = revenueFlow(period)
+      const metrics = metricsFor(period)
 
       return (
         <section
@@ -277,23 +317,25 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
           aria-label={`Results for the ${days}`}
         >
           <StatGroup aria-label="Key metrics" class="starter-metrics" dividers role="group">
-            {metricsFor(period).map(metric => {
+            {metrics.map(metric => {
               const trend = trendOf(metric.change)
 
               return (
-                <Stat>
+                <Stat data-summary={metric.label} data-featured={metric.primary ? '' : undefined} class={metric.primary ? 'starter-metric starter-metric--primary' : 'starter-metric'}>
                   <StatLabel>{metric.label}</StatLabel>
                   <StatIcon>
                     <Icon name={metric.icon} size="sm" />
                   </StatIcon>
                   <StatValue>
                     <AnimatedNumber
+                      class={metric.dots ? 'starter-dots-off' : undefined}
                       decimals={metric.decimals}
                       prefix={metric.prefix}
                       suffix={metric.suffix}
                       value={metric.value}
                       variant="odometer"
                     />
+                    {metric.dots && <DotCounter class="starter-dots-on starter-metric-dots" value={metric.value} />}
                   </StatValue>
                   <StatTrend tone={trend.tone}>
                     <Icon name={trend.icon} size="sm" />
@@ -301,14 +343,53 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
                     <VisuallyHidden>compared with the previous period</VisuallyHidden>
                   </StatTrend>
                   <Sparkline
+                    area={metric.primary}
                     label={`${period.interval} ${metric.label.toLowerCase()} trend`}
-                    tone="brand"
+                    tone={metric.tone}
                     values={metric.points}
                   />
                 </Stat>
               )
             })}
           </StatGroup>
+
+          {/* Dots only: a command center that draws the same sample numbers as moving dots. */}
+          <Card
+            as="section"
+            aria-labelledby={`starter-flow-title-${period.id}`}
+            class="starter-dots-on starter-revenue"
+            data-starter-revenue
+          >
+            <div class="starter-revenue__head">
+              <CardHeader>
+                <CardTitle as="h2" id={`starter-flow-title-${period.id}`}>Revenue flow</CardTitle>
+                <CardDescription as="p">
+                  {period.interval} sample revenue flowing into categories, {days}.
+                </CardDescription>
+              </CardHeader>
+              <p class="starter-revenue__status">
+                <DotStatus pattern="ripple" size="sm" status="success" />
+                <span>Sample snapshot · {period.label}</span>
+              </p>
+            </div>
+            <div class="starter-revenue__grid">
+              <DotFlow
+                class="starter-revenue__flow"
+                from={flow.from}
+                fromLabel={`${period.interval} revenue`}
+                label={`Revenue flow, ${days}`}
+                to={flow.to}
+                toLabel="Revenue by category"
+              />
+              <DotChart
+                class="starter-revenue__orders"
+                data={orderDots(period)}
+                groupBy="step"
+                label={`Orders by ${stepNouns[period.interval]}, ${days}, one dot per order, busiest first`}
+                totalLabel="Orders"
+              />
+            </div>
+          </Card>
 
           <div class="starter-dashboard-row">
             <Card
@@ -317,19 +398,55 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
               data-period-anchor="revenue"
               id={isDefault ? 'revenue' : undefined}
             >
-              <CardHeader>
-                <CardTitle as="h2" id={`starter-revenue-title-${period.id}`}>Revenue over time</CardTitle>
-                <CardDescription as="p">{period.interval} revenue in US dollars, {days}.</CardDescription>
-              </CardHeader>
-              <LineChart
-                interactive
-                aria-label={`Revenue chart, ${days}`}
-                formatValue={formatCompactUsd}
-                height={300}
-                presentation="bare"
-                series={revenueSeries(period)}
-                summary={revenueSummary(period)}
-              />
+              <div class="starter-chart-heading">
+                <CardTitle as="h2" id={`starter-revenue-title-${period.id}`}>Performance<span class="starter-static-metric"> · Revenue</span></CardTitle>
+                <Field class="starter-chart-picker" hidden>
+                  <VisuallyHidden><Label for={`chart-${period.id}`}>Chart metric</Label></VisuallyHidden>
+                  <Select
+                    id={`chart-${period.id}`}
+                    data-chart-metric
+                    options={metrics.map(metric => metric.label)}
+                    value="Revenue"
+                  />
+                </Field>
+              </div>
+              {metrics.map(metric => {
+                const trend = trendOf(metric.change)
+                const display = (value: number) =>
+                  metric.prefix + value.toLocaleString('en-US', {
+                    minimumFractionDigits: metric.decimals,
+                    maximumFractionDigits: metric.decimals
+                  }) + metric.suffix
+                const description = `${period.interval} ${metric.label.toLowerCase()}${metric.prefix ? " in USD" : ""}, ${days}`
+                return (
+                  <div class="starter-plot" data-chart-panel={metric.label} hidden={!metric.primary}>
+                    <div class="starter-total">
+                      <strong>{display(metric.value)}</strong>
+                      <StatTrend tone={trend.tone}>
+                        <Icon name={trend.icon} size="sm" />
+                        {metric.changeText}
+                        <VisuallyHidden>compared with the previous period</VisuallyHidden>
+                      </StatTrend>
+                    </div>
+                    <CardDescription as="p">{description}</CardDescription>
+                    <LineChart
+                      interactive
+                      aria-label={description}
+                      formatValue={metric.primary ? formatCompactUsd : display}
+                      height={280}
+                      presentation="bare"
+                      series={metric.primary ? revenueSeries(period) : [{
+                        id: 'current',
+                        label: metric.label,
+                        tone: metric.tone,
+                        data: pointsFor(period, metric.points)
+                      }]}
+                      width={480}
+                      summary={metric.primary ? revenueSummary(period) : `${description}. ${metric.label} for the period: ${display(metric.value)}.`}
+                    />
+                  </div>
+                )
+              })}
             </Card>
             <Card
               as="section"
@@ -346,6 +463,7 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
                 <BarChart
                   aria-label={`Revenue by category, ${days}`}
                   formatValue={formatCompactUsd}
+                  height={210}
                   orientation="horizontal"
                   presentation="bare"
                   series={[
@@ -353,10 +471,11 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
                       id: 'categories',
                       label: 'Revenue (USD)',
                       tone: 'brand',
-                      data: period.categories.map(category => ({ x: category.label, y: category.value }))
+                      data: period.categories.map(category => ({ x: `${category.label} · ${usd.format(category.value)}`, y: category.value }))
                     }
                   ]}
                   summary={categorySummary(period)}
+                  width={440}
                 />
                 {top && (
                   <Stat variant="accent">
@@ -446,9 +565,19 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
               </div>
               <Meter
                 aria-labelledby={`starter-goal-${goal.id}`}
+                class="starter-dots-off"
                 max={goal.target}
                 value={goal.value}
                 valueLabel={`${goalText(goal, goal.value)} of ${goalText(goal, goal.target)}`}
+              />
+              {/* The Dots theme draws progress bars as dot segments, so it swaps the meter for one. */}
+              <Progress
+                aria-labelledby={`starter-goal-${goal.id}`}
+                aria-valuetext={`${goalText(goal, goal.value)} of ${goalText(goal, goal.target)}`}
+                class="starter-dots-on"
+                data-ui-segmented="true"
+                max={goal.target}
+                value={goal.value}
               />
               <p class="starter-fine">{goalText(goal, goal.value)} of {goalText(goal, goal.target)}</p>
             </li>
@@ -464,6 +593,14 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
           {activity.map(item => (
             <TimelineItem>
               <strong>{item.title}</strong>
+              <span class="starter-dots-on starter-activity-state" data-state={item.state}>
+                <DotStatus
+                  pattern={item.state === 'done' ? 'ripple' : 'orbit'}
+                  size="sm"
+                  status={item.state === 'done' ? 'success' : 'pending'}
+                />
+                {item.stateLabel}
+              </span>
               <p>{item.detail}</p>
               <time datetime={item.dateTime}>{item.time}</time>
             </TimelineItem>
@@ -475,4 +612,13 @@ const goalPercent = (goal: DashboardGoal) => Math.round((goal.value / goal.targe
 </Container>
 <script>
   import '../scripts/dashboard'
+
+  // The command center's sweep runs only while a card is on screen.
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) entry.target.toggleAttribute('data-starter-visible', entry.isIntersecting)
+    })
+
+    for (const command of document.querySelectorAll('[data-starter-revenue]')) observer.observe(command)
+  }
 </script>

@@ -1,5 +1,6 @@
 package com.santi020k.lumen
 
+import androidx.compose.ui.geometry.Offset
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
 import org.junit.Assert.assertEquals
@@ -7,6 +8,31 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class QRCodeTest {
+    @Test fun constrainedMatrixSharesLogoCenter() {
+        assertEquals(Offset(40f, 0f), qrOrigin(240f, 160f))
+        assertEquals(Offset(0f, 40f), qrOrigin(160f, 240f))
+        assertEquals(Offset.Zero, qrOrigin(160f, 160f))
+    }
+
+    @Test fun webDrawingParity() {
+        val fixture = requireNotNull(javaClass.getResourceAsStream("/qr-drawings.txt"))
+        fixture.bufferedReader().useLines { lines ->
+            lines.forEach { line ->
+                val fields = line.split('|')
+                val cells = fields[3].split(',').map { row -> row.map { it == '1' } }
+                val drawing = QRDrawing(cells, 4, fields[0], fields[1].takeUnless { it == "-" },
+                    if (fields[2] == "0") null else 0.2)
+                assertEquals(fields[2].toInt(), drawing.logo)
+                assertEquals(fields[4], drawing.modules)
+                assertEquals(fields[5], drawing.markers)
+            }
+        }
+        val colors = QRColors(LumenQRCodeStyle(color = "#eee", background = "#000", gradientColor = "#123"))
+        assertEquals(0, colors.ink)
+        assertEquals(0xffffff, colors.background)
+        assertEquals(0x112233, colors.end)
+    }
+
     @Test fun deterministicFinderPatternsAndQuietZone() {
         val result = encodeLumenQRCode("HELLO WORLD") as LumenQRCodeResult.Ready
         assertEquals(result, encodeLumenQRCode("HELLO WORLD"))

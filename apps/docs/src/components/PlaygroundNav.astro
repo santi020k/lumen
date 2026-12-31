@@ -1,0 +1,85 @@
+---
+import { ButtonLink, Icon } from '@santi020k/lumen-astro'
+
+type PlaygroundNavPage = 'studio' | 'motion' | 'theme' | 'visual' | 'web'
+
+interface Props {
+  /** The specialized playground this page renders. */
+  current: PlaygroundNavPage
+  class?: string
+}
+
+const { current, class: className = '' } = Astro.props
+
+const tools: { id: PlaygroundNavPage; href: string; label: string }[] = [
+  { id: 'web', href: '/docs/web/playground', label: 'Components' },
+  { id: 'theme', href: '/docs/theme-playground', label: 'Themes' },
+  { id: 'motion', href: '/docs/motion-playground', label: 'Motion' },
+  { id: 'visual', href: '/docs/visual-playground/effects', label: 'Effects' }
+]
+---
+
+<nav class:list={['playground-nav', className]} aria-label="Playgrounds" data-playground-nav>
+  <ButtonLink href={current==='studio'?'#studio':'/playground'} aria-current={current==='studio'?'page':undefined} variant={current==='studio'?'secondary':'ghost'} class="playground-nav__studio" data-playground-nav-studio>
+    <Icon decorative name={current==='studio'?'layers':'arrow-left'} size="sm" />
+    Studio
+  </ButtonLink>
+  <ul class="playground-nav__tools">
+    {tools.map(tool => (
+      <li>
+        <ButtonLink
+          href={tool.href}
+          variant={tool.id === current ? 'secondary' : 'ghost'}
+          aria-current={tool.id === current ? 'page' : undefined}
+          data-playground-nav-tool={tool.id}
+        >
+          {tool.label}
+        </ButtonLink>
+      </li>
+    ))}
+    <li><ButtonLink href={current==='studio'?'#interactions':'/playground#interactions'} variant="ghost">Demos</ButtonLink></li>
+  </ul>
+</nav>
+
+<style>
+  .playground-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ui-space-group, 0.75rem);
+    padding: 0.375rem;
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+    background: hsl(var(--surface));
+  }
+
+  .playground-nav__tools {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .playground-nav :global([aria-current="page"]) {
+    color: hsl(var(--ink));
+    font-weight: 650;
+  }
+
+
+  .playground-nav {gap:.25rem;min-width:0}
+  .playground-nav :global(.ui-button-link){font-size:.8125rem;padding:.5rem .75rem;min-height:2.25rem}
+  .playground-nav :global([aria-current="page"]){background:hsl(var(--brand-soft));color:hsl(var(--brand))}
+  @media (max-width:42rem){
+    .playground-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+    .playground-nav__tools{display:contents}
+    .playground-nav :global(.ui-button-link){width:100%;justify-content:center;white-space:normal;overflow-wrap:anywhere;padding:.375rem .125rem;min-height:2.5rem;font-size:.75rem}
+  }
+  @media (max-width:22rem){.playground-nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @container playground (max-width:12rem) {
+    .playground-nav{grid-template-columns:minmax(0,1fr)}
+  }
+</style>

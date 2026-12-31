@@ -101,26 +101,8 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-reveal-group:not([data-ui-scroll-reveal-bound]) > * {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
-    .ui-reveal-group[data-ui-scroll-reveal-bound="true"] > * {
-      opacity: 1;
-      transform: none;
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-reveal-group:not([data-ui-scroll-reveal-bound]) > *,
+    .ui-reveal-group[data-ui-scroll-reveal-bound="true"] > *,
     .ui-reveal-group-curtain[data-ui-scroll-reveal-bound="true"] > * > :is(img, picture, video, svg) {
       opacity: 1;
       transform: none;
@@ -131,15 +113,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"] > * {
-      animation: none;
-      mask: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"] > *,
     :is(.ui-reveal-group-curtain, .ui-reveal-group-rule)[data-ui-scroll-reveal-bound="true"].is-revealed > * {
       animation: none;
       mask: none;

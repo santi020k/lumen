@@ -22,6 +22,22 @@ pub enum ButtonVariant {
     Destructive,
     /// Text link styled as a button.
     Link,
+    /// Tinted brand fill for a prominent action that is not the primary one.
+    Soft,
+    /// Dashed border, for adding or dropping content.
+    Dashed,
+    /// Elevated button with a shadow.
+    Raised,
+    /// Outlined surface button that fills with the brand on hover.
+    Wave,
+    /// Solid brand button that inverts to the surface on hover.
+    Iris,
+    /// Surface button with ink text and a rotating gradient border.
+    Orbit,
+    /// Solid brand button with a diagonal glint.
+    Shine,
+    /// Tinted brand fill whose trailing Lumen icon moves forward.
+    Launch,
 }
 
 impl ButtonVariant {
@@ -34,6 +50,30 @@ impl ButtonVariant {
             Self::Ghost => "ghost",
             Self::Destructive => "destructive",
             Self::Link => "link",
+            Self::Soft => "soft",
+            Self::Dashed => "dashed",
+            Self::Raised => "raised",
+            Self::Wave => "wave",
+            Self::Iris => "iris",
+            Self::Orbit => "orbit",
+            Self::Shine => "shine",
+            Self::Launch => "launch",
+        }
+    }
+}
+
+/// Corner treatment of a [`Button`]. Omit it to keep the theme's button radius.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum ButtonShape {
+    /// Fully rounded ends.
+    Pill,
+}
+
+impl ButtonShape {
+    fn class(self) -> &'static str {
+        match self {
+            Self::Pill => "ui-button--pill",
         }
     }
 }
@@ -86,6 +126,10 @@ impl ButtonSize {
 
 /// Props for [`Button`].
 #[derive(Props, Clone, PartialEq)]
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "Independent public Button effects compose with loading and disabled. Revisit with the next major props review."
+)]
 pub struct ButtonProps {
     /// Visual treatment.
     #[props(default)]
@@ -95,6 +139,8 @@ pub struct ButtonProps {
     /// Control size.
     #[props(default)]
     pub size: ButtonSize,
+    /// Optional corner treatment. Omit to keep the theme's button radius.
+    pub shape: Option<ButtonShape>,
     /// Disables the button.
     #[props(default)]
     pub disabled: bool,
@@ -107,6 +153,18 @@ pub struct ButtonProps {
     /// Space; Dioxus Native keeps the static style. Events and semantics are unchanged.
     #[props(default)]
     pub liquid: bool,
+    /// Adds the rotating gradient border (`ui-button--effect-orbit`). Combines with any variant
+    /// and the other effects.
+    #[props(default)]
+    pub orbit: bool,
+    /// Adds the diagonal glint (`ui-button--effect-shine`). Combines with any variant and the
+    /// other effects.
+    #[props(default)]
+    pub shine: bool,
+    /// Adds the trailing Lumen icon motion (`ui-button--effect-launch`). Combines with any
+    /// variant and the other effects.
+    #[props(default)]
+    pub launch: bool,
     /// The native button type. Defaults to `button`, so it never submits a form by accident.
     #[props(default = "button".to_string(), into)]
     pub r#type: String,
@@ -135,6 +193,10 @@ pub fn Button(props: ButtonProps) -> Element {
         props.tone.map(ButtonTone::class),
         Some(variant.as_str()),
         Some(props.size.class()),
+        props.shape.map(ButtonShape::class),
+        props.orbit.then_some("ui-button--effect-orbit"),
+        props.shine.then_some("ui-button--effect-shine"),
+        props.launch.then_some("ui-button--effect-launch"),
         loading.then_some("ui-button--loading"),
         props.class.as_deref(),
     ]);
@@ -152,7 +214,7 @@ pub fn Button(props: ButtonProps) -> Element {
             "data-slot": "button",
             "data-ui-liquid": liquid.then_some("true"),
             "data-ui-dioxus-behavior": behavior,
-            disabled: props.disabled,
+            disabled: props.disabled.then_some(true),
             r#type: props.r#type,
             onclick: move |event| {
                 if loading {

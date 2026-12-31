@@ -1,0 +1,679 @@
+---
+import {
+  Accordion,
+  Alert,
+  AnimatedNumber,
+  Badge,
+  Button,
+  Card,
+  ChartMotion,
+  Collapsible,
+  Command,
+  Dialog,
+  DialogBody,
+  DialogClose,
+  DialogFooter,
+  DialogForm,
+  DialogHeader,
+  DialogTitle,
+  DotChart,
+  DotStatus,
+  Empty,
+  ErrorSummary,
+  Icon,
+  Input,
+  Kbd,
+  Label,
+  LineChart,
+  Segmented,
+  Stat,
+  StatLabel,
+  StatTrend,
+  StatValue,
+  Switch
+} from '@santi020k/lumen-astro'
+import { SelectField, TextField } from '@santi020k/lumen-astro/form-controls'
+import {
+  lumenButtonPresets as buttons,
+  encodeLumenDotChartData,
+  type LumenChartSeries,
+  type LumenDotChartItem
+} from '@santi020k/lumen-core'
+
+interface Props {
+  /** Prefix for every id, so the gallery can appear more than once on a page. */
+  id?: string
+}
+
+const { id = 'workflow-gallery' } = Astro.props
+
+type PeriodId = 'day' | 'quarter' | 'year'
+type MetricId = 'conversion' | 'orders' | 'revenue'
+
+interface PeriodSpec {
+  aov: number
+  base: number
+  conversion: number
+  label: string
+  previousConversion: number
+  slots: readonly string[]
+  value: PeriodId
+}
+
+const periodSpecs: readonly PeriodSpec[] = [
+  {
+    aov: 58,
+    base: 340,
+    conversion: 3.1,
+    label: 'Today',
+    previousConversion: 2.9,
+    slots: Array.from({ length: 12 }, (_, index) => `${String(index * 2).padStart(2, '0')}:00`),
+    value: 'day'
+  },
+  {
+    aov: 61,
+    base: 30_500,
+    conversion: 3.4,
+    label: 'Quarter',
+    previousConversion: 3.5,
+    slots: Array.from({ length: 12 }, (_, index) => `W${index + 1}`),
+    value: 'quarter'
+  },
+  {
+    aov: 63,
+    base: 128_000,
+    conversion: 3.2,
+    label: 'Year',
+    previousConversion: 3.0,
+    slots: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    value: 'year'
+  }
+]
+
+// Deterministic synthetic data: the same build always renders the same numbers.
+const createRandom = (seed: number) => {
+  let state = seed
+
+  return (): number => {
+    state = (state * 1_664_525 + 1_013_904_223) % 4_294_967_296
+
+    return state / 4_294_967_296
+  }
+}
+
+const channels = ['Web', 'App', 'Marketplace'] as const
+const statuses = ['Paid', 'Refunded', 'Awaiting payment'] as const
+
+const percentChange = (current: number, previous: number): number =>
+  previous === 0 ? 0 : Math.round(((current - previous) / previous) * 1000) / 10
+
+const periods = periodSpecs.map((spec, periodIndex) => {
+  const random = createRandom(periodIndex * 97 + 11)
+  const current = spec.slots.map((_, index) => {
+    const wave = 1 + 0.35 * Math.sin((index / spec.slots.length) * Math.PI * 2 - 1.2)
+
+    return Math.round(spec.base * wave * (0.86 + random() * 0.28))
+  })
+  const previous = current.map(value => Math.round(value * (0.84 + random() * 0.18)))
+  const revenue = current.reduce((sum, value) => sum + value, 0)
+  const previousRevenue = previous.reduce((sum, value) => sum + value, 0)
+  const orders = Math.round(revenue / spec.aov)
+  const previousOrders = Math.round(previousRevenue / (spec.aov * 0.98))
+
+  const dots: LumenDotChartItem[] = Array.from({ length: 48 }, (_, index) => {
+    const channel = channels[Math.floor(random() * channels.length)] ?? 'Web'
+    const roll = random()
+    let status: (typeof statuses)[number] = statuses[0]
+
+    if (roll > 0.9) status = statuses[1]
+    else if (roll > 0.78) status = statuses[2]
+
+    return {
+      channel,
+      label: `Order ${1040 + periodIndex * 100 + index}`,
+      status
+    }
+  })
+
+  const series: LumenChartSeries[] = [
+    {
+      data: current.map((value, index) => ({ id: `slot-${index}`, x: spec.slots[index] ?? '', y: value })),
+      id: 'current',
+      label: spec.label === 'Today' ? 'Today' : `This ${spec.label.toLowerCase()}`,
+      tone: 'brand'
+    },
+    {
+      dash: 'dashed',
+      data: previous.map((value, index) => ({ id: `slot-${index}`, x: spec.slots[index] ?? '', y: value })),
+      id: 'previous',
+      label: 'Previous period',
+      tone: 'neutral'
+    }
+  ]
+
+  return {
+    dots,
+    encodedDots: encodeLumenDotChartData({ data: dots, fields: ['channel', 'status'] }),
+    label: spec.label,
+    metrics: {
+      conversion: spec.conversion,
+      orders,
+      revenue
+    } satisfies Record<MetricId, number>,
+    series,
+    trends: {
+      conversion: Math.round((spec.conversion - spec.previousConversion) * 10) / 10,
+      orders: percentChange(orders, previousOrders),
+      revenue: percentChange(revenue, previousRevenue)
+    } satisfies Record<MetricId, number>,
+    value: spec.value
+  }
+})
+
+const initial = periods[0]
+
+if (!initial) throw new Error('The workflow gallery needs at least one period.')
+
+const compactCurrency = new Intl.NumberFormat('en-US', {
+  currency: 'USD',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 1,
+  notation: 'compact',
+  style: 'currency'
+})
+const wholeCurrency = new Intl.NumberFormat('en-US', { currency: 'USD', maximumFractionDigits: 0, style: 'currency' })
+const formatRevenue = (value: number): string => compactCurrency.format(value)
+
+const trendText = (metric: MetricId, value: number): string =>
+  `${value > 0 ? '+' : ''}${value}${metric === 'conversion' ? ' pts' : '%'} vs previous`
+const trendTone = (value: number): 'danger' | 'neutral' | 'success' => {
+  if (value > 0) return 'success'
+
+  return value < 0 ? 'danger' : 'neutral'
+}
+
+const metrics: readonly { decimals: number; id: MetricId; label: string; prefix: string; suffix: string }[] = [
+  { decimals: 0, id: 'revenue', label: 'Revenue', prefix: '$', suffix: '' },
+  { decimals: 0, id: 'orders', label: 'Orders', prefix: '', suffix: '' },
+  { decimals: 1, id: 'conversion', label: 'Conversion', prefix: '', suffix: '%' }
+]
+
+const regions = [
+  {
+    name: 'North America',
+    share: 0.44,
+    channels: [
+      { name: 'Web store', note: 'Free shipping over $80 lifted basket size.', share: 0.62 },
+      { name: 'Mobile app', note: 'Push campaigns drive evening orders.', share: 0.38 }
+    ]
+  },
+  {
+    name: 'Europe',
+    share: 0.33,
+    channels: [
+      { name: 'Web store', note: 'VAT-inclusive pricing reduced cart exits.', share: 0.71 },
+      { name: 'Marketplace', note: 'Listings sync every 15 minutes.', share: 0.29 }
+    ]
+  },
+  {
+    name: 'Asia Pacific',
+    share: 0.23,
+    channels: [
+      { name: 'Mobile app', note: 'Most orders arrive between 19:00 and 23:00.', share: 0.57 },
+      { name: 'Marketplace', note: 'Two partner storefronts went live this period.', share: 0.43 }
+    ]
+  }
+]
+
+const periodOptions = periods.map(period => ({ label: period.label, value: period.value }))
+const ids = {
+  command: `${id}-command`,
+  commandInput: `${id}-command-input`,
+  commandList: `${id}-command-list`,
+  errors: `${id}-rule-errors`,
+  heading: `${id}-heading`,
+  metric: `${id}-rule-metric`,
+  name: `${id}-rule-name`,
+  offline: `${id}-rule-offline`,
+  rule: `${id}-rule`,
+  ruleTitle: `${id}-rule-title`,
+  threshold: `${id}-rule-threshold`
+}
+
+const commands = [
+  { action: 'period:day', label: 'Show today' },
+  { action: 'period:quarter', label: 'Show this quarter' },
+  { action: 'period:year', label: 'Show this year' },
+  { action: 'rule:new', label: 'New alert rule' },
+  { action: 'group:channel', label: 'Group orders by channel' },
+  { action: 'group:status', label: 'Group orders by status' },
+  { action: 'regions:open', label: 'Expand every region' },
+  { action: 'regions:close', label: 'Collapse every region' }
+]
+---
+
+<section
+  aria-labelledby={ids.heading}
+  class="workflow-gallery"
+  data-workflow-gallery
+  data-wg-period={initial.value}
+>
+  <header class="wg-toolbar">
+    <div class="wg-title">
+      <h2 id={ids.heading}>Storefront analytics</h2>
+      <p class="wg-status">
+        <DotStatus data-wg-refresh pattern="orbit" size="sm" status="success" />
+        <span aria-live="polite" data-wg-status role="status">Today · sample data</span>
+      </p>
+    </div>
+    <div class="wg-actions">
+      <Segmented aria-label="Reporting period" data-wg-period-control name={`${id}-period`} options={periodOptions} value={initial.value} visualSize="sm" />
+      <Button aria-keyshortcuts="Control+." data-ui-dialog-trigger={ids.command} data-wg-command-trigger {...buttons.compact}>
+        Commands <Kbd>Ctrl .</Kbd>
+      </Button>
+    </div>
+  </header>
+
+  {periods.map(period => (
+    <div data-wg-summary={period.value} data-label={period.label} data-dots={period.encodedDots} hidden={period !== initial}>
+      <div class="wg-stats" data-wg-panel>
+        {
+          metrics.map(metric => (
+            <Stat as="article">
+              <StatLabel>{metric.label}</StatLabel>
+              <StatValue>
+                <AnimatedNumber
+                  data-wg-number={metric.id}
+                  decimals={metric.decimals}
+                  locale="en-US"
+                  prefix={metric.prefix}
+                  suffix={metric.suffix}
+                  value={period.metrics[metric.id]}
+                />
+              </StatValue>
+              <StatTrend tone={trendTone(period.trends[metric.id])}>
+                {trendText(metric.id, period.trends[metric.id])}
+              </StatTrend>
+            </Stat>
+          ))
+        }
+      </div>
+    </div>
+  ))}
+
+  <div class="wg-grid">
+    <Card class="wg-chart" data-wg-panel density="compact">
+      <ChartMotion data-wg-chart-host duration="standard">
+        <LineChart area formatValue={formatRevenue} heading="Revenue" description="Compared with the previous period" series={initial.series} />
+      </ChartMotion>
+      {
+        periods.map(period => (
+          <template data-wg-chart={period.value}>
+            <LineChart area formatValue={formatRevenue} heading="Revenue" description="Compared with the previous period" series={period.series} />
+          </template>
+        ))
+      }
+    </Card>
+
+    <Card as="section" aria-labelledby={`${id}-rules-heading`} class="wg-rules" density="compact">
+      <div class="wg-card-head">
+        <h3 id={`${id}-rules-heading`}>Alert rules</h3>
+        <Button data-ui-dialog-trigger={ids.rule} data-wg-rule-trigger size="sm" variant="soft">New rule</Button>
+      </div>
+      <Alert data-wg-rule-success hidden role="status" variant="success"></Alert>
+      <ul class="wg-rule-list" data-wg-rule-list aria-label="Active alert rules"></ul>
+      <Empty data-wg-rule-empty>
+        <Icon decorative name="bell" />
+        <h4>No alert rules yet</h4>
+        <p>Choose New rule to flag a drop in revenue, orders or conversion.</p>
+      </Empty>
+      <template data-wg-rule-template>
+        <li class="wg-rule">
+          <span class="wg-rule__text"><strong data-wg-rule-name></strong><span data-wg-rule-detail></span></span>
+          <Badge dot variant="success">Active</Badge>
+          <Button data-wg-rule-remove {...buttons.compactGhost}>Remove</Button>
+        </li>
+      </template>
+    </Card>
+
+    <Card as="section" aria-labelledby={`${id}-orders-heading`} class="wg-orders" data-wg-panel density="compact">
+      <div class="wg-card-head">
+        <h3 id={`${id}-orders-heading`}>Latest 48 orders</h3>
+        <Segmented
+          aria-label="Group orders by"
+          data-wg-group-control
+          name={`${id}-group`}
+          options={[{ label: 'Channel', value: 'channel' }, { label: 'Status', value: 'status' }]}
+          value="channel"
+          visualSize="sm"
+        />
+      </div>
+      <DotChart
+        colorBy="status"
+        data={initial.dots}
+        data-wg-dots
+        fields={['channel', 'status']}
+        groupBy="channel"
+        label="Latest orders grouped by channel"
+      />
+    </Card>
+
+    <Card as="section" aria-labelledby={`${id}-regions-heading`} class="wg-regions" density="compact">
+      <h3 id={`${id}-regions-heading`}>Revenue by region</h3>
+      <Accordion data-wg-regions variant="hairline">
+        {
+          regions.map((region, index) => (
+            <details open={index === 0}>
+              <summary>
+                <span>{region.name}</span>
+                <span class="wg-figure" data-wg-share={region.share}>{wholeCurrency.format(initial.metrics.revenue * region.share)}</span>
+              </summary>
+              <Accordion icon="plus" variant="flush">
+                {region.channels.map(channel => (
+                  <Collapsible>
+                    <summary>
+                      <span>{channel.name}</span>
+                      <span class="wg-figure" data-wg-share={region.share * channel.share}>
+                        {wholeCurrency.format(initial.metrics.revenue * region.share * channel.share)}
+                      </span>
+                    </summary>
+                    <p>{Math.round(channel.share * 100)}% of {region.name} revenue. {channel.note}</p>
+                  </Collapsible>
+                ))}
+              </Accordion>
+            </details>
+          ))
+        }
+      </Accordion>
+    </Card>
+  </div>
+
+  <Dialog aria-label="Commands" class="wg-command-dialog" data-wg-command-dialog id={ids.command}>
+    <Command>
+      <Input
+        aria-autocomplete="list"
+        aria-controls={ids.commandList}
+        aria-expanded="true"
+        aria-label="Search commands"
+        autocomplete="off"
+        data-wg-command-input
+        id={ids.commandInput}
+        placeholder="Type a command…"
+        role="combobox"
+        type="text"
+      />
+      <div aria-label="Commands" data-wg-command-list id={ids.commandList} role="listbox">
+        {
+          commands.map(command => (
+            <div aria-selected="false" data-wg-action={command.action} id={`${id}-cmd-${command.action.replace(':', '-')}`} role="option">
+              {command.label}
+            </div>
+          ))
+        }
+      </div>
+      <p class="wg-command-empty" data-wg-command-empty hidden role="status">No matching commands</p>
+    </Command>
+  </Dialog>
+
+  <Dialog aria-labelledby={ids.ruleTitle} data-wg-rule-dialog id={ids.rule} layout="responsive">
+    <DialogForm preset="soft" data-wg-rule-form failureMessage="The rule wasn’t saved because the connection dropped. Your entries are still here.">
+      <DialogHeader>
+        <DialogTitle id={ids.ruleTitle}>New alert rule</DialogTitle>
+        <p>Try a threshold for this period. Rules stay on this page and send no notifications.</p>
+      </DialogHeader>
+      <DialogBody class="wg-rule-body">
+        <ErrorSummary heading="Check the rule" id={ids.errors} />
+        <TextField id={ids.name} hint="Shown in the notification title." label="Rule name" name="name" required autocomplete="off" data-error-required="Name the rule." maxlength="48" placeholder="Quarter revenue floor" />
+        <SelectField id={ids.metric} label="Metric" name="metric" required data-error-required="Choose a metric to watch."
+              options={[
+                { label: 'Revenue', value: 'revenue' },
+                { label: 'Orders', value: 'orders' },
+                { label: 'Conversion rate', value: 'conversion' },
+                { disabled: true, label: 'Refund rate (connect payments first)', value: 'refunds' }
+              ]}
+              placeholder="Choose a metric" />
+        <TextField id={ids.threshold} hint="Use a value below the current metric." label="Alert below" name="threshold" required data-error-min="Use zero or more." data-error-required="Enter a threshold." inputmode="decimal" min="0" step="any" type="number" />
+        <div class="wg-switch">
+          <Switch id={ids.offline} name="offline" />
+          <Label for={ids.offline}>Simulate a dropped connection</Label>
+        </div>
+      </DialogBody>
+      <DialogFooter>
+        <DialogClose variant="ghost">Cancel</DialogClose>
+        <Button type="submit">Save rule</Button>
+      </DialogFooter>
+    </DialogForm>
+  </Dialog>
+</section>
+
+<script>
+  import { initializeWorkflowGallery } from '../scripts/workflow-gallery'
+
+  initializeWorkflowGallery()
+  document.addEventListener('astro:page-load', initializeWorkflowGallery)
+</script>
+
+<style>
+  .workflow-gallery {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--ui-space-group, 1rem);
+    min-inline-size: 0;
+  }
+
+  /* Alert, Empty and command options set their own display, which would override `hidden`. */
+  .workflow-gallery :global([hidden]) {
+    display: none;
+  }
+
+  h2, h3, p {
+    margin: 0;
+  }
+
+  h2, h3 {
+    font-weight: 650;
+    letter-spacing: -.02em;
+  }
+
+  h2 {
+    font-size: 1.125rem;
+  }
+
+  h3 {
+    font-size: 0.9375rem;
+  }
+
+  .wg-toolbar, .wg-card-head, .wg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ui-space-related, 0.5rem);
+  }
+
+  .wg-title {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .wg-status {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .wg-stats {
+    display: grid;
+    gap: var(--ui-space-related, 0.75rem);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workflow-gallery :global([data-wg-rule-empty] .ui-icon) {
+    color: hsl(var(--brand));
+  }
+
+  .wg-grid {
+    display: grid;
+    gap: var(--ui-space-group, 1rem);
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .wg-grid > :global(*) {
+    min-inline-size: 0;
+  }
+
+  .workflow-gallery :global(.wg-chart .ui-chart) {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .workflow-gallery :global(:is(.wg-rules, .wg-orders, .wg-regions)) {
+    display: grid;
+    align-content: start;
+    gap: var(--ui-space-related, 0.75rem);
+  }
+
+  .wg-rule-list {
+    display: grid;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .wg-rule-list:empty {
+    display: none;
+  }
+
+  .wg-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding-block: 0.375rem;
+    border-block-end: 1px solid hsl(var(--line));
+  }
+
+  .wg-rule__text {
+    display: grid;
+    flex: 1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .wg-rule__text > :last-child {
+    color: hsl(var(--ink-muted));
+  }
+
+  summary {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  summary > :first-child {
+    flex: 1;
+  }
+
+  .wg-figure {
+    color: hsl(var(--ink-soft));
+    font-variant-numeric: tabular-nums;
+  }
+
+  .workflow-gallery :global(.wg-regions) p {
+    padding-block-start: .625rem;
+    color: hsl(var(--ink-soft));
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .workflow-gallery :global(.wg-rule-body) {
+    display: grid;
+    gap: var(--ui-space-related, 0.75rem);
+  }
+
+  .wg-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .workflow-gallery :global(.wg-command-dialog) {
+    padding: 0;
+  }
+
+  .workflow-gallery :global(.wg-command-dialog .ui-command) {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .wg-command-empty {
+    padding: 0.5rem 0.625rem;
+    color: hsl(var(--ink-muted));
+    font-size: var(--ui-text-body-sm, 0.875rem);
+  }
+
+  .workflow-gallery :global([data-wg-panel]) {
+    transition: opacity var(--ui-duration-fast, 150ms) ease;
+  }
+
+  .workflow-gallery[aria-busy="true"] :global([data-wg-panel]) {
+    opacity: 0.6;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .workflow-gallery :global([data-wg-panel]) {
+      transition: none;
+    }
+  }
+
+  :global([data-ui-motion="reduce"]) .workflow-gallery :global([data-wg-panel]),
+  .workflow-gallery[data-ui-motion="reduce"] :global([data-wg-panel]) {
+    transition: none;
+  }
+
+  @container (max-width: 52rem) {
+    .wg-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @container (max-width: 34rem) {
+    .wg-stats :global(.ui-stat) {
+      --ui-stat-padding: .75rem;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .wg-stats :global(.ui-stat-label),
+    .wg-stats :global(.ui-stat-value) {
+      grid-column: 1;
+    }
+
+    .wg-stats :global(.ui-stat-trend) {
+      grid-column: 2;
+      grid-row: 1 / 3;
+    }
+
+    .wg-rule { flex-wrap: wrap; }
+    .wg-rule__text { flex-basis: 100%; }
+
+    .wg-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .wg-actions :global(.ui-kbd) { display: none; }
+
+    .wg-actions {
+      inline-size: 100%;
+    }
+  }
+  @container (max-width: 19rem) {
+    .wg-stats :global(.ui-stat-trend) {
+      grid-area: auto / 1 / auto / -1;
+    }
+  }
+</style>

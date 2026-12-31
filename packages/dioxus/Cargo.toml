@@ -1,6 +1,6 @@
 [package]
 name = "lumen-dioxus"
-version = "7.1.0"
+version = "7.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Lumen UI components for Dioxus: web, desktop, mobile, and Dioxus Native (Blitz)."
@@ -118,9 +118,11 @@ pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
 must_use_candidate = "allow"
 
-# AccessKit in Blitz 0.2 pins zbus-lockstep 0.4 to zbus_xml 4 and quick-xml 0.30
-# (RUSTSEC-2026-0194 and RUSTSEC-2026-0195). Drop this when Blitz moves off that stack.
+# Use the upstream AT-SPI migration while Blitz requires AccessKit 0.17.
+# Pin the platform adapters with their shared types. Blitz needs the published
+# winit adapter's two-argument event loop API.
 [patch.crates-io]
-zbus_xml = { path = "examples/renderer/zbus-xml" }
-# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
-zbus = { path = "../../vendor/zbus/zbus-4.4.0" }
+accesskit = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
+accesskit_macos = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
+accesskit_unix = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }
+accesskit_windows = { git = "https://github.com/AccessKit/accesskit", rev = "9dfad9796f71563a78bc6a7d5f01b111d80e63e6" }

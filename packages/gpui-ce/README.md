@@ -24,6 +24,7 @@ accessibility tree, and `gpui_ce_elements`'s text area instead.
   read the `LumenTheme` global through `cx.theme()`.
 - `LumenAssets` serves the Lucide catalog, and `LumenIcon` draws an icon from it.
 - `Button`, `Badge`, and `Spinner` are the primitives the widgets share, ready for your own views.
+  Use `Badge::new("Online").dot(true)` for a leading status dot. An explicit icon takes priority.
 - `LumenThemePicker` switches the ten presets and light or dark mode.
 - `Reasoning`, `ToolActivity`, `ApprovalCard`, `StreamMessage`, `PromptComposer`, and `Stat`
   follow the same contracts as Lumen's web, Dioxus, `lumen-gpui`, and native components.
@@ -35,10 +36,9 @@ the keyboard, and shows a focus ring during keyboard navigation.
 
 ## Install
 
-On Linux and FreeBSD, check your application's desktop backend for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
-zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
-in your workspace root. Cargo does not inherit patches from libraries.
+On Linux and FreeBSD, check the [D-Bus dependencies](https://github.com/santi020k/lumen/tree/main/vendor/zbus)
+in your application lockfile. Use zbus 5.19.2 or later in the 5.x series, or 6.10.0 or later,
+and zvariant 5.15.2 or later. Cargo resolves the backend in your workspace.
 
 In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
 install the published crate from crates.io.
@@ -55,7 +55,7 @@ The examples call `gpui-ce` and `gpui_ce_platform` by their aliases below.
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.1"
+lumen-gpui-ce = "7.2"
 ```
 
 The default features are `fonts` and `icons`. Set `default-features = false` for system fonts and
@@ -311,6 +311,60 @@ impl Render for Signup {
 
 Labels and messages default to English. Pass localized text to `LumenTextField::required_label`
 and to the errors your validation returns.
+
+## Summary charts
+
+The nine static dashboard charts from the Astro `summary-charts` entry point, drawn with the
+`LumenTheme` chart and status colors.
+
+```rust
+use lumen_gpui_ce::prelude::*;
+
+let channels = [
+    SummaryDatum::new("Search", 48.),
+    SummaryDatum::new("Direct", 32.),
+    SummaryDatum::new("Referral", 20.),
+];
+
+let waffle = WaffleChart::new("Visits per 100", channels.clone());
+let treemap = Treemap::new("Traffic sources", channels);
+let legend = DataLegend::new("Visits", [LegendItem::new("Search", 48.)]).horizontal();
+let slope = SlopeChart::new(
+    "Weekly visits",
+    [SlopeDatum::new("Search", 38., 48.), SlopeDatum::new("Direct", 42., 32.)],
+);
+let radar = RadarChart::new(
+    "Review scores",
+    [SummaryDatum::new("Speed", 4.), SummaryDatum::new("Quality", 5.), SummaryDatum::new("Cost", 3.)],
+)
+.max(5.);
+let scale = ColorScale::new(
+    "Load",
+    [ColorScaleStop::new("Low", ChartTone::Success), ColorScaleStop::new("High", ChartTone::Danger)],
+);
+let gauge = GaugeChart::new("Storage used", 64.);
+let ring = ProgressRing::new("Completed", 18.).max(24.);
+let card = MetricComparisonCard::new("Reviews", 18., 14., "Last week").better(MetricBetter::Higher);
+```
+
+- `WaffleChart` assigns 100 cells by share with the largest remainder method. Set `total` above the
+  sum to leave cells unfilled. `Treemap` sizes tiles by positive value. Both reject negative or
+  non-finite amounts.
+- `SlopeChart` puts both columns on one domain. Pass `None` for a missing endpoint. A fixed
+  `domain` that would clip a value is invalid. `RadarChart` needs three or more axes and clamps
+  the plot to the range from zero to `max`, which defaults to 100.
+- `DataLegend` takes numbers, text and `LegendValue::Missing`. `ColorScale` spaces two or more
+  stops evenly. A stop takes a `ChartTone` or a fixed `Hsla`.
+- `GaugeChart` and `ProgressRing` default to 0–100. They clamp the value and show the percentage
+  of the range. Pass `format_value` for a short reading in the original units. They expose a
+  meter or progress role with the reading as the accessible value.
+- `MetricComparisonCard` wraps `Stat` and shows the signed change from the previous value. Set
+  `better` to color it. The default is neutral.
+
+Every chart shows its values as visible text and gives assistive technology a labelled summary.
+Empty or invalid data shows a status message instead of a misleading chart. Change the English
+defaults with `empty_label`, `invalid_label` and `not_available_label`. The data models and
+elements are shared source with `lumen-gpui`.
 
 ## Example
 

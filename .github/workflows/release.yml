@@ -43,7 +43,7 @@ jobs:
         run: git update-ref refs/heads/main "$GITHUB_SHA"
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -57,7 +57,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
 
       - name: Resolve packages pending publication
         id: scope
@@ -146,6 +146,8 @@ jobs:
         run: quality release publish
 
       - name: Verify published npm package family
+        id: family
+        shell: bash
         if: steps.publish.outcome == 'success'
         run: |
           # A companion can ship while the umbrella still points to an earlier release.
@@ -165,6 +167,17 @@ jobs:
               fi
             fi
           fi
+
+          # Other releases audit packages that are new or changed since the first parent on main.
+          # Initial major and after-major audits ignore this manifest.
+          previous_release_manifest="$RUNNER_TEMP/lumen-previous-release-manifest.json"
+          if git rev-parse --verify --quiet "${GITHUB_SHA}^1" >/dev/null &&
+            [[ -n "$(git ls-tree --name-only "${GITHUB_SHA}^1" -- registry/release-manifest.json)" ]]; then
+            git show "${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"
+          else
+            echo '{}' >"$previous_release_manifest"
+          fi
+          audit_args+=(--previous-release-manifest "$previous_release_manifest")
 
           # Initial publication and retries at the release revision audit the full family.
           audit_packages="$(node scripts/check-published-package-family.mjs --audit-packages "${audit_args[@]}")"
@@ -190,6 +203,8 @@ jobs:
             "${audit_args[@]}" \
             --lockfile "$release_audit_directory/package-lock.json"
 
+          # Later steps in this job reuse a record only for the same name, version, registry and revision.
+          audit_registry="$(npm config get registry)"
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |
             while IFS=$'\t' read -r package_name package_version; do
               pnpm run check:npm-release-provenance -- \
@@ -197,6 +212,10 @@ jobs:
                 --version "$package_version" \
                 --revision "$audit_revision" \
                 --lockfile "$release_audit_directory/package-lock.json"
+              if [[ "$package_name" == "@santi020k/lumen" ]]; then
+                printf 'umbrella=%s@%s %s %s\n' \
+                  "$package_name" "$package_version" "$audit_registry" "$audit_revision" >> "$GITHUB_OUTPUT"
+              fi
             done
 
           jq -r '.[] | [.name, .version] | @tsv' <<<"$audit_packages" |
@@ -208,8 +227,15 @@ jobs:
               fi
             done
 
+      - name: Refresh the Astro starter after npm verification
+        if: steps.publish.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run astro-starter.yml --ref main -f revision="$GITHUB_SHA"
+
       - name: Create repository version tag and GitHub Release
         env:
+          VERIFIED_UMBRELLA: ${{ steps.family.outputs.umbrella }}
           GH_TOKEN: ${{ github.token }}
         run: |
           VERSION=$(node -p "require('./packages/lumen/package.json').version")
@@ -237,25 +263,31 @@ jobs:
             exit 1
           fi
 
-          repository_tag_audit_directory="$(mktemp -d)"
-          trap 'rm -rf "$repository_tag_audit_directory"' EXIT
+          # Reuse the family audit only when it verified this exact name, version, registry and revision.
+          registry="$(npm config get registry)"
+          if [[ "$VERIFIED_UMBRELLA" == "@santi020k/lumen@${VERSION} $registry $release_commit" ]]; then
+            echo "@santi020k/lumen@${VERSION} provenance was already verified for ${release_commit}."
+          else
+            repository_tag_audit_directory="$(mktemp -d)"
+            trap 'rm -rf "$repository_tag_audit_directory"' EXIT
 
-          (
-            cd "$repository_tag_audit_directory"
-            npm init --yes >/dev/null
-            npm install \
-              --ignore-scripts \
-              --legacy-peer-deps \
-              --no-audit \
-              --no-fund \
-              -- "@santi020k/lumen@${VERSION}"
-          )
+            (
+              cd "$repository_tag_audit_directory"
+              npm init --yes >/dev/null
+              npm install \
+                --ignore-scripts \
+                --legacy-peer-deps \
+                --no-audit \
+                --no-fund \
+                -- "@santi020k/lumen@${VERSION}"
+            )
 
-          pnpm run check:npm-release-provenance -- \
-            --package "@santi020k/lumen" \
-            --version "$VERSION" \
-            --revision "$release_commit" \
-            --lockfile "$repository_tag_audit_directory/package-lock.json"
+            pnpm run check:npm-release-provenance -- \
+              --package "@santi020k/lumen" \
+              --version "$VERSION" \
+              --revision "$release_commit" \
+              --lockfile "$repository_tag_audit_directory/package-lock.json"
+          fi
 
           if ! git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
             git config user.name "github-actions[bot]"

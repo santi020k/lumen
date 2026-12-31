@@ -1,0 +1,101 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import { ButtonLink, Icon, Link, MotionToggle, SkipLink, ThemeToggle } from '@santi020k/lumen-astro'
+import UIPrimitives from '@santi020k/lumen-astro/runtime'
+import ThemeScript from '@santi020k/lumen-astro/theme-script'
+import geistLatin from '@santi020k/lumen-core/fonts/geist-latin.woff2?url'
+import MetadataHead from '@santi020k/og/astro/head'
+import { defineSite } from '@santi020k/og/site'
+import Analytics from '../components/Analytics.astro'
+import {
+  type Breadcrumb,
+  defaultSiteUrl,
+  isIndexablePath,
+  serializeJsonLd,
+  siteLocale,
+  siteName,
+  structuredData
+} from '../lib/seo'
+import { socialAlt, socialImageSize, socialImageType, socialPath } from '../lib/social'
+import '../styles/site.css'
+
+interface Props {
+  title: string
+  description: string
+  breadcrumbs?: Breadcrumb[]
+  noindex?: boolean
+}
+const { breadcrumbs, description, noindex = false, title } = Astro.props
+const path = Astro.url.pathname
+const studio = path === '/studio'
+// The showcase keeps the original homepage journey, so it shares the home masthead and foundation.
+const journeyPage = path === '/' || path === '/showcase' || path === '/showcase/'
+const nav = [
+  ['/showcase', 'Showcase'],
+  ['/explore', 'Explore'],
+  ['/docs', 'Docs']
+] as const
+const pageTitle = path === '/' ? title : `${title} · ${siteName}`
+const site = Astro.site ?? defaultSiteUrl
+const indexable = !noindex && isIndexablePath(path)
+const metadata = defineSite({ siteUrl: site, siteName, locale: siteLocale })
+const image = new URL(socialPath(path), site).href
+const page = metadata.page({
+  title: pageTitle,
+  description,
+  pathname: path,
+  type: 'website',
+  robots: { index: indexable, maxImagePreview: 'large' },
+  image: { url: image, alt: socialAlt(pageTitle), type: socialImageType, ...socialImageSize }
+})
+const analytics = Boolean(import.meta.env.PUBLIC_DOTS_ANALYTICS_ENDPOINT?.trim())
+const jsonLd = serializeJsonLd(
+  structuredData({ breadcrumbs, description, image, pathname: path, site, title: pageTitle })
+)
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={geistLatin} as="font" type="font/woff2" crossorigin />
+    <MetadataHead {page} site={metadata.options} noindexPolicy="minimal" />
+    <meta name="theme-color" content="#f9f9fb" />
+    {indexable && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    <link rel="icon" type="image/svg+xml" href="/mark.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <ThemeScript motionStorageKey="lumen-motion" />
+    {analytics && <Analytics />}
+    <ClientRouter />
+  </head>
+  <body data-dots-page={studio ? undefined : journeyPage ? 'home' : 'guide'}>
+    <UIPrimitives />
+    <SkipLink href="#content">Skip to content</SkipLink>
+    <header class="mast">
+      <div class="shell mast-row">
+        <Link href="/" variant="inherit" class="wordmark" aria-label="Lumen Dots home">
+          <span class="symbol" aria-hidden="true"></span>Lumen Dots
+        </Link>
+        <nav aria-label="Main navigation">
+          {nav.map(([href, label]) => (
+            <Link variant="inherit" href={href} aria-current={path === href ? 'page' : path.startsWith(href + '/') ? 'location' : undefined}>{label}</Link>
+          ))}
+        </nav>
+        <div class="tools">
+          {!studio && <MotionToggle title="Pause motion" />}
+          <ThemeToggle title="Toggle color theme" transition="dots" system />
+          {studio ?
+            <ButtonLink class="mast-action" variant="outline" href="/docs/studio">Studio guide<Icon name="book-open" size="sm" decorative /></ButtonLink> :
+            <ButtonLink class="mast-action" href="/studio">Open Studio<Icon name="arrow-up-right" size="sm" decorative /></ButtonLink>}
+        </div>
+      </div>
+    </header>
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="base shell">
+      <Link href="/" class="wordmark" variant="inherit"><span class="symbol" aria-hidden="true"></span>Lumen Dots</Link>
+      <Link href="https://lumen.santi020k.com" variant="inherit">Part of Lumen UI <Icon name="arrow-up-right" decorative size="sm" /></Link>
+    </footer>
+  </body>
+</html>

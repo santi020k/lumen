@@ -3,8 +3,6 @@
 set -euo pipefail
 export CI=1
 
-pnpm run check:harmony-bundle
-
 # The CI canary replaces workspace links with packed archives. Run that script
 # inside a disposable copy so local development always keeps its original links.
 mkdir -p .cache
@@ -49,6 +47,4 @@ if ! kill -0 "$expo_pid" 2>/dev/null || ! curl --max-time 5 --fail --silent "$LU
   exit 1
 fi
 LUMEN_REQUIRE_PACKED=1 node "$stage/$app/scripts/test-component-accessibility.mjs"
-pnpm run playground:react-native:capture
-pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-  scripts/sync-native-component-captures.mjs --compare --platform=react-native --source=default --tolerance=0.06
+bash scripts/verify-phone-captures.sh react-native

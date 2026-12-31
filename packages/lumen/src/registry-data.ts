@@ -250,7 +250,7 @@ export const lumenRegistry = {
       name: 'support-feedback',
       description: 'A feedback form with a required message and application-owned POST endpoint',
       type: 'recipe',
-      components: ['Button', 'Field', 'FieldError', 'Label', 'SectionHeader', 'Textarea'],
+      components: ['Button', 'Field', 'FieldError', 'Form', 'Label', 'SectionHeader', 'Textarea'],
       files: ['docs/form-recipes.md'],
       setup: {
         astro: {
@@ -382,6 +382,8 @@ export const lumenRegistry = {
         'CardContent',
         'CardFooter',
         'Field',
+        'FieldError',
+        'Form',
         'Input',
         'Label',
         'Stack'
@@ -707,6 +709,8 @@ export const lumenRegistry = {
         'Card',
         'Stepper',
         'Field',
+        'Form',
+        'FormActions',
         'Label',
         'Input',
         'InputOTP',
@@ -820,7 +824,7 @@ export const lumenRegistry = {
     },
     {
       name: 'dashboard-shell',
-      description: 'App frame with top bar, search, avatar, sidebar navigation drawer on phones and page header',
+      description: 'App frame with sidebar navigation, a tablet rail, a phone drawer, search and a page header',
       type: 'recipe',
       components: [
         'AppHeader',
@@ -1014,8 +1018,15 @@ export const lumenRegistry = {
       }
     },
     {
+      name: 'workspace-panels',
+      description: 'Resizable workspace with independent scrolling, collapsible details and saved widths',
+      type: 'recipe',
+      components: ['WorkspacePanel', 'Resizable', 'ScrollArea', 'Button'],
+      files: ['docs/consumer-ui-recipes.md']
+    },
+    {
       name: 'operational-records',
-      description: 'Responsive records table with sort buttons, expandable rows, row action menu and edit dialog',
+      description: 'Responsive records table and edit dialog, with filters, paste and undo in React',
       type: 'recipe',
       components: ['DataTable', 'DropdownMenu', 'Dialog', 'Button'],
       files: ['docs/consumer-ui-recipes.md']
@@ -1111,7 +1122,7 @@ export const lumenRegistry = {
       name: 'guided-onboarding',
       description: 'Multi-step workspace setup wizard with stepper, name field, review step and done state',
       type: 'recipe',
-      components: ['Button', 'Card', 'Form', 'Input', 'Label', 'Stack', 'Typography'],
+      components: ['Button', 'Card', 'Field', 'FieldError', 'Form', 'Input', 'Label', 'Stack', 'Typography'],
       files: ['docs/visual-interactions.md']
     },
     {
@@ -1359,6 +1370,42 @@ export const lumenRegistry = {
           instructions: [
             'Use the installed editable recipe and its setup notes. Keep persistence, network access and authorization application-owned.',
             'Import the matching adapter foundation and the recipe styles once.'
+          ]
+        }
+      }
+    },
+    {
+      name: 'recoverable-form',
+      description: 'Multi-step project request with optional local drafts, validation and retry',
+      type: 'recipe',
+      components: [
+        'Alert',
+        'Button',
+        'Card',
+        'CardContent',
+        'CardDescription',
+        'CardHeader',
+        'CardTitle',
+        'Checkbox',
+        'Descriptions',
+        'ErrorSummary',
+        'Field',
+        'FieldError',
+        'Form',
+        'Input',
+        'Label',
+        'RadioGroup',
+        'Stepper',
+        'Textarea'
+      ],
+      files: ['docs/consumer-ui-recipes.md'],
+      setup: {
+        react: {
+          dependencies: ['@santi020k/lumen-react'],
+          instructions: [
+            'Import the React foundation once. Replace the sample onCheckName and onSubmit handlers.',
+            'Assign a separate draftId per account and form. Limit draftFields to non-sensitive answers.',
+            'Use onDirtyChange with your router to guard in-app navigation.'
           ]
         }
       }
@@ -1645,6 +1692,75 @@ export const lumenRegistry = {
       type: 'component',
       description: 'Triggers primary, secondary, destructive, and quiet actions.',
       category: 'Actions',
+      contract: {
+        imports: {
+          astro: "import Button from '@santi020k/lumen-astro/components/Button.astro'",
+          react: "import { Button } from '@santi020k/lumen-react/components/button'",
+          elements: "import { defineLumenButton } from '@santi020k/lumen-elements/components/button'"
+        },
+        usage: {
+          astro: '<Button type="submit">Save</Button>',
+          react: '<Button type="submit">Save</Button>',
+          elements: '<lumen-button>Save</lumen-button>'
+        },
+        props: [
+          {
+            name: 'variant',
+            type: 'default | destructive | ghost | link | outline | secondary | soft | dashed | raised | wave | iris | orbit | shine | launch',
+            default: 'default'
+          },
+          {
+            name: 'shape',
+            type: 'pill'
+          },
+          {
+            name: 'size',
+            type: 'default | sm | lg | icon',
+            default: 'default'
+          },
+          {
+            name: 'tone',
+            type: 'danger | success'
+          },
+          {
+            name: 'loading',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'disabled',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'liquid',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'orbit',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'shine',
+            type: 'boolean',
+            default: 'false'
+          },
+          {
+            name: 'launch',
+            type: 'boolean',
+            default: 'false'
+          }
+        ],
+        composition: [
+          'Give icon-only buttons an accessible name.',
+          'Mix orbit, shine and launch independently with any button variant.',
+          'Put a TextRoll inside the button for a rolling label, and place the launch icon after the label.',
+          'Register the custom element with defineLumenButton() before use.',
+          'Load UIPrimitives for Astro loading and liquid interactions.'
+        ]
+      },
       files: ['packages/astro/components/Button.astro', 'packages/astro/styles/lumen.css'],
       dependencies: ['styles']
     },

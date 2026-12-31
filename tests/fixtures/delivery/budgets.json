@@ -1,17 +1,17 @@
 {
   "static": {
     "javascriptGzip": 0,
-    "cssGzip": 9600,
+    "cssGzip": 12000,
     "controllers": []
   },
   "static-runtime": {
     "javascriptGzip": 6800,
-    "cssGzip": 10100,
+    "cssGzip": 12150,
     "controllers": []
   },
   "dialog": {
     "javascriptGzip": 8100,
-    "cssGzip": 13400,
+    "cssGzip": 18750,
     "controllers": ["controllers/dialogs.ts"]
   },
   "code": {
@@ -22,7 +22,7 @@
   "forms": {
     "javascriptGzip": 19000,
     "cssGzip": 9850,
-    "controllers": ["features/forms.ts", "features/select.ts", "features/shared.ts"]
+    "controllers": ["features/fields.ts", "features/forms.ts", "features/select.ts", "features/shared.ts"]
   },
   "calendar": {
     "javascriptGzip": 11200,

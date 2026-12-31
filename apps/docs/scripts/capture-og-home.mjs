@@ -14,7 +14,7 @@ const captures = [
     pathname: '/',
     viewport: { width: 1100, height: 1400 },
     deviceScaleFactor: 2,
-    selector: '.home-workbench'
+    selector: '.home-hero'
   },
   {
     name: 'home-mobile.webp',

@@ -97,6 +97,13 @@ import { useSelectNativeLabels } from './select-labels.js'
 export type { DialogController, DialogOptions } from './dialog-controller.js'
 export { useDialog } from './dialog-controller.js'
 export { useToast } from './toast-context.js'
+export type {
+  LumenFieldController,
+  LumenFieldControlProps,
+  LumenFieldInputProps,
+  LumenFieldOptions
+} from './use-field.js'
+export { useLumenField, useLumenTextField } from './use-field.js'
 
 type ToastVariant = 'default' | 'destructive' | 'success' | 'warning'
 
@@ -244,6 +251,8 @@ export interface SelectOption {
 type SelectOptionInput = SelectOption | string
 
 export interface SelectOptions {
+  /** Runs once when focus leaves the composite control, with the native select as the field. */
+  onBlur?: ComponentPropsWithRef<'select'>['onBlur']
   defaultValue?: string | undefined
   disabled?: boolean | undefined
   id?: string | undefined
@@ -1126,6 +1135,7 @@ export const useSelect = ({
   disabled = false,
   id,
   name,
+  onBlur,
   onValueChange,
   options = [],
   placeholder,
@@ -1326,6 +1336,28 @@ export const useSelect = ({
       resetTypeahead()
 
       close()
+
+      if (!onBlur) return
+      const field = event.currentTarget.querySelector('select')
+      if (!field) return
+
+      // Report one field blur with the native name and value, without bubbling a second event to the form.
+      onBlur({
+        ...event,
+        target: field,
+        currentTarget: field,
+        preventDefault: () => {
+          event.preventDefault()
+        },
+        stopPropagation: () => {
+          event.stopPropagation()
+        },
+        isDefaultPrevented: () => event.isDefaultPrevented(),
+        isPropagationStopped: () => event.isPropagationStopped(),
+        persist: () => {
+          event.persist()
+        }
+      })
     },
     ref: rootRef as Ref<HTMLDivElement>
   }
@@ -1729,7 +1761,15 @@ export const useCalendar = ({
 
   const [visibleMonthValue, setVisibleMonthValue] = useState(() => formatCalendarMonth(initialMonth))
 
-  const visibleMonth = parseCalendarMonth(month ?? visibleMonthValue) ?? initialMonth
+  const [previousMonthProp, setPreviousMonthProp] = useState(month)
+
+  // A new initial month repositions the grid. Navigation owns it between prop changes.
+  if (month !== previousMonthProp) {
+    setPreviousMonthProp(month)
+    setVisibleMonthValue(formatCalendarMonth(initialMonth))
+  }
+
+  const visibleMonth = parseCalendarMonth(visibleMonthValue) ?? initialMonth
 
   const [focusValue, setFocusValue] = useState<string | null>(null)
   const restoreFocusRef = useRef(false)
@@ -1824,6 +1864,7 @@ export const useCalendar = ({
     () =>
       new Intl.DateTimeFormat(currentLocale, {
         month: 'long',
+        calendar: 'gregory',
         timeZone: 'UTC',
         year: 'numeric'
       }),
@@ -1835,6 +1876,7 @@ export const useCalendar = ({
       new Intl.DateTimeFormat(currentLocale, {
         day: 'numeric',
         month: 'long',
+        calendar: 'gregory',
         timeZone: 'UTC',
         weekday: 'long',
         year: 'numeric'
@@ -1845,6 +1887,7 @@ export const useCalendar = ({
   const weekdayFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat(currentLocale, {
+        calendar: 'gregory',
         timeZone: 'UTC',
         weekday: 'short'
       }),

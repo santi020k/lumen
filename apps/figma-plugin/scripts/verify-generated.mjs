@@ -62,8 +62,11 @@ for (const version of versions) {
     '6.0.0': import.meta.resolve('lumen-astro-v6/package.json'),
     '6.2.0': import.meta.resolve('lumen-astro-v6/package.json'),
     '7.0.0': import.meta.resolve('lumen-astro-v7/package.json'),
-    '7.1.0': new URL('../../../packages/astro/package.json', import.meta.url)
+    '7.1.0': import.meta.resolve('lumen-astro-v7-1/package.json'),
+    '7.2.0': new URL('../../../packages/astro/package.json', import.meta.url)
   }[version]
+
+  if (!manifest) throw new Error(`Unsupported Lumen export target: ${version}`)
   const adapter = dirname(fileURLToPath(manifest))
   const installed = JSON.parse(await readFile(join(adapter, 'package.json'), 'utf8'))
 
@@ -80,8 +83,8 @@ for (const version of versions) {
   await mkdir(join(fixture, 'src/pages'), { recursive: true })
 
   const current = version.startsWith('6.') || version.startsWith('7.')
-  // The newest contract also compiles the Dots theme it introduces.
-  const appearances = { '4.4.0': 'studio', '7.1.0': 'dots' }
+  // The 7.1 and 7.2 contracts also compile the Dots theme that 7.1 introduced.
+  const appearances = { '4.4.0': 'studio', '7.1.0': 'dots', '7.2.0': 'dots' }
   const target = { version, appearance: appearances[version] ?? 'paper' }
   const toneButtons = current
     ? [

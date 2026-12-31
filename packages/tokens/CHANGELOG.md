@@ -1,5 +1,11 @@
 # @santi020k/lumen-tokens
 
+## 7.2.0
+
+### Minor Changes
+
+- Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
+
 ## 7.1.0
 
 ### Minor Changes

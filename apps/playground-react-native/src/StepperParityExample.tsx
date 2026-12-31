@@ -16,7 +16,7 @@ const english = {
   negative: 'Negative index',
   nonfinite: 'Nonfinite index',
   titles: ['Choose an accessible experience with a longer title', 'Review the details', 'Confirm'],
-  description: 'The host owns navigation and saves progress.',
+  description: 'The app guides and saves each step.',
   states: { complete: 'Complete', current: 'Current', upcoming: 'Upcoming' },
   host: (value: number): string => `Host index: ${value}`
 }

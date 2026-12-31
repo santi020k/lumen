@@ -1,10 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, test as it, vi } from 'vitest'
 
+import { readDotProject } from './dot-composition.js'
 import { bindLumenDotCursor } from './dot-cursor.js'
 import { DotBatch } from './dot-engine.js'
 import { bindDotLettering } from './dot-lettering.js'
 import { distanceToDotRects, layoutDotField, layoutDotShape, layoutDotSurface } from './dot-model.js'
+import { encodePicture } from './dot-picture.js'
+import { createDotRenderer } from './dot-renderer.js'
+import { bindDotComposition, primeDotFrame, readDotFrame } from './dot-studio.js'
 import { bindLumenDots } from './dots.js'
 
 const everywhere = (): boolean => true
@@ -84,6 +88,8 @@ const createContext = () => ({
   measureText: vi.fn(() => ({ fontBoundingBoxAscent: 10, fontBoundingBoxDescent: 2 })),
   rect: vi.fn(),
   roundRect: vi.fn(),
+  save: vi.fn(),
+  restore: vi.fn(),
   setTransform: vi.fn(),
   stroke: vi.fn()
 })
@@ -233,6 +239,113 @@ describe('dot layers', () => {
     vi.unstubAllGlobals()
   })
 
+  it('exports a bright center only on illuminated circular samples', () => {
+    const pixels = encodePicture([{ x: 500, y: 500, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const inks = (shape: string, brilliance: number) =>
+      createDotRenderer(readDotProject({ pattern: 'image', shape, pixels, brilliance }))(canvas, 0, undefined, true)
+    const [dot, center] = inks('circle', 0.8)
+    if (!dot || !center) throw new Error('Missing bright center')
+    expect(center.paint).toBe('#fffaf3')
+    expect(center.radius).toBeLessThan(dot.radius)
+    expect(center.alpha).toBeCloseTo(dot.alpha * 0.8)
+    expect(inks('circle', 0)).toEqual([dot])
+    expect(inks('square', 1)).toHaveLength(1)
+    const lit = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8, glow: 2 }))
+    const [sample, highlight] = lit(canvas, 0, undefined, true)
+    expect(sample?.lighting?.glow).toBeCloseTo(0.28)
+    expect(highlight?.lighting).toBe(sample?.lighting)
+  })
+
+  it('primes an offscreen first frame once without advancing the clock or scheduling animation', () => {
+    const root = mount('<div data-dot-suspended></div>')
+    root.dataset.config = JSON.stringify({ pattern: 'wave', density: 120 })
+    const unmount = bindDotComposition(root)
+    primeDotFrame(root)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    root.removeAttribute('data-dot-suspended')
+    const frame = readDotFrame(root)
+    primeDotFrame(root)
+    primeDotFrame(root)
+    expect(context.clearRect).toHaveBeenCalledTimes(1)
+    expect(root.dataset.dots).toBe('live')
+    expect(run(0.2)).toBe(0)
+    expect(readDotFrame(root)).toEqual(frame)
+    show(true)
+    expect(run(0.1)).toBeGreaterThan(0)
+    expect(readDotFrame(root)).not.toEqual(frame)
+    unmount()
+    primeDotFrame(root)
+    expect(root.dataset.dots).toBeUndefined()
+  })
+
+  it('limits and suspends a live preview without changing its project', async () => {
+    const root = mount('<div data-dot-limit="150" data-dot-suspended></div>')
+    const config = JSON.stringify({ pattern: 'ribbon', density: 600 })
+    root.dataset.config = config
+    const unmount = bindDotComposition(root)
+    show(true)
+    run(0.1)
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(150)
+    root.removeAttribute('data-dot-suspended')
+    root.removeAttribute('data-dot-limit')
+    await Promise.resolve()
+    run(0.1)
+    expect(context.clearRect).toHaveBeenCalled()
+    expect(readDotFrame(root)?.particles).toHaveLength(600)
+    expect(root.dataset.config).toBe(config)
+    unmount()
+    expect(readDotFrame(root)).toBeUndefined()
+  })
+
+  it('samples particle positions without drawing over the live scene or counting highlights twice', () => {
+    const pixels = encodePicture([{ x: 580, y: 510, radius: 4, glint: 1, rgb: 0xe63311 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, brilliance: 0.8 }))
+    const canvas = document.createElement('canvas')
+    canvas.width = canvas.height = 1024
+    const [sample] = render(canvas, 0, undefined, true)
+    context.clearRect.mockClear()
+    context.fill.mockClear()
+    expect(render(canvas, 0, undefined, 'particles')).toEqual([sample])
+    expect(context.clearRect).not.toHaveBeenCalled()
+    expect(context.fill).not.toHaveBeenCalled()
+  })
+
+  it('swirls detailed samples around the pointer without hollowing out the image', () => {
+    const pixels = encodePicture([{ x: 600, y: 510, radius: 2.5, rgb: 0xff6644 }])
+    const render = createDotRenderer(readDotProject({ pattern: 'image', pixels, gesture: 'swirl' }))
+    const canvas = document.createElement('canvas')
+    const [before] = render(canvas, 0, undefined, true)
+    const [active] = render(canvas, 0, { x: 0.5, y: 0.5, age: -1 }, true)
+    if (!before || !active) throw new Error('Missing sample')
+    const distance = (x: number, y: number) => Math.hypot(x - canvas.width / 2, y - canvas.height / 2)
+    expect(active.x).not.toBeCloseTo(before.x)
+    expect(distance(active.x, active.y)).toBeCloseTo(distance(before.x, before.y))
+    expect(render(canvas, 1, undefined, true)).toEqual([before])
+  })
+
+  it('seeks background keyframes with the foreground during reverse playback', () => {
+    const project = readDotProject({
+      scenes: [{ pattern: 'orbit', density: 80, seconds: 4 }],
+      layers: [
+        {
+          pattern: 'galaxy',
+          density: 80,
+          seconds: 4,
+          keyframes: [{ property: 'density', at: 1, value: 400 }]
+        }
+      ],
+      playback: 'reverse'
+    })
+    const render = createDotRenderer(project)
+    const canvas = document.createElement('canvas')
+    const seek = (head: number) => render(canvas, 0, undefined, true, head)
+    expect(render(canvas, 1, undefined, true)).toEqual(seek(0.75))
+    expect(seek(1).length).toBeGreaterThan(seek(0).length + 200)
+  })
+
   it('ignores roots it does not know', () => {
     for (const kind of ['', 'other', 'constructor', 'toString']) {
       const root = mount(`<div data-ui-dots="${kind}"></div>`)
@@ -262,15 +375,36 @@ describe('dot layers', () => {
     expect(path.bezierCurveTo).toHaveBeenNthCalledWith(2, 9, 6, 15, 6, 15, 8)
   })
 
-  it('leaves the fallback in place without a canvas', () => {
+  it('keeps fallback content inert until ready without a canvas', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
 
     const root = mount(surfaceHtml('pending'))
 
-    bindLumenDots(root)
+    const content = root.firstElementChild
+    const cleanup = bindLumenDots(root)
 
     expect(root.dataset.dots).toBeUndefined()
     expect(root.querySelector('canvas')).toBeNull()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    root.dataset.status = 'ready'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(false)
+    expect(root.dataset.dots).toBeUndefined()
+    root.dataset.status = 'error'
+    await Promise.resolve()
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(false)
+  })
+
+  it('preserves inert content supplied by the author', () => {
+    const root = mount(surfaceHtml('ready'))
+    const content = root.firstElementChild
+    content?.setAttribute('inert', '')
+    const cleanup = bindLumenDots(root)
+    expect(content?.hasAttribute('inert')).toBe(true)
+    cleanup()
+    expect(content?.hasAttribute('inert')).toBe(true)
   })
 
   it('settles a pending surface into its content and then rests', async () => {
@@ -281,13 +415,17 @@ describe('dot layers', () => {
 
     expect(run(1)).toBeGreaterThan(20)
     expect(root.dataset.dots).toBe('live')
+    const content = root.querySelector('.ui-dot-surface__content')
+    expect(content?.hasAttribute('inert')).toBe(true)
 
     root.dataset.status = 'ready'
 
     await Promise.resolve()
 
+    expect(content?.hasAttribute('inert')).toBe(true)
     run(10)
 
+    expect(content?.hasAttribute('inert')).toBe(false)
     expect(root.dataset.dots).toBe('settled')
     expect(frames).toHaveLength(0)
 

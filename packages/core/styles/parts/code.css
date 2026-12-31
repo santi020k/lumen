@@ -33,12 +33,7 @@
 }
 
 @layer lumen.components {
-  .ui-code-tabs .ui-code__dots {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-code-tabs .ui-code__dots,
   .ui-code-tabs .ui-code__meta {
     display: none;
   }
@@ -72,25 +67,7 @@
 }
 
 @layer lumen.components {
-  :root[data-theme="dark"] .ui-code[data-code-theme="auto"] {
-    --ui-code-bg: hsl(224 24% 8%);
-    --ui-code-border: hsl(222 14% 26%);
-    --ui-code-copy-bg: transparent;
-    --ui-code-fg: hsl(210 20% 96%);
-    --ui-code-header-bg: transparent;
-    --ui-code-inline-bg: hsl(199 84% 16%);
-    --ui-code-inline-fg: hsl(199 91% 74%);
-    --ui-code-muted: hsl(216 10% 62%);
-    --ui-code-token-accent: hsl(166 76% 58%);
-    --ui-code-token-comment: hsl(216 10% 58%);
-    --ui-code-token-keyword: hsl(199 91% 64%);
-    --ui-code-token-string: hsl(142 69% 64%);
-    --ui-code-token-symbol: hsl(38 92% 68%);
-    --ui-code-token-type: hsl(199 91% 72%);
-  }
-}
-
-@layer lumen.components {
+  :root[data-theme="dark"] .ui-code[data-code-theme="auto"],
   :root[data-theme="lumen-dark"] .ui-code[data-code-theme="auto"] {
     --ui-code-bg: hsl(224 24% 8%);
     --ui-code-border: hsl(222 14% 26%);
@@ -474,22 +451,8 @@
 
 @layer lumen.components {
   @media print {
-    .ui-code__copy {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
-    .ui-code--block [data-scroll-cue-message] {
-      display: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-code__copy,
+    .ui-code--block [data-scroll-cue-message],
     .ui-code__recovery {
       display: none;
     }
@@ -498,15 +461,7 @@
 
 @layer lumen.components {
   @media print {
-    .ui-code--block :where(pre) {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media print {
+    .ui-code--block :where(pre),
     .ui-code--block :where(code) {
       white-space: pre-wrap;
       overflow-wrap: anywhere;
@@ -515,12 +470,7 @@
 }
 
 @layer lumen.components {
-  .ui-code__check-icon {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-code__check-icon,
   .ui-code__copy--copied .ui-code__copy-icon {
     display: none;
   }
@@ -605,33 +555,9 @@
 }
 
 @layer lumen.components {
-  :root[data-theme="dark"] .ui-code--block :where(code) {
-    color: var(--shiki-dark, var(--shiki-light, var(--ui-code-token, var(--ui-code-fg))));
-    font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, var(--ui-code-token-font-style, normal)));
-    font-weight: var(--shiki-dark-font-weight, var(--shiki-light-font-weight, inherit));
-    text-decoration: var(--shiki-dark-text-decoration, var(--shiki-light-text-decoration, none));
-  }
-}
-
-@layer lumen.components {
-  :root[data-theme="dark"] .ui-code--block :where(code span) {
-    color: var(--shiki-dark, var(--shiki-light, var(--ui-code-token, var(--ui-code-fg))));
-    font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, var(--ui-code-token-font-style, normal)));
-    font-weight: var(--shiki-dark-font-weight, var(--shiki-light-font-weight, inherit));
-    text-decoration: var(--shiki-dark-text-decoration, var(--shiki-light-text-decoration, none));
-  }
-}
-
-@layer lumen.components {
-  :root[data-theme="lumen-dark"] .ui-code--block :where(code) {
-    color: var(--shiki-dark, var(--shiki-light, var(--ui-code-token, var(--ui-code-fg))));
-    font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, var(--ui-code-token-font-style, normal)));
-    font-weight: var(--shiki-dark-font-weight, var(--shiki-light-font-weight, inherit));
-    text-decoration: var(--shiki-dark-text-decoration, var(--shiki-light-text-decoration, none));
-  }
-}
-
-@layer lumen.components {
+  :root[data-theme="dark"] .ui-code--block :where(code),
+  :root[data-theme="dark"] .ui-code--block :where(code span),
+  :root[data-theme="lumen-dark"] .ui-code--block :where(code),
   :root[data-theme="lumen-dark"] .ui-code--block :where(code span) {
     color: var(--shiki-dark, var(--shiki-light, var(--ui-code-token, var(--ui-code-fg))));
     font-style: var(--shiki-dark-font-style, var(--shiki-light-font-style, var(--ui-code-token-font-style, normal)));

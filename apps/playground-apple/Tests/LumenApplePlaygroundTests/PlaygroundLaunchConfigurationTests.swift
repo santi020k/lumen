@@ -1,3 +1,4 @@
+// cspell:words Inicio Explorar Crear Biblioteca Ajustes
 @testable import LumenApplePlayground
 import LumenUI
 import Testing
@@ -93,6 +94,20 @@ struct PlaygroundLaunchConfigurationTests {
         #expect(configuration.componentFilter == nil)
     }
 
+    @Test("Lumen Studio destinations keep their launch ids and show localized titles")
+    func studioDestinations() {
+        #expect(PlaygroundDestination.allCases.map(\.rawValue) == ["home", "examples", "create", "components", "settings"])
+        #expect(PlaygroundDestination.allCases.map(\.title) == ["Home", "Explore", "Create", "Library", "Settings"])
+        #expect(PlaygroundDestination.allCases.map { $0.title(.spanish) } == ["Inicio", "Explorar", "Crear", "Biblioteca", "Ajustes"])
+        for item in PlaygroundDestination.allCases {
+            #expect(PlaygroundLaunchConfiguration(arguments: ["--destination", item.rawValue]).destination == item)
+            #expect(item.sidebarDetail(.english) != item.sidebarDetail(.spanish))
+        }
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--destination", "Create"]).destination == .create)
+        #expect(PlaygroundDestination.allCases.map(\.keyboardShortcut) == ["1", "2", "3", "4", "5"])
+        #expect(PlaygroundLinks.studioName == "Lumen Studio")
+    }
+
     @Test("opens wearable previews without changing deterministic component captures")
     func catalogSection() {
         let configuration = PlaygroundLaunchConfiguration(
@@ -134,6 +149,13 @@ struct PlaygroundCatalogTests {
         #expect(PlaygroundComponentCategory.navigation.contains("Alert dialog"))
         #expect(PlaygroundComponentCategory.navigation.contains("Sheet"))
         #expect(PlaygroundComponentCategory.data.contains("Line chart"))
+        for name in [
+            "Waffle chart", "Slope chart", "Data legend",
+            "Radar chart", "Treemap", "Color scale",
+            "Gauge chart", "Progress ring", "Metric comparison card"
+        ] {
+            #expect(PlaygroundComponentCategory.data.contains(name))
+        }
         #expect(PlaygroundComponentCategory.allCases.map(\.title) == [
             "All", "Foundations", "Actions", "Forms", "Feedback", "Data", "AI", "Navigation"
         ])
@@ -247,6 +269,171 @@ func desktopColumnLayout() {
     }
 }
 #endif
+
+@Suite("Home studios")
+struct PlaygroundStudioTests {
+    @Test("launch arguments open a studio and choose the language")
+    func studioAndLanguageArguments() {
+        let capture = PlaygroundLaunchConfiguration(arguments: ["--studio", "Photos", "--language", "ES"], preferredLanguages: ["en-US"])
+        #expect(capture.studio == .photos)
+        #expect(capture.language == .spanish)
+        #expect(capture.destination == .home)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--studio", "unknown"]).studio == nil)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--studio"]).studio == nil)
+        #expect(PlaygroundLaunchConfiguration(arguments: [], preferredLanguages: ["es-CO", "en"]).language == .spanish)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--language", "en"], preferredLanguages: ["es-MX"]).language == .english)
+        #expect(PlaygroundLaunchConfiguration(arguments: ["--language", "fr"], preferredLanguages: ["de"]).language == .english)
+        for studio in PlaygroundStudio.allCases {
+            #expect(PlaygroundLaunchConfiguration(arguments: ["--studio", studio.rawValue]).studio == studio)
+        }
+    }
+
+    @Test("the reader's first preferred language picks the starting copy")
+    func preferredLanguage() {
+        #expect(PlaygroundRuntimeLocale.preferred(["es"]) == .spanish)
+        #expect(PlaygroundRuntimeLocale.preferred(["ES-419"]) == .spanish)
+        #expect(PlaygroundRuntimeLocale.preferred(["en-GB", "es"]) == .english)
+        #expect(PlaygroundRuntimeLocale.preferred([]) == .english)
+        #expect(PlaygroundRuntimeLocale.spanish.text("Back", "Atrás") == "Atrás")
+        #expect(PlaygroundRuntimeLocale.english.text("Back", "Atrás") == "Back")
+    }
+
+    @Test("every studio and highlight has distinct English and Spanish copy")
+    func localizedCopy() {
+        for studio in PlaygroundStudio.allCases {
+            #expect(!studio.title(.english).isEmpty)
+            #expect(studio.summary(.english) != studio.summary(.spanish))
+            #expect(!studio.relatedComponents.isEmpty, "\(studio.rawValue) needs a catalog link")
+            #expect(studio.relatedComponents.allSatisfy { PlaygroundCatalog.componentNames.contains($0) })
+        }
+        #expect(PlaygroundStudio.allCases.map { $0.title(.english) } == ["Dots", "Motion", "Photos", "Data", "Appearance"])
+        #expect(Set(PlaygroundStudio.allCases.map { $0.title(.spanish) }).count == PlaygroundStudio.allCases.count)
+        for highlight in PlaygroundReleaseHighlight.allCases {
+            #expect(highlight.title(.english) != highlight.title(.spanish))
+            #expect(highlight.summary(.english) != highlight.summary(.spanish))
+        }
+        #expect(Set(PlaygroundReleaseHighlight.allCases.map(\.studio)).isSubset(of: Set(PlaygroundStudio.allCases)))
+        for category in PlaygroundComponentCategory.allCases {
+            #expect(category.localizedTitle(.english) == category.title)
+            #expect(!category.localizedTitle(.spanish).isEmpty)
+        }
+    }
+
+    @Test("favorites toggle and recent items lead with the newest visit without duplicates")
+    func library() {
+        var library = PlaygroundLibrary()
+        library.toggleFavorite(.studio(.dots))
+        #expect(library.isFavorite(.studio(.dots)))
+        library.toggleFavorite(.studio(.dots))
+        #expect(!library.isFavorite(.studio(.dots)))
+
+        library.visit(.studio(.dots))
+        library.visit(.component("Button"))
+        library.visit(.studio(.dots))
+        #expect(library.recentItems == [.studio(.dots), .component("Button")])
+        for studio in PlaygroundStudio.allCases { library.visit(.studio(studio)) }
+        library.visit(.component("Gauge"))
+        #expect(library.recentItems.count == PlaygroundLibrary.recentLimit)
+        #expect(library.recentItems.first == .component("Gauge"))
+        #expect(PlaygroundShortcut.studio(.data).id != PlaygroundShortcut.component("data").id)
+    }
+
+    @Test("Home search suggests prefix matches first and ignores empty queries")
+    func suggestions() {
+        let names = ["Button group", "Icon button", "Button", "Badge"]
+        #expect(PlaygroundComponentSearch.suggestions(for: "button", in: names) == ["Button group", "Button", "Icon button"])
+        #expect(PlaygroundComponentSearch.suggestions(for: "  ", in: names).isEmpty)
+        #expect(PlaygroundComponentSearch.suggestions(for: "b", in: names, limit: 2).count == 2)
+        #expect(PlaygroundComponentSearch.suggestions(for: "icon-button", in: names) == ["Icon button"])
+        let long = String(repeating: "a", count: 20_000)
+        #expect(PlaygroundComponentSearch.suggestions(for: long, in: PlaygroundCatalog.componentNames).isEmpty)
+    }
+
+    @Test("the live data feed is deterministic, bounded, and keeps a fixed window")
+    func liveData() {
+        #expect(PlaygroundLiveData.seed.count == PlaygroundLiveData.capacity)
+        #expect(PlaygroundLiveData.seed.allSatisfy { (8...98).contains($0) })
+        #expect(PlaygroundLiveData.next(after: 50, tick: 3) == PlaygroundLiveData.next(after: 50, tick: 3))
+        #expect(PlaygroundLiveData.next(after: 98, tick: 1) <= 98)
+        #expect(PlaygroundLiveData.next(after: 8, tick: 4) >= 8)
+        let appended = PlaygroundLiveData.append(42, to: PlaygroundLiveData.seed)
+        #expect(appended.count == PlaygroundLiveData.capacity)
+        #expect(appended.last == 42)
+        #expect(PlaygroundLiveData.tone(for: 90, threshold: 85) == .danger)
+        #expect(PlaygroundLiveData.tone(for: 75, threshold: 85) == .warning)
+        #expect(PlaygroundLiveData.tone(for: 40, threshold: 85) == .success)
+    }
+
+    @Test("photo edit presets differ from the original")
+    func photoPresets() {
+        #expect(PlaygroundPhotoEdit.original.isOriginal)
+        #expect(!PlaygroundPhotoEdit.vivid.isOriginal)
+        #expect(PlaygroundPhotoEdit.soft != PlaygroundPhotoEdit.vivid)
+    }
+}
+
+@Suite("Create seeds")
+struct PlaygroundStudioSeedTests {
+    @Test func recipeRoundTripAndEndpoints() {
+        for curve in 0...2 {
+            let seed = "ripple|62|3|27|\(curve)|71|58"
+            let recipe = StudioRecipe(seed)
+            #expect(recipe.seed == seed)
+            #expect(recipe.progress(0) == 0)
+            #expect(recipe.progress(1) == 1)
+        }
+        #expect(StudioRecipe("unknown|-10|6|200|9").seed == "particles|0|3|100|2|45|35")
+    }
+
+    @Test("seeds round-trip, drop trailing empty fields and keep optional middle fields")
+    func roundTrip() {
+        #expect(PlaygroundStudioSeed.fallback == "particles")
+        #expect(PlaygroundStudioSeed.storageKey == "studio.last")
+        #expect(PlaygroundStudioSeed(effect: .ripple, amount: 40, tone: 2).value == "ripple|40|2")
+        #expect(PlaygroundStudioSeed(effect: .morph, amount: 70).value == "morph|70")
+        #expect(PlaygroundStudioSeed(effect: .liquid, tone: 1).value == "liquid||1")
+        #expect(PlaygroundStudioSeed(amount: 5).value == "|5")
+        #expect(PlaygroundStudioSeed().value.isEmpty)
+        for effect in PlaygroundStudioSeed.Effect.allCases {
+            let seed = PlaygroundStudioSeed(effect: effect, amount: 50, tone: 3)
+            #expect(PlaygroundStudioSeed(seed.value) == seed)
+            #expect(effect.title(.english) != effect.title(.spanish))
+        }
+        #expect(PlaygroundStudioSeed.Effect.allCases.map(\.rawValue)
+            == ["particles", "liquid", "morph", "ripple", "spectrum", "parallax", "confetti"])
+    }
+
+    @Test("parsing is lenient, clamps ranges and stays linear on hostile input")
+    func lenientParsing() {
+        #expect(PlaygroundStudioSeed("particles") == PlaygroundStudioSeed(effect: .particles))
+        #expect(PlaygroundStudioSeed(" Confetti | 120 | -4 ") == PlaygroundStudioSeed(effect: .confetti, amount: 100, tone: 0))
+        #expect(PlaygroundStudioSeed("sparkle|abc|2") == PlaygroundStudioSeed(tone: 2))
+        #expect(PlaygroundStudioSeed("spectrum|30|1|extra|fields") == PlaygroundStudioSeed(effect: .spectrum, amount: 30, tone: 1))
+        #expect(PlaygroundStudioSeed("") == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("||") == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("ripple|99999999999999999999999|1") == PlaygroundStudioSeed(effect: .ripple, tone: 1))
+        let long = String(repeating: "|", count: 50_000) + String(repeating: "9", count: 50_000)
+        #expect(PlaygroundStudioSeed(long) == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed(String(repeating: "a", count: 100_000)) == PlaygroundStudioSeed())
+        #expect(PlaygroundStudioSeed("").title(.english) == "Particles")
+    }
+
+    @Test("studios hand Create a seed built from their current settings")
+    func studioMappings() {
+        #expect(PlaygroundStudioSeed.dots(density: .low, tone: .brand).value == "particles|25|0")
+        #expect(PlaygroundStudioSeed.dots(density: .medium, tone: .accent).value == "particles|55|1")
+        #expect(PlaygroundStudioSeed.dots(density: .high, tone: .neutral).value == "particles|85|2")
+        #expect(PlaygroundStudioSeed.motion(slow: false, reduced: false).value == "morph|70")
+        #expect(PlaygroundStudioSeed.motion(slow: true, reduced: false).value == "morph|35")
+        #expect(PlaygroundStudioSeed.motion(slow: false, reduced: true).value == "morph|10")
+        #expect(PlaygroundStudioSeed.photos(scene: .dusk, edit: .vivid).value == "parallax|75|0")
+        #expect(PlaygroundStudioSeed.photos(scene: .sunrise, edit: .original).value == "parallax|50|1")
+        #expect(PlaygroundStudioSeed.photos(scene: .highland, edit: .soft).value == "parallax|35|2")
+        #expect(PlaygroundStudioSeed.data(value: 40, threshold: 85).value == "spectrum|40|0")
+        #expect(PlaygroundStudioSeed.data(value: 74.6, threshold: 85).value == "spectrum|75|1")
+        #expect(PlaygroundStudioSeed.data(value: 90, threshold: 85).value == "spectrum|90|3")
+    }
+}
 
 @Test("Page width uses the space remaining after the native sidebar")
 func availableContentWidth() {

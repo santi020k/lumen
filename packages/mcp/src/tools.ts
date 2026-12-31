@@ -27,6 +27,15 @@ import {
 import { mergeImportStatements, resolveImportStatements } from './imports.js'
 import { nativeIconSetup } from './native-icons.js'
 import { normalize } from './normalize.js'
+import {
+  type BatchTask,
+  batchTask,
+  formatBatchTask,
+  type LumenTaskRecipe,
+  resolveTaskRecipe,
+  taskComponents,
+  unknownTaskMessage
+} from './tasks.js'
 import { type LumenThemeSummary, resolveTheme, themeSummary } from './themes.js'
 import { scanMarkup } from './validation-scan.js'
 import { webBatchSetup } from './web-setup.js'
@@ -1953,13 +1962,17 @@ interface BatchSummary {
   sharedApiReference?: ApiReferenceRow[]
   styleNote?: string
   styles: string[]
-  /** React: each Lumen type the listed components, parts and hooks name, once. */
+  /** The task recipe the call asked for, resolved for its framework. */
+  task?: BatchTask
+  /** React: each Lumen type the listed components, the parts their examples render and hooks name, once. */
   types?: Record<string, string>
 }
 
 /**
  * What a React entry adds to a batch: its related parts, their stylesheets, and the types the batch
- * does not list yet.
+ * does not list yet. Only parts the entry's example renders add their types; a part found because
+ * its own example nests it in the entry, such as DialogForm for Dialog, lists just its signature,
+ * and lumen_get_component has its types.
  */
 interface BatchReactAdditions {
   parts: WebPart[]
@@ -1974,7 +1987,7 @@ const batchReactAdditions = (
   data: LumenData
 ): BatchReactAdditions => {
   const related = relatedReactParts(component, relatedComponents(component, 'react', data), data).filter(
-    ({ part }) => !requested.has(part.name) && !listed.parts.has(part.name)
+    ({ part }) => !requested.has(part.name)
   )
 
   const known = new Map(listed.types)
@@ -1989,11 +2002,18 @@ const batchReactAdditions = (
 
   add(component.frameworkDetails.react.types, component.name)
 
-  for (const { part, types: partTypes } of related) add(partTypes, part.name)
+  const rendered = new Set(exampleTagNames(component.frameworkDetails.react.example))
+
+  for (const { part, types: partTypes } of related) {
+    if (rendered.has(part.name)) add(partTypes, part.name)
+  }
+
+  // An earlier entry may have listed the part without rendering it. Only deduplicate after collecting its types.
+  const fresh = related.filter(({ part }) => !listed.parts.has(part.name))
 
   return {
-    parts: related.map(({ part }) => part),
-    styleImports: related.flatMap(({ styleImport }) => styleImport ?? []),
+    parts: fresh.map(({ part }) => part),
+    styleImports: fresh.flatMap(({ styleImport }) => styleImport ?? []),
     types
   }
 }
@@ -2309,6 +2329,7 @@ const formatBatchText = (
     '```',
     ...(summary.styleNote ? [summary.styleNote] : []),
     ...formatBatchIcons(summary),
+    ...(summary.task ? formatBatchTask(summary.task) : []),
     ...(summary.recipes.length > 0
       ? [
           '',
@@ -2339,24 +2360,32 @@ const jsonLength = (value: unknown): number => JSON.stringify(value).length
  * Several component contracts in one call, scoped to the selected framework: each component at
  * summary or usage detail; one merged import block with the stylesheets in load order; each hook,
  * shared attribute row and Dioxus group note once; and recipes that already compose the set. React
- * usage also lists the related parts nobody requested, such as DialogTitle, and each Lumen type the
- * contracts name, once. Components past `maxBatchCharacters` are named in `deferred` for a second call.
+ * usage also lists the related parts nobody requested, such as DialogTitle, and the types used by the
+ * requested components and their examples. Components past `maxBatchCharacters` are named in `deferred` for a second call.
+ * A `task`, such as "editable-customer-dashboard", adds that screen's components after the requested
+ * names, and its composition steps, invalid compositions to avoid, icons and starter recipes.
  */
 export const getComponents = (
   args: {
     detail?: BatchDetailLevel | undefined
     framework?: ComponentFrameworkFilter | undefined
     includeSetup?: boolean | undefined
-    names: readonly string[]
+    names?: readonly string[] | undefined
+    task?: string | undefined
   },
   data: LumenData = loadLumenData(),
   options: { structured?: boolean | undefined } = {}
 ): LumenToolResult<BatchSummary & { components: BatchComponent[]; framework: ComponentFrameworkFilter }> => {
   const framework = args.framework ?? 'astro'
+  const task: LumenTaskRecipe | undefined = args.task === undefined ? undefined : resolveTaskRecipe(args.task)
+  const taskMissing =
+    args.task !== undefined && !task ? [{ message: unknownTaskMessage(args.task), name: args.task }] : []
+  // Requested names come first, so a task never pushes a component the agent named into deferred.
+  const requestedNames = [...(args.names ?? []), ...(task ? taskComponents(task, framework, data).available : [])]
   const detail = args.detail ?? 'usage'
   const combined = framework !== 'dioxus' && args.includeSetup === true
   const concise = combined && detail === 'usage'
-  const missing: { message: string; name: string; suggestions?: string[] }[] = []
+  const missing: { message: string; name: string; suggestions?: string[] }[] = [...taskMissing]
   const deferred: string[] = []
   const resolved = new Set<string>()
   const renamed: { name: string; requested: string }[] = []
@@ -2377,7 +2406,7 @@ export const getComponents = (
   // Repeated names and aliases share a contract. Resolve each spelling once before
   // allocating slots so duplicates cannot push a requested component into another call.
   const distinct = new Map<string, { name: string; found: FoundComponent | undefined }>()
-  for (const name of new Set(args.names.slice(0, maxRequestedComponents))) {
+  for (const name of new Set(requestedNames.slice(0, maxRequestedComponents))) {
     const found = findComponent(name, data)
     const key = found?.component.name ?? name
     if (!distinct.has(key)) distinct.set(key, { name, found })
@@ -2585,6 +2614,7 @@ export const getComponents = (
     ...(setup ? { setup } : {}),
     ...(shared.sharedApiReference.length > 0 ? { sharedApiReference: shared.sharedApiReference } : {}),
     ...batchStyles(framework, styleImports, data),
+    ...(task ? { task: batchTask(task, framework, data) } : {}),
     ...(types.size > 0 ? { types: Object.fromEntries(types) } : {})
   }
 
@@ -2623,8 +2653,12 @@ const nativeComponentListEntry =
     }
   }
 
-const nativeListingText = (listing: NativeComponentListing, platform: LumenNativePlatform | undefined): string => {
-  const target = platform ? ` for ${platform}` : ''
+const nativeListingText = (
+  listing: NativeComponentListing,
+  platform?: LumenNativePlatform,
+  missingOn?: LumenNativePlatform
+): string => {
+  const target = (platform ? ` for ${platform}` : '') + (missingOn ? ` missing on ${missingOn}` : '')
 
   if (listing.detail === 'names') {
     const sections = listing.categories.map(group => `## ${group.category}\n${group.names.join(', ')}`)
@@ -2655,6 +2689,7 @@ const nativeListingText = (listing: NativeComponentListing, platform: LumenNativ
 export const listNativeComponents = (
   args: {
     detail?: ComponentListDetail | undefined
+    missingOn?: NativePlatformFilter | undefined
     platform?: NativePlatformFilter | undefined
     query?: string | undefined
   } = {},
@@ -2667,6 +2702,7 @@ export const listNativeComponents = (
   const matches = data.nativeComponents.filter(
     component =>
       (!args.platform || Boolean(component.implementations[args.platform])) &&
+      (!args.missingOn || !component.implementations[args.missingOn]) &&
       (!query || scoreCandidate(terms, nativeComponentSearchText(component, args.platform), component.name).score > 0)
   )
 
@@ -2695,7 +2731,7 @@ export const listNativeComponents = (
           detail
         }
 
-  return { data: listing, text: nativeListingText(listing, args.platform) }
+  return { data: listing, text: nativeListingText(listing, args.platform, args.missingOn) }
 }
 
 const nativeComponentDetail = (

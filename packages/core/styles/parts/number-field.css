@@ -23,12 +23,7 @@
 }
 
 @layer lumen.components {
-  .ui-number-field__stepper > .ui-number-field {
-    grid-area: 1 / 1;
-  }
-}
-
-@layer lumen.components {
+  .ui-number-field__stepper > .ui-number-field,
   .ui-number-field__stepper > button[type="button"] {
     grid-area: 1 / 1;
   }
@@ -65,8 +60,17 @@
 }
 
 @layer lumen.components {
-  .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
-    background: hsl(var(--ink) / 0.07);
+  @media (hover: hover) {
+    .ui-number-field__stepper > button[type="button"]:where(:enabled):hover {
+      background: hsl(var(--ink) / 0.07);
+      color: hsl(var(--ink));
+    }
+  }
+}
+
+@layer lumen.components {
+  .ui-number-field__stepper > button[type="button"]:where(:enabled):active {
+    background: hsl(var(--ink) / 0.12);
     color: hsl(var(--ink));
   }
 }
@@ -85,18 +89,15 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-number-field__stepper {
-        grid-area: 1 / 1;
-      }
-    }
+  .ui-number-field {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-number-field__stepper,
       .ui-field > lumen-number-field > .ui-number-field__stepper {
         grid-area: 1 / 1;
       }
@@ -107,17 +108,7 @@
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-number-field__stepper > .ui-number-field {
-        height: var(--_ui-field-inside-height);
-        padding-block: 1.45rem 0.35rem;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-number-field__stepper > .ui-number-field,
       .ui-field > lumen-number-field > .ui-number-field__stepper > .ui-number-field {
         height: var(--_ui-field-inside-height);
         padding-block: 1.45rem 0.35rem;

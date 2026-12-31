@@ -1,10 +1,12 @@
 import { clampDot } from './dot-model.js'
+import { maxDotConfigLength, maxPictureDots, pictureCount } from './dot-picture.js'
 
 export const dotArtPatterns = [
   'spectrum',
   'knot',
   'orbit',
   'wave',
+  'ribbon',
   'sphere',
   'torus',
   'galaxy',
@@ -73,6 +75,25 @@ export interface DotComposition extends DotParameters {
   align: 'left' | 'center' | 'right'
   cells: string
   pixels: string
+  /** Import style for the next photo replacement. The project already contains the finished dots. */
+  imageStyle?: 'photo' | 'afterglow'
+  exposure?: number
+  contrast?: number
+  /** Detailed images only: 0 is grayscale, 1 keeps the sampled colors, 2 deepens them. */
+  saturation?: number
+  cutoff?: number
+  tint?: number
+  brilliance?: number
+  bloom?: number
+  /** Detailed images only: 0 blooms in each dot's color, 1 in the last palette color. */
+  bloomTint?: number
+  backdrop?: number
+  /** Scatter detailed image dots in the flow direction, from 0 to 1. */
+  dispersion?: number
+  /** Clockwise angle in degrees for dispersion and flow (0–360, default 0 points right). */
+  flowDirection?: number
+  /** Strength of the traveling wave on a detailed image (0–1, default 0). */
+  flow?: number
   levels: number[]
   seconds: number
   keyframes: DotKeyframe[]
@@ -90,6 +111,13 @@ export interface DotProject {
   playback: (typeof dotPlayback)[number]
 }
 
+/** Author a scene or a complete Studio project without filling in renderer defaults. */
+export type DotProjectInput = DotCompositionInput & {
+  scenes?: readonly DotCompositionInput[]
+  layers?: readonly DotCompositionInput[]
+  playback?: DotProject['playback']
+}
+
 const record = (raw: unknown): Record<string, unknown> =>
   typeof raw === 'object' && raw !== null ? Object.fromEntries(Object.entries(raw)) : {}
 const bounded = (value: unknown, min: number, max: number, fallback: number) =>
@@ -101,9 +129,19 @@ export const dotProperties = Object.keys(dotFrameRanges).filter((key): key is Do
   Object.hasOwn(dotFrameRanges, key)
 )
 export const dotFonts = ['system-ui', 'Georgia', 'monospace', 'Arial', 'cursive', 'serif'] as const
+/** Dense sheets and packed pictures can use the full particle budget. */
+export const dotDensityLimit = (pattern: unknown, pixels: string) => {
+  if (pattern === 'ribbon') return maxPictureDots
+  return (pattern === 'image' && pictureCount(pixels)) || dotFrameRanges.density[1]
+}
 export const normalizeDotComposition = (value: unknown): DotComposition => {
   const obj = record(value)
+  const pixels = typeof obj.pixels === 'string' ? obj.pixels : ''
+  const detail = obj.pattern === 'image' ? pictureCount(pixels) : 0
   const scalar = (key: DotProperty, value: unknown) => {
+    if (key === 'density' && detail) return bounded(value, Math.min(80, detail), detail, detail)
+    if (key === 'density' && obj.pattern === 'ribbon')
+      return bounded(value, dotFrameRanges.density[0], maxPictureDots, dotFrameRanges.density[2])
     const [lo, hi, initial] = dotFrameRanges[key]
     return bounded(value, lo, hi, initial)
   }
@@ -120,7 +158,6 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
     for (const color of obj.colors.slice(0, 6)) {
       if (typeof color === 'string' && /^#[0-9a-f]{6}$/iu.test(color)) colors.push(color)
     }
-  const pixels = str(obj.pixels, 24000)
   const cells = str(obj.cells, 2592)
   return {
     pattern: option(dotArtPatterns, obj.pattern, 'spectrum'),
@@ -144,7 +181,25 @@ export const normalizeDotComposition = (value: unknown): DotComposition => {
     weight: bounded(obj.weight, 100, 900, 800),
     spacing: bounded(obj.spacing, -5, 24, 0),
     align: option(['left', 'center', 'right'], obj.align, 'center'),
-    pixels: pixels.length % 10 === 0 && /^[a-f0-9]+$/iu.test(pixels) ? pixels : '',
+    pixels:
+      detail || (pixels.length <= 24000 && pixels.length % 10 === 0 && /^[a-f0-9]+$/iu.test(pixels)) ? pixels : '',
+    ...(detail
+      ? {
+          ...(obj.imageStyle === 'afterglow' || obj.imageStyle === 'photo' ? { imageStyle: obj.imageStyle } : {}),
+          exposure: bounded(obj.exposure, 0.25, 3, 1),
+          contrast: bounded(obj.contrast, 0.5, 2, 1),
+          saturation: bounded(obj.saturation, 0, 2, 1),
+          cutoff: bounded(obj.cutoff, 0, 1, 0),
+          tint: bounded(obj.tint, 0, 1, 0),
+          brilliance: bounded(obj.brilliance, 0, 1, 0),
+          bloom: bounded(obj.bloom, 0, 1, 0),
+          bloomTint: bounded(obj.bloomTint, 0, 1, 1),
+          backdrop: bounded(obj.backdrop, 0, 1, 0),
+          dispersion: bounded(obj.dispersion, 0, 1, 0),
+          flowDirection: bounded(obj.flowDirection, 0, 360, 0),
+          flow: bounded(obj.flow, 0, 1, 0)
+        }
+      : {}),
     cells: cells.length % 2 === 0 && /^[a-z0-9]+$/u.test(cells) ? cells : '',
     levels: Array.isArray(obj.levels) ? obj.levels.slice(0, 2400).map((n: unknown) => bounded(n, 0, 1, 0)) : [],
     seconds: bounded(obj.seconds, 0.5, 240, 3),
@@ -162,7 +217,7 @@ export const readDotProject = (raw: unknown): DotProject => {
   let value: unknown = raw
   if (typeof raw === 'string') {
     try {
-      value = JSON.parse(raw.slice(0, 350000))
+      value = raw.length <= maxDotConfigLength ? JSON.parse(raw) : {}
     } catch {
       value = {}
     }

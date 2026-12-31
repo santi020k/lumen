@@ -1,0 +1,42 @@
+{
+  "workflow": "docs-performance.yml",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": null,
+  "baseFromPlanStep": true,
+  "shared": [
+    ".quality-version",
+    ".github/actions/**",
+    "scripts/classify-workflow-paths.mjs",
+    "scripts/check-docs-performance.mjs",
+    "scripts/lib/docs-performance.mjs",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "package.json",
+    "turbo.json",
+    "packages/**"
+  ],
+  "ignore": ["docs/**", ".changeset/*.md"],
+  "jobs": {
+    "budgets": {
+      "lanes": {
+        "docs": {
+          "name": "Mobile budgets (docs)",
+          "matrix": { "site": "docs" },
+          "paths": [
+            "apps/docs/**",
+            "apps/playground-react-native/**",
+            "examples/astro-starter/**",
+            "apps/dots/src/components/**",
+            "apps/dots/src/lib/**"
+          ]
+        },
+        "dots": {
+          "name": "Mobile budgets (dots)",
+          "matrix": { "site": "dots" },
+          "paths": ["apps/dots/**", "apps/docs/**"]
+        }
+      },
+      "steps": { "measured": { "name": "Record mobile budget success" } }
+    }
+  }
+}

@@ -5,9 +5,20 @@ allowBuilds:
   sharp: true
 
 minimumReleaseAgeExclude:
-  - "@santi020k/lumen-astro@7.0.0"
-  - "@santi020k/lumen-core@7.0.0"
+  - "@santi020k/lumen-astro@7.1.0"
+  - "@santi020k/lumen-core@7.1.0"
+  - "@santi020k/quality-darwin-arm64@5.3.0"
+  - "@santi020k/quality-darwin-x64@5.3.0"
+  - "@santi020k/quality-linux-arm64-gnu@5.3.0"
+  - "@santi020k/quality-linux-x64-gnu@5.3.0"
+  - "@santi020k/quality-win32-x64@5.3.0"
+  - "@santi020k/quality@5.3.0"
 overrides:
+  "@santi020k/astro-doctor@2.0.0>glob": 15.0.20
   "css-select@>=5.0.0 <7.0.0": 7.0.0
   "css-what@>=6.0.0 <8.1.0": 8.1.0
   "css-select@7.0.0>domutils": 4.1.2
+  # Astro Doctor pins parse5 8.0.1. Match the patched parser used by the site.
+  "@santi020k/astro-doctor@2.0.0>parse5": 8.1.1
+  # ESLint pins minimatch 10.2.6. Match the patched release the starter already locks.
+  "eslint>minimatch": 11.0.28

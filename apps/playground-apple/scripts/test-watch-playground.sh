@@ -23,10 +23,9 @@ if [[ -z "$watch_device" ]]; then
   ')"
 fi
 
-# Boot the simulator and wait for it to finish, as the capture scripts do. A watch simulator that is
-# still booting refuses to launch the UI test runner: "Busy (Application has termination assertions)".
+# Start the boot now so it overlaps the build; build-for-testing does not need a booted device.
+# The tests wait for the boot to finish below.
 xcrun simctl boot "$watch_device" 2>/dev/null || true
-xcrun simctl bootstatus "$watch_device" -b
 
 test_log="$(mktemp -t lumen-watch-tests)"
 trap 'rm -f "$test_log"' EXIT
@@ -40,6 +39,10 @@ xcodebuild_arguments=(
 )
 
 xcodebuild "${xcodebuild_arguments[@]}" CODE_SIGNING_ALLOWED=NO build-for-testing
+
+# Wait for the boot to finish, as the capture scripts do. A watch simulator that is still booting
+# refuses to launch the UI test runner: "Busy (Application has termination assertions)".
+xcrun simctl bootstatus "$watch_device" -b
 
 # All test runs share one time budget, 40 minutes by default. A hung run must not reach the CI
 # job's own limit: GitHub then cancels the job and keeps no log of what the tests did.

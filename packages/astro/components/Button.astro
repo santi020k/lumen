@@ -11,14 +11,36 @@ interface Props extends HTMLAttributes<'button'> {
   className?: string
   /** Sends a wave from the press location or the center for keyboard activation. */
   liquid?: boolean
+  /** Adds the trailing Lumen icon motion. Combines with any variant and the other effects. */
+  launch?: boolean
+  /** Adds the rotating gradient border. Combines with any variant and the other effects. */
+  orbit?: boolean
+  /** Adds the diagonal glint. Combines with any variant and the other effects. */
+  shine?: boolean
   /**
    * Shows a spinner and sets `aria-busy` and `aria-disabled`. The button keeps keyboard focus; the
    * UIPrimitives runtime blocks its activation.
    */
   loading?: boolean
+  /** Fully rounded ends. Omit it to keep the theme's button radius. */
+  shape?: 'pill'
   size?: 'default' | 'sm' | 'lg' | 'icon'
   tone?: 'danger' | 'success'
-  variant?: 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+  variant?:
+    | 'default'
+    | 'destructive'
+    | 'ghost'
+    | 'link'
+    | 'outline'
+    | 'secondary'
+    | 'soft'
+    | 'dashed'
+    | 'raised'
+    | 'wave'
+    | 'iris'
+    | 'orbit'
+    | 'shine'
+    | 'launch'
 }
 
 const {
@@ -26,7 +48,11 @@ const {
   className = '',
   liquid = false,
   disabled,
+  launch = false,
   loading = false,
+  orbit = false,
+  shape,
+  shine = false,
   size = 'default',
   type = 'button',
   tone,
@@ -53,10 +79,22 @@ const { classList, passthrough } = resolveLumenAstroProps(
     variant === 'link' && 'ui-button--link',
     variant === 'outline' && 'ui-button--outline',
     variant === 'secondary' && 'ui-button--secondary',
+    variant === 'soft' && 'ui-button--soft',
+    variant === 'dashed' && 'ui-button--dashed',
+    variant === 'raised' && 'ui-button--raised',
+    variant === 'wave' && 'ui-button--wave',
+    variant === 'iris' && 'ui-button--iris',
+    variant === 'orbit' && 'ui-button--orbit',
+    variant === 'shine' && 'ui-button--shine',
+    variant === 'launch' && 'ui-button--launch',
     size === 'default' && 'ui-button--default-size',
     size === 'sm' && 'ui-button--sm',
     size === 'lg' && 'ui-button--lg',
     size === 'icon' && 'ui-button--icon',
+    shape === 'pill' && 'ui-button--pill',
+    orbit && 'ui-button--effect-orbit',
+    shine && 'ui-button--effect-shine',
+    launch && 'ui-button--effect-launch',
     loading && 'ui-button--loading'
   ],
   classProp,

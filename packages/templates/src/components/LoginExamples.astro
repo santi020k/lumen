@@ -8,12 +8,12 @@ import {
   Field,
   Grid,
   Icon,
-  Input,
   InputOTP,
   Label,
   Link,
   Separator
 } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 const authExamples = [
   {
@@ -76,16 +76,13 @@ export async function signInWithPasskey() {
       </div>
       {/* Preview controls stay inert: the group is aria-disabled and no handler is attached. */}
       <div aria-disabled="true" aria-labelledby="login-welcome-title" class="lumen-login-examples__controls" role="group">
-        <Button type="button">
+        <Button>
           <Icon name="key-round" size="sm" />
           Sign in with a passkey
         </Button>
         <Separator />
-        <Field>
-          <Label for="login-email">Email address</Label>
-          <Input autocomplete="email" id="login-email" name="login-email" readonly type="email" value="member@example.com" />
-        </Field>
-        <Button type="button" variant="secondary">Send sign-in code</Button>
+        <TextField label="Email address" autocomplete="email" id="login-email" name="login-email" readonly type="email" value="member@example.com" />
+        <Button variant="secondary">Send sign-in code</Button>
       </div>
       <p class="lumen-login-examples__note">No password to remember.</p>
     </Card>
@@ -100,8 +97,8 @@ export async function signInWithPasskey() {
           <InputOTP aria-describedby="login-code-hint" id="login-code" length={6} name="login-code" readonly />
           <p class="lumen-login-examples__hint" id="login-code-hint">Paste the complete code from your email.</p>
         </Field>
-        <Button type="button">Verify and continue</Button>
-        <Button type="button" variant="ghost">Resend code</Button>
+        <Button>Verify and continue</Button>
+        <Button variant="ghost">Resend code</Button>
       </div>
       <p class="lumen-login-examples__note">Entered the wrong address? Return to email sign-in.</p>
     </Card>
@@ -115,11 +112,11 @@ export async function signInWithPasskey() {
         <p>Passkey sign-in was canceled. You can try again or request a code by email.</p>
       </Alert>
       <div aria-disabled="true" aria-labelledby="login-fallback-title" class="lumen-login-examples__controls" role="group">
-        <Button type="button">
+        <Button>
           <Icon name="key-round" size="sm" />
           Try passkey again
         </Button>
-        <Button type="button" variant="secondary">Use an email code</Button>
+        <Button variant="secondary">Use an email code</Button>
       </div>
       <p class="lumen-login-examples__note">Your existing account and workspace stay the same.</p>
     </Card>

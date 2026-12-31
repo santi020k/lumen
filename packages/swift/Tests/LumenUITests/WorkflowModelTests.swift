@@ -342,3 +342,14 @@ private func text(_ count: Int) -> String { String(repeating: "a", count: count)
         == [[LumenGrowRows.Item(index: 0, width: 150)], [LumenGrowRows.Item(index: 1, width: 150)]])
     #expect(LumenGrowRows.arrange(count: 0, width: 400, basis: 192, spacing: 8).isEmpty)
 }
+
+@Test func statGroupsReserveSpaceForLargerType() {
+    func columns(_ scale: CGFloat) -> Int {
+        let minimum = LumenStatGroupColumns.scaledMinimum(160, scale: scale)
+        return LumenStatGroupColumns.count(width: 360, minimumWidth: minimum, spacing: 16, itemCount: 3)
+    }
+    #expect(columns(0.75) == 2)
+    #expect(columns(1) == 2)
+    #expect(columns(1.5) == 1)
+    #expect(LumenStatGroupColumns.scaledMinimum(.nan, scale: 2) == 320)
+}

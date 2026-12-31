@@ -121,6 +121,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'captcha-field',
       'question-form',
       'sentence-form',
+      'workspace-panels',
       'operational-records',
       'review-workflow',
       'import-review',
@@ -141,6 +142,7 @@ describe('@santi020k/lumen umbrella package', () => {
       'records-workbench',
       'ai-workbench',
       'collection-movement',
+      'recoverable-form',
       'adaptive-overlay',
       'tauri-ai-workbench',
       'hosted-payment-fields'
@@ -281,6 +283,11 @@ describe('@santi020k/lumen umbrella package', () => {
       expect(elementsSource).toContain('<lumen-theme-builder')
       expect(elementsSource).toContain('data-lumen-theme-builder-recipe')
 
+      // Recipes that ship companion files list every installed path, in installer (sorted) order.
+      const companionFiles: Partial<Record<string, string[]>> = {
+        'operational-records': ['src/lumen/records-workspace.css', 'src/lumen/records-workspace.tsx']
+      }
+
       for (const name of [
         'validated-form',
         'schema-form',
@@ -293,7 +300,7 @@ describe('@santi020k/lumen umbrella package', () => {
       ]) {
         const recipe = await addLumenRegistryItem(name, { cwd, target: 'react' })
 
-        expect(recipe.added).toEqual([`src/lumen/${name}.tsx`])
+        expect(recipe.added).toEqual([`src/lumen/${name}.tsx`, ...(companionFiles[name] ?? [])])
         expect(await readFile(join(cwd, `src/lumen/${name}.tsx`), 'utf8')).toContain('export const')
       }
     } finally {

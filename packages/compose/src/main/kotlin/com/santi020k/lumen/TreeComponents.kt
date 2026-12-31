@@ -223,7 +223,7 @@ private fun LumenTreeItemRow(
     val fill = lumenQuietFill(colors, selected, pressed)
     val rotation by animateFloatAsState(
         lumenTreeChevronRotation(expanded, rtl),
-        lumenTween(LumenMotion.StandardDurationMillis),
+        lumenChevronSpec(lumenReducedMotion(), LumenMotion.StandardDurationMillis),
         label = "tree chevron"
     )
     val indent = lumenTreeIndent(row.depth)

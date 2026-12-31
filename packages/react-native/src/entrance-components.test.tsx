@@ -83,7 +83,7 @@ vi.mock('react-native', () => {
 })
 
 vi.mock('./theme-context.js', () => ({
-  useLumenTheme: () => ({ durations: { slow: 300 }, spacing: { md: 12 } })
+  useLumenTheme: () => ({ durations: { entrance: 700, slow: 300 }, spacing: { md: 12 } })
 }))
 
 const roots: Root[] = []
@@ -149,10 +149,40 @@ test('fades and rises content into place with theme motion tokens', async () => 
   expect(JSON.stringify((view(root).props as Record<string, unknown>).style)).toContain('[12,0]')
 })
 
+test('pops from a tilt, overshoots and settles upright', async () => {
+  const root = await render({ variant: 'pop' })
+
+  expect(view(root).props).toMatchObject({
+    style: [
+      undefined,
+      {
+        transform: [
+          { translateY: { interpolated: [0, 0] } },
+          { rotate: { interpolated: ['-20deg', '3deg', '0deg'] } },
+          { scale: { interpolated: [0.55, 1, expect.closeTo(1.09), expect.closeTo(0.9955), 1] } }
+        ]
+      }
+    ]
+  })
+  expect(timingConfigs()).toEqual([expect.objectContaining({ duration: 700 })])
+})
+
+test('scales in place on the same timeline as the fade', async () => {
+  const root = await render({ distance: 0, fromScale: 0.88, index: 2 })
+
+  expect(view(root).props).toMatchObject({
+    style: [
+      undefined,
+      { transform: [{ translateY: { interpolated: [0, 0] } }, { scale: { interpolated: [0.88, 1] } }] }
+    ]
+  })
+  expect(timingConfigs()).toEqual([expect.objectContaining({ delay: 80 })])
+})
+
 test('renders the final state immediately when reduced motion is enabled', async () => {
   motion.reduced = Promise.resolve(true)
 
-  await render()
+  await render({ fromScale: 0.88 })
 
   expect(motion.timing).not.toHaveBeenCalled()
   expect(motion.values[0]?.value).toBe(1)
@@ -189,6 +219,37 @@ test('settles a running entrance when reduced motion turns on', async () => {
 
   expect(motion.stop).toHaveBeenCalled()
   expect(motion.values[0]?.value).toBe(1)
+})
+
+test('a live change wins over an earlier pending answer without replaying the entrance', async () => {
+  let answer: (value: boolean) => void = () => undefined
+
+  motion.reduced = new Promise(resolve => {
+    answer = resolve
+  })
+  await render()
+
+  await act(async () => {
+    for (const listener of motion.listeners) listener(true)
+    answer(false)
+    await Promise.resolve()
+  })
+
+  expect(motion.timing).not.toHaveBeenCalled()
+  expect(motion.values[0]?.value).toBe(1)
+})
+
+test('checks a cached reduced setting again without hiding already visible content', async () => {
+  motion.reduced = Promise.resolve(true)
+  await render()
+  motion.reduced = Promise.resolve(false)
+  await render()
+
+  expect(motion.values[1]?.value).toBe(1)
+  expect(motion.timing).not.toHaveBeenCalled()
+
+  await render()
+  expect(motion.timing).toHaveBeenCalledTimes(1)
 })
 
 test('shows content when the platform preference cannot be read', async () => {

@@ -1,0 +1,110 @@
+---
+import { Link, SearchField } from '@santi020k/lumen-astro'
+import { dotsCatalog } from '../lib/dots-catalog'
+import type { Breadcrumb } from '../lib/seo'
+import SiteLayout from './SiteLayout.astro'
+
+interface Props {
+  title: string
+  description: string
+  breadcrumbs?: Breadcrumb[]
+}
+
+const guides = [
+  ['/docs', 'Getting started', 'overview quick start'],
+  ['/docs/studio', 'Dot Studio', 'photo image palette afterglow layers animation export'],
+  ['/docs/web', 'Web setup', 'javascript install share preview scene scroll troubleshooting'],
+  ['/docs/frameworks', 'Frameworks', 'astro react web components elements native dioxus'],
+  ['/docs/components', 'Components', 'examples props'],
+  ['/docs/recipes', 'Recipes', 'wordmark fireflies loop'],
+  ['/docs/api', 'API reference', 'mountDots DotSequence bindDotScroll config options typescript']
+] as const
+const path = Astro.url.pathname
+const { breadcrumbs, description, title } = Astro.props
+const trail: Breadcrumb[] = breadcrumbs ?? [
+  { href: '/', label: 'Lumen Dots' },
+  { href: '/docs', label: 'Docs' },
+  ...(path === '/docs' ? [] : [{ href: path, label: title }])
+]
+---
+<SiteLayout {title} {description} breadcrumbs={trail}>
+  <div class="shell handbook">
+    <nav class="directory" aria-label="Dots documentation">
+      <SearchField id="guide-search" aria-label="Search Dots docs" placeholder="Search docs…" autocomplete="off" aria-controls="guide-links" />
+      <div id="guide-links">
+        <div class="guide-list">
+          {guides.map(([href, label, keywords]) => (
+            <Link href={href} variant="inherit" data-match={keywords}
+              aria-current={path === href ? 'page' : href !== '/docs' && path.startsWith(href + '/') ? 'location' : undefined}>{label}</Link>
+          ))}
+        </div>
+        <div class="matches" hidden>
+          {dotsCatalog.map(entry => (
+            <Link href={entry.dotsPath} variant="inherit" data-match={entry.description}>{entry.name}</Link>
+          ))}
+        </div>
+      </div>
+      <p role="status" class="empty"></p>
+    </nav>
+    <div class="reading"><slot /></div>
+  </div>
+</SiteLayout>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const input = document.querySelector<HTMLInputElement>('#guide-search')
+    const matches = document.querySelector<HTMLElement>('#guide-links .matches')
+    const status = document.querySelector<HTMLElement>('.directory .empty')
+    if (!input || !matches || !status) return
+    const links = document.querySelectorAll<HTMLAnchorElement>('#guide-links a[data-match]')
+    const filter = () => {
+      const query = input.value.toLowerCase().trim().split(/\s+/u).join('')
+      matches.hidden = !query
+      let count = 0
+      for (const link of links) {
+        const text = [link.textContent, link.dataset.match].join(' ').toLowerCase().replaceAll(/\s+/gu, '')
+        link.hidden = !text.includes(query)
+        if (!link.hidden) count++
+      }
+      status.textContent = count ? '' : 'No matches. Try “photo” or “progress”.'
+    }
+    input.addEventListener('input', filter)
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter' && input.value.trim() && !event.isComposing) {
+        document.querySelector<HTMLAnchorElement>('#guide-links a:not([hidden])')?.click()
+      }
+    })
+    filter()
+  })
+</script>
+
+<style>
+  .handbook {display:grid;grid-template-columns:14rem minmax(0,1fr);gap:clamp(2rem,5vw,5rem);padding-block:clamp(2rem,5vw,5rem) 6rem}
+  .directory {position:sticky;top:1.5rem;align-self:start;display:grid;gap:1.25rem;max-height:calc(100dvh - 3rem);grid-template-rows:auto minmax(0,1fr) auto}
+  #guide-links {overflow:auto}
+  .directory :global(a) {display:flex;align-items:center;min-height:2.7rem;font-size:.96rem;font-weight:520;text-decoration:none;color:hsl(var(--ink-soft));padding:.4rem .75rem;border-radius:.55rem}
+  .directory :global(a[hidden]) {display:none}
+  .directory :global(a[aria-current]) {background:hsl(var(--brand-soft));color:hsl(var(--brand))}
+  .directory :global(a:hover) {color:hsl(var(--brand))}
+  .directory :global(a:focus-visible) {outline-offset:-2px}
+  .empty {font-size:.92rem}
+  .reading {min-width:0}
+  .reading :global(.chapters), .reading :global(.chapters > section) {display:grid;grid-template-columns:minmax(0,1fr);gap:1.35rem}
+  .reading :global(.chapters) {max-width:54rem;gap:2.4rem}
+  .reading :global(.chapters > section) {border-top:1px solid hsl(var(--line));padding-top:2rem}
+  .reading :global(.chapters h1) {font-size:clamp(2.6rem,6vw,5.8rem);font-weight:650;line-height:1.04;letter-spacing:-.065em;overflow-wrap:anywhere}
+  .reading :global(.chapters h2) {font-size:clamp(1.9rem,3.3vw,3rem);font-weight:620;overflow-wrap:anywhere}
+  .reading :global(.chapters h3) {font-size:1.5rem;margin-top:1rem}
+  .reading :global(.chapters :is(p:not(.kicker),li)) {font-size:1.06rem;line-height:1.7;color:hsl(var(--ink-soft));max-width:68ch;overflow-wrap:anywhere}
+  .reading :global(.chapters :is(ol,ul)) {padding-left:1.3rem;display:grid;gap:.8rem}
+  .reading :global(.chapters strong) {font-weight:620;color:hsl(var(--ink))}
+  @media(max-width:56rem){
+    .handbook {grid-template-columns:minmax(0,1fr)}
+    .directory {position:static;gap:.75rem;max-height:none;grid-template-rows:auto auto}
+    .guide-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+    @media(max-width:23rem){.guide-list {grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .directory :global(a) {padding:.35rem .25rem;font-size:.875rem;min-height:2.5rem}
+    #guide-links {max-height:40dvh}
+    .empty:empty {display:none}
+  }
+</style>

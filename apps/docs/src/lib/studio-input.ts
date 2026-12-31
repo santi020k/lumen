@@ -1,3 +1,5 @@
+import { dotImageSide, sampleDotImage } from '@santi020k/lumen-core/dot-studio'
+
 const side = 36
 
 // Decode in image context. Scripts and links in the SVG never become part of the page.
@@ -38,7 +40,7 @@ export const importMark = async (file: File): Promise<string> => {
 }
 
 // Store bounded color samples, never the original file or SVG markup.
-export const samplePicture = async (source: Blob) => {
+const pictureData = async (source: Blob, side: number) => {
   if (source.size > 8 * 1024 * 1024) throw new Error('Choose an image under 8 MB.')
   const url = URL.createObjectURL(source)
   try {
@@ -46,7 +48,6 @@ export const samplePicture = async (source: Blob) => {
     image.src = url
     await image.decode()
     const canvas = document.createElement('canvas')
-    const side = 48
     canvas.width = side
     canvas.height = side
     const ctx = canvas.getContext('2d')
@@ -55,19 +56,91 @@ export const samplePicture = async (source: Blob) => {
     const w = image.naturalWidth * ratio,
       h = image.naturalHeight * ratio
     ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h)
-    const data = ctx.getImageData(0, 0, side, side).data
-    const byte = (n: number) => Math.round(n).toString(16).padStart(2, '0')
-    let pixels = ''
-    for (let i = 0; i < data.length; i += 4) {
-      if ((data[i + 3] ?? 0) < 40) continue
-      pixels += byte((((i / 4) % side) * 255) / (side - 1)) + byte((Math.floor(i / 4 / side) * 255) / (side - 1))
-      pixels += byte(data[i] ?? 0) + byte(data[i + 1] ?? 0) + byte(data[i + 2] ?? 0)
-    }
-    if (!pixels) throw new Error('This image contains no visible dots.')
-    return pixels
+    return ctx.getImageData(0, 0, side, side).data
   } finally {
     URL.revokeObjectURL(url)
   }
+}
+
+type DotImageStyle = 'photo' | 'afterglow'
+type DotImageResult = ReturnType<typeof sampleDotImage>
+
+const workerTimeout = 20000
+
+// Sampler errors (such as a blank image) reject. Worker failures resolve to undefined
+// so the caller can fall back to sampling on the main thread.
+const sampleInWorker = (data: Uint8ClampedArray, style: DotImageStyle) =>
+  new Promise<DotImageResult | undefined>((resolve, reject) => {
+    if (typeof Worker === 'undefined') {
+      resolve(undefined)
+      return
+    }
+    let worker: Worker
+    try {
+      worker = new Worker(new URL('./studio-sampling.worker.ts', import.meta.url), { type: 'module' })
+    } catch {
+      resolve(undefined)
+      return
+    }
+    let timer = 0
+    const finish = () => {
+      clearTimeout(timer)
+      worker.terminate()
+    }
+    timer = window.setTimeout(() => {
+      finish()
+      resolve(undefined)
+    }, workerTimeout)
+    worker.addEventListener('message', (event: MessageEvent<unknown>) => {
+      finish()
+      const reply = event.data
+      if (!reply || typeof reply !== 'object' || !('ok' in reply)) {
+        resolve(undefined)
+        return
+      }
+      if (reply.ok === true && 'pixels' in reply && 'density' in reply) {
+        const { pixels, density } = reply
+        if (typeof pixels === 'string' && typeof density === 'number') resolve({ pixels, density })
+        else resolve(undefined)
+        return
+      }
+      if (reply.ok === false && 'message' in reply && typeof reply.message === 'string') {
+        reject(new Error(reply.message))
+        return
+      }
+      resolve(undefined)
+    })
+    const fail = () => {
+      finish()
+      resolve(undefined)
+    }
+    worker.addEventListener('error', fail)
+    worker.addEventListener('messageerror', fail)
+    try {
+      // Keep the original pixels available for the fallback.
+      worker.postMessage({ data, style })
+    } catch {
+      fail()
+    }
+  })
+
+export const samplePhoto = async (source: Blob, style: DotImageStyle = 'photo') => {
+  const data = await pictureData(source, dotImageSide)
+  return (await sampleInWorker(data, style)) ?? sampleDotImage(data, style)
+}
+
+export const samplePicture = async (source: Blob) => {
+  const side = 48
+  const data = await pictureData(source, side)
+  const byte = (n: number) => Math.round(n).toString(16).padStart(2, '0')
+  let pixels = ''
+  for (let i = 0; i < data.length; i += 4) {
+    if ((data[i + 3] ?? 0) < 40) continue
+    pixels += byte((((i / 4) % side) * 255) / (side - 1)) + byte((Math.floor(i / 4 / side) * 255) / (side - 1))
+    pixels += byte(data[i] ?? 0) + byte(data[i + 1] ?? 0) + byte(data[i + 2] ?? 0)
+  }
+  if (!pixels) throw new Error('This image contains no visible dots.')
+  return pixels
 }
 export const sampleAudio = async (file: File) => {
   if (file.size > 12 * 1024 * 1024) throw new Error('Choose an audio file under 12 MB.')

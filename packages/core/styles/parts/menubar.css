@@ -45,20 +45,8 @@
 }
 
 @layer lumen.components {
-  .ui-menubar :where(a, button):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-menubar :where(a, button)[aria-expanded="true"] {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-menubar :where(a, button):hover,
+  .ui-menubar :where(a, button)[aria-expanded="true"],
   .ui-menubar :where(a, button)[aria-current="page"] {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));

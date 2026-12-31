@@ -89,12 +89,7 @@
 }
 
 @layer lumen.components {
-  .ui-date-picker-field--editable .ui-date-picker__control {
-    width: auto;
-  }
-}
-
-@layer lumen.components {
+  .ui-date-picker-field--editable .ui-date-picker__control,
   .ui-date-picker-field--editable .ui-date-picker__trigger {
     width: auto;
   }
@@ -234,13 +229,7 @@
 }
 
 @layer lumen.components {
-  .ui-date-range-picker .ui-date-picker-field {
-    width: 100%;
-    min-width: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-date-range-picker .ui-date-picker-field,
   .ui-date-range-picker .ui-date-picker__control {
     width: 100%;
     min-width: 0;

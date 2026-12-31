@@ -4,7 +4,7 @@ import { Card, Code, Collapsible, Icon, Link } from '@santi020k/lumen-astro'
 import { iconSnippet, liquidSnippet, threadSnippet, voiceSnippet } from '../../data/snippets/interactions'
 
 interface Props {
-  id: 'threads' | 'liquid' | 'icons' | 'voice' | 'dots'
+  id: 'threads' | 'liquid' | 'icons' | 'voice' | 'dots' | 'modals'
   number: string
   title: string
   description: string
@@ -13,7 +13,7 @@ interface Props {
 
 const { id, number, title, description, href } = Astro.props
 const examples = { threads: threadSnippet, liquid: liquidSnippet, icons: iconSnippet, voice: voiceSnippet }
-const code = id === 'dots' ? undefined : examples[id]()
+const code = id === 'dots' || id === 'modals' ? undefined : examples[id]()
 ---
 
 <Card as="section" class={code ? 'playground-panel playground-split' : 'playground-panel'} id={id} aria-labelledby={`${id}-title`}>

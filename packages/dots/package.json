@@ -1,0 +1,61 @@
+{
+  "name": "@santi020k/lumen-dots",
+  "version": "7.2.0",
+  "description": "Interactive Lumen Dot Studio animations for any web page, in one function with no dependencies.",
+  "keywords": [
+    "animation",
+    "canvas",
+    "dots",
+    "lumen",
+    "particles"
+  ],
+  "homepage": "https://github.com/santi020k/lumen/tree/main/packages/dots#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/dots"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node scripts/bundle.mjs",
+    "clean": "rm -rf dist coverage",
+    "test": "vitest run --config ../../vitest.config.ts --project dots",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "devDependencies": {
+    "@santi020k/lumen-core": "workspace:*",
+    "esbuild": "catalog:",
+    "jsdom": "catalog:",
+    "typescript-7": "catalog:",
+    "vitest": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -25,6 +25,10 @@ import LegalPage from '../components/LegalPage.astro'
     account, display advertising, include analytics or tracking SDKs, request sensitive device
     permissions, or collect, retain, or share personal data. Interactive form values, appearance
     choices, and demonstration settings remain on the device only for the current app session.
+    The HarmonyOS app remembers your language, favorites and recent component names on your device
+    between sessions. You can clear favorites and recent items and restore the system language in
+    Settings. Copying code puts it on the system clipboard. Sharing opens the system share sheet
+    so you can choose a destination.
     Opening documentation, support, or privacy links leaves the app and uses the selected browser,
     whose provider may process requests under its own privacy policy.
   </p>
@@ -33,7 +37,9 @@ import LegalPage from '../components/LegalPage.astro'
   <p>
     The plugin reads the selected design’s visible text, layer structure, component properties,
     layout, and color variable names inside Figma to generate code and a handoff. It has no network
-    access, calls no AI model, and sends no design data or usage analytics to Lumen. A registered
+    access, calls no AI model, and sends no design data or usage analytics to Lumen. Figma client
+    storage remembers your export target, version and appearance settings, including custom brand colors.
+    The plugin keeps design content out of these preferences. A registered
     build can add a relaunch shortcut to the document.
   </p>
   <p>

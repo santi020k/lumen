@@ -1,0 +1,13 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import Grid from '../components/Grid.astro'
+
+interface Props extends HTMLAttributes<'div'> {
+  columns?: 1 | 2 | 3
+}
+
+const { columns = 2, ...rest } = Astro.props
+---
+
+<Grid {...rest} data-ui-field-row={columns} gap="md"><slot /></Grid>

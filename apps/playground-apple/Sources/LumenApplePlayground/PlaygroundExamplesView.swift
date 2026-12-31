@@ -1,3 +1,4 @@
+// cspell:words Explorar Flujos reales hechos componentes puedes explorar aquí Patrón
 import Foundation
 import LumenIcons
 import LumenUI
@@ -53,6 +54,7 @@ private enum ReferenceState: String, CaseIterable, Identifiable {
 
 struct PlaygroundExamplesView: View {
     @Environment(\.lumenTheme) private var theme
+    @Environment(\.playgroundLocale) private var locale
     #if os(macOS)
     @Environment(\.openWindow) private var openWindow
     #endif
@@ -73,16 +75,16 @@ struct PlaygroundExamplesView: View {
         if pattern == .workspace {
             PlaygroundWorkspaceView(onBack: { pattern = .release })
         } else {
-            PlaygroundPage(
-                "Examples",
-                subtitle: "Real flows built from the components you can explore here."
-            ) {
-                #if os(macOS)
-                LumenButton("Open Desktop Recipes", intent: .secondary) {
-                    openWindow(id: PlaygroundDesktopRecipe.windowID)
+            PlaygroundScrollPage {
+                VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                    PlaygroundDisplayTitle(LocalizedStringKey(locale.text("Explore", "Explorar")))
+                    #if os(macOS)
+                    LumenButton("Open Desktop Recipes", intent: .secondary) {
+                        openWindow(id: PlaygroundDesktopRecipe.windowID)
+                    }
+                    #endif
+                    patternGallery
                 }
-                #endif
-                patternGallery
             }
         }
     }
@@ -93,13 +95,14 @@ struct PlaygroundExamplesView: View {
             selection: $pattern,
             options: PlaygroundExamplePattern.allCases.map { item in
                 LumenSelectionOption(item.title, value: item)
-            }
+            },
+            appearance: .underline
         ) { selection in
-            VStack(alignment: .leading, spacing: LumenSpacing.xl) {
-                patternSummary(selection)
+            VStack(alignment: .leading, spacing: LumenSpacing.md) {
+                if selection != .health { patternSummary(selection) }
                 patternContent(selection)
             }
-            .padding(.top, LumenSpacing.lg)
+            .padding(.top, LumenSpacing.md)
         }
     }
 
@@ -192,54 +195,17 @@ struct PlaygroundExamplesView: View {
         }
     }
 
+    /// Catalog health first, then the refresh states it can fall into. Every number comes from the
+    /// live catalog, so new categories and components appear without editing this screen.
     private var healthPattern: some View {
-        AdaptiveColumns {
-            PlaygroundSection(
-                "Catalog health",
-                description: "Factual component distribution supports review and prioritization."
-            ) {
-                VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: LumenSpacing.md) { healthMetrics }
-                        VStack(spacing: LumenSpacing.md) { healthMetrics }
-                    }
-                    LumenBarChart(
-                        label: "Components by product category",
-                        series: PlaygroundCatalog.categoryChartSeries,
-                        summary: "\(PlaygroundCatalog.componentNames.count) catalog entries grouped across \(productCategories.count) categories.",
-                        showData: true
-                    )
-                }
-            }
-        } secondary: {
+        VStack(alignment: .leading, spacing: LumenSpacing.size2xl) {
+            PlaygroundHealthDashboard()
             stateLab(
                 title: "Health refresh",
                 description: "Recovery controls visibly update the current dashboard state.",
                 state: $healthState
             )
         }
-    }
-
-    private var productCategories: [PlaygroundComponentCategory] {
-        PlaygroundComponentCategory.allCases.filter { $0 != .all }
-    }
-
-    @ViewBuilder
-    private var healthMetrics: some View {
-        LumenStat(
-            "Catalog entries",
-            value: String(PlaygroundCatalog.componentNames.count),
-            detail: "Public examples",
-            icon: .blocks,
-            tone: .brand
-        )
-        LumenStat(
-            "Categories",
-            value: "6",
-            detail: "Product intent",
-            icon: .tags,
-            tone: .accent
-        )
     }
 
     private var profilePattern: some View {
@@ -254,7 +220,7 @@ struct PlaygroundExamplesView: View {
                         Spacer()
                         LumenText(profileStep == 1 ? "Profile" : "Preferences", variant: .caption, tone: .muted)
                     }
-                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress")
+                    LumenProgress(value: Double(profileStep * 50), label: "Onboarding progress", segments: 2)
                     if profileStep == 1 {
                         LumenTextField(
                             "Display name",
@@ -343,15 +309,17 @@ struct PlaygroundExamplesView: View {
         state: Binding<ReferenceState>
     ) -> some View {
         PlaygroundSection(title, description: description) {
-            VStack(alignment: .leading, spacing: LumenSpacing.md) {
-                LumenSegmentedControl(
-                    "Reference state",
-                    selection: state,
-                    options: ReferenceState.allCases.map { item in
-                        LumenSelectionOption(item.title, value: item)
-                    }
-                )
+            VStack(alignment: .leading, spacing: LumenSpacing.lg) {
                 stateContent(state)
+                PlaygroundDemoControls(initiallyExpanded: true) {
+                    LumenSegmentedControl(
+                        "Reference state",
+                        selection: state,
+                        options: ReferenceState.allCases.map { item in
+                            LumenSelectionOption(item.title, value: item)
+                        }
+                    )
+                }
             }
         }
     }

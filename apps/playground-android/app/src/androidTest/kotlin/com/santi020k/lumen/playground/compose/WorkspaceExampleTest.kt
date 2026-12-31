@@ -94,6 +94,9 @@ class WorkspaceExampleTest {
         composeRule.onNodeWithText("Cancel", substring = false).performClick()
         composeRule.onNode(hasText("Lumen 001") and !hasSetTextAction()).assertIsDisplayed()
         composeRule.onNodeWithText("Back", substring = false).performClick()
+        // Simulated data states sit behind the collapsed demo controls.
+        composeRule.onNodeWithText("Error", substring = false).assertDoesNotExist()
+        composeRule.onNodeWithText("Demo controls", substring = false).performClick()
         composeRule.onNodeWithText("Error", substring = false).performClick()
         composeRule.onNodeWithText("Records could not load").assertIsDisplayed()
         composeRule.onNodeWithText("Retry", substring = false).performClick()

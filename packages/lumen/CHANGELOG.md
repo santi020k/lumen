@@ -1,5 +1,107 @@
 # @santi020k/lumen
 
+## 7.2.0
+
+### Minor Changes
+
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
+- Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
+
+- Add a multi-step React form recipe with optional local drafts, navigation protection and retry after a failed request.
+
+- Add a React workspace recipe with keyboard resizing, saved layouts and collapsible details that preserve edits.
+
+- Add a tablet navigation rail to the dashboard recipe and generate missing Tauri window icons in the desktop starter.
+
+- Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add ten opt-in motion scenes for scrolling, previews, media, introductions and decorative effects.
+
+- Add visual upgrade comparisons, Button API guidance, responsive overlay placement and editable React records.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Compare photos by dragging, fine-tune adjustments and browse scored thumbnails in SwiftUI and Compose. Add zoom shortcuts, composition guides, editing palettes and resizable gauges.
+
+- Create six working React applications with local data and settings starters for React Native, SwiftUI and Compose.
+
+- Inspect components, preview upgrades, import themes, find unused code and apply safe integration fixes from the CLI.
+
+- Keep the app language in Compose sheets and dialogs. Set line chart bounds, point colors and slider colors in Compose and SwiftUI.
+
+- Round existing section edges without changing spacing, combine link transitions with reveals, let presses pass through SplitText masks and trigger a DotField ripple from a button.
+
+- Show capped badge counts, numbered steps and before-and-after changes in ArkUI. Find all three components in the HarmonyOS playground and MCP catalog.
+
+### Patch Changes
+
+- Apply the commerce starter’s free standard shipping threshold at checkout and release unused image previews in the AI starter.
+
+- Keep the unfiltered records view when sharing a link. Use resolvable Astro imports in component inspection results.
+
+- Clear stale values when a filter field changes, flag filters that cannot be shared by link, and reject oversized checkout emails before validation.
+
+- On Android, round slider halfway values up and restore scrolling tab labels. Distinguish disabled toggles and clarify SwiftUI radio indicators and tile layouts.
+
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
+- Reuse shared button sizes and variants in Astro and React starters and refresh their MCP examples.
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
+
+- Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
+
+- Use shared form presets and labelled controls in Astro and React recipes and starter apps.
+
+- Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
+
+- Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
+
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
+- Use TypeScript 7.1.2 to check new Vite, desktop and Expo projects. Keep TypeScript 6 available for Expo SDK 58.
+
+- Keep newer profile edits during saves in the native settings starters, restore small SwiftUI drafts with the scene and protect notebook saves from stale windows.
+
+- Keep customer records visible in resizable workspace panels and prevent the finance starter from overflowing after a narrow resize in WebKit.
+
+- Preserve opted-in draft answers when the page hides during a pending form submission so a failed send can be retried.
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Keep anchored dialogs within short windows when neither side of the trigger has room.
+
+- Keep conditional Astro runtime mounts intact when running `lumen doctor --fix`.
+
+- Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
+
+- Protect saved notes during recovery, keep keyboard focus after removing items, and fix team invitations, local dates and typing shortcuts in the React starters.
+
+- Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Resolve sibling TypeScript modules when installing React recipes such as recoverable-form in Next.js projects.
+
+- Restore unsaved Compose profile edits after activity recreation and explain setup and local storage in generated native settings projects.
+
+- Skip unrelated suggestions when a `lumen add` query is shorter than three characters.
+
+- Updated dependency: @santi020k/lumen-core@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes

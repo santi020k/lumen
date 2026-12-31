@@ -3,7 +3,7 @@ import { afterEach, expect, test, vi } from 'vitest'
 
 import { bindLumenChartMotion, getLumenChartMotionKey } from './chart-motion.js'
 
-const rootFixture = () => {
+const rootFixture = (settled = true) => {
   const root = document.createElement('div')
   root.innerHTML =
     '<svg aria-hidden="true"><circle data-ui-chart-motion-key="point" cx="10" cy="20" r="3"></circle></svg><p role="status">Current value: 20</p>'
@@ -12,7 +12,10 @@ const rootFixture = () => {
   const circle = root.querySelector('circle')
   if (!circle) throw new Error('Expected chart mark')
   const cancel = vi.fn()
-  const animate = vi.fn(() => ({ cancel, finished: Promise.resolve() }))
+  const animate = vi.fn(() => ({
+    cancel,
+    finished: settled ? Promise.resolve() : new Promise<void>(() => undefined)
+  }))
   Object.defineProperty(circle, 'animate', { value: animate })
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
   return { root, circle, animate, cancel }
@@ -61,5 +64,33 @@ test('reduced motion and browsers without animation preserve immediate geometry'
   await Promise.resolve()
   expect(animate).not.toHaveBeenCalled()
   expect(circle.getAttribute('cy')).toBe('50')
+  cleanup()
+})
+
+test('an ancestor that reduces motion mid-animation settles running marks', async () => {
+  const { root, circle, animate, cancel } = rootFixture(false)
+  const section = document.createElement('section')
+  section.append(root)
+  document.body.append(section)
+  const cleanup = bindLumenChartMotion(root)
+  circle.setAttribute('cy', '40')
+  await Promise.resolve()
+  expect(animate).toHaveBeenCalledTimes(1)
+  section.dataset.uiMotion = 'reduce'
+  await Promise.resolve()
+  expect(cancel).toHaveBeenCalledTimes(1)
+  circle.setAttribute('cy', '60')
+  await Promise.resolve()
+  expect(animate).toHaveBeenCalledTimes(1)
+  cleanup()
+})
+
+test('charts still bind and animate where the window has no matchMedia', async () => {
+  const { root, circle, animate } = rootFixture()
+  vi.stubGlobal('matchMedia', undefined)
+  const cleanup = bindLumenChartMotion(root)
+  circle.setAttribute('cy', '40')
+  await Promise.resolve()
+  expect(animate).toHaveBeenCalledTimes(1)
   cleanup()
 })

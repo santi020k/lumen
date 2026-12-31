@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import '@santi020k/lumen-react/styles/foundation.css'
 import '@santi020k/lumen-react/styles/components/badge.css'
@@ -15,9 +15,12 @@ import '@santi020k/lumen-react/styles/components/icon.css'
 import '@santi020k/lumen-react/styles/components/image.css'
 import '@santi020k/lumen-react/styles/components/link.css'
 import '@santi020k/lumen-react/styles/components/scroll-area.css'
-import '@santi020k/lumen-react/styles/components/radio-group.css'
+import '@santi020k/lumen-react/styles/components/segmented.css'
+import '@santi020k/lumen-react/styles/components/avatar.css'
+import '@santi020k/lumen-react/styles/components/progress.css'
 import '@santi020k/lumen-react/styles/components/stepper.css'
 import '@santi020k/lumen-react/styles/components/callout.css'
+import '@santi020k/lumen-react/styles/themes/santi020k.css'
 import './styles.css'
 
 import { Button, Card, Eyebrow, Image, Link, Stepper } from '@santi020k/lumen-react'
@@ -58,6 +61,7 @@ const initialStep: InspectorStep = { page: 'setup', result: null }
 const stepIndex = { setup: 0, review: 1, handoff: 2 }
 
 interface SelectionSummaryProps {
+  editorDark: boolean
   step: InspectorStep
   selection: string | null
   target: ExportTarget
@@ -76,7 +80,26 @@ const appearanceName = (target: ExportTarget) => {
   return `${label}${scheme}${target.palette ? ` · ${paletteLabel(target.palette)}` : ''}`
 }
 
-const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) => {
+// Figma Desktop caches the initial accessible values. Remount only for a changed
+// restore, never when someone adjusts an export setting.
+const restoreKeyFor = (target: ExportTarget) =>
+  [
+    target.platform ?? 'astro',
+    target.version,
+    target.appearance,
+    isNativeTarget(target) ? '' : target.scheme,
+    isNativeTarget(target) ? '' : target.palette
+  ].join('|')
+
+const focusedSetting = () => {
+  const active = document.activeElement
+  if (!active?.closest('.settings-fields')) return null
+  if (active.matches('input[type="radio"]')) return 'starting-mode'
+  // If the list was open, return to the trigger instead of a now hidden option.
+  return active.closest('[data-ui-select]')?.querySelector('[data-ui-select-trigger]')?.id ?? active.id
+}
+
+const SelectionSummary = ({ editorDark, step, selection, target }: SelectionSummaryProps) => {
   if (step.page !== 'setup') {
     return (
       <div className="result-context">
@@ -105,17 +128,29 @@ const SelectionSummary = ({ step, selection, target }: SelectionSummaryProps) =>
         <h2 id="selection-title">{selection ?? 'Nothing selected'}</h2>
         <p>
           {selection
-            ? `Your ${platforms[platform].label} starter begins here.`
+            ? `${platforms[platform].label} · Lumen ${target.version}`
             : 'Select one frame or component to begin.'}
         </p>
       </div>
-      <SelectionArt />
+      <SelectionArt editorDark={editorDark} target={target} />
     </Card>
   )
 }
 
-export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: boolean }) => {
+export const Panel = ({
+  bridge,
+  preview,
+  editorDark
+}: {
+  bridge: PluginBridge
+  preview: boolean
+  editorDark: boolean
+}) => {
   const [target, setTarget] = useState<ExportTarget>(defaultTarget)
+  const [restore, setRestore] = useState<{ key: string; focus: string | null }>(() => ({
+    key: restoreKeyFor(defaultTarget),
+    focus: null
+  }))
   const [selection, setSelection] = useState<string | null>(null)
   const [step, setStep] = useState<InspectorStep>(initialStep)
   const [handoffVisited, setHandoffVisited] = useState(false)
@@ -126,21 +161,51 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   const previousPageRef = useRef(step.page)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('Select one frame or component in Figma.')
+  const canRestore = useRef(true)
+  const [notice, setNotice] = useState('')
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (previousPageRef.current !== step.page) {
       const heading = { setup: setupHeadingRef, review: reviewHeadingRef, handoff: handoffHeadingRef }[step.page]
 
-      heading.current?.focus()
+      window.scrollTo(0, 0)
+      heading.current?.focus({ preventScroll: true })
     }
 
     previousPageRef.current = step.page
   }, [step.page])
 
+  useLayoutEffect(() => {
+    const id = restore.focus
+    if (id === null) return
+
+    const control =
+      id === 'starting-mode'
+        ? document.querySelector<HTMLInputElement>('input[name="starting-mode"]:checked')
+        : document.getElementById(id)
+    // Switching to a native target can remove the previously focused web option.
+    const destination = control ?? setupHeadingRef.current
+    destination?.focus({ preventScroll: true })
+  }, [restore])
+
   useEffect(
     () =>
       bridge.subscribe(message => {
+        if (message.type === 'preferences') {
+          if (canRestore.current) {
+            const key = restoreKeyFor(message.target)
+            const focus = focusedSetting()
+            setTarget(message.target)
+            setRestore(previous => (previous.key === key ? previous : { key, focus }))
+          }
+          return
+        }
+        if (message.type === 'notice') {
+          setNotice(message.message)
+          return
+        }
+        setNotice('')
         if (message.type !== 'selection') setBusy(false)
 
         setFailed(message.type === 'error')
@@ -171,7 +236,10 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
   )
 
   const changeTarget = (next: ExportTarget) => {
+    canRestore.current = false
+    setNotice('')
     setTarget(next)
+    bridge.remember?.(next)
 
     setHandoffVisited(false)
 
@@ -191,6 +259,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
       return
     }
 
+    canRestore.current = false
     setBusy(true)
 
     setFailed(false)
@@ -213,7 +282,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
         </h1>
         <span className="offline-label">Offline</span>
       </header>
-      <SelectionSummary selection={selection} step={step} target={target} />
+      <SelectionSummary editorDark={editorDark} selection={selection} step={step} target={target} />
       <Stepper aria-label="Export progress" className="flow-steps" currentStep={stepIndex[step.page]} steps={stages} />
       {step.page === 'setup' && (
         <Card aria-labelledby="settings-title" as="section" className="settings-card" variant="unstyled">
@@ -221,15 +290,17 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
             <Icon icon={SlidersHorizontal} />
             Export settings
           </h2>
-          <ExportSettings busy={busy} changeTarget={changeTarget} target={target} />
-          <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
-            <Icon icon={action.icon} />
-            {action.label}
-          </Button>
-          <p className="status" data-error={failed} role="status">
-            <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
-            {status}
-          </p>
+          <ExportSettings busy={busy} changeTarget={changeTarget} key={restore.key} target={target} />
+          <div className="setup-actions">
+            <Button className="inspect-action" disabled={!selection || busy} loading={busy} onClick={inspect}>
+              <Icon icon={action.icon} />
+              {action.label}
+            </Button>
+            <p className="status" data-error={failed} role="status">
+              <Icon icon={failed ? CircleExclamationPoint : Info} size="sm" />
+              {status}
+            </p>
+          </div>
         </Card>
       )}
       {result && (
@@ -237,6 +308,7 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
           <div hidden={step.page !== 'review'}>
             <DesignReview
               headingRef={reviewHeadingRef}
+              locate={bridge.locate}
               onBack={() => {
                 setStep({ page: 'setup', result })
               }}
@@ -260,6 +332,11 @@ export const Panel = ({ bridge, preview }: { bridge: PluginBridge; preview: bool
             </div>
           )}
         </>
+      )}
+      {notice && (
+        <p className="notice" role="status">
+          {notice}
+        </p>
       )}
       <footer className="plugin-footer">
         {preview && (

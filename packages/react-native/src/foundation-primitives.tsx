@@ -3,7 +3,6 @@ import {
   ActivityIndicator,
   type ActivityIndicatorProps,
   Platform,
-  Pressable,
   type PressableProps,
   Text,
   TextInput,
@@ -20,8 +19,9 @@ import { LumenControlContentContext, useLumenControlContentColor } from './contr
 import { type LumenFieldContextValue, useLumenFieldContext, useLumenFieldFocus } from './field-context.js'
 import { useLumenFieldFrame } from './field-frame-hook.js'
 import { LumenFieldFrameLabel } from './field-layout.js'
-import { lumenMultilineLabelSpace } from './form-look-recipes.js'
+import { type LumenTextFieldAppearance, lumenMultilineLabelSpace } from './form-look-recipes.js'
 import type { LumenActivityIndicatorRef, LumenTextInputRef, LumenTextRef, LumenViewRef } from './native-ref-types.js'
+import { LumenActionPressable } from './press-motion.js'
 import { useLumenPressedContent } from './pressed-content.js'
 import {
   resolveLumenActionAppearance,
@@ -161,6 +161,8 @@ export interface LumenButtonProps extends Omit<PressableProps, 'children'> {
   children: ReactNode
   intent?: LumenButtonIntent
   loading?: boolean
+  /** Opt in to theme spring feedback on press and release. */
+  pressMotion?: 'none' | 'spring'
   ref?: LumenViewRef
   size?: LumenControlSize
   tone?: LumenButtonTone
@@ -175,6 +177,7 @@ export const LumenButton = ({
   loading = false,
   onPressIn,
   onPressOut,
+  pressMotion,
   ref,
   size,
   style,
@@ -199,10 +202,12 @@ export const LumenButton = ({
   const busy = loading || (props['aria-busy'] ?? accessibilityState?.busy ?? false)
 
   return (
-    <Pressable
+    <LumenActionPressable
       ref={ref}
       {...props}
       hitSlop={hitSlop ?? (compact ? resolveLumenToolbarHitSlop(Platform.OS, toolbar.orientation) : undefined)}
+      pressed={press.pressed}
+      spring={pressMotion === 'spring'}
       onPressIn={press.onPressIn}
       onPressOut={press.onPressOut}
       accessibilityRole="button"
@@ -255,11 +260,17 @@ export const LumenButton = ({
       >
         <LumenControlContentContext value={colors.color}>{children}</LumenControlContentContext>
       </Text>
-    </Pressable>
+    </LumenActionPressable>
   )
 }
 
 export interface LumenTextFieldProps extends TextInputProps {
+  /**
+   * Frame style: `outlined`, `filled` or `minimal` (a bottom line only). Unset keeps the surrounding
+   * `LumenFormAppearance` look, which is `outlined` by default. A field inside a joined field set keeps the set's
+   * cell frame.
+   */
+  appearance?: LumenTextFieldAppearance
   'aria-describedby'?: string
   'aria-required'?: boolean
   error?: boolean
@@ -313,6 +324,7 @@ interface LumenTextFieldControlProps extends LumenTextFieldProps {
 }
 
 const LumenTextFieldControl = ({
+  appearance,
   'aria-describedby': ariaDescribedBy,
   'aria-required': ariaRequired,
   accessibilityState,
@@ -338,7 +350,8 @@ const LumenTextFieldControl = ({
 
   const frame = useLumenFieldFrame(
     { disabled: !editable, focused: focus.focused, invalid: isInvalid, readOnly },
-    resolveLumenControlMinHeight(size)
+    resolveLumenControlMinHeight(size),
+    appearance
   )
 
   const container = { ...frame.container, minHeight: frame.minHeight } satisfies ViewStyle

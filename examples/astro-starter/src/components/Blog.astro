@@ -11,7 +11,7 @@ import SectionHeader from '@santi020k/lumen-astro/components/SectionHeader'
 import Segmented from '@santi020k/lumen-astro/components/Segmented'
 
 import { collectTags, getPublishedPosts, pickFeaturedPost } from '../lib/posts'
-import { findStarterPage, starterHref } from '../site'
+import { findStarterPage, starterDetailHref, starterFeedHref } from '../site'
 import PostCard from './blog/PostCard.astro'
 
 interface Props {
@@ -25,7 +25,8 @@ const posts = await getPublishedPosts()
 const featured = pickFeaturedPost(posts)
 const morePosts = posts.filter(post => post !== featured)
 const tags = collectTags(morePosts)
-const postHref = (id: string) => starterHref(basePath, `blog/${id}`)
+const postHref = (id: string) => starterDetailHref(basePath, 'blog', id)
+const feedHref = starterFeedHref(basePath)
 const postCount = (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}`
 ---
 
@@ -33,13 +34,14 @@ const postCount = (count: number) => `${count} ${count === 1 ? 'post' : 'posts'}
   <PageHeader class="starter-blog-header" eyebrow="The journal">
     <Fragment slot="title">{page.title}</Fragment>
     <Fragment slot="description">
-      Short essays on design process, writing for the web, theming, and accessible defaults. Sample posts by Alex
-      Morgan, a fictional independent designer. Replace them with your own Markdown files.
+      Short notes on design, code, and accessibility by Alex Morgan, a fictional designer.
     </Fragment>
-    <ButtonLink slot="actions" href={starterHref(basePath, 'rss.xml')} variant="secondary">
-      <Icon name="rss" size="sm" />
-      Subscribe with RSS
-    </ButtonLink>
+    {feedHref && (
+      <ButtonLink slot="actions" href={feedHref} variant="secondary">
+        <Icon name="rss" size="sm" />
+        Subscribe with RSS
+      </ButtonLink>
+    )}
   </PageHeader>
 
   <!-- No scroll reveal on the featured card: a hidden ancestor would stop its cover and title morphing back. -->

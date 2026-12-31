@@ -1,22 +1,40 @@
-// The public header decoder is the same one used by the socket reader. Exercise
-// it in memory, without a D-Bus daemon or a dependency on the host desktop.
-macro_rules! header_tests {
-    ($bus:ident) => {
-        mod $bus {
-            use ::$bus::{
-                message::Header,
-                zvariant::{serialized::Context, to_bytes, Value, LE},
-            };
+// Feed identical wire bytes to the two registry decoders used by the desktop backends.
+use zbus5::zvariant::{serialized::Context, to_bytes, Value, LE};
 
+fn decode5(bytes: &[u8]) -> Result<(u8, u32), String> {
+    let data = zbus5::zvariant::serialized::Data::new(bytes, Context::new_dbus(LE, 0));
+    let (header, _): (zbus5::message::Header<'_>, _) =
+        data.deserialize().map_err(|error| error.to_string())?;
+    Ok((
+        header.primary().flags().bits(),
+        header.reply_serial().map_or(0, |serial| serial.get()),
+    ))
+}
+
+fn decode6(bytes: &[u8]) -> Result<(u8, u32), String> {
+    let message = zbus6::Message::from_parts(
+        bytes.to_vec(),
+        #[cfg(unix)]
+        &mut Vec::new(),
+    )
+    .map_err(|error| error.to_string())?;
+    let header = message.header();
+    Ok((
+        header.primary().flags().bits(),
+        header.reply_serial().map_or(0, |serial| serial.get()),
+    ))
+}
+
+macro_rules! header_tests {
+    ($bus:ident, $decoder:ident, $mask:expr) => {
+        mod $bus {
+            use super::{to_bytes, Context, Value, LE};
             fn decode(flags: u8, fields: Vec<(u8, Value<'_>)>) -> Result<(u8, u32), String> {
                 let primary = (b'l', 2_u8, flags, 1_u8, 0_u32, 1_u32);
                 let data = to_bytes(Context::new_dbus(LE, 0), &(primary, fields)).unwrap();
-                let (header, _): (Header<'_>, _) =
-                    data.deserialize().map_err(|error| error.to_string())?;
-                Ok((
-                    header.primary().flags().bits(),
-                    header.reply_serial().map_or(0, |serial| serial.get()),
-                ))
+                let mut bytes = data.bytes().to_vec();
+                bytes.resize(bytes.len().next_multiple_of(8), 0);
+                super::$decoder(&bytes)
             }
 
             #[test]
@@ -35,7 +53,7 @@ macro_rules! header_tests {
             fn flag_extensions_preserve_all_known_bits() {
                 for flags in 0..=u8::MAX {
                     let fields = vec![(5, Value::from(42_u32))];
-                    assert_eq!(decode(flags, fields), Ok((flags & 7, 42)));
+                    assert_eq!(decode(flags, fields), Ok((flags & $mask, 42)));
                 }
             }
 
@@ -49,5 +67,6 @@ macro_rules! header_tests {
     };
 }
 
-header_tests!(zbus4);
-header_tests!(zbus5);
+// Version 5 drops unknown bits. Version 6 retains them for forwarding.
+header_tests!(v5, decode5, 7);
+header_tests!(v6, decode6, u8::MAX);

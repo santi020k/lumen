@@ -1,4 +1,5 @@
 ---
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 import '../../styles/ai-guides.css'
 
 import { Alert, Badge, ButtonLink, Code, CodeTabs, Container, Link, Prose, Stack } from '@santi020k/lumen-astro'
@@ -9,6 +10,19 @@ import { getGuide } from '../../data/guides'
 import { compositionExample } from '../../data/snippets/build-an-astro-starter'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import { siteTitleSuffix } from '../../lib/seo'
+
+const installCommands = starterSetupCommands.map(({ value, label, language }) => ({
+  value,
+  label,
+  language,
+  code: `${value} install\n${value} run dev`
+}))
+const verifyCommands = starterSetupCommands.map(({ value, label, language }) => ({
+  value,
+  label,
+  language,
+  code: ['validate', 'build:production', 'audit:site', 'preview'].map(script => `${value} run ${script}`).join('\n')
+}))
 
 const guide = getGuide('/guides/build-an-astro-starter')
 const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-starter'
@@ -33,11 +47,11 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
         <p>By {guide.author} · <time datetime={guide.publishedAt}>November 9, 2026</time></p>
       </Prose>
 
-      <Stack direction="horizontal" gap="related" wrap>
-        <ButtonLink href="/starters/astro" showArrow>Explore the starter</ButtonLink>
+      <Stack {...groups.resources.layout}>
+        <ButtonLink href="/starters/astro" {...groups.resources.guide}>Explore the starter</ButtonLink>
         <ButtonLink href={astroThemesUrl} variant="secondary">View on Astro Themes</ButtonLink>
-        <ButtonLink href={sourceUrl} newTab variant="secondary">View source</ButtonLink>
-        <ButtonLink href="/downloads/lumen-astro-starter.zip" download variant="secondary">Download ZIP</ButtonLink>
+        <ButtonLink {...groups.resources.source} href={sourceUrl}>View source</ButtonLink>
+        <ButtonLink href="/downloads/lumen-astro-starter.zip" {...groups.resources.download}>Download ZIP</ButtonLink>
       </Stack>
 
       <Prose>
@@ -88,23 +102,38 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             and start Astro:
           </p>
         </Prose>
-        <Code code={'npm install\nnpm run dev'} copy label="Run the downloaded starter" language="bash" variant="block" />
+        <CodeTabs ariaLabel="Run the downloaded starter" items={installCommands} />
+        <Prose>
+          <h3>Optional tools for coding assistants</h3>
+          <p>
+            Both installation paths include <code>AGENTS.md</code> and a <code>CLAUDE.md</code>{' '}
+            pointer. The README shows how to update dependencies with npm or pnpm and install
+            individual <Link href="/docs/ai-skill">Lumen skills</Link>. Use <code>lumen-ui</code>{' '}
+            to build a page, <code>lumen-review</code> to check it and <code>lumen-migrate</code>{' '}
+            to plan an upgrade. Connect the <Link href="/docs/mcp/clients">Lumen MCP server</Link>{' '}
+            to look up component props and examples.
+          </p>
+        </Prose>
       </Stack>
 
       <Stack as="section" gap="group" aria-labelledby="edit-title">
         <Prose>
           <h2 id="edit-title">3. Edit the page you want to keep</h2>
           <p>
-            Start in <code>src/site.ts</code>: it holds the site name, description, footer links, and
-            the list of templates that drives navigation. Each route file in <code>src/pages/</code> wraps
-            one template in <code>src/Starter.astro</code>, which sets its title and metadata inside{' '}
-            <code>src/layouts/StarterLayout.astro</code>, the shell that owns navigation, theme selection,
-            and the Lumen runtime. In <code>src/scripts/themes.ts</code>, set <code>defaultStarterTheme</code> to
-            choose the first theme visitors see. Page content lives in <code>src/components/</code>, one component per template, and
+            Run <code>npm run setup</code> or <code>pnpm run setup</code> from the starter folder.
+            Choose the templates to publish and the theme new visitors see. Read the preview before
+            confirming. Unselected templates stay on disk, so you can bring them back with another
+            setup run without losing your edits.
+          </p>
+          <p>
+            Edit <code>site.config.json</code> for navigation labels, links and branding. Selected templates
+            use <code>src/routes/</code>. Add your own pages in <code>src/pages/</code>.
+            The shared layout in <code>src/layouts/StarterLayout.astro</code> owns navigation, theme
+            selection and the Lumen runtime. Page content lives in <code>src/components/</code>, and
             blog posts are Markdown files in <code>src/content/blog/</code>.
           </p>
           <p>
-            Start with <code>Dashboard.astro</code>. Change its heading to your product's name,
+            For example, open <code>Dashboard.astro</code>. Change its heading to your product's name,
             replace one metric with a representative value, and check each reporting period.
             Keep metric labels, values, and chart data consistent as you replace the sample data.
             Add a small section with public components when you need another content block.
@@ -121,9 +150,14 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             The shared shell already mounts <code>UIPrimitives</code> once.
           </p>
           <p>
-            After you choose the pages for your site, remove the others from <code>starterPages</code> and
-            delete their route files. Set your final name, description, links, and Astro <code>site</code>{' '}
-            URL before deploying; the starter then emits canonical URLs, a sitemap, and absolute feed links.
+            Choose just one template to serve it at <code>/</code>. Removing the blog also removes
+            its feed, search results and portfolio links. Restart the dev server after setup.
+            Use <strong>Copy theme link</strong> in the footer to share a page with its current colors.
+          </p>
+          <p>
+            Open <code>/og/index.png</code> to preview the home card for a single template.
+            Set your final name, description, links and production URL before deploying.
+            The starter uses that URL for canonical links, the sitemap and any RSS feed.
             Follow the <Link href="/docs/web/themes">web theme guide</Link> when extending the palette.
           </p>
         </Prose>
@@ -139,7 +173,7 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
           <ul>
             <li>For ecommerce, connect product availability and server-validated prices, then create checkout sessions through your payment provider.</li>
             <li>For a dashboard, load authorized data for the selected date range and show loading, empty, and failed-request states.</li>
-            <li>For a portfolio, replace project examples and destinations with your own work and confirm every category has an appropriate result.</li>
+            <li>For a portfolio, write Markdown case studies in <code>src/content/projects/</code> and confirm every category has an appropriate result.</li>
             <li>For a blog, write posts in <code>src/content/blog/</code>; <code>src/content.config.ts</code> validates their front matter, and <code>draft: true</code> keeps a post out of the site and feed.</li>
           </ul>
         </Prose>
@@ -165,17 +199,31 @@ const sourceUrl = 'https://github.com/santi020k/lumen/tree/main/examples/astro-s
             <li>Check long labels, enlarged text, and reduced motion after adding your content.</li>
           </ul>
         </Prose>
-        <Code code={'pnpm check\npnpm build\npnpm preview'} copy label="Check and preview the production build" language="bash" variant="block" />
+        <Prose>
+          <p>
+            Run <code>npm run check:production</code> or <code>pnpm run check:production</code>{' '}
+            to find demo forms, sample data and placeholder links before launch.
+            The production build runs this check before generating files.
+            Set <code>PUBLIC_SITE_URL</code> to your production origin and <code>PUBLIC_BASE_PATH</code>{' '}
+            if your host serves the site under a subdirectory.{' '}
+            <Link href="https://og.santi020k.com/">Santi020k OG</Link> creates a social card for each
+            page and post. <Link href="https://site.santi020k.com/">Santi020k Site</Link> checks
+            metadata, internal links and sitemap coverage before deployment.
+          </p>
+        </Prose>
+        <CodeTabs ariaLabel="Check and preview the production build" items={verifyCommands} />
         <Prose>
           <p>
             Deploy the generated <code>dist/</code> directory with a host that supports static Astro
-            sites. The MIT license allows personal and commercial use. Keep its copyright and license
+            sites. The README includes recipes for Cloudflare Pages, Vercel, Netlify and GitHub Pages.
+            To enable GitHub Actions checks, copy <code>ci/verify.yml</code> into an unused file
+            in <code>.github/workflows/</code>. The MIT license allows personal and commercial use. Keep its copyright and license
             notice with copies or substantial portions of the starter.
           </p>
         </Prose>
-        <Stack direction="horizontal" gap="related" wrap>
-          <ButtonLink href="/starters/astro/dashboard" showArrow>Try the dashboard</ButtonLink>
-          <ButtonLink href="/docs/frameworks/astro" variant="secondary">Read the Astro component guide</ButtonLink>
+        <Stack {...groups.resources.layout}>
+          <ButtonLink href="/starters/astro/dashboard" {...groups.resources.guide}>Try the dashboard</ButtonLink>
+          <ButtonLink href="/docs/frameworks/astro" {...groups.hero.secondary}>Read the Astro component guide</ButtonLink>
         </Stack>
       </Stack>
     </Stack>

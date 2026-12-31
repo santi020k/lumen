@@ -23,19 +23,7 @@
 }
 
 @layer lumen.components {
-  .ui-visually-hidden--focusable:focus {
-    position: static;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    clip-path: none;
-    white-space: normal;
-  }
-}
-
-@layer lumen.components {
+  .ui-visually-hidden--focusable:focus,
   .ui-visually-hidden--focusable:focus-within {
     position: static;
     width: auto;

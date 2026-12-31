@@ -575,7 +575,7 @@ export const LumenSpeedDial = ({
           ],
           height: speedDialMetrics.trigger,
           justifyContent: 'center',
-          transform: [{ scale: pressed ? 0.97 : 1 }],
+          transform: [{ scale: pressed && !reduced ? 0.97 : 1 }],
           width: speedDialMetrics.trigger
         })}
       >

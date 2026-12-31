@@ -12,13 +12,21 @@
     ".": {
       "commitlint": true,
       "entry": [
+        "scripts/benchmark-dot-workers.mjs",
+        "scripts/benchmark-dots.mjs",
+        "scripts/pilot-continuous-validation.mjs",
+        "scripts/pilot-release-readiness.mjs",
+        "scripts/quality-test-reporter.mjs",
         "scripts/check-android-instrumentation.mjs",
         "scripts/check-maven-pom-metadata.mjs",
         "scripts/check-theme-pack-native.mjs",
         "scripts/prepare-publication.mjs",
         "scripts/report-android-workspace-runtime.mjs",
         "examples/astro-starter/astro.config.mjs",
-        "examples/astro-starter/src/pages/**/*.{astro,ts}"
+        "examples/astro-starter/production-check.mjs",
+        "examples/astro-starter/setup.mjs",
+        "examples/astro-starter/src/pages/**/*.{astro,ts}",
+        "examples/astro-starter/src/routes/**/*.{astro,ts}"
       ],
       "ignoreBinaries": ["codex", "infisical", "pod", "quality", "swift"],
       "ignoreDependencies": [
@@ -35,7 +43,6 @@
         "eslint-plugin-react-hooks",
         "eslint-plugin-yml",
         "figma",
-        "react",
         "tailwindcss",
         "typescript-eslint"
       ],
@@ -46,6 +53,15 @@
         "scripts/lib/santi020k-site-colors.mjs",
         "examples/astro-starter/src/**/*.{astro,css,ts}"
       ]
+    },
+    "apps/dots": {
+      "entry": [
+        "src/pages/**/*.{astro,ts}",
+        "src/components/ComponentGuide.astro",
+        "scripts/generate-og.mjs",
+        "og.audit.config.mjs"
+      ],
+      "project": ["src/**/*.{astro,ts}", "scripts/*.mjs"]
     },
     "apps/docs": {
       "entry": [
@@ -87,6 +103,9 @@
     "packages/core": {
       "project": ["src/**/*.ts"]
     },
+    "packages/dots": {
+      "project": ["src/**/*.ts", "scripts/*.mjs"]
+    },
     "packages/elements": {
       "project": ["src/**/*.ts"]
     },
@@ -96,7 +115,11 @@
         "src/index.ts",
         "src/cli.ts",
         "src/build-report-plugin.ts",
+        "styles/summary-charts.css",
         "bin/*.mjs",
+        "templates/react/recoverable-form/src/lumen/recoverable-form.tsx",
+        "templates/react/operational-records/src/lumen/records-workspace.css",
+        "templates/starters/application.css",
         "templates/shared/common/src/lumen/lumen-template.css",
         "templates/{shared,elements}/media-workspace/src/lumen/media-workspace.css",
         "templates/astro/editable-ticket/src/lumen/editable-ticket-controller.ts",

@@ -67,9 +67,9 @@ After the one-time [name bootstrap](#initial-publication-one-time-bootstrap), Gi
    `gpui-fonts-v<version>`, then `publish-gpui-theme.yml` from `gpui-theme-v<version>` on that
    same commit. Each step skips an already published version.
 3. Both workflows verify their immutable tag, the commit on `main`, the approved major revision,
-   and the release contract. Theme verification waits until crates.io serves the exact font
-   version in this commit before packaging. The `verify` jobs run formatting, Clippy, tests,
-   and Cargo packaging without registry credentials.
+   and the release contract. The `verify` jobs run formatting, Clippy and tests against local
+   paths while upstream crates publish. Before packaging, the theme waits for the exact font
+   version on crates.io. All these steps run without registry credentials.
 4. Only the `publish` jobs have `id-token: write`. Trusted Publishing supplies a short-lived
    token to `cargo publish --locked --no-verify`. Each `smoke` job then installs the exact
    published version in a fresh consumer without credentials. The fonts consumer reads each
@@ -98,7 +98,7 @@ Consumers depend on it with `gpui-kit`:
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.1"
+lumen-gpui = "7.2"
 ```
 
 ### lumen-gpui versioning
@@ -146,7 +146,7 @@ Consumers depend on it with `gpui-ce`, which they rename to `gpui`:
 [dependencies]
 gpui = { package = "gpui-ce", version = "0.3" }
 gpui_platform = { package = "gpui_ce_platform", version = "0.3" }
-lumen-gpui-ce = "7.1"
+lumen-gpui-ce = "7.2"
 ```
 
 ### lumen-gpui-ce versioning

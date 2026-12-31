@@ -1,8 +1,14 @@
 ---
+import Button from '@santi020k/lumen-astro/components/Button'
+import Icon from '@santi020k/lumen-astro/components/Icon'
 import RadioCard from '@santi020k/lumen-astro/components/RadioCard'
 import RadioGroup from '@santi020k/lumen-astro/components/RadioGroup'
 
-import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
+import { starterThemeGalleryPreviewCount, starterThemes } from '../../scripts/themes'
+import { initialTheme } from '../../site'
+
+const galleryId = 'starter-landing-theme-gallery'
+const canCollapse = starterThemes.length > starterThemeGalleryPreviewCount
 ---
 
 <!--
@@ -11,11 +17,20 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
   Lumen family uses the `default` preset to reset whatever family the page wears.
 -->
 <!-- data-lumen-palette="none" ends an applied brand palette's scope, so each swatch keeps its family's own colors. -->
-<RadioGroup class="starter-landing-theme-options" data-starter-theme-gallery>
+<!--
+  With JavaScript, the gallery shows the first families and the chosen one, and the button reveals the rest.
+  Without it, every family stays visible.
+-->
+<RadioGroup
+  class="starter-landing-theme-options"
+  data-starter-theme-gallery
+  data-starter-theme-preview-count={starterThemeGalleryPreviewCount}
+  id={galleryId}
+>
   <legend>Theme family</legend>
   {starterThemes.map(theme => (
     <RadioCard
-      checked={theme.value === defaultStarterTheme.value}
+      checked={theme.value === initialTheme.value}
       class="starter-landing-theme-card"
       label={theme.label}
       name="starter-landing-theme-gallery"
@@ -52,3 +67,19 @@ import { defaultStarterTheme, starterThemes } from '../../scripts/themes'
     </RadioCard>
   ))}
 </RadioGroup>
+{canCollapse && (
+  <div class="starter-landing-theme-more">
+    <Button
+      aria-controls={galleryId}
+      aria-expanded="false"
+      data-starter-theme-more
+      data-starter-theme-more-label={`Show all ${starterThemes.length} themes`}
+      data-starter-theme-less-label="Show fewer themes"
+      hidden
+      variant="outline"
+    >
+      <Icon name="chevron-down" size="sm" />
+      <span data-starter-theme-more-text>Show all {starterThemes.length} themes</span>
+    </Button>
+  </div>
+)}

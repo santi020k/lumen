@@ -35,10 +35,9 @@ AI workbench widgets and dot components.
 
 ## Install
 
-On Linux and FreeBSD, check your application's desktop backend for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
-zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
-in your workspace root. Cargo does not inherit patches from libraries.
+On Linux and FreeBSD, check the [D-Bus dependencies](https://github.com/santi020k/lumen/tree/main/vendor/zbus)
+in your application lockfile. Use zbus 5.19.2 or later in the 5.x series, or 6.10.0 or later,
+and zvariant 5.15.2 or later. Cargo resolves the backend in your workspace.
 
 Use stable Rust for `gpui-kit` 1.0. The Linux backend depends on `oo7`, which requires Rust 1.95
 or newer. Install the published crate from crates.io.
@@ -53,7 +52,7 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 ```toml
 [dependencies]
 gpui-kit = "1.0"
-lumen-gpui = "7.1"
+lumen-gpui = "7.2"
 ```
 
 The `fonts` and `icons` features are on by default. Turn them off with
@@ -287,7 +286,7 @@ let mode = Segmented::new("view")
 | `SidebarItem`      | Mark a destination as current and add a description, icon or badge.                                         |
 | `Badge`            | Pair a short label with a variant and an optional dot.                                                      |
 | `Spinner`          | Give it a label to announce progress or leave it decorative beside visible text.                            |
-| `Progress`         | Pass a value, maximum and optional value label.                                                             |
+| `Progress`         | Use `.segments(8)` for equal cells, or keep the continuous bar. Both accept a maximum and value label.      |
 | `StatusDot`        | Set a tone and provide a label if nearby text doesn't name the state.                                       |
 | `Empty`            | Provide a title, description and an optional action.                                                        |
 | `Alert`            | Present a status or error with a title, description and optional icon.                                      |
@@ -552,6 +551,60 @@ let binding = KeyBinding::new("down", NoAction {}, Some(controls));
 | `LumenFilmstrip`       | Left and Right skip disabled frames. Home and End select the first and last.       |
 | `LumenChangeMinimap`   | Up, Down, Home and End jump to changes. Enter or Space repeats the jump.           |
 | `LumenCodeDiff`        | Up and Down scroll by line, Page Up and Page Down by page. Home and End jump.      |
+
+## Summary charts
+
+The nine static dashboard charts from the Astro `summary-charts` entry point, drawn with the
+installed theme's chart and status colors.
+
+```rust
+use lumen_gpui::prelude::*;
+
+let channels = [
+    SummaryDatum::new("Search", 48.),
+    SummaryDatum::new("Direct", 32.),
+    SummaryDatum::new("Referral", 20.),
+];
+
+let waffle = WaffleChart::new("Visits per 100", channels.clone());
+let treemap = Treemap::new("Traffic sources", channels);
+let legend = DataLegend::new("Visits", [LegendItem::new("Search", 48.)]).horizontal();
+let slope = SlopeChart::new(
+    "Weekly visits",
+    [SlopeDatum::new("Search", 38., 48.), SlopeDatum::new("Direct", 42., 32.)],
+);
+let radar = RadarChart::new(
+    "Review scores",
+    [SummaryDatum::new("Speed", 4.), SummaryDatum::new("Quality", 5.), SummaryDatum::new("Cost", 3.)],
+)
+.max(5.);
+let scale = ColorScale::new(
+    "Load",
+    [ColorScaleStop::new("Low", ChartTone::Success), ColorScaleStop::new("High", ChartTone::Danger)],
+);
+let gauge = GaugeChart::new("Storage used", 64.);
+let ring = ProgressRing::new("Completed", 18.).max(24.);
+let card = MetricComparisonCard::new("Reviews", 18., 14., "Last week").better(MetricBetter::Higher);
+```
+
+- `WaffleChart` assigns 100 cells by share with the largest remainder method. Set `total` above the
+  sum to leave cells unfilled. `Treemap` sizes tiles by positive value. Both reject negative or
+  non-finite amounts.
+- `SlopeChart` puts both columns on one domain. Pass `None` for a missing endpoint. A fixed
+  `domain` that would clip a value is invalid. `RadarChart` needs three or more axes and clamps
+  the plot to the range from zero to `max`, which defaults to 100.
+- `DataLegend` takes numbers, text and `LegendValue::Missing`. `ColorScale` spaces two or more
+  stops evenly. A stop takes a `ChartTone` or a fixed `Hsla`.
+- `GaugeChart` and `ProgressRing` default to 0–100. They clamp the value and show the percentage
+  of the range. Pass `format_value` for a short reading in the original units. They expose a
+  meter or progress role with the reading as the accessible value.
+- `MetricComparisonCard` wraps `Stat` and shows the signed change from the previous value. Set
+  `better` to color it. The default is neutral.
+
+Every chart shows its values as visible text and gives assistive technology a labelled summary.
+Empty or invalid data shows a status message instead of a misleading chart. Change the English
+defaults with `empty_label`, `invalid_label` and `not_available_label`. The data models and
+elements are shared source with `lumen-gpui-ce`.
 
 ## Example
 

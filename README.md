@@ -17,7 +17,7 @@
 <p align="center">
   <a href="https://lumen.santi020k.com/docs">Documentation</a> ·
   <a href="https://lumen.santi020k.com/docs/components">Components</a> ·
-  <a href="https://lumen.santi020k.com/#playgrounds">Playgrounds</a> ·
+  <a href="./docs/playgrounds.md#try-lumen-and-use-it-as-a-reference">Playgrounds</a> ·
   <a href="https://lumen.santi020k.com/support">Support</a>
 </p>
 
@@ -98,7 +98,7 @@ Each framework guide covers supported toolchains and a first example.
 | [Jetpack Compose](https://lumen.santi020k.com/docs/android/installation)   | [Compose](packages/compose/README.md#install) · [Wear OS](packages/compose/wear/README.md#install)                   |
 | [Dioxus](https://lumen.santi020k.com/docs/frameworks/dioxus)               | [Dioxus](packages/dioxus/README.md)                                                                                  |
 | [GPUI](https://lumen.santi020k.com/docs/frameworks/gpui)                   | [Theme](packages/gpui-theme/README.md) · [gpui-kit](packages/gpui/README.md) · [GPUI CE](packages/gpui-ce/README.md) |
-| [HarmonyOS (pilot)](docs/harmonyos.md)                                     | [ArkUI](packages/arkui/README.md)                                                                                    |
+| [HarmonyOS (experimental, paused)](docs/harmonyos.md)                      | [ArkUI](packages/arkui/README.md)                                                                                    |
 
 For a Tauri desktop app, follow the [Tauri v2 guide](https://lumen.santi020k.com/docs/frameworks/tauri)
 and the [AI workbench example](examples/tauri-ai-workbench/README.md).

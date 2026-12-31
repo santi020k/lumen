@@ -134,13 +134,7 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__submenu > :where(summary):focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__submenu > :where(summary):focus-visible,
   .ui-site-header__collapsed :where(a):focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -164,20 +158,7 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__collapsed :where(a) {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    border-radius: var(--ui-radius-sm);
-    color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-body-md);
-    font-weight: 600;
-    padding-inline: 0.75rem;
-    text-decoration: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__collapsed :where(a),
   .ui-site-header__nav :where(a) {
     display: inline-flex;
     min-height: 2.75rem;
@@ -192,34 +173,10 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__submenu[open] > :where(summary) {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__collapsed :where(a):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__collapsed :where(a)[aria-current="page"] {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__nav :where(a):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__submenu[open] > :where(summary),
+  .ui-site-header__collapsed :where(a):hover,
+  .ui-site-header__collapsed :where(a)[aria-current="page"],
+  .ui-site-header__nav :where(a):hover,
   .ui-site-header__nav :where(a)[aria-current="page"] {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -236,24 +193,7 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__toggle {
-    display: inline-flex;
-    width: 2.75rem;
-    height: 2.75rem;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    border: var(--ui-border-width, 1px) solid hsl(var(--line));
-    border-radius: var(--ui-radius);
-    background: hsl(var(--surface));
-    color: hsl(var(--ink));
-    cursor: pointer;
-    font: inherit;
-    padding: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__toggle,
   .ui-site-header__close {
     display: inline-flex;
     width: 2.75rem;
@@ -284,13 +224,7 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__toggle:hover {
-    border-color: hsl(var(--brand) / 0.52);
-    color: hsl(var(--brand));
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__toggle:hover,
   .ui-site-header__close:hover {
     border-color: hsl(var(--brand) / 0.52);
     color: hsl(var(--brand));
@@ -298,26 +232,8 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__toggle-icon {
-    display: block;
-    width: 1.125rem;
-    height: 2px;
-    border-radius: 999px;
-    background: currentColor;
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__toggle-icon::before {
-    display: block;
-    width: 1.125rem;
-    height: 2px;
-    border-radius: 999px;
-    background: currentColor;
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__toggle-icon,
+  .ui-site-header__toggle-icon::before,
   .ui-site-header__toggle-icon::after {
     display: block;
     width: 1.125rem;
@@ -334,14 +250,7 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__toggle-icon::before {
-    position: absolute;
-    inset-inline-start: 0;
-    content: "";
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__toggle-icon::before,
   .ui-site-header__toggle-icon::after {
     position: absolute;
     inset-inline-start: 0;
@@ -412,27 +321,9 @@
 }
 
 @layer lumen.components {
-  .ui-site-header__brand :where(a):focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__nav :where(a):focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
-  .ui-site-header__toggle:focus-visible {
-    outline: 2px solid hsl(var(--brand));
-    outline-offset: 2px;
-  }
-}
-
-@layer lumen.components {
+  .ui-site-header__brand :where(a):focus-visible,
+  .ui-site-header__nav :where(a):focus-visible,
+  .ui-site-header__toggle:focus-visible,
   .ui-site-header__close:focus-visible {
     outline: 2px solid hsl(var(--brand));
     outline-offset: 2px;
@@ -726,28 +617,8 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) {
-    .ui-site-header__toggle-icon {
-      transition:
-        background-color 160ms ease,
-        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
-        var(--ui-spring-move, var(--ui-spring-standard));
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) {
-    .ui-site-header__toggle-icon::before {
-      transition:
-        background-color 160ms ease,
-        transform var(--ui-spring-move-duration, var(--ui-spring-standard-duration))
-        var(--ui-spring-move, var(--ui-spring-standard));
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) {
+    .ui-site-header__toggle-icon,
+    .ui-site-header__toggle-icon::before,
     .ui-site-header__toggle-icon::after {
       transition:
         background-color 160ms ease,
@@ -767,14 +638,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-site-header__toggle {
-      border-color: ButtonText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-site-header__toggle,
     .ui-site-header__close {
       border-color: ButtonText;
     }
@@ -783,24 +647,8 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-site-header__toggle-icon {
-      background: ButtonText;
-      forced-color-adjust: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
-    .ui-site-header__toggle-icon::before {
-      background: ButtonText;
-      forced-color-adjust: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-site-header__toggle-icon,
+    .ui-site-header__toggle-icon::before,
     .ui-site-header__toggle-icon::after {
       background: ButtonText;
       forced-color-adjust: none;
@@ -810,14 +658,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-site-header[data-state="open"] .ui-site-header__toggle-icon {
-      background: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-site-header[data-state="open"] .ui-site-header__toggle-icon,
     .ui-site-header .ui-site-header__close .ui-site-header__toggle-icon {
       background: transparent;
     }

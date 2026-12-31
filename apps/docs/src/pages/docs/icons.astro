@@ -118,7 +118,7 @@ const pageDescription =
       title="Find your icon"
     />
 
-    <section class="icons-section" aria-labelledby="usage-title">
+    <section class="icons-section icons-section--usage" aria-labelledby="usage-title">
       <div class="icons-section__heading">
         <div>
           <p>One component</p>
@@ -133,6 +133,8 @@ const pageDescription =
 
       <CodeTabs
         ariaLabel="Interface icon examples by framework"
+        class="icons-code-tabs"
+        highlightInactive={false}
         items={[
           { code: astroUsage, label: 'Astro', language: 'astro', value: 'astro' },
           { code: reactUsage, label: 'React', language: 'tsx', value: 'react' },
@@ -142,7 +144,7 @@ const pageDescription =
       />
     </section>
 
-    <section class="icons-section" aria-labelledby="native-usage-title">
+    <section class="icons-section icons-section--native" aria-labelledby="native-usage-title">
       <div class="icons-section__heading">
         <div>
           <p>Native platforms</p>
@@ -157,6 +159,8 @@ const pageDescription =
 
       <CodeTabs
         ariaLabel="Native interface icon examples"
+        class="icons-code-tabs"
+        highlightInactive={false}
         items={nativeUsage}
         storageKey="lumen-interface-icons-native"
       />
@@ -184,6 +188,30 @@ const pageDescription =
     </section>
   </div>
 </DocsLayout>
+
+<script>
+  import { watchCodeHighlights } from '../../lib/deferred-code-highlight'
+
+  let stopWatching: (() => void)[] = []
+
+  const stopCodeHighlights = () => {
+    for (const stop of stopWatching) stop()
+
+    stopWatching = []
+  }
+
+  // Inactive usage tabs render as plain text; highlight each one only when it opens.
+  const watchIconCodeHighlights = () => {
+    stopCodeHighlights()
+
+    stopWatching = [...document.querySelectorAll<HTMLElement>('.icons-code-tabs')].map(root =>
+      watchCodeHighlights(root))
+  }
+
+  watchIconCodeHighlights()
+  document.addEventListener('astro:page-load', watchIconCodeHighlights)
+  document.addEventListener('astro:before-swap', stopCodeHighlights)
+</script>
 
 <style>
   .icons-page {
@@ -256,6 +284,20 @@ const pageDescription =
     .icons-section__heading {
       grid-template-columns: minmax(13rem, 0.8fr) minmax(18rem, 1fr);
       align-items: end;
+    }
+  }
+
+  /* Skip rendering the below-fold usage sections on phones until they near the viewport, and
+     remember their measured heights afterwards. */
+  @media screen and (max-width: 720px) {
+    .icons-section--usage {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 35rem;
+    }
+
+    .icons-section--native {
+      content-visibility: auto;
+      contain-intrinsic-block-size: auto 47rem;
     }
   }
 

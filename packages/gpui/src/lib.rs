@@ -28,6 +28,9 @@
 //!   fields in one frame, and [`LumenFormSection`] and [`LumenFormActions`] lay out the form.
 //! - [`LumenTextField`] gives an [`Input`] a visible label, hint, required mark and inline error,
 //!   and [`LumenFormState`] in the [`form`] module tracks a form's errors and pending submit.
+//! - Summary charts ([`WaffleChart`], [`SlopeChart`], [`DataLegend`], [`RadarChart`],
+//!   [`Treemap`], [`ColorScale`], [`GaugeChart`], [`ProgressRing`], [`MetricComparisonCard`])
+//!   draw proportional dashboard visuals with visible, accessible values.
 //!
 //! ```no_run
 //! use gpui_kit::{
@@ -70,6 +73,9 @@ pub mod form;
 mod icon;
 mod picker;
 mod stat;
+mod summary_charts;
+mod summary_charts_model;
+mod summary_charts_view;
 mod theme;
 
 use gpui::App;
@@ -105,6 +111,13 @@ pub use form::{
 pub use icon::LumenIcon;
 pub use picker::LumenThemePicker;
 pub use stat::{Stat, StatTone, StatTrendTone, StatVariant};
+pub use summary_charts_model::{
+    ChartTone, LegendItem, LegendValue, MetricBetter, SlopeDatum, SummaryDatum,
+};
+pub use summary_charts_view::{
+    ColorScale, ColorScaleStop, DataLegend, GaugeChart, LegendOrientation, MetricComparisonCard,
+    ProgressRing, RadarChart, ScaleColor, SlopeChart, Treemap, WaffleChart,
+};
 pub use theme::{
     LumenBrandColors, LumenThemeError, LumenThemeSelection, apply_brand, apply_palette,
     apply_preset, current_theme, follow_system_appearance, set_preset, set_scheme, system_scheme,
@@ -204,6 +217,11 @@ pub mod prelude {
         ReasoningDisclosure, Stat, StatTone, StatTrendTone, StatVariant, StreamMessage,
         StreamMessageStatus, ToolActivity, ToolActivityStatus, apply_brand, apply_palette,
         apply_preset, current_theme, set_preset, set_scheme, toggle_scheme,
+    };
+    pub use crate::{
+        ChartTone, ColorScale, ColorScaleStop, DataLegend, GaugeChart, LegendItem,
+        LegendOrientation, LegendValue, MetricBetter, MetricComparisonCard, ProgressRing,
+        RadarChart, ScaleColor, SlopeChart, SlopeDatum, SummaryDatum, Treemap, WaffleChart,
     };
     pub use crate::{
         DotDensity, DotField, DotShape, DotStatus, DotStatusPattern, DotStatusSize, DotStatusState,

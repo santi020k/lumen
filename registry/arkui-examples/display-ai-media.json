@@ -27,7 +27,7 @@
     "id": "avatar",
     "imports": ["LumenAvatar", "LumenAvatarSize"],
     "state": [],
-    "body": "Row({space:16}) {\n  LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n  LumenAvatar({fallback:'SM',label:'Santiago Molina'})\n}"
+    "body": "Row({space:16}) {\n  LumenAvatar({source:$rawfile('lumen-sample.svg'),fallback:'LM',label:'Lumen team',avatarSize:LumenAvatarSize.Lg})\n  LumenAvatar({fallback:'SM',label:'Santiago Molina',rounded:true})\n}"
   },
   {
     "id": "empty-state",
@@ -228,8 +228,10 @@
   },
   {
     "id": "qr-code",
-    "imports": ["LumenQRCode", "LumenQRCodeCorrection"],
-    "state": [],
-    "body": "LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200})"
+    "imports": ["LumenQRCode", "LumenQRCodeCorrection", "LumenQRCodeStyle"],
+    "state": [
+      "private design(): LumenQRCodeStyle { const style = new LumenQRCodeStyle(); style.shape = 'fluid'; style.gradientColor = '#254795'; return style }"
+    ],
+    "body": "LumenQRCode({value:'https://lumen.santi020k.com',label:'Open Lumen documentation',correction:LumenQRCodeCorrection.High,quietZone:4,qrSize:200,qrStyle:this.design()})"
   }
 ]

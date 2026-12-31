@@ -42,7 +42,14 @@ test('web releases without umbrella or core leave native catalogs and the plugin
 })
 
 test('independent releases refresh the embedded manifest without repinning the plugin', () => {
-  for (const name of ['lumen', 'lumen-react', 'lumen-react-hook-form', 'lumen-react-native', 'lumen-icons-brand']) {
+  for (const name of [
+    'lumen',
+    'lumen-react',
+    'lumen-react-hook-form',
+    'lumen-react-native',
+    'lumen-icons-brand',
+    'lumen-dots'
+  ]) {
     const steps = scripts([`@santi020k/${name}`])
 
     const manifest = steps.indexOf('run generate:release-manifest')

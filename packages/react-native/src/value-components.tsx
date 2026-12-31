@@ -12,6 +12,7 @@ import {
 } from 'react-native'
 import { Circle, Svg } from 'react-native-svg'
 
+import { LumenExpandableContent } from './expandable-content.js'
 import { type LumenFieldContextValue, useLumenFieldContext } from './field-context.js'
 import { LumenFieldLayout } from './field-layout.js'
 import { resolveLumenGaugeArcs } from './gauge-recipes.js'
@@ -26,7 +27,9 @@ import { useLumenTheme } from './theme-context.js'
 import { lumenControlMetrics } from './tokens.generated.js'
 import { LumenTreeFieldTrigger } from './tree-select-components.js'
 import {
+  type LumenSliderAppearance,
   resolveLumenRangeValue,
+  resolveLumenSliderAppearanceStep,
   resolveLumenSliderPosition,
   resolveLumenSliderTicks,
   resolveLumenSliderValue,
@@ -94,7 +97,7 @@ const LumenPickerControl = <Value extends number | string>({
       )}
       style={style}
     >
-      <View style={{ gap: lumenListBoxMetrics.offset }}>
+      <View>
         <LumenTreeFieldTrigger
           accessibilityHint={validation.hint}
           accessibilityLabel={label}
@@ -112,30 +115,35 @@ const LumenPickerControl = <Value extends number | string>({
           readOnly={false}
           text={selectedLabel}
         />
-        {menuVisible ? (
-          <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
-            {options.map(option => {
-              const optionDisabled = option.disabled ?? false
-              const optionSelected = option.value === value
+        <LumenExpandableContent
+          expanded={menuVisible}
+          contentContainerStyle={{ paddingTop: lumenListBoxMetrics.offset }}
+        >
+          {() => (
+            <LumenListBoxPanel accessibilityLabel={`${label} options`} accessibilityRole="menu">
+              {options.map(option => {
+                const optionDisabled = option.disabled ?? false
+                const optionSelected = option.value === value
 
-              return (
-                <LumenListBoxOptionRow
-                  accessibilityRole="menuitem"
-                  accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
-                  disabled={optionDisabled}
-                  key={`${typeof option.value}:${String(option.value)}`}
-                  label={option.label}
-                  onPress={() => {
-                    onValueChange(option.value)
+                return (
+                  <LumenListBoxOptionRow
+                    accessibilityRole="menuitem"
+                    accessibilityState={{ disabled: optionDisabled, selected: optionSelected }}
+                    disabled={optionDisabled}
+                    key={`${typeof option.value}:${String(option.value)}`}
+                    label={option.label}
+                    onPress={() => {
+                      onValueChange(option.value)
 
-                    setExpanded(false)
-                  }}
-                  selected={optionSelected}
-                />
-              )
-            })}
-          </LumenListBoxPanel>
-        ) : null}
+                      setExpanded(false)
+                    }}
+                    selected={optionSelected}
+                  />
+                )
+              })}
+            </LumenListBoxPanel>
+          )}
+        </LumenExpandableContent>
       </View>
     </LumenFieldLayout>
   )
@@ -147,8 +155,12 @@ export const LumenPicker = <Value extends number | string>(props: LumenPickerPro
 
 const sliderTrackHeight = 6
 const sliderTickSize = 2
+// Stepped sliders mark each stop with a dot the track height, so the stops read at a glance.
+const sliderSteppedTickSize = 4
 
 export interface LumenSliderProps extends Omit<ViewProps, 'children'> {
+  /** Track style: `continuous` (default), `stepped` or `labeled`. */
+  appearance?: LumenSliderAppearance
   enabled?: boolean
   label: string
   max?: number
@@ -161,13 +173,14 @@ export interface LumenSliderProps extends Omit<ViewProps, 'children'> {
 }
 
 export const LumenSlider = ({
+  appearance = 'continuous',
   enabled = true,
   label,
   max = 100,
   min = 0,
   onValueChange,
   ref,
-  step,
+  step: requestedStep,
   style,
   value,
   valueLabel,
@@ -175,9 +188,12 @@ export const LumenSlider = ({
 }: LumenSliderProps): ReactElement => {
   const theme = useLumenTheme()
   const [trackWidth, setTrackWidth] = useState(0)
+  const step = resolveLumenSliderAppearanceStep(appearance, min, max, requestedStep)
   const resolved = resolveLumenSliderValue(value, min, max, step)
   const formattedValue = valueLabel ?? String(resolved.value)
   const ticks = resolveLumenSliderTicks(resolved, step !== undefined)
+  const stepped = appearance === 'stepped'
+  const tickSize = stepped ? sliderSteppedTickSize : sliderTickSize
 
   const updateFromTouch = (event: NativeSyntheticEvent<NativeTouchEvent>): void => {
     if (!enabled) return
@@ -268,12 +284,12 @@ export const LumenSlider = ({
               style={{
                 backgroundColor: tick <= resolved.percentage ? theme.colors.onBrand : theme.colors.inkMuted,
                 borderRadius: theme.radii.full,
-                height: sliderTickSize,
-                marginStart: -sliderTickSize / 2,
+                height: tickSize,
+                marginStart: -tickSize / 2,
                 position: 'absolute',
                 start: `${tick}%`,
-                top: (sliderTrackHeight - sliderTickSize) / 2,
-                width: sliderTickSize
+                top: (sliderTrackHeight - tickSize) / 2,
+                width: tickSize
               }}
             />
           ))}
@@ -293,6 +309,16 @@ export const LumenSlider = ({
           />
         </View>
       </View>
+      {appearance === 'labeled' ? (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: -theme.spacing.xs }}
+        >
+          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{String(resolved.min)}</Text>
+          <Text style={{ color: theme.colors.inkMuted, fontSize: theme.fontSizes.xs }}>{String(resolved.max)}</Text>
+        </View>
+      ) : null}
     </View>
   )
 }

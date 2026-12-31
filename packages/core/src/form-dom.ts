@@ -76,6 +76,28 @@ const readControlState = (control: NativeFormControl): string => {
   return control.value
 }
 
+/** Capture each named selection group once, even when it has many members. */
+export const snapshotFormControls = (form: HTMLFormElement): Map<NativeFormControl, string> => {
+  const snapshot = new Map<NativeFormControl, string>()
+  const groups = new Map<string, HTMLInputElement[]>()
+  for (const control of form.elements) {
+    if (!isNativeFormControl(control)) continue
+    if (isInput(control) && control.name && (control.type === 'radio' || control.type === 'checkbox')) {
+      const key = `${control.type}:${control.name}`
+      const group = groups.get(key)
+      if (group) group.push(control)
+      else groups.set(key, [control])
+    } else {
+      snapshot.set(control, readControlState(control))
+    }
+  }
+  for (const group of groups.values()) {
+    const state = JSON.stringify(group.map(control => control.checked))
+    for (const control of group) snapshot.set(control, state)
+  }
+  return snapshot
+}
+
 interface ReturnedError {
   message: string
   state: string

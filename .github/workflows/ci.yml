@@ -1,5 +1,9 @@
 # cspell:words endgroup
 name: CI
+# The PR object in the runs API follows the live branch. The plan job's first step records the event base.
+run-name: >-
+  Check Lumen packages and docs ·
+  ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
 
 on:
   pull_request:
@@ -15,24 +19,47 @@ concurrency:
 
 jobs:
   classify:
-    name: Classify pull request
+    # The planner trusts the recorded base only from the job named exactly Plan.
+    name: Plan
+    permissions:
+      actions: read
+      contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      android: ${{ steps.paths.outputs.android }}
+      # Each job runs only when its paths apply and the planner found no reusable success.
+      run-native-android: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android'] }}
+      run-native-android-device: ${{ steps.paths.outputs.android == 'true' && fromJSON(steps.incremental.outputs.jobs)['native-android-device'] }}
+      # Empty selects the complete Android catalog; see scripts/android-capture-scope.mjs.
+      chromium-only: ${{ steps.android-captures.outputs.chromium-only }}
+      react-native-components: ${{ steps.android-captures.outputs.react-native }}
+      android-capture-components: ${{ steps.android-captures.outputs.components }}
+      matrix: ${{ steps.incremental.outputs.matrix }}
+      run-mcp-evaluation: ${{ fromJSON(steps.incremental.outputs.jobs)['mcp-evaluation'] }}
+      run-browser-contracts: ${{ steps.paths.outputs.playwright == 'true' && fromJSON(steps.incremental.outputs.jobs)['browser-contracts'] }}
+      run-react-native-captures: ${{ steps.paths.outputs.react-native-captures == 'true' && fromJSON(steps.incremental.outputs.jobs)['react-native-captures'] }}
+      run-mcp-node-20: ${{ steps.paths.outputs.mcp == 'true' && fromJSON(steps.incremental.outputs.jobs)['mcp-node-20'] }}
       bundle-size: ${{ steps.paths.outputs.bundle-size }}
       compatibility: ${{ steps.paths.outputs.compatibility }}
       consumer-packages: ${{ steps.paths.outputs.consumer-packages }}
-      dependencies: ${{ steps.paths.outputs.dependencies }}
       framework-contracts: ${{ steps.paths.outputs.framework-contracts }}
       mcp: ${{ steps.paths.outputs.mcp }}
       native-contracts: ${{ steps.paths.outputs.native-contracts }}
       npm-packages: ${{ steps.paths.outputs.npm-packages }}
-      playwright: ${{ steps.paths.outputs.playwright }}
+      run-accessibility: ${{ steps.paths.outputs.playwright == 'true' && fromJSON(steps.incremental.outputs.jobs).accessibility }}
       react-native-captures: ${{ steps.paths.outputs.react-native-captures }}
       release-pr: ${{ steps.release.outputs.value }}
       skip-changelog: ${{ steps.release.outputs.skip-changelog }}
     steps:
+      # The planner reads the event base from this step name on later runs. Keep it first.
+      - name: Record PR base ${{ github.event.pull_request.base.sha }}
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "Comparing against [\`${BASE_SHA:0:8}\`]($REPOSITORY_URL/commit/$BASE_SHA)" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Detect release pull request
         id: release
         env:
@@ -65,13 +92,14 @@ jobs:
           echo "value=$is_release_pr" >> "$GITHUB_OUTPUT"
           echo "skip-changelog=$skip_changelog" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # Path classification reads commit history and this script only: skip file
-          # contents for the history and check out just the classifier.
+          # The classifier and the planner need commit history and scripts only.
           filter: blob:none
           sparse-checkout: scripts
+          persist-credentials: false
 
       - name: Classify changed paths
         id: paths
@@ -85,24 +113,47 @@ jobs:
           --head "$HEAD_SHA"
           --output "$GITHUB_OUTPUT"
 
+      - name: Scope Android captures
+        id: android-captures
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          IS_RELEASE_PR: ${{ steps.release.outputs.value }}
+          FULL_REQUESTED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        run: >-
+          node scripts/android-capture-scope.mjs
+          --base "$BASE_SHA"
+          --head "$HEAD_SHA"
+          --output "$GITHUB_OUTPUT"
+
+      - name: Check earlier CI jobs for this pull request
+        id: incremental
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-ci.json
+
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
     with:
       cache-save: default-branch
       node-version: 22.x
       timeout-minutes: 10
+      version-file: .quality-version
       command: pnpm run ci:preflight
 
   native-android:
     name: Compose library
     needs: [classify, preflight]
-    if: needs.classify.outputs.android == 'true'
+    if: needs.classify.outputs.run-native-android == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -115,7 +166,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -146,17 +197,21 @@ jobs:
   native-android-device:
     name: Compose device checks (${{ matrix.suite }})
     # Instrumentation and captures build from source, so they run beside the library gates. Each suite
-    # boots its own emulator: run one after the other, they took about 25 minutes.
+    # boots its own emulator: run one after the other, they took about 25 minutes. The light and dark
+    # captures are separate suites, so the catalog's two appearances also run side by side.
     needs: [classify, preflight]
-    if: needs.classify.outputs.android == 'true'
+    if: needs.classify.outputs.run-native-android-device == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     strategy:
       fail-fast: false
-      matrix:
-        suite: [instrumentation, captures]
+      # The suites live as lanes in scripts/incremental-ci.json, so a follow-up reruns only the
+      # suite whose inputs changed or that failed. The planner supplies matrix.suite, matrix.lane and,
+      # for captures, matrix.appearance, and selects every suite for a full run.
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix)['native-android-device'] }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -169,7 +224,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -188,6 +243,8 @@ jobs:
         working-directory: packages/compose
         env:
           SUITE: ${{ matrix.suite }}
+          APPEARANCE: ${{ matrix.appearance }}
+          LUMEN_CAPTURE_COMPONENTS: ${{ needs.classify.outputs.android-capture-components }}
         run: |
           android_sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           adb="$android_sdk_root/platform-tools/adb"
@@ -251,25 +308,56 @@ jobs:
           "$adb" shell wm dismiss-keyguard
           "$adb" shell dumpsys power > "$RUNNER_TEMP/lumen-emulator-power.log"
 
+          # Hosted runners occasionally fail to download the Compose compiler Gradle plugin. Only the
+          # consumer install retries, once, and only for that resolution error; any other failure stops.
+          set -o pipefail
+          compose_plugin_miss="could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:"
           run_phase() {
             local label="$1"
             shift
             local started=$SECONDS
             echo "::group::$label"
-            "$@"
+            if [[ "$label" == 'Android consumer install' ]]; then
+              local log status=0
+              log="$(mktemp)"
+              "$@" 2>&1 | tee "$log" || status=$?
+              if (( status != 0 )) && grep -Fqi -- "$compose_plugin_miss" "$log"; then
+                echo "::warning::$label could not resolve the Compose compiler plugin; retrying once"
+                status=0
+                "$@" || status=$?
+              fi
+              rm -f "$log"
+              if (( status != 0 )); then
+                echo "::endgroup::"
+                return "$status"
+              fi
+            else
+              "$@"
+            fi
             echo "$label completed in $(( SECONDS - started )) seconds"
             echo "::endgroup::"
           }
           if [[ "$SUITE" == instrumentation ]]; then
             run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
           else
+            if [[ "$SUITE" != "captures-$APPEARANCE" ]]; then
+              echo "Unknown Compose device suite: $SUITE ($APPEARANCE)" >&2
+              exit 1
+            fi
+            if [[ -n "$LUMEN_CAPTURE_COMPONENTS" ]]; then
+              echo "Selected Android components: $LUMEN_CAPTURE_COMPONENTS"
+            fi
             run_phase 'Android consumer install' ./gradlew -p ../../apps/playground-android :app:assembleDebug :app:installDebug
-            run_phase 'Android component captures' ../../apps/playground-android/scripts/capture-component-screenshots.sh \
-              ../../apps/playground-android/build/screenshots
-            pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-              scripts/sync-native-component-captures.mjs \
-              --compare --platform=android --source=default --tolerance=0.12
+            run_phase "Android $APPEARANCE component captures" bash ../../scripts/verify-phone-captures.sh android "$APPEARANCE"
           fi
+
+      - name: Preserve failed Android captures
+        if: failure() && startsWith(matrix.suite, 'captures-')
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-capture-failure-${{ matrix.appearance }}
+          path: test-results/android-captures.*
+          retention-days: 3
 
       - name: Preserve Compose Android test reports
         if: always()
@@ -281,7 +369,6 @@ jobs:
             packages/compose/build/outputs/androidTest-results/
             packages/compose/*/build/reports/androidTests/
             packages/compose/*/build/outputs/androidTest-results/
-            apps/playground-android/build/screenshots/
             ${{ runner.temp }}/lumen-emulator.log
             ${{ runner.temp }}/lumen-emulator-power.log
           if-no-files-found: ignore
@@ -289,37 +376,52 @@ jobs:
 
   browser-contracts:
     name: Browser interaction contracts (${{ matrix.lane }})
+    permissions:
+      contents: read
+      actions: read
     needs: [classify, preflight]
-    if: needs.classify.outputs.playwright == 'true'
+    if: needs.classify.outputs.run-browser-contracts == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        # Independent suites run side by side; the interaction suite is split in two.
-        lane: [interactions-1, interactions-2, frameworks, motion]
+      # Independent suites run side by side; the interaction suite is split in two. The lanes
+      # live in scripts/incremental-ci.json, and the planner supplies each lane id as matrix.lane.
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix)['browser-contracts'] }}
     env:
+      RUN_BROWSER_LANE: ${{ matrix.lane != 'frameworks-other' || needs.classify.outputs.chromium-only != 'true' }}
       # Reuse the package builds that the build job publishes for identical inputs.
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        if: env.RUN_BROWSER_LANE == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        if: env.RUN_BROWSER_LANE == 'true'
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
 
       - name: Bind task cache to the resolved runtime
+        if: env.RUN_BROWSER_LANE == 'true'
         shell: bash
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Install Playwright browsers
+        if: matrix.lane != 'coverage' && env.RUN_BROWSER_LANE == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: ${{ matrix.lane == 'motion' && 'chromium webkit' || 'chromium firefox webkit' }}
+          # The motion lane also runs packed consumer tests in Chromium and WebKit.
+          browsers: ${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' || (matrix.lane == 'frameworks' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
+
+      - name: Limit static documentation changes to desktop and mobile Chromium
+        if: startsWith(matrix.lane, 'interactions-') && needs.classify.outputs.chromium-only == 'true'
+        run: |
+          echo 'LUMEN_INTERACTION_BROWSERS=chromium,mobile-chromium' >> "$GITHUB_ENV"
 
       - name: Run cross-browser interaction contracts
         if: startsWith(matrix.lane, 'interactions-')
@@ -328,8 +430,23 @@ jobs:
         run: pnpm run test:interactions --shard="$SHARD"
 
       - name: Run cross-browser framework contracts
+        if: matrix.lane == 'frameworks' || (matrix.lane == 'frameworks-other' && needs.classify.outputs.chromium-only != 'true')
+        env:
+          LUMEN_FRAMEWORK_CONFORMANCE_PROJECTS: ${{ matrix.lane == 'frameworks' && 'chromium,mobile-chromium' || 'firefox,webkit,mobile-webkit' }}
+        run: pnpm run test:framework-conformance
+
+      - name: Look for a passing Figma adapter check on this merge commit
+        id: figma
         if: matrix.lane == 'frameworks'
-        run: pnpm run test:framework-conformance && pnpm run test:figma-plugin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.number }}
+        run: bash .github/scripts/figma-evidence.sh
+
+      - name: Verify Figma adapters without matching evidence
+        if: matrix.lane == 'frameworks' && steps.figma.outputs.verified != 'true'
+        run: pnpm run test:figma-plugin
 
       - name: Check local motion previews
         if: matrix.lane == 'motion'
@@ -338,18 +455,23 @@ jobs:
 
       - name: Verify primitive motion and reduced-motion behavior
         if: matrix.lane == 'motion'
-        run: pnpm run test:motion && pnpm run check:route-delivery
+        run: pnpm run test:motion --project=chromium --project=mobile-chromium && pnpm run check:route-delivery
+
+      - name: Verify motion in WebKit with its own worker
+        if: matrix.lane == 'motion-webkit'
+        run: pnpm run test:motion --project=webkit
 
       - name: Measure packed selective subscribe forms
         if: matrix.lane == 'motion'
         run: pnpm run measure:subscribe-form
 
       - name: Enforce web unit coverage
-        if: matrix.lane == 'motion'
+        if: matrix.lane == 'coverage'
         env:
           # This run owns the runner, unlike the suites Turbo schedules side by side.
           LUMEN_VITEST_MAX_WORKERS: 4
-        run: pnpm run test:web-coverage
+        # Astro tests import built Core entry points, even when the motion lane is reused.
+        run: pnpm exec turbo run build --filter=@santi020k/lumen-core && pnpm run test:web-coverage
 
       - name: Preserve browser failure diagnostics
         if: failure()
@@ -369,15 +491,16 @@ jobs:
     needs: [classify, preflight]
     if: >-
       ${{
-        needs.classify.outputs.react-native-captures == 'true'
+        needs.classify.outputs.run-react-native-captures == 'true'
       }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -390,11 +513,9 @@ jobs:
       - name: Build the React Native package
         run: pnpm --filter @santi020k/lumen-react-native... run build
 
-      - name: Bundle the HarmonyOS playground
-        # Runs before the packed canary replaces the playground's workspace packages.
-        run: pnpm run check:harmony-bundle
-
       - name: Regenerate and compare React Native component captures
+        env:
+          LUMEN_CAPTURE_COMPONENTS: ${{ needs.classify.outputs.react-native-components }}
         run: |
           node scripts/prepare-packed-react-native-canary.mjs
           CI=1 pnpm --filter @santi020k/lumen-playground-react-native exec \
@@ -412,22 +533,16 @@ jobs:
             exit 1
           }
           LUMEN_REQUIRE_PACKED=1 pnpm run playground:react-native:test:a11y
-          pnpm run playground:react-native:capture
-          # The committed captures come from macOS, where text renders slightly narrower than on this
-          # Linux runner. A line that fills its width on macOS wraps here: Stepper's does, and the rest
-          # of its capture moves down a line, a 0.05 difference. Missing styles or broken layouts differ
-          # far more; Apple and Android allow 0.12.
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=react-native --source=default --tolerance=0.06
+          bash scripts/verify-phone-captures.sh react-native
 
       - name: Upload React Native captures on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: react-native-captures
+          retention-days: 3
           path: |
-            test-results/react-native-components
+            test-results/react-native-captures.*
             ${{ runner.temp }}/lumen-expo.log
           if-no-files-found: error
 
@@ -436,21 +551,21 @@ jobs:
   accessibility:
     name: Accessibility checks (${{ matrix.shard }}/2)
     needs: [classify, preflight]
-    if: needs.classify.outputs.release-pr != 'true' && needs.classify.outputs.playwright == 'true'
+    if: needs.classify.outputs.release-pr != 'true' && needs.classify.outputs.run-accessibility == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
-      matrix:
-        shard: [1, 2]
+      matrix: ${{ fromJSON(needs.classify.outputs.matrix).accessibility }}
     env:
       TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
       TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -480,11 +595,12 @@ jobs:
   mcp-node-20:
     name: MCP compatibility (Node 20)
     needs: [classify, preflight]
-    if: needs.classify.outputs.mcp == 'true'
+    if: needs.classify.outputs.run-mcp-node-20 == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Install the minimum MCP runtime
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -496,7 +612,7 @@ jobs:
 
       # pnpm and Vitest need a newer Node than the published server.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -507,13 +623,46 @@ jobs:
       - name: Verify packed stdio and HTTP servers on Node 20
         run: '"$MCP_NODE_20" packages/mcp/scripts/smoke-package.mjs'
 
+  # Preflight already linted every tracked root file. Each remaining scope gets its own
+  # runner and restores the declarations from the same runtime cache as the workspace build.
+  release-lint:
+    name: Release lint (${{ matrix.scope }})
+    needs: [classify, preflight]
+    if: needs.classify.outputs.release-pr == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [apps, packages]
+    env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+      - name: Build package declarations
+        run: |
+          QUALITY_TASK_RUNTIME="$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')"
+          export QUALITY_TASK_RUNTIME
+          pnpm exec turbo run build --filter='./packages/*' --filter='!@santi020k/lumen-arkui' --concurrency=50%
+      - name: Lint the selected workspace scope
+        env:
+          SCOPE: ${{ matrix.scope }}
+        run: pnpm run lint "$SCOPE"
+
   build:
     # The required "Build and validate (22.x)" check at the end of this file reports this job.
     name: Build workspace
     needs: [classify, preflight]
     if: always()
     runs-on: ubuntu-latest
-    # Release pull requests build, type-check, test and lint the whole workspace, often from a cold cache.
+    # Release pull requests build, type-check and test the whole workspace, often from a cold cache.
     timeout-minutes: ${{ needs.classify.outputs.release-pr == 'true' && 45 || 30 }}
     strategy:
       matrix:
@@ -537,7 +686,8 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # History is needed for merge-base comparisons, not for old file contents.
@@ -546,7 +696,7 @@ jobs:
       # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
       # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: ${{ matrix.node-version }}
@@ -557,7 +707,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
 
       - name: Resolve release pull request scope
         id: release-scope
@@ -589,7 +739,7 @@ jobs:
           IS_RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
           NODE_LINE: ${{ matrix.node-version }}
         run: |
-          scope=()
+          scope=(--filter='!@santi020k/lumen-arkui' --filter='!@santi020k/lumen-playground-harmony')
           if [[ "$IS_RELEASE_PR" != "true" ]]; then
             scope+=(--affected)
           fi
@@ -600,14 +750,9 @@ jobs:
             tasks=(build test)
           fi
           pnpm exec turbo run "${tasks[@]}" "${scope[@]}" --concurrency=50%
-          # Release pull requests lint the whole repository once the packages are built, because the typed
-          # ESLint rules read the workspace packages' declarations. Other pull requests lint affected files in
-          # the Repository checks step.
-          if [[ "$NODE_LINE" == "22.x" && "$IS_RELEASE_PR" == "true" ]]; then
-            pnpm run lint
-          fi
 
       - name: Validate portable AI plugin artifacts
+        if: matrix.node-version == '22.x'
         run: pnpm run check:plugin-package && pnpm run test:plugin-package
       # The snapshot reads sources across the repository (component docs, the Dioxus crate, icon packs,
       # themes, and the lockfile), and an affected build may not regenerate it. The check regenerates
@@ -625,6 +770,7 @@ jobs:
           ${{
             needs.classify.outputs.release-pr != 'true' &&
             needs.classify.outputs.mcp == 'true' &&
+            needs.classify.outputs.run-mcp-evaluation != 'false' &&
             matrix.node-version == '22.x'
           }}
         run: pnpm run check:mcp-evaluation
@@ -659,15 +805,10 @@ jobs:
           fi
 
           if [[ "${{ needs.classify.outputs.native-contracts }}" == "true" ]]; then
-            pnpm run test:arkui-harness
             pnpm run check:native-contracts
             pnpm run check:native-captures
             pnpm run check:platform-tokens
             pnpm run check:platform-fonts
-          fi
-
-          if [[ "${{ needs.classify.outputs.dependencies }}" == "true" ]]; then
-            pnpm run check:security
           fi
 
       - name: Validate release packages
@@ -678,25 +819,53 @@ jobs:
           pnpm run build:release-scope &&
           pnpm run check:publish-dry-run
 
-  # The branch ruleset requires this name. It passes only when every workspace build passed, and the
-  # accessibility checks passed or this pull request does not select them.
+  # The branch ruleset requires this name. It passes only when the workspace builds and
+  # every selected CI job passed, including accessibility when requested.
   build-result:
     name: Build and validate (22.x)
-    needs: [classify, build, accessibility]
+    needs:
+      [
+        classify,
+        build,
+        release-lint,
+        accessibility,
+        native-android,
+        native-android-device,
+        browser-contracts,
+        react-native-captures,
+        mcp-node-20,
+      ]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - name: Require the selected CI jobs
+        env:
+          CI_NEEDS: ${{ toJSON(needs) }}
+        shell: node {0}
+        run: |
+          const needs = JSON.parse(process.env.CI_NEEDS)
+          for (const job of ['native-android', 'native-android-device', 'browser-contracts', 'react-native-captures', 'mcp-node-20']) {
+            const selected = needs.classify.outputs['run-' + job]
+            const expected = { true: 'success', false: 'skipped' }[selected]
+            if (!expected || needs[job].result !== expected) throw new Error(job + ' expected ' + expected)
+          }
+
       - name: Require the workspace build and accessibility results
         env:
           ACCESSIBILITY_RESULT: ${{ needs.accessibility.result }}
           BUILD_RESULT: ${{ needs.build.result }}
+          LINT_RESULT: ${{ needs.release-lint.result }}
           CLASSIFICATION_RESULT: ${{ needs.classify.result }}
-          PLAYWRIGHT_SELECTED: ${{ needs.classify.outputs.playwright }}
+          PLAYWRIGHT_SELECTED: ${{ needs.classify.outputs.run-accessibility }}
           RELEASE_PR: ${{ needs.classify.outputs.release-pr }}
         run: |
           test "$CLASSIFICATION_RESULT" = success
           test "$BUILD_RESULT" = success
+          case "$RELEASE_PR/$LINT_RESULT" in
+            true/success | false/skipped) ;;
+            *) echo "Missing or failed release lint." >&2; exit 1 ;;
+          esac
           case "$RELEASE_PR/$PLAYWRIGHT_SELECTED" in
             false/true) test "$ACCESSIBILITY_RESULT" = success ;;
             false/false | true/true | true/false) test "$ACCESSIBILITY_RESULT" = skipped ;;

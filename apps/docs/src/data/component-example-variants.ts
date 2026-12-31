@@ -12,6 +12,32 @@ export interface ComponentExampleVariant {
 
 /** Extra live examples shown after a component's main example, each with its own framework code. */
 export const componentExampleVariants: Readonly<Partial<Record<string, readonly ComponentExampleVariant[]>>> = {
+  Button: [
+    {
+      example: 'ButtonPresets',
+      id: 'button-presets',
+      title: 'Reusable button presets',
+      description: [
+        'In Astro and React, spread a preset from ',
+        { code: 'lumenButtonPresets' },
+        ' for the mixer styles, compact actions or icon buttons. Add a trailing icon for launch motion. Label icon-only buttons with ',
+        { code: 'aria-label' },
+        '.'
+      ]
+    }
+  ],
+  ButtonGroup: [
+    {
+      example: 'ActionGroups',
+      id: 'action-groups',
+      title: 'Common action groups',
+      description: [
+        'Spread the layout from ',
+        { code: 'lumenActionGroups' },
+        ' onto Stack to wrap actions on narrow screens. Inside FormActions or DialogFooter, use just the named button props. Discard resets the form. Save and Next submit it. Connect Back, Cancel and Delete to your own handlers.'
+      ]
+    }
+  ],
   CheckboxCard: [
     {
       example: 'CheckboxCardChip',
@@ -51,9 +77,9 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       title: 'Designs',
       description: [
         { code: 'shape' },
-        ' draws the data modules as squares, rounded squares, dots, fluid blobs, bars or leaves. The three position markers follow it until you set ',
+        ' sets the modules and markers to squares, rounded squares, dots, blobs, bars or leaves. Override markers with ',
         { code: 'corners' },
-        '. Each design keeps its modules large enough to scan.'
+        '.'
       ]
     },
     {
@@ -61,9 +87,9 @@ export const componentExampleVariants: Readonly<Partial<Record<string, readonly 
       id: 'qr-code-brand',
       title: 'Colors and logo',
       description: [
-        'Colors are hex values, dark on light. A color below 3:1 against the background falls back to black so scanners can still read the code. ',
+        'Use dark hex colors on light backgrounds. Below 3:1 contrast, the code falls back to black. ',
         { code: 'logo' },
-        ' takes a square image and switches to the strongest error correction. With a logo, keep the value under about 120 characters and test the printed size.'
+        ' uses a square image and maximum error correction. Keep logo codes under 120 characters and test at print size.'
       ]
     },
     {

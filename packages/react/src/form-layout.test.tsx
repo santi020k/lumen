@@ -2,11 +2,43 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, test as it } from 'vitest'
 
 import { Form } from './components.js'
+import { FieldRow, SelectField, TextareaField, TextField } from './form-controls.js'
 import { ChoiceList, FieldGroup, FormActions, FormSection } from './form-layout.js'
 import { Field } from './form-primitives.js'
 import { CheckboxCard, RadioCard } from './selection-card.js'
 
 describe('form looks', () => {
+  it('keeps label, help, errors and control attributes connected in a responsive row', () => {
+    const html = renderToStaticMarkup(
+      <Form density="spacious" preset="elevated">
+        <FieldRow columns={3}>
+          <TextField
+            aria-describedby="extra"
+            error="Try again"
+            hint="Work address"
+            id="mail"
+            label="Email"
+            name="email"
+            required
+            type="email"
+          />
+          <SelectField label="City" name="city" options={['Paris', 'Lima']} />
+          <TextareaField label="Notes" name="notes" rows={2} />
+        </FieldRow>
+      </Form>
+    )
+
+    expect(html).toContain('data-ui-density="spacious"')
+    expect(html).toContain('data-ui-form-preset="elevated"')
+    expect(html).toContain('data-ui-field-row="3"')
+    expect(html).toContain('for="mail"')
+    expect(html).toContain('aria-describedby="extra mail-hint mail-error"')
+    expect(html).toContain('aria-invalid="true"')
+    expect(html).toContain('Try again')
+    expect(html).toContain('name="city"')
+    expect(html).toContain('name="notes"')
+  })
+
   it('writes the look and label placement on the form', () => {
     const html = renderToStaticMarkup(<Form fieldVariant="underline" labelPlacement="inside" />)
 

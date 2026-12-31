@@ -1,0 +1,12 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "Lumen 体验馆"
+    },
+    {
+      "name": "playground_description",
+      "value": "探索原生 ArkUI 组件，体验配色、字体和动效。"
+    }
+  ]
+}

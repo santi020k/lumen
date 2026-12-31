@@ -1,5 +1,41 @@
 # @santi020k/lumen-react-native
 
+## 7.2.0
+
+### Minor Changes
+
+- Add rounded, circular, card and descriptive checkboxes, tile, icon and horizontal radio options, and icon, badge and full-width tabs with soft selected pills.
+
+- Add checkbox, radio, tab, segmented control, switch, toggle group, slider, rating and text field appearances with stronger outlines for unselected controls.
+
+- Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
+
+- Adapt native banners and statistics to larger text, handle pasted international phone numbers and share Spanish phone labels. Improve wearable progress and status readability.
+
+- Add optional spring feedback to buttons and icon buttons and a starting scale for entrances. Both effects respect reduced motion.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add swipeable card stacks, selection feedback on tiles, controlled reward reveals and animated leaderboard rankings.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Show signed changes on animated numbers, reveal awards with a pop entrance and add decorative confetti with reduced motion support.
+
+### Patch Changes
+
+- Restore focus to the sheet trigger after the closing animation on React Native Web.
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Deliver a committed swipe once when a refresh replaces the top card during its exit.
+
+- Keep date labels aligned with the Gregorian grid when the locale uses another calendar. Show feedback only for the latest copy request.
+
+- Stop an active swipe card exit or return when Reduce Motion turns on. Dismissed cards stay hidden.
+
+- Updated dependency: @santi020k/lumen-core@7.2.0
+
 ## 7.1.0
 
 ### Minor Changes

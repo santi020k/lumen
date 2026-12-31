@@ -35,8 +35,8 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 4.5.1](https://github.com/santi020k/quality/releases/tag/v4.5.1) before running the hook installer.
-`.quality-version` pins that release, and newer 4.x releases warn about an older pin.
+Install [Quality CLI 5.3.0](https://github.com/santi020k/quality/releases/tag/v5.3.0) before running the hook installer.
+`.quality-version` pins that release, and newer 5.x releases warn about an older pin.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -128,16 +128,130 @@ Install the managed hooks with `quality hooks install` after cloning. Every push
 or `pnpm run pre-push` to run them without pushing, and `quality ci local --step N` to reproduce a
 failed step. Keep this list aligned with the workflows when adding a check.
 
+The hook validates the workspace before Rust and Swift. Formatting and spelling run once
+inside validation, before the build. The full Pawl lint still runs after the build.
+
+In `validate:repo`, groups of independent checks run up to four at a time. Each group reports
+steps as they finish and waits for all of them before continuing. The first group checks generator
+output and fixtures. After the build, contract and baseline checks run together. The release
+tests keep their original order. Plugin checks follow MCP evaluation, and the registry, Dioxus
+and GPUI checks follow lint. Security and the publish dry run must pass before the web and React
+Native consumer checks run in separate temporary directories. The MCP package check runs last.
+Set `LUMEN_VALIDATION_CONCURRENCY=1` to run these steps in order.
+Only add steps that leave the checkout unchanged and use separate fixtures. Update the reviewed
+set in `scripts/run-validation-steps.test.mjs` with each addition.
+
 The workspace step runs `pnpm run validate`. If it already passed on the same clean tree, this step
-restores the build outputs from the workspace cache where available. On a retry of the same
-single-branch fast-forward push, Quality verifies the base and head commits and the clean checkout.
-For four hours, the hook can reuse successful platform, browser and consumer checks in that worktree
-when the command and runtime match. A failed or interrupted step runs again. Manual runs always
-execute those checks and invalidate their previous results. New branches and pushes with multiple
-refs run the full set.
+restores the build outputs from the workspace cache where available. The validated trees are recorded
+in the shared Git directory, so any worktree of the checkout can reuse them. A task validated in its
+own worktree and fast-forwarded into the release branch has the same tree there. Each record also
+includes a digest of the installed pnpm layout, ignored environment files, the Node.js version,
+platform, architecture and runtime settings. Validation runs again when any differ. A new commit with a different
+tree, a checkout with local changes, or an edit made during the run always gets a full validation.
+
+After the build, `node scripts/validation-source-checks.mjs` runs `typecheck`, `test:validate`
+(including the web coverage thresholds), `lint`, `lint:astro` and `lint:knip` in that order, one at a
+time, and stops at the first failure. The shared Git directory keeps each check's last successful
+result, including after a task worktree is removed. A later `pnpm run validate` can reuse it without
+an age limit when that check's inputs and runtime match. Each check includes every tracked file
+except the reviewed exclusions in `scripts/validation-source-checks.mjs`. Keep files read by
+Vitest fixtures, generators and shared configuration in the key. For example, a change to
+`CONTRIBUTING.md` still gets root lint, while all five checks can reuse their passes. A Swift
+implementation edit reruns Vitest because some tests read Swift sources. The runtime includes Node.js,
+pnpm, the executable search path, installed dependencies and ignored `.env` files. Each validation
+writes its own start marker in the current worktree. The marker must be less than four hours old
+and match the exact clean tree and runtime.
+The build and every other step still run. CI, standalone `validate:repo` or check runs, manual
+Quality steps, local changes, untracked files, index flags and unreadable inputs always run fresh.
+
+For a clean checkout, motion, interactions, visual and accessibility tests share a read-only
+Astro build under `apps/docs/.astro/shared-docs`. The key includes the Git tree, Node runtime,
+public environment variables, CI mode and docs environment files. Each suite starts its own
+server. Dirty checkouts, standalone suites and deployment preparation keep separate builds.
+
+To investigate mobile budget failures before another push, use
+[`pnpm run diagnose:mobile-performance --build`](docs/continuous-validation.md#fast-mobile-diagnosis).
+A diagnostic never counts as a required measurement.
+
+Right after workspace validation, the hook installs the browsers and prepares and verifies the
+docs deployment. It runs the standard mobile audits for docs and Dots one at a time, before
+Rust, Swift, motion, screenshot and device checks. Turbo restores the Dots build from the
+workspace step when its inputs still match. Each audit has a separate retry record, so a
+verified retry can reuse the result for the site that passed.
+
+After the Swift package tests the hook runs six checks in sequence. It checks motion primitives,
+then runs the motion suite in desktop Chromium, mobile Chromium and WebKit, then checks route
+delivery and the packed subscribe form. WebKit needs a quiet machine for reliable animation
+timing. Each check reports its own result, so a failed WebKit run can reuse passes from the
+other browsers on a verified retry. Run `bash scripts/pre-push-web.sh motion-webkit` to
+reproduce that failure or `bash scripts/pre-push-web.sh motion` to run the whole group.
+
+The MCP smoke test, web coverage, interactions, framework and Figma checks, and accessibility
+and recipe tests each run as a separate member of the platform schedule described below.
+
+Rust runs in three phases. The preflight checks formatting, shared code and advisories. Right
+after it, `bash scripts/pre-push-rust.sh lint` runs Clippy and the minimum Rust version checks,
+before the Swift package tests. Later, `bash scripts/pre-push-rust.sh tests` runs the
+tests, documentation, target checks, feature sizes and packaging. `crates` still runs lint and
+then tests. A failed Cargo command prints its crate, script line, exit status and a
+`(cd … && cargo …)` command to rerun it, without the environment.
+
+After the screenshot comparison, one platform schedule runs the Rust tests, Node compatibility, the web
+suites, the Apple consumer, Watch and device checks, the Android package and device checks, and
+the React Native captures. It runs up to three at a time on a machine with at least 12 cores and
+22 GiB of memory. Smaller machines run up to two, limited by available cores. The Apple and
+Android device checks start first, beside Node compatibility when capacity allows.
+[`scripts/lib/push-schedule.mjs`](scripts/lib/push-schedule.mjs) lists the same checks as
+`quality.yml` and keeps the following work separate.
+
+- Package builds and their readers run one at a time, so no check reads `dist` while another
+  rebuilds it. They wait for Node compatibility and are skipped when it fails.
+- Playwright clears `test-results/` when it starts. The schedule sets
+  `LUMEN_SCHEDULED_CAPTURES=1` for its members only, so their native and React Native captures
+  keep failure evidence under `.cache/native-captures/` and the browser suites may run beside
+  them. Standalone and GitHub runs keep `test-results/`.
+- The Android checks share Gradle outputs, the iPhone, iPad and Watch UI tests share the
+  simulators, and the Figma plugin checks share their outputs.
+
+A failed member prints its exit status, duration and the `bash …` command that reruns it. The
+summary lists each result and duration, including which checks were reused or skipped.
+Accessibility, editorial, product workflow, portable editorial and rendered audit checks each
+have their own result. A failure in one leaves the other suites eligible for reuse. Run the
+printed `bash` command to reproduce a single failure without recording a pass for a push.
+Retry the push to reevaluate all checks. The helper in
+`scripts/lib/parallel-hooks.mjs` comes from Quality's `quality hooks parallel-helper`
+command. Lumen also keys the exact files excluded from source checks.
+
+The targets are under two hours for a full release from validation through publication, under
+10 minutes for an incremental local push and under 15 minutes for a retry through CI.
+[Measure release time](docs/continuous-validation.md#measure-release-time) with
+`pnpm run report:release-timing`. Use `quality ci history` and the schedule summary to find
+slow local checks. A new tree still requires workspace validation. A slow check or a changed
+input can take a retry over budget. There is no time-based exemption.
+
+A verified single-branch push can reuse a successful source check across linked worktrees
+while its inputs match. Git's common directory keeps the last pass for each command without
+a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A retry may have the same push base
+or start at the last verified commit on that destination branch. A hit keeps the original
+time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
+
+The four recipe and rendered audit suites use Turbo to restore matching package builds
+from the compatibility step. Node.js, pnpm, platform and architecture all contribute to the
+runtime key. Each suite still prepares its own fixtures and runs Playwright.
+
+The command, runtime settings, toolchain and all reviewed inputs must match. Capture checks
+also key the comparison revision and selected screens. The [device checks](docs/playgrounds.md)
+can compare verified images before starting a simulator or emulator when their other device
+tests have a matching pass. A focused capture cannot stand in
+for the full catalog. Native and Rust checks can reuse results after changes confined to
+web presentation files. Shared code, registry data, references, scripts and dependency pins
+stay keyed. Browser suites, Rust checks, mobile budgets, Watch, Swift, Android and React
+Native results have separate records. The two mobile audits still run one at a time.
+Review `scripts/lib/push-retry.mjs` and `scripts/pre-push.test.mjs` when a dependency changes.
+The opt-in helper is checked in so the existing Quality CLI pin can run it.
 
 Dependency setup, release checks, Rust advisory checks, visual baseline comparison, deployment
-preparation and performance budgets run on every push. GitHub still runs its full selected checks.
+preparation and live audits run on every push. GitHub evaluates reuse independently.
 
 - Install the pinned Quality and pnpm versions and the workspace dependencies. The hook installs
   matching Playwright browsers and caches the pinned Rust audit utility in the user cache. It
@@ -146,11 +260,13 @@ preparation and performance budgets run on every push. GitHub still runs its ful
   against `origin/main`. A GitHub pull request label is unavailable to the local hook.
 - Install stable Rust with Clippy, rustfmt, the `wasm32-unknown-unknown` target and the crates'
   minimum toolchains. Build products stay under the user cache outside the checkout.
-- On macOS install CocoaPods and full Xcode with the iOS and watchOS 27.2 simulator runtimes.
-  Set `DEVELOPER_DIR` to choose an Xcode. The hook prefers Xcode 27.2 when available and creates
-  disposable devices for the Watch, iPhone and iPad checks. Other installed Xcode versions can
-  run the local tests. Release approval still requires the verified CI toolchain. Other systems
-  leave Apple and Darwin screenshot checks to macOS CI.
+- On macOS install CocoaPods and a stable full Xcode with its iOS and watchOS simulator runtimes.
+  The hook uses the newest installed stable Xcode, as Apple CI does, and never selects a beta or
+  release candidate. Set `DEVELOPER_DIR` to choose another stable Xcode. The hook creates
+  disposable Watch, iPhone and iPad devices on the newest installed runtime that the selected
+  SDK supports. The Swift package check also requires a verified App Store toolchain. Release
+  approval still requires the verified CI toolchain. Other systems leave Apple and Darwin
+  screenshot checks to macOS CI.
 - For Android install JDK 21, SDK command-line tools, platform-tools, platforms 37.0 and 37.1,
   build-tools 36.0.0, the React Native NDK, the emulator and the Android 35 Google APIs image
   for the host architecture. Set `ANDROID_HOME` and `JAVA_HOME` for custom installations.
@@ -224,7 +340,12 @@ the docs screenshots. Shared foundations, workflow tooling, and unmapped paths s
 suite. Every existing named check remains present: unaffected modes verify the successful classification on Linux. Missing
 classification, invalid outputs, and incomplete selected capture shards fail the gate.
 
-Same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple workflow runs
+Keep a release PR in draft while iterating. By default it defers Apple checks. For early feedback,
+add `ci:preview` before the next draft push to run affected Apple checks. Marking it ready runs
+the full suite even if the label remains. Each new ready revision needs fresh qualification.
+Draft results cannot qualify for signing. Return to draft before further development pushes.
+
+Ready same-repository `release/` pull requests, including Quality's `release/next`, and manual Apple runs
 continue to execute every Apple check on macOS. Signing additionally requires `Apple full qualification`,
 which succeeds only after every selected native and visual surface has run; unaffected PR check results
 cannot stand in for full release evidence. The complete release validation and exact-revision
@@ -274,7 +395,8 @@ too. `apps/docs/.astro-doctor-baseline.json` records the 39 findings that predat
 `set:html` on build-time markup in internal fixture pages. Remove an entry when you fix its finding
 and never add one for new code; `astro-doctor baseline prune` drops the entries that no longer match.
 
-The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
+After generation, docs compare social cards by content, copy changes, remove obsolete cards
+and update only pages whose image URLs changed. The docs `postbuild` runs `santi-og audit`, which fails the build on social image and metadata
 errors. Quality's `og-audit` task reports the same audit by route after `validate:repo` builds the
 docs; after a docs build, `quality check --only og-audit` runs it alone.
 
@@ -284,10 +406,93 @@ and their `--check` modes compare formatted content.
 Biome ends Astro front matter at any line starting with `---`, even inside a template literal. Keep
 code samples like that in TypeScript modules under `apps/docs/src/data/snippets/`.
 
+### Reusing pull request checks
+
+Mobile performance checks keep both site names on pull requests. Changes confined to one
+site's routes can skip the other site. Shared code, including the docs components used by Dots,
+selects both. Only a real measurement can establish a reusable pass. Manual runs and
+`ci:full` measure both sites. Phone playground source edits keep Swift package and capture
+coverage without running watchOS UI tests. Full Apple release qualification stays mandatory.
+
+CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release canaries use
+[Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
+Quality 5.3 cannot read the recorded base step. Until the 5.4 action ships, these workflows
+verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This is the
+standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, with local
+support for `maxAgeHours: null`. When the shared Quality pin supports both the recorded base
+and input-based reuse without expiry, switch the seven planning
+steps back to the pinned action and the policy fixtures back to the CLI, then remove
+`scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
+
+Each workflow reads its
+`scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
+existing classification jobs. The path classifier still decides which checks apply, and the planner
+only decides whether a selected check can reuse an earlier success.
+
+The configurations use the v5 `lanes`, `steps` and `needs` fields. Android device suites,
+accessibility shards, browser tests, Swift checks and GPUI examples each reuse successful lanes.
+The planner's `matrix` output lists the lanes to run. A framework
+test edit reruns only the framework lane. MCP evaluations share the compatibility inputs. The
+`mcp-evaluation` entry requires a successful evaluation step in the `Build workspace (22.x)` job.
+The workspace build, snapshot and security checks keep their existing gates.
+
+Apple placeholders report success on Linux without running a suite, so they never count as evidence.
+Each Apple check lane needs a successful `Run equivalent Apple gate` step. The capture build, all four
+groups and the `Compare the complete native catalog` step of **Apple captures** count only together,
+because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
+step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
+
+The seven PR policies set `maxAgeHours` to `null`. The planner looks through up to 30 recent
+workflow runs for the branch, subject to GitHub retention, without an age cutoff. Results must
+come from the same PR, workflow and base. The planner compares the last successful ancestor
+with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
+GitHub can update its hosted images independently of the repository. Add `ci:full` before the next run to
+disable reuse within the selected scope. The configuration and workflow files are shared inputs,
+so editing either one reruns every job.
+
+An unmapped path reruns every job. Map each input to the jobs or lanes that read it and replay
+representative updates in `scripts/ci-reuse-policy.test.mjs`. The Astro starter has a separate
+workspace, so changing its dependencies selects web checks. Root workspace dependencies still
+invalidate every result. Motion and Figma specs select their own browser lanes. The first
+accessibility shard also owns the editorial, product workflow and rendered audit suites.
+Release qualification, including the full Apple suite, still requires fresh evidence.
+
+Each participating workflow’s `run-name` shows its purpose and the PR number or ref name.
+The Actions API can update the nested PR head and base on earlier runs when the branch
+moves, so every configuration sets `baseFromPlanStep`. The job named exactly `Plan` starts with
+`Record PR base ${{ github.event.pull_request.base.sha }}`, which also links the short base SHA
+in the run summary. The planner reads the base from that step and the tested commit from
+`run.head_sha`. A run needs exactly one successful record step, in a successful `Plan` job on its
+own head. Runs without a matching base cannot authorize reuse. Keep the step first and keep the
+`Plan` name unique in each workflow.
+
+Each display name may belong to only one configured job. Keep job, lane and step names in the
+configurations aligned with the workflows. Review the **Incremental CI** summary on the first PR and
+its next update. A docs page edit should rerun browser and accessibility checks while retaining
+successful Android results. A lockfile change invalidates reuse.
+Apple uses the Swift, capture and check nodes of `quality-impact.json` through
+`scripts/incremental-apple.json`.
+On development PRs, Swift test changes alone select their package, Watch or phone test targets.
+Refreshes of known Apple light WebP references can use two groups with both phone and tablet
+navigation checks. The manifest may change only for those components. Shared Swift source, new
+or unmapped references and unavailable manifest history keep the full catalog. Full qualification,
+release canaries, preflight and publication still use their existing gates.
+
+Dioxus, GPUI and Figma each plan once per PR run before scheduling their independent checks.
+The Rust crate jobs still regenerate and package on every run. Compatibility checks, examples
+and platform builds can reuse results. Changes to mirrored GPUI sources also select GPUI CE.
+Figma packages the current revision only after the gate verifies both native exports. Pushes and
+manual runs require fresh exports. The Lighthouse gate requires both site decisions to succeed.
+A skipped measurement cannot establish a new baseline. Security checks keep their existing triggers.
+
+Run `pnpm run test:release-workflows` for local replay fixtures. See
+[release readiness](docs/release-readiness.md) for parity and evidence checks and
+[continuous validation](docs/continuous-validation.md) for flaky reports.
+
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v4.5.1 source revision
-`92057e0741feb659d2e6b7fc7adea1a91fbea2fb`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v5.3.0 source revision
+`f453f04baa50a91d6ba47a37ff853fc64fe1c82a`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
@@ -316,6 +521,21 @@ They cover consumers, shared foundations, unknown paths, renames, deletions, emp
 selection, and malformed policies. Restore the existing full workflow if a selection cannot be proven;
 an empty or failed plan must never stand in for passing validation.
 
+### Retrying deployments
+
+Run **Retry failed deployments** on `main` with the full current commit SHA. Choose one target or
+leave `all` selected. The plan checks the latest run of each deployment workflow for that commit.
+Only failed targets enter the matrix. A missing, successful, cancelled or active run is left alone.
+Each lane rechecks the main head and run attempt before requesting GitHub's failed-job retry.
+The summary links to the original runs. Check those runs for production approval and final delivery
+status. A successful retry request only confirms that GitHub accepted the request.
+
+The matrix never starts a first deployment. **Deploy Dots** still requires a manual request.
+**Deploy MCP** still follows **Release** and checks the publication tag. For an expired archive,
+start a fresh run of the affected workflow at the current approved revision.
+
+### Docs deployment
+
 Docs deployment starts with `quality deploy plan`, which compares the docs with their last
 recorded deployment before anything is installed. The `deploy` section of `quality.yml` lists the
 docs package, its workspace dependencies, and the repository files the build reads, so a commit that
@@ -338,27 +558,35 @@ namespace bound to the resolved Node, pnpm, OS, and architecture. It then runs t
 so cached dependency outputs never substitute for fresh pages or the deployment archive. Social cards are the
 exception: with the same renderer versions, the job restores the index of the last deployment's cards, and the
 generator redraws each tracked card whose data, sources, configuration or bytes no longer match it. The docs performance workflow reuses browser binaries while refreshing system dependencies,
-and reads the Turbo remote cache that CI populates; only the deployment build is always fresh.
+and reads the Turbo remote cache that CI populates. The deployment build is always fresh.
+The docs and Dots mobile audits run independently. Both must pass for `lighthouse` to pass.
 
 CI runs repository lint, workflow contracts, and dependency security before expensive builds.
+Release CI lints apps and packages in parallel after the root lint in preflight. Both scopes
+must pass. Node 22 checks the portable plugin artifacts.
 Release canaries also check version, API, and coordinated release contracts in that preflight.
-Failures stop downstream jobs; browser shards cancel their sibling on failure and stop at the
-first failed test. All accessibility tests remain covered across two shards. Packed npm, browser,
+Preflight failures stop downstream jobs. Each browser shard stops at its first failed test
+and lets the other shards finish. **Re-run failed jobs** retries the failed shards on the same
+revision. On a PR update, Quality matches each canary shard by its number and the original
+shard count. Retrying shard 3 of 4 still runs partition 3 of 4. Shard 1 has a separate result
+when it also covers the framework, motion and delivery checks. Manual runs include every shard.
+All accessibility tests remain covered across two CI shards or four release canary shards. Packed npm, browser,
 Compose, and packed React Native Android checks run in separate lanes after preflight.
 CI and the release canaries share some gates. For a pull request into `main`, the canary classifier
 reports the gates CI already schedules for the same paths (`ci-preflight`, `ci-compose`, and
 `ci-browser`), and the canary skips its copy of the preflight command, the Compose job, and the
 conformance, motion, route-delivery, and subscribe-form steps. Manual canary runs and pull requests
 into other branches keep every gate, and CI runs those jobs for release pull requests as well.
-CI browser contracts run as four parallel lanes: two shards of the interaction suite, the framework
-and Figma contracts, and motion with delivery measurements and web coverage. Compose library gates
+CI runs seven browser jobs. Two split the interaction suite, two split framework conformance
+between Chromium and Firefox/WebKit, two split motion between Chromium and WebKit, and one
+checks web coverage. The Chromium framework job runs the Figma adapter suite unless the Figma
+workflow already passed that step for the same PR merge commit. Compose library gates
 and emulator checks are separate jobs, because the device checks build the library from source.
 History-dependent checkouts use `fetch-depth: 0` with `filter: blob:none`, which keeps every commit
 and tag for merge-base and release checks without downloading old file contents.
 The dedicated `pnpm run test:motion` suite also runs for ordinary and release pull requests,
 covering primitive motion and reduced-motion behavior in Chromium, WebKit, and mobile Chromium.
-That lane installs only Chromium and WebKit; other interaction lanes retain Firefox coverage.
-The motion suite uses one CI worker so Linux WebKit has enough rendering capacity for real
+Each motion job uses one CI worker so Linux WebKit has enough rendering capacity for real
 animations. Other browser lanes retain their shared worker policy and parallel execution.
 Motion checks build a dedicated production docs output and serve it through Astro preview, matching
 the interaction suite instead of compiling routes during browser actions. Failed browser lanes retain
@@ -374,7 +602,8 @@ GitHub shares a cache saved from `main` with every pull request, but keeps a cac
 request private to it. The `Seed CI caches` workflow therefore saves the pnpm store, Playwright
 browsers, Compose Gradle dependencies, and Swift build directories from `main` whenever their inputs
 change, using the keys the pull request jobs compute. It also runs daily, because the browser system
-packages follow the runner image. Pull requests whose Playwright version, lockfile and Gradle files
+packages follow the runner image. The daily run also restores missing Swift caches by building
+only the targets without a cache for the current Xcode build and manifests. Pull requests whose Playwright version, lockfile and Gradle files
 match `main` then only read those caches, and Apple pull request jobs never write Swift builds. The Figma
 exports save their Gradle cache from `main` for the same reason. Keep
 the keys in both places identical; `scripts/workflow-scope.test.mjs` enforces it. Run the workflow
@@ -383,7 +612,8 @@ Workspace package tests run without a browser. The motion app's browser suite is
 script, which the motion lane of the browser contracts runs after building the preview. The accessibility
 suite runs in two shards beside the build matrix, and the release canaries skip it when CI runs it for the
 same revision. Release pull requests leave it to the canaries. The required `Build and validate (22.x)`
-check passes only when the workspace builds and the selected accessibility shards pass.
+check requires the workspace builds, both release lint jobs on release PRs and the selected
+accessibility shards.
 The matrix limits concurrent Turbo tasks to half the runner's logical CPUs because each Vitest
 suite uses two workers. `LUMEN_VITEST_MAX_WORKERS` raises that bound for a run that owns its machine,
 as the CI coverage lane does. Parallel Playwright suites use two workers locally and up to four in
@@ -410,6 +640,23 @@ build repository sources. To regenerate one module, run
 `pnpm run generate:swift-api-baseline --module LumenIcons` with its module name. The icon baseline
 lists identical supported declarations once in `sharedSupported`. Each platform check includes
 those declarations and its own classifications.
+
+The screenshot planner in `scripts/capture-references.mjs` maps isolated phone examples and
+reviewed component implementations to their consumers. Web example changes select the owning
+component pages, including variant examples and interactive states in both themes. For instance,
+the Astro Carousel also appears on the DeviceFrame page. Add every consumer when extending a
+mapping. Shared styles, unknown changes, manual runs and full release qualification retain
+complete coverage. Local push selection uses the whole branch diff against `origin/main`.
+
+Playwright retries a failed visual test once. On Apple, Android and React Native, a pixel mismatch
+retakes only the failing components in that appearance once and compares the original selection
+again. A second mismatch, missing screenshot or invalid baseline fails the check. Native failure
+artifacts include the first attempt in `retry-initial`. Retrying an entire Actions job manually
+starts a new capture run.
+
+The Swift consumer check builds up to two destinations at once with separate package and
+build directories. Set `LUMEN_SWIFT_DESTINATION_JOBS=1` for sequential builds. Each widget
+reuses its platform's app build.
 
 Run `pnpm run test:visual` for documentation screenshots. It builds the dependencies and docs through
 `prepare:visual` before starting Playwright, so the server-start budget covers only the preview
@@ -538,8 +785,17 @@ or search data. The same audit checks sitemap coverage and excludes internal/noi
 Keep docs routes without a file extension or trailing slash (except `/`). `pnpm run docs:build`
 packages validated Astro output from `dist` into `cloudflare/dist` with the docs
 `prepare:cloudflare` script, using flat HTML files so Cloudflare Pages serves canonical URLs
-directly. Turbo caches only `dist`: a second copy doubled the cached build, and the remote cache
-rejected the upload. Deploy that artifact; raw directory output redirects to trailing-slash URLs.
+directly. Deploy that artifact. Raw directory output redirects to trailing-slash URLs.
+
+Turbo shares a 3 GB local cache across Git worktrees and evicts entries after seven days.
+To share artifacts with CI, use `pnpm exec turbo login` and `pnpm exec turbo link` with the
+same Vercel team as CI, or export `TURBO_TEAM` and `TURBO_TOKEN` from your secret manager.
+Keep credentials out of Git. CI hashes its runtime and `CI` flag, so local and CI builds may
+use different keys. Use `TURBO_CACHE_MAX_SIZE` to adjust local retention for your machine.
+
+Keep browser test sites, Lighthouse reports and the Cloudflare copy out of the docs build
+archive. Turbo runs `prepare:docs-assets` even on cache hits to copy tracked screenshots
+and launch media from the checkout. Astro copies them itself on a fresh build.
 Keep navigation, sitemap, structured data, and RSS links consistent.
 
 Do not publish generic announcements as guides. A guide should leave a developer able to build or
@@ -559,7 +815,9 @@ routes that exceeded their original limits and the measurements behind the updat
 Mobile Lighthouse covers the homepage, icons, Button documentation, AI guide, five starter
 layouts, and a blog post. Each route must meet its v6.1 LCP in milliseconds, rounded up. See
 `scripts/lib/docs-performance.mjs` for the measurements. Performance must reach 90, accessibility
-and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. These lab
+and SEO must reach 100, TBT must stay at or below 200 ms, and CLS at or below 0.1. A route that misses only performance,
+LCP or TBT must pass two consecutive fresh Lighthouse runs. The first failed confirmation ends
+that route. Passing routes run once. Each sample keeps its own report and trace. These lab
 checks do not establish field Core Web Vitals. Reports, browser traces, and DevTools logs are generated under
 `apps/docs/.astro/lighthouse` and stay out of commits. The Docs Performance workflow uploads them
 for diagnosing slow hosted runs without changing the budgets.
@@ -775,3 +1033,13 @@ font, is a minor change. Every public type that lists those values must allow it
 
 A new public enum or union of theme values follows the same rule. Removing or renaming a value is
 still a major change.
+
+### Component size comparisons
+
+After committing component changes, run `pnpm run generate:component-sizes` with the
+`v7.1.0` tag available locally. The generator reads committed sources at HEAD and
+the tag, using the same installed dependencies and esbuild for both. Review and
+commit the snapshot for the quality dashboard in the parity docs. Each React
+measurement includes dependencies bundled with one named export, excluding React
+and React DOM. CSS measurements omit the shared foundation. Components can share
+code, so adding their sizes can overestimate a page's cost.

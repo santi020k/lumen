@@ -3,10 +3,7 @@ import {
   Badge,
   Button,
   Card,
-  DotCounter,
-  DotIllustration,
-  DotPageTransition,
-  DotTypography,
+  Collapsible,
   Empty,
   Icon,
   Input,
@@ -18,28 +15,47 @@ import {
   Switch,
   Tabs
 } from '@santi020k/lumen-astro'
-
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+import CatalogMiniature from '../../../components/CatalogMiniature.astro'
 import CatalogPreview from '../../../components/CatalogPreview.astro'
+import ComponentFavorite from '../../../components/ComponentFavorite.astro'
+import ComponentHistory from '../../../components/ComponentHistory.astro'
 import DotSearchMark from '../../../components/DotSearchMark.astro'
 import componentThumbnailSlugs from '../../../data/component-thumbnails.json'
 import { componentCategories, componentCollections, componentDocs } from '../../../data/docs'
 import { lumen7 } from '../../../data/release-state'
 import { primaryPageMetadata } from '../../../data/site-metadata'
 import DocsLayout from '../../../layouts/DocsLayout.astro'
+import { dotsDocs, universeHref } from '../../../lib/dots-site'
 import { toSlug } from '../../../lib/routes'
 
 const componentThumbnails = new Set<string>(componentThumbnailSlugs)
 
-const art: Record<string, string> = {
-  Actions: 'heart',
-  Brand: 'palette',
-  'Data display': 'dashboard',
-  Feedback: 'wave',
-  Forms: 'book',
-  Layout: 'layers',
-  Navigation: 'globe',
-  Overlays: 'phone'
-}
+const miniatures = new Set([
+  'Button',
+  'ButtonGroup',
+  'CopyButton',
+  'LanguageToggle',
+  'MessageActions',
+  'MotionToggle',
+  'SelectionBar',
+  'SwipeCard',
+  'TextRoll',
+  'ThemeToggle',
+  'Toggle',
+  'ToggleGroup',
+  'Badge',
+  'Switch',
+  'Checkbox',
+  'Slider',
+  'Input',
+  'Rating',
+  'Spinner',
+  'Skeleton',
+  'Kbd',
+  'Progress'
+])
+
 const categoryDescriptions: Record<string, string> = {
   Actions: 'Buttons, toggles, and controls that help people take action.',
   Brand: 'Expressive primitives for bringing the Lumen identity into a product.',
@@ -67,35 +83,13 @@ const glassCount = componentDocs.filter(component => component.glass).length
   title={primaryPageMetadata.components.title}
 >
   <div class="components-page">
-    <header class="components-hero">
-      <div class="components-hero__copy">
-        <DotPageTransition class="route-word route-word--catalog" text="Components" data-route-word />
-        <h1>Find the right primitive.</h1>
-        <p>
-          Browse accessible building blocks for Astro, React, and Web Components.
-          Every primitive includes a live preview, usage examples, and a complete API reference.
-        </p>
-        <p>
-          <Link href="/dots#universe">Explore the component universe</Link> or browse by category.
-          This catalog includes <Link href="/docs/whats-new/v7">{lumen7.title}</Link>.
-          Check your installed adapter before using new props or components.
-        </p>
+    <header class="components-hero docs-start">
+      <h1><span class="docs-title">Components</span></h1>
+      <div class="components-hero__links">
+        <Link href="/docs/web/gallery">Interactive gallery</Link>
+        <Link href={`${dotsDocs}/components`}>Dots component guides</Link>
+        <Link href={universeHref}>Explore the universe <Icon decorative name="arrow-up-right" size="sm" /></Link>
       </div>
-
-      <dl class="components-stats" aria-label="Component library totals">
-        <div>
-          <dt>Primitives</dt>
-          <dd><DotCounter class="catalog-total" value={componentDocs.length} /></dd>
-        </div>
-        <div>
-          <dt>Categories</dt>
-          <dd>{componentCategories.length}</dd>
-        </div>
-        <div>
-          <dt>Glass surfaces</dt>
-          <dd>{glassCount}</dd>
-        </div>
-      </dl>
     </header>
 
     <div class="components-explorer">
@@ -106,8 +100,9 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <Input
             autocomplete="off"
             id="component-filter"
-            placeholder="Search by name, category, or use case..."
+            placeholder="Name, category or use case"
             type="search"
+            aria-keyshortcuts="/"
             data-component-filter
           />
           <Kbd>/</Kbd>
@@ -117,14 +112,24 @@ const glassCount = componentDocs.filter(component => component.glass).length
         </p>
       </div>
 
-      <nav class="components-categories" aria-label="Component categories">
-        {componentGroups.map(({ category, components }) => (
-          <Link href={`#${categoryId(category)}`}>
-            <span>{category}</span>
-            <span>{components.length}</span>
-          </Link>
-        ))}
-      </nav>
+      <ComponentHistory />
+      <Collapsible>
+        <summary>Categories ({componentCategories.length})</summary>
+        <nav class="components-categories" aria-label="Component categories">
+          {componentGroups.map(({ category, components }) => (
+            <Link href={`#${categoryId(category)}`}>
+              <span>{category}</span>
+              <span>{components.length}</span>
+            </Link>
+          ))}
+        </nav>
+        <p class="catalog-note">
+          <Kbd>/</Kbd> Search · <Kbd>Enter</Kbd> Focus first result · <Kbd>Alt Shift S</Kbd> Favorite on a component page
+        </p>
+        <p class="catalog-note">
+          {glassCount} glass surfaces · <Link href="/docs/whats-new/v7">{lumen7.title}</Link>. Check your adapter version for new props.
+        </p>
+      </Collapsible>
     </div>
 
     <div class="components-catalog" data-component-catalog>
@@ -135,52 +140,51 @@ const glassCount = componentDocs.filter(component => component.glass).length
           id={categoryId(category)}
         >
           <div class="components-section__heading">
-            <div>
-              <p>{components.length} components</p>
-              <h2 id={`${categoryId(category)}-title`}><DotTypography class="category-title" text={category} /></h2>
-            </div>
-            <div class="category-remix" data-remix-source>
-              <DotIllustration data-small-art data-site-art={art[category]} />
-              <Link href="/dots" data-remix-art aria-label={`Remix the ${category} illustration in Studio`} title="Remix in Studio"><Icon name="sliders-horizontal" size="sm" decorative /></Link>
+            <div class="category-title-row">
+              <h2 class="docs-section-title" id={`${categoryId(category)}-title`}>{category}</h2>
+              <span class="category-count">
+                <span class="ui-sr-only">Components: </span><span data-category-count>{components.length}</span>
+              </span>
             </div>
             <p>{categoryDescriptions[category]}</p>
           </div>
 
-          <div class="components-grid">
+          <div class:list={['components-grid', { 'actions-mosaic': category === 'Actions' }]}>
             {components.map(component => (
               <div
                 data-component-card
+                data-catalog-action={category === 'Actions' ? component.name : undefined}
                 data-component-search={`${component.name} ${category} ${component.summary} ${component.guidance?.when ?? ''} ${component.guidance?.distinction ?? ''}`.toLowerCase()}
               >
-                <Link aria-label={`${component.name}: ${component.summary}`} href={`/docs/components/${toSlug(component.name)}`}>
-                  <Card class="components-card" variant="interactive">
-                    {componentThumbnails.has(toSlug(component.name)) && (
-                      <span class="components-card__thumb" aria-hidden="true">
-                        <img alt="" class="components-card__thumb-light" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-light.webp`} width="480" />
-                        <img alt="" class="components-card__thumb-dark" decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-dark.webp`} width="480" />
-                      </span>
-                    )}
-                    <div class="components-card__top">
-                      <h3>{component.name}</h3>
-                      {component.glass && <Badge variant="outline">Glass</Badge>}
-                    </div>
-                    <p>{component.summary}</p>
-                    <span class="components-card__link">
-                      View usage
-                      <Icon decorative name="arrow-right" size="sm" />
+                <Card class="components-card" variant="muted">
+                  {miniatures.has(component.name) ? <CatalogMiniature name={component.name} /> : componentThumbnails.has(toSlug(component.name)) && (
+                    <span class="components-card__thumb" aria-hidden="true">
+                      {['light', 'dark'].map(mode => (
+                        <img alt="" class={`components-card__thumb-${mode}`} decoding="async" height="270" loading="lazy" src={`/component-previews/${toSlug(component.name)}-${mode}.webp`} width="480" />
+                      ))}
                     </span>
-                  </Card>
-                </Link>
-                <Button
-                  class="components-try"
-                  data-preview-name={component.name}
-                  data-ui-dialog-trigger="catalog-preview"
-                  aria-label={`Preview ${component.name}`}
-                  size="sm"
-                  variant="outline"
-                >
-                  <Icon decorative name="play" size="sm" /> Preview
-                </Button>
+                  )}
+                  <div class="components-card__top">
+                    <h3>
+                      <Link variant="inherit" href={`/docs/components/${toSlug(component.name)}`} aria-label={`${component.name}: ${component.summary}`}>{component.name}</Link>
+                    </h3>
+                    <ComponentFavorite name={component.name} slug={toSlug(component.name)} />
+                  </div>
+                  <div class="card-actions">
+                    {component.glass && <Badge variant="outline">Glass</Badge>}
+                    <Button
+                      class="components-try"
+                      data-preview-name={component.name}
+                      data-ui-dialog-trigger="catalog-preview"
+                      aria-label={`Preview ${component.name}`}
+                      title={`Preview ${component.name}`}
+                      size={category === 'Actions' ? 'icon' : 'sm'}
+                      variant="outline"
+                    >
+                      <Icon decorative name="play" size="sm" />{category !== 'Actions' && ' Preview'}
+                    </Button>
+                  </div>
+                </Card>
               </div>
             ))}
           </div>
@@ -192,7 +196,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <DotSearchMark />
           <h2>No components found</h2>
           <p>Try a component name, category, or a broader use case.</p>
-          <Button data-clear-filter size="sm" variant="outline">Clear search</Button>
+          <Button data-clear-filter {...buttons.compact}>Clear search</Button>
         </Empty>
       </div>
     </div>
@@ -206,8 +210,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
           <h2 id="components-live-title">See the components in action</h2>
         </div>
         <p>
-          These are real components, not screenshots. Try the controls here, then open any
-          component to resize its preview, compare frameworks, and edit it in the browser.
+Try a control or open its playground.
         </p>
       </div>
 
@@ -405,6 +408,8 @@ const glassCount = componentDocs.filter(component => component.glass).length
         if (matches) sectionCount += 1
       }
 
+      const count = section.querySelector('[data-category-count]')
+      if (count) count.textContent = String(sectionCount)
       section.hidden = sectionCount === 0
 
       return sectionCount
@@ -431,7 +436,16 @@ const glassCount = componentDocs.filter(component => component.glass).length
       status.textContent = getFilterStatus(query, visibleCount)
     }
 
+    document.querySelector('.components-categories')?.addEventListener('click', event => {
+      if (!input || !(event.target instanceof Element && event.target.closest('a'))) return
+      input.value = ''
+      filterComponents()
+    })
     input?.addEventListener('input', filterComponents)
+    input?.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' || event.isComposing) return
+      catalog?.querySelector<HTMLAnchorElement>('[data-component-card]:not([hidden]) h3 a')?.focus()
+    })
     empty?.querySelector('[data-clear-filter]')?.addEventListener('click', () => {
       if (!input) return
 
@@ -442,96 +456,33 @@ const glassCount = componentDocs.filter(component => component.glass).length
     filterComponents()
   })
 
-  document.addEventListener('keydown', event => {
-    const input = document.querySelector<HTMLInputElement>('[data-component-filter]')
-
-    if (!input || event.key !== '/' || event.defaultPrevented || document.querySelector(':modal')) return
-    if (event.target instanceof Element && event.target.closest('input, textarea, [contenteditable]')) return
-
-    event.preventDefault()
-    input.focus()
-  })
 </script>
 
 <style>
-  .components-page {
+  .components-page, .components-explorer {
     display: grid;
-    gap: 3rem;
-  }
-
-  .components-hero {
-    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.25rem;
-    overflow: hidden;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid hsl(var(--line));
-    border-radius: 1.5rem;
+  }
+  .components-page { overflow-wrap: anywhere; }
+  .components-hero {
+    container-type: inline-size;
+    min-height: 6.75rem;
   }
 
-  .components-hero__copy {
-    max-width: 44rem;
+  .components-hero__links {
+    font-size: 0.875rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
   }
 
-  :global(.components-hero__badge) {
-    width: fit-content;
+  .components-live, .components-patterns, .components-catalog, .components-filter {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .components-hero h1 {
-    max-width: 12ch;
-    margin-top: 1rem;
-    color: hsl(var(--ink));
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 740;
-    letter-spacing: -0.04em;
-    line-height: 1.02;
-  }
-
-  .components-hero__copy > p {
-    max-width: 42rem;
-    margin-top: 0.75rem;
-    color: hsl(var(--ink-soft));
-    font-size: 0.95rem;
-    line-height: 1.6;
-  }
-
-  .components-stats {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.75rem;
-    align-self: end;
-    margin: 0;
-  }
-
-  .components-stats div {
-    min-width: 0;
-    padding: 0.75rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 1rem;
-    background: hsl(var(--canvas) / 0.72);
-    backdrop-filter: blur(12px);
-  }
-
-  .components-stats dt {
-    color: hsl(var(--ink-muted));
-    font-size: 0.65rem;
-    font-weight: 800;
-    letter-spacing: 0.025em;
-    line-height: 1.25;
-    text-transform: uppercase;
-  }
-
-  .components-stats dd {
-    margin-top: 0.35rem;
-    color: hsl(var(--ink));
-    font-size: 1.75rem;
-    font-weight: 900;
-    letter-spacing: -0.03em;
-  }
-
-  .components-explorer {
-    display: grid;
-    gap: 1.5rem;
-  }
+  .components-explorer { gap: .625rem; }
+  .catalog-note { color: hsl(var(--ink-soft)); font-size: .875rem; margin-top: .75rem; }
 
   .components-live {
     display: grid;
@@ -850,7 +801,7 @@ const glassCount = componentDocs.filter(component => component.glass).length
   .components-categories a:hover {
     border-color: hsl(var(--brand));
     color: hsl(var(--ink));
-    transform: translateY(-1px);
+
   }
 
   .components-categories a span:last-child {
@@ -870,31 +821,36 @@ const glassCount = componentDocs.filter(component => component.glass).length
   }
 
   .components-catalog section {
-    scroll-margin-top: 6rem;
+    scroll-margin-top: calc(var(--docs-sticky-top) + var(--docs-sticky-navigation-height, 0px) + 1rem);
   }
 
   .components-section__heading {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-bottom: 1.25rem;
     padding-bottom: 1rem;
     border-bottom: 1px solid hsl(var(--line));
   }
 
-  .components-section__heading > div > p {
-    margin-bottom: 0.25rem;
-    color: hsl(var(--brand));
-    font-size: 0.7rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+  .category-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .category-count {
+    color: hsl(var(--ink-muted));
+    font-family: var(--app-font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
   }
 
   .components-section__heading h2 {
     color: hsl(var(--ink));
-    font-size: clamp(1.5rem, 3vw, 2rem);
-    font-weight: 900;
-    letter-spacing: -0.025em;
+    font-size: 2rem;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
   }
 
   .components-section__heading > p {
@@ -910,6 +866,43 @@ const glassCount = componentDocs.filter(component => component.glass).length
     gap: 0.85rem;
   }
 
+  #actions {
+    container: actions / inline-size;
+  }
+
+  .actions-mosaic {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  }
+
+  /* Keep keyboard order and visual order together. Filtered cards reflow without gaps. */
+  @container actions (min-width: 39rem) {
+    .actions-mosaic:not(:has([data-component-card][hidden])) {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+
+    .actions-mosaic:not(:has([data-component-card][hidden])) > [data-catalog-action] {
+      grid-column: span var(--action-span, 6);
+    }
+
+    [data-catalog-action="Button"], [data-catalog-action="ThemeToggle"], [data-catalog-action="Toggle"] {
+      --action-span: 5;
+    }
+
+    [data-catalog-action="ButtonGroup"], [data-catalog-action="TextRoll"], [data-catalog-action="ToggleGroup"] {
+      --action-span: 7;
+    }
+  }
+
+  @container actions (min-width: 49rem) {
+    [data-catalog-action="CopyButton"], [data-catalog-action="LanguageToggle"], [data-catalog-action="MessageActions"],
+    [data-catalog-action="ThemeToggle"], [data-catalog-action="Toggle"], [data-catalog-action="ToggleGroup"] {
+      --action-span: 4;
+    }
+
+    [data-catalog-action="MotionToggle"], [data-catalog-action="TextRoll"] { --action-span: 5; }
+    [data-catalog-action="SelectionBar"], [data-catalog-action="SwipeCard"] { --action-span: 7; }
+  }
+
   [data-component-card] {
     display: grid;
     min-width: 0;
@@ -918,40 +911,94 @@ const glassCount = componentDocs.filter(component => component.glass).length
 
   [data-component-card][hidden] { display: none; }
 
-  [data-component-card] :global(.components-try) {
-    z-index: 1;
-    grid-area: 1 / 1;
-    place-self: end;
-    margin: .9rem;
-    gap: .3rem;
-    font-size: .75rem;
-    padding-inline: .65rem;
-  }
-
-  @media (scripting: none) {
-    [data-component-card] :global(.components-try) { display: none; }
-  }
-
-  [data-component-card] > a {
-    grid-area: 1 / 1;
-    min-width: 0;
-    color: inherit;
-    text-decoration: none;
-  }
-
   .components-card {
+    position: relative;
     display: flex;
-    min-height: 12rem;
-    height: 100%;
+    min-width: 0;
+    overflow: hidden;
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1.15rem;
+    gap: 0;
+    padding: 0;
+    background: hsl(var(--surface));
+    border: 1px solid hsl(var(--line));
+    border-radius: var(--ui-radius-lg);
+  }
+
+  .components-card:focus-within, .components-card:hover { border-color: hsl(var(--brand)); }
+  .components-card h3 :global(a) { overflow-wrap: anywhere; }
+  .components-card h3 :global(a)::after { content: ""; position: absolute; inset: 0; }
+  .components-card :global([data-miniature]), .components-card :global(button) {
+    position: relative;
+    z-index: 1;
+  }
+  .card-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 .875rem .875rem;
+    margin-top: auto;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+  .card-actions :global(.components-try) { margin-inline-start: auto; }
+  @media (scripting: none) {
+    .card-actions :global(.components-try) { display: none; }
+  }
+
+  .actions-mosaic .components-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+  }
+
+  .actions-mosaic :global([data-miniature]) {
+    grid-column: 1 / -1;
+    aspect-ratio: auto;
+    min-height: 9.5rem;
+    background: radial-gradient(ellipse, hsl(var(--surface-muted)) 5%, hsl(var(--surface-muted) / 0.55) 95%),
+      var(--docs-dot-grid) center / 14px 14px, hsl(var(--surface-muted));
+    border-bottom: 1px solid hsl(var(--line));
+  }
+
+  .actions-mosaic h3 {
+    font-size: 0.9375rem;
+  }
+
+  .actions-mosaic .components-card__top {
+    min-width: 0;
+    padding: 0.625rem 0.25rem 0.625rem 0.875rem;
+  }
+
+  .actions-mosaic .card-actions {
+    margin: 0;
+    padding: 0.625rem 0.75rem 0.625rem 0;
+  }
+
+  .actions-mosaic :global(.components-try) {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  @container actions (max-width: 14rem) {
+    .actions-mosaic .components-card__top {
+      display: contents;
+    }
+
+    .actions-mosaic h3 {
+      grid-column: 1 / -1;
+      padding: 0.5rem;
+    }
+
+    .actions-mosaic :global(.component-favorite) {
+      align-self: center;
+      margin-inline-start: 0.5rem;
+    }
   }
 
   .components-card__thumb {
     display: block;
     overflow: hidden;
-    margin: -1.15rem -1.15rem 0.15rem;
+    margin: 0;
     aspect-ratio: 16 / 9;
     border-bottom: 1px solid hsl(var(--line) / 0.7);
     border-radius: inherit;
@@ -978,54 +1025,28 @@ const glassCount = componentDocs.filter(component => component.glass).length
     display: block;
   }
 
-  [data-component-card] > a:hover .components-card__thumb img {
+  .components-card:hover .components-card__thumb img {
     transform: scale(1.03);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .components-card__thumb img { transition: none; }
-    [data-component-card] > a:hover .components-card__thumb img { transform: none; }
+    .components-card:hover .components-card__thumb img { transform: none; }
   }
 
   .components-card__top {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    gap: 0.75rem;
+    gap: .5rem;
+    padding: .75rem .875rem;
   }
 
   .components-card h3 {
     overflow-wrap: anywhere;
     color: hsl(var(--ink));
     font-size: 1rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-  }
-
-  .components-card > p {
-    color: hsl(var(--ink-soft));
-    font-size: 0.83rem;
-    line-height: 1.55;
-  }
-
-  .components-card__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    margin-top: auto;
-    min-height: 1.75rem;
-    padding-inline-end: 6rem;
-    color: hsl(var(--brand));
-    font-size: 0.75rem;
-    font-weight: 800;
-  }
-
-  .components-card__link :global(.ui-icon) {
-    transition: transform 150ms ease;
-  }
-
-  [data-component-card] > a:hover .components-card__link :global(.ui-icon) {
-    transform: translateX(0.2rem);
+    font-weight: 700;
   }
 
   .components-empty h2 {
@@ -1042,47 +1063,21 @@ const glassCount = componentDocs.filter(component => component.glass).length
 
   @media (min-width: 48rem) {
     .components-live__heading,
-    .components-patterns__heading,
-    .components-section__heading {
+    .components-patterns__heading {
       grid-template-columns: minmax(12rem, 0.8fr) minmax(18rem, 1fr);
       align-items: end;
       justify-content: space-between;
     }
   }
 
-  @media (min-width: 64rem) {
-    .components-hero {
-      grid-template-columns: minmax(0, 1.25fr) minmax(19rem, 0.75fr);
-      align-items: end;
-    }
-
-    .components-stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
+  @container docs-viewport (max-width: 12rem) {
+    .components-live-card__meta, .components-card__top { flex-wrap: wrap; }
+    .components-live-card__meta a { white-space: normal; }
+    .components-live-card__preview, .components-live-card__meta { padding: .5rem; }
+    .components-section__heading h2 { font-size: 1.25rem; }
   }
 
   @media (max-width: 36rem) {
-    .components-stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
-
-    .components-stats div {
-      padding: 0.65rem;
-      border-radius: 0.65rem;
-    }
-
-    .components-stats dt {
-      font-size: 0.6rem;
-      letter-spacing: 0;
-    }
-
-    .components-stats dd {
-      margin: 0;
-      font-size: 1.35rem;
-    }
-
     .components-filter__control kbd {
       display: none;
     }
@@ -1091,17 +1086,4 @@ const glassCount = componentDocs.filter(component => component.glass).length
       padding-right: 1rem;
     }
   }
-</style>
-
-<style>
- .components-section__heading{grid-template-columns:minmax(0,1fr) auto;align-items:center}
- .components-section__heading > p {grid-column:1/-1}
- .category-remix{display:flex;align-items:center;gap:.4rem;flex-shrink:0}
- .category-remix :global(.ui-dot-illustration){height:5rem;width:6.4rem}
- .category-remix :global(a){display:grid;place-items:center;color:hsl(var(--ink-soft));width:2.75rem;height:2.75rem;border-radius:50%}
- @media(max-width:32rem){
-  .category-remix :global(.ui-dot-illustration){height:3.45rem;width:3.45rem}
-  .category-remix{gap:0}
- }
- .category-remix :global(a:hover){color:hsl(var(--brand));background:hsl(var(--brand-soft))}
 </style>

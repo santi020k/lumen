@@ -34,24 +34,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__help > button {
-    width: fit-content;
-    max-width: 100%;
-    min-height: 2rem;
-    padding: 0.25rem 0;
-    border: 0;
-    background: transparent;
-    color: hsl(var(--brand));
-    font: inherit;
-    font-weight: 600;
-    text-align: start;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-    cursor: pointer;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__help > button,
   .ui-section-header__help > :where(details) > summary {
     width: fit-content;
     max-width: 100%;
@@ -77,13 +60,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__help > p {
-    max-width: 65ch;
-    margin: 0.25rem 0 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__help > p,
   .ui-section-header__help > :where(details) > p {
     max-width: 65ch;
     margin: 0.25rem 0 0;
@@ -126,14 +103,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__leading {
-    display: grid;
-    flex: none;
-    place-items: center;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__leading,
   .ui-section-header > [data-slot="section-header-leading"] {
     display: grid;
     flex: none;
@@ -142,15 +112,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__content {
-    display: grid;
-    min-width: 0;
-    flex: 1 1 0;
-    align-content: start;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__content,
   .ui-section-header > [data-slot="section-header-content"] {
     display: grid;
     min-width: 0;
@@ -160,53 +122,18 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__content {
-    gap: 0.25rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__content,
   .ui-section-header > [data-slot="section-header-content"] {
     gap: 0.25rem;
   }
 }
 
 @layer lumen.components {
-  .ui-section-header__eyebrow {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-section-header__title {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-section-header__description {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-section-header [data-slot="section-header-eyebrow"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-section-header [data-slot="section-header-title"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__eyebrow,
+  .ui-section-header__title,
+  .ui-section-header__description,
+  .ui-section-header [data-slot="section-header-eyebrow"],
+  .ui-section-header [data-slot="section-header-title"],
   .ui-section-header [data-slot="section-header-description"] {
     margin: 0;
     overflow-wrap: anywhere;
@@ -214,14 +141,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__title {
-    color: hsl(var(--ink));
-    font-weight: var(--ui-heading-weight, 700);
-    text-wrap: balance;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
     color: hsl(var(--ink));
     font-weight: var(--ui-heading-weight, 700);
@@ -230,14 +150,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__title {
-    font-size: var(--ui-text-title);
-    letter-spacing: var(--ui-heading-tracking, -0.01em);
-    line-height: var(--ui-text-title-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__title,
   .ui-section-header [data-slot="section-header-title"] {
     font-size: var(--ui-text-title);
     letter-spacing: var(--ui-heading-tracking, -0.01em);
@@ -253,26 +166,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__count {
-    display: inline-flex;
-    min-height: 1.375rem;
-    align-items: center;
-    padding: 0 0.5rem;
-    border: 1px solid hsl(var(--line));
-    border-radius: 999px;
-    margin-inline-start: 0.5rem;
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink-soft));
-    font-size: var(--ui-text-caption);
-    font-variant-numeric: tabular-nums;
-    font-weight: 700;
-    letter-spacing: 0;
-    line-height: 1;
-    vertical-align: 0.15em;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__count,
   .ui-section-header [data-slot="section-header-count"] {
     display: inline-flex;
     min-height: 1.375rem;
@@ -293,13 +187,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__description {
-    max-width: 65ch;
-    text-wrap: pretty;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__description,
   .ui-section-header [data-slot="section-header-description"] {
     max-width: 65ch;
     text-wrap: pretty;
@@ -307,14 +195,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__description {
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-body-sm);
-    line-height: var(--ui-text-body-sm-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__description,
   .ui-section-header [data-slot="section-header-description"] {
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-body-sm);
@@ -323,17 +204,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__actions {
-    display: flex;
-    min-width: 0;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__actions,
   .ui-section-header > [data-slot="section-header-actions"] {
     display: flex;
     min-width: 0;
@@ -345,14 +216,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__actions > :is(.ui-button, .ui-button-link) {
-    max-width: 100%;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__actions > :is(.ui-button, .ui-button-link),
   .ui-section-header > [data-slot="section-header-actions"] > :is(.ui-button, .ui-button-link) {
     max-width: 100%;
     white-space: normal;
@@ -361,13 +225,7 @@
 }
 
 @layer lumen.components {
-  .ui-section-header__body {
-    min-width: 0;
-    flex: 1 0 100%;
-  }
-}
-
-@layer lumen.components {
+  .ui-section-header__body,
   .ui-section-header > [data-slot="section-header-body"] {
     min-width: 0;
     flex: 1 0 100%;
@@ -376,17 +234,7 @@
 
 @layer lumen.components {
   @container ui-section-header (min-width: 30rem) {
-    .ui-section-header__actions {
-      max-width: 50%;
-      flex: 0 1 auto;
-      justify-content: flex-end;
-      margin-inline-start: auto;
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-section-header (min-width: 30rem) {
+    .ui-section-header__actions,
     .ui-section-header > [data-slot="section-header-actions"] {
       max-width: 50%;
       flex: 0 1 auto;

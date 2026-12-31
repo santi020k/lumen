@@ -22,11 +22,13 @@ jobs:
       WGPU_BACKEND: vulkan
       TZ: UTC
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 24
@@ -38,7 +40,7 @@ jobs:
           driver="$(find /usr/share/vulkan/icd.d -name 'lvp_icd*.json' -print -quit)"
           test -f "$driver"
           echo "VK_DRIVER_FILES=$driver" >> "$GITHUB_ENV"
-          rustup toolchain install 1.100.0 --profile minimal
+          rustup toolchain install 1.101.0 --profile minimal
 
       - name: Test the comparison and capture the gallery
         env:
@@ -46,8 +48,8 @@ jobs:
           LUMEN_GALLERY_LIMITS: ${{ inputs.limits }}
         run: |
           manifest=packages/dioxus/visual/Cargo.toml
-          cargo +1.100.0 test --locked --manifest-path "$manifest"
-          cargo +1.100.0 run --locked --manifest-path "$manifest" -- "$RUNNER_TEMP/gallery"
+          cargo +1.101.0 test --locked --manifest-path "$manifest"
+          cargo +1.101.0 run --locked --manifest-path "$manifest" -- "$RUNNER_TEMP/gallery"
 
       - name: Retain renderer captures and report
         if: always()

@@ -1,0 +1,10 @@
+---
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { TextareaField, TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form method="dialog" preset="soft" labelPlacement="inside">
+  <TextField label="Email" name="email" type="email" autocomplete="email" required />
+  <TextareaField label="Message" name="message" required />
+  <FormActions><Button type="submit">Send message</Button></FormActions>
+</Form>

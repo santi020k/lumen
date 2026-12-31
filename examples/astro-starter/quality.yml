@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://quality.santi020k.com/quality.schema.json
+# `npm run validate` or `pnpm run validate` runs these checks once each.
+# Run `quality doctor` after changing this file or the tools it calls.
+# This file defines no Git hooks, so installing dependencies never changes them.
+version: 1
+tools:
+  tilde:
+    enabled: true
+    required: true
+  # Type and template diagnostics.
+  astro-check:
+    enabled: true
+    required: true
+tasks:
+  # Biome lint and formatting through pawl.config.ts. `validate` runs `pawl sync` first.
+  pawl:
+    name: Pawl
+    command: pawl
+    args: [check]
+    required: true
+  # Astro-specific review: hydration, accessibility and project conventions.
+  astro-doctor:
+    name: Astro Doctor
+    command: astro-doctor
+    args: [--require-files, --no-telemetry]
+    required: true
+    extensions: [astro]
+    config_files:
+      - package.json
+      - astro.config.mjs
+      - tsconfig.json

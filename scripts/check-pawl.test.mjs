@@ -14,6 +14,8 @@ import {
   requiredEngines,
   runPawl
 } from './check-pawl.mjs'
+import { lintScopes, rootCheckedVariable, skipRootPass, untrackedRootFiles } from './lint-workspace.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
 
 // cspell:words baselined
 
@@ -249,27 +251,58 @@ test('canonical validation and Quality run the Pawl gate', async () => {
 
   assert.equal(scripts['test:pawl'], 'node --test scripts/check-pawl.test.mjs')
 
-  // One ESLint run type-checks every workspace project; it outgrew an 8 GB heap in December 2026.
-  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=12288 pawl check')
+  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs check')
+  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs fix')
 
-  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 pawl fix')
-
-  // The stamp brackets both gates, so pushing a validated tree can reuse workspace validation.
+  // The stamp brackets every gate, so pushing a validated tree can reuse workspace validation. Formatting
+  // needs no build, so it fails before the repository lint builds the core package. Only the run that
+  // follows check:pawl tells the full lint that the repository-level files are already linted.
   assert.equal(
     scripts.validate,
-    'node scripts/validation-stamp.mjs begin && pnpm run check:pawl && pnpm run validate:repo && ' +
-      'node scripts/validation-stamp.mjs record'
+    'node scripts/validation-stamp.mjs begin && pnpm run check:format && pnpm run check:pawl && ' +
+      'VALIDATION_ROOT_PAWL_CHECKED=1 pnpm run validate:repo && node scripts/validation-stamp.mjs record'
   )
 
-  assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && '))
+  for (const [name, script] of Object.entries(scripts)) {
+    if (name !== 'validate') assert.doesNotMatch(script, /VALIDATION_ROOT_PAWL_CHECKED/u, name)
+  }
+
+  // A check-only Biome run over the whole repository, with the configuration Pawl generates.
+  assert.equal(scripts['check:format'], 'biome format .')
+
+  assert.doesNotMatch(scripts['check:format'], /--write|--fix|--unsafe/u)
+
+  assert.ok(scripts['ci:preflight'].startsWith('pnpm run check:format && '))
+
+  assert.ok(scripts['validate:repo'].startsWith('pnpm run test:pawl && pnpm run lint:spell && '))
+
+  // Spelling reads only text, so it runs once and before the build.
+  assert.equal(scripts['validate:repo'].split('pnpm run lint:spell').length, 2)
 
   assert.ok(
-    scripts['validate:repo'].indexOf('pnpm run build') < scripts['validate:repo'].indexOf('pnpm run lint &&'),
+    scripts['validate:repo'].indexOf('pnpm run lint:spell') < scripts['validate:repo'].indexOf('pnpm run build')
+  )
+
+  const chain = scripts['validate:repo'].split(' && ')
+  const sourceRunner = 'node scripts/validation-source-checks.mjs'
+
+  // One fixed runner runs typecheck, tests with coverage, lint, Astro Doctor and Knip, in that order.
+  assert.deepEqual(sourceChecks, ['typecheck', 'test:validate', 'lint', 'lint:astro', 'lint:knip'])
+
+  assert.equal(chain.filter(command => command === sourceRunner).length, 1)
+
+  assert.ok(chain.includes('pnpm run build'), 'Missing canonical build')
+
+  assert.ok(
+    chain.indexOf('pnpm run build') < chain.indexOf(sourceRunner),
     'Typed lint rules need the built workspace packages'
   )
 
-  for (const command of ['lint', 'typecheck', 'test', 'build'])
-    assert.ok(scripts['validate:repo'].includes(`pnpm run ${command}`), `Missing canonical ${command}`)
+  for (const command of ['lint', 'typecheck', 'test:validate']) {
+    assert.ok(sourceChecks.includes(command), `Missing canonical ${command}`)
+
+    assert.ok(!chain.includes(`pnpm run ${command}`), `${command} runs once, through the source-check runner`)
+  }
 
   assert.match(scripts['ci:preflight'], /pnpm run test:pawl/u)
 
@@ -283,4 +316,85 @@ test('canonical validation and Quality run the Pawl gate', async () => {
   )
 
   assert.match(repositoryTask, /command: pnpm\n\s+args:\n\s+- run\n\s+- validate:repo/u)
+})
+
+test('the full lint skips the root pass only after check:pawl read every repository-level file', async () => {
+  const marked = { [rootCheckedVariable]: '1' }
+
+  assert.deepEqual(lintScopes([], { skipRoot: true }), [['apps'], ['packages']])
+
+  // Explicit targets are never narrowed.
+  assert.deepEqual(lintScopes(['scripts/a.mjs'], { skipRoot: true }), [['scripts/a.mjs']])
+
+  assert.equal(
+    skipRootPass(marked, () => []),
+    true
+  )
+
+  // An unmarked run, such as a standalone `pnpm run lint` or `validate:repo`, keeps the root pass.
+  for (const env of [{}, { [rootCheckedVariable]: '' }, { [rootCheckedVariable]: 'true' }])
+    assert.equal(
+      skipRootPass(env, () => []),
+      false
+    )
+
+  // check:pawl reads tracked files only, so an untracked root file restores the root pass.
+  assert.equal(
+    skipRootPass(marked, () => ['scripts/new.mjs']),
+    false
+  )
+
+  const directory = await mkdtemp(join(tmpdir(), 'lumen-lint-root-'))
+
+  try {
+    const git = (...args) => execFileSync('git', args, { cwd: directory, stdio: 'ignore' })
+
+    git('init', '--quiet', '--initial-branch=main')
+
+    await mkdir(join(directory, 'apps/docs'), { recursive: true })
+
+    await mkdir(join(directory, 'packages/core'), { recursive: true })
+
+    await mkdir(join(directory, 'scripts'))
+
+    await writeFile(join(directory, '.gitignore'), 'ignored.mjs\n')
+
+    await writeFile(join(directory, 'tracked.mjs'), '')
+
+    git('add', '.gitignore', 'tracked.mjs')
+
+    for (const file of ['ignored.mjs', 'apps/docs/a.ts', 'packages/core/b.ts', 'scripts/new.mjs'])
+      await writeFile(join(directory, file), '')
+
+    assert.deepEqual(untrackedRootFiles(directory), ['scripts/new.mjs'])
+
+    // The full root pass covers files that check:pawl does not: tracked files outside apps and packages.
+    assert.deepEqual(repositoryFiles(directory).sort(), ['.gitignore', 'tracked.mjs'])
+  } finally {
+    await rm(directory, { force: true, recursive: true })
+  }
+})
+
+test('validation runs every Vitest project once and enforces the web coverage thresholds', async () => {
+  const { scripts } = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
+  const projects = (script, negated) =>
+    [...script.matchAll(negated ? /--project='!([\w-]+)'/gu : /--project (\w[\w-]*)/gu)].map(match => match[1]).sort()
+  const [coverage, rest, ...extra] = scripts['test:validate'].split(' && ')
+
+  assert.equal(coverage, 'pnpm run test:web-coverage')
+
+  assert.deepEqual(extra, [])
+
+  assert.match(rest, /^vitest run /u)
+
+  assert.doesNotMatch(rest, /--coverage/u)
+
+  const web = projects(scripts['test:web-coverage'], false)
+
+  assert.deepEqual(web, ['astro', 'core', 'elements', 'react'])
+
+  // The second run excludes what `pnpm run test` excludes, plus the projects coverage already ran.
+  assert.deepEqual(projects(rest, true), [...projects(scripts.test, true), ...web].sort())
+
+  assert.equal(projects(scripts.test, false).length, 0)
 })

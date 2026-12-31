@@ -84,12 +84,46 @@ async function watch(id, [kind, duration, presence]) {
   const preference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const reduced = () => preference?.matches || root.closest('[data-ui-motion="reduce"]');
   const animations = new Map();
+  // Running moves offset items from their measured layout; a new change starts from that offset.
+  const moves = new Map();
   const cancel = () => {
     for (const [animation, ghost] of animations) {
       animation.cancel();
       ghost?.remove();
     }
     animations.clear();
+    moves.clear();
+  };
+
+  // Reads a computed translate such as none, 4px or 4px -8px; undefined unless plain pixels.
+  const readTranslate = value => {
+    const text = String(value ?? '').trim();
+    if (text === 'none') return { x: 0, y: 0 };
+    const parts = text.split(' ').filter(part => part !== '');
+    if (!parts.length || parts.length > 3) return;
+    const pixels = parts.map(part => part.endsWith('px') ? Number(part.slice(0, -2)) : NaN);
+    if (!pixels.every(Number.isFinite)) return;
+    return { x: pixels[0] ?? 0, y: pixels[1] ?? 0 };
+  };
+
+  // Shifts the stored layout of moving items by their current animated offset, so the next move
+  // starts where each item appears. Read before canceling, while the moves still apply. Returns
+  // false when an entrance or exit copy is running, a moving item is no longer measured, or an
+  // offset can't be read; the change then applies without motion rather than jumping items.
+  const resume = () => {
+    if (!animations.size) return true;
+    if (moves.size !== animations.size) return false;
+    const shifted = [];
+    for (const [key, item] of previous) {
+      if (!item || !moves.has(item.element)) continue;
+      if (!item.element.isConnected) return false;
+      const offset = readTranslate(getComputedStyle(item.element).getPropertyValue('translate'));
+      if (!offset) return false;
+      shifted.push([key, { ...item, left: item.left + offset.x, top: item.top + offset.y }]);
+    }
+    if (shifted.length !== moves.size) return false;
+    for (const [key, item] of shifted) previous.set(key, item);
+    return true;
   };
 
   const timing = style => {
@@ -143,11 +177,13 @@ async function watch(id, [kind, duration, presence]) {
     return items;
   };
 
-  const animate = (element, frames, options, ghost) => {
+  const animate = (element, frames, options, ghost, move = false) => {
     try {
       const animation = element.animate(frames, options);
       animations.set(animation, ghost);
+      if (move) moves.set(element, animation);
       const finish = () => {
+        if (moves.get(element) === animation) moves.delete(element);
         animations.delete(animation);
         ghost?.remove();
       };
@@ -193,13 +229,13 @@ async function watch(id, [kind, duration, presence]) {
     if (!records.some(record => record.type === 'attributes' ||
         [...record.addedNodes, ...record.removedNodes].some(node =>
           node.nodeType === 1 && !node.hasAttribute('data-ui-motion-ghost')))) return;
-    const interrupted = animations.size > 0;
+    const resumed = resume();
     cancel();
     const before = previous;
     previous = snapshot();
     const sorted = sort !== root.dataset.uiMotionSort;
     sort = root.dataset.uiMotionSort;
-    if (interrupted || reduced() || (kind === 'sort' && !sorted)) return;
+    if (!resumed || reduced() || (kind === 'sort' && !sorted)) return;
     const removed = [...before.keys()].filter(key => before.get(key) && !previous.has(key));
     if (kind === 'tags' && !removed.length) return;
     const style = getComputedStyle(root);
@@ -215,7 +251,7 @@ async function watch(id, [kind, duration, presence]) {
         const y = old.top - item.top;
         if (x || y) animate(item.element, [
           { translate: x + 'px ' + y + 'px' }, { translate: '0px 0px' }
-        ], options);
+        ], options, undefined, true);
       } else if (kind === 'group' && presence) {
         animate(item.element, [
           { opacity: 0, translate: '0px 8px' }, { opacity: 1, translate: '0px 0px' }

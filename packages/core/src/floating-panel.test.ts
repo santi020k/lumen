@@ -78,6 +78,47 @@ test('places the panel in the top layer below its trigger and restores it on cle
   expect(panel.hasAttribute('data-placement')).toBe(false)
 })
 
+test('a closing panel keeps its position but releases focus until its display transition finishes', async () => {
+  const action = document.createElement('button')
+
+  panel.append(action)
+  const disconnect = connectLumenFloatingPanel(panel, trigger, { initialFocus: 'button', onDismiss: () => undefined })
+  const finished = Promise.resolve()
+
+  Object.defineProperty(panel, 'getAnimations', { value: () => [{ transitionProperty: 'display', finished }] })
+  panel.hidden = true
+  disconnect()
+
+  expect(document.activeElement).toBe(trigger)
+  expect(panel.inert).toBe(true)
+  expect(panel.style.position).toBe('fixed')
+  expect(panel.style.top).toBe('98px')
+  expect(panel.dataset.nativeOpen).toBeUndefined()
+  await finished
+  expect(panel.inert).toBeFalsy()
+  expect(panel.style.left).toBe('4px')
+  expect(panel.hasAttribute('popover')).toBe(false)
+})
+
+test('reopening before exit finishes cannot let stale cleanup move the new panel', async () => {
+  const connect = () => connectLumenFloatingPanel(panel, trigger, { onDismiss: () => undefined })
+  const disconnect = connect()
+  const finished = Promise.resolve()
+
+  Object.defineProperty(panel, 'getAnimations', { value: () => [{ transitionProperty: 'display', finished }] })
+  panel.hidden = true
+  disconnect()
+  anchor = new DOMRect(40, 100, 120, 32)
+  const closeAgain = connect()
+
+  await finished
+  expect(panel.inert).toBeFalsy()
+  expect(panel.style.top).toBe('138px')
+  expect(panel.dataset.nativeOpen).toBe('true')
+  closeAgain()
+  expect(panel.style.left).toBe('4px')
+})
+
 test('dismisses when its containing dialog closes, even without a focus change', () => {
   const onDismiss = vi.fn()
   const disconnect = connectLumenFloatingPanel(panel, trigger, { onDismiss })

@@ -12,6 +12,9 @@ import { cachedLumenThemes } from './src/lib/lumen-shiki-themes'
 import { repositoryMarkdown } from './src/lib/repository-markdown'
 import { isIndexablePath } from './src/lib/seo'
 
+// Matches src/lib/dots-site.ts, which validates the value and turns /dots into a forwarder.
+const dotsMoved = Boolean(process.env.PUBLIC_DOTS_URL?.trim())
+
 export default defineConfig({
   // CI measures application layout without the development toolbar's overlay.
   devToolbar: { enabled: !process.env.CI },
@@ -23,7 +26,7 @@ export default defineConfig({
     santiSite(),
     exampleRoutesIntegration(),
     sitemap({
-      filter: page => isIndexablePath(new URL(page).pathname)
+      filter: page => isIndexablePath(new URL(page).pathname, { dotsMoved })
     })
   ],
   ...(process.env.LUMEN_DOCS_OUT_DIR ? { outDir: process.env.LUMEN_DOCS_OUT_DIR } : {}),
@@ -34,6 +37,22 @@ export default defineConfig({
     resolve: {
       dedupe: ['@santi020k/lumen-astro'],
       alias: [
+        {
+          find: '@santi020k/lumen-react/form-controls',
+          replacement: fileURLToPath(new URL('../../packages/react/src/form-controls.tsx', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-react/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/react/src/summary-charts.ts', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-elements/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/elements/src/summary-charts.ts', import.meta.url))
+        },
+        {
+          find: '@santi020k/lumen-core/summary-charts',
+          replacement: fileURLToPath(new URL('../../packages/core/src/summary-charts.ts', import.meta.url))
+        },
         // Brand registration and server rendering must share the same icon pack map.
         {
           find: /^@santi020k\/lumen-core\/icons$/,

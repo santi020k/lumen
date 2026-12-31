@@ -8,6 +8,8 @@ import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
 import Card from '@santi020k/lumen-astro/components/Card'
 import Collapsible from '@santi020k/lumen-astro/components/Collapsible'
 import Container from '@santi020k/lumen-astro/components/Container'
+import CopyButton from '@santi020k/lumen-astro/components/CopyButton'
+import DotReadingProgress from '@santi020k/lumen-astro/components/DotReadingProgress'
 import Eyebrow from '@santi020k/lumen-astro/components/Eyebrow'
 import FormattedDate from '@santi020k/lumen-astro/components/FormattedDate'
 import Icon from '@santi020k/lumen-astro/components/Icon'
@@ -28,7 +30,7 @@ import {
   postDateTime,
   readingMinutes
 } from '../lib/posts'
-import { starterHref } from '../site'
+import { site, starterDetailHref, starterFeedHref, starterHref, starterPageHref } from '../site'
 import PostCover from './blog/PostCover.astro'
 
 interface Props {
@@ -37,19 +39,26 @@ interface Props {
 }
 
 const { basePath, post } = Astro.props
-const { author, cover, coverTone, description, pubDate, tags, title, updatedDate } = post.data
+const { author, description, pubDate, tags, title, updatedDate } = post.data
 
 const { Content, headings } = await render(post.entry)
 const contents = postContents(headings)
 const { newer, older } = getAdjacentPosts(await getPublishedPosts(), post.id)
 
-const blogHref = starterHref(basePath, 'blog')
-const postHref = (id: string) => starterHref(basePath, `blog/${id}`)
+const landingHref = site.features.starterPromo && starterPageHref(basePath, 'landing')
+const blogHref = starterPageHref(basePath, 'blog') ?? starterHref(basePath)
+const postHref = (id: string) => starterDetailHref(basePath, 'blog', id)
+const feedHref = starterFeedHref(basePath)
 const tagHref = (tag: string) => `${blogHref}?tag=${encodeURIComponent(tag)}#posts`
 const contentsLabel = 'On this page'
 ---
 
+<!--
+  ScrollProgress stays the accessible progress bar in every theme. In Dots, blog.css hides its bar
+  visually and shows the decorative DotReadingProgress, which follows the same article body.
+-->
 <ScrollProgress class="starter-post-progress" targetId="post-body" />
+<DotReadingProgress class="starter-post-dot-progress" target="post-body" />
 <!-- The motion data lets the cover and title morph from the post's blog card (see src/scripts/route-motion.ts). -->
 <Container
   as="article"
@@ -75,6 +84,9 @@ const contentsLabel = 'On this page'
     )}
     <h1 class="starter-post-title" data-starter-motion-part="title" id="post-title">{title}</h1>
     <p class="starter-post-lede">{description}</p>
+    {post.data.exercise === 'templates' && landingHref && (
+      <ButtonLink href={`${landingHref}#templates`}>Browse templates</ButtonLink>
+    )}
     <div class="starter-post-byline">
       <span class="starter-post-author">
         <Avatar aria-hidden="true" fallback={authorInitials(author)} />
@@ -108,13 +120,7 @@ const contentsLabel = 'On this page'
 
   <!-- No scroll reveal here: a cover hidden until it reveals would vanish from the morph. -->
   <div class="starter-post-cover-frame">
-    <PostCover
-      class="starter-post-cover"
-      cover={cover}
-      data-starter-motion-part="cover"
-      size="hero"
-      tone={coverTone}
-    />
+    <PostCover animated class="starter-post-cover" data-starter-motion-part="cover" post={post} size="hero" />
   </div>
 
   <div class:list={['starter-post-layout', contents.length > 0 && 'starter-post-layout-with-contents']}>
@@ -139,6 +145,18 @@ const contentsLabel = 'On this page'
       <Prose appearance="editorial" class="starter-post-prose">
         <Content />
       </Prose>
+      {post.data.exercise === 'focus' && (
+        <Card class="starter-focus-example" variant="muted">
+          <p>Press Tab to focus the link. Look for the outline, then press Enter to return to the article.</p>
+          <ButtonLink href="#post-body" variant="secondary">Back to the first paragraph</ButtonLink>
+        </Card>
+      )}
+      <template data-code-tools>
+        <div class="starter-code-tools">
+          <span data-code-language></span>
+          <CopyButton label="Copy code" size="sm" />
+        </div>
+      </template>
     </div>
   </div>
 
@@ -165,10 +183,12 @@ const contentsLabel = 'On this page'
           blog, in the feed, and here.
         </p>
       </div>
-      <ButtonLink class="starter-post-about-action" href={starterHref(basePath, 'rss.xml')} variant="secondary">
-        <Icon name="rss" size="sm" />
-        Subscribe with RSS
-      </ButtonLink>
+      {feedHref && (
+        <ButtonLink class="starter-post-about-action" href={feedHref} variant="secondary">
+          <Icon name="rss" size="sm" />
+          Subscribe with RSS
+        </ButtonLink>
+      )}
     </Card>
     <PageNav
       class="starter-post-nav"
@@ -184,6 +204,20 @@ const contentsLabel = 'On this page'
 </Container>
 
 <script>
+  const tools = document.querySelector<HTMLTemplateElement>('[data-code-tools]')
+  if (tools) {
+    for (const block of document.querySelectorAll<HTMLElement>('.starter-post-prose pre.astro-code')) {
+      const bar = tools.content.cloneNode(true)
+      if (!(bar instanceof DocumentFragment)) continue
+      const button = bar.querySelector<HTMLElement>('[data-ui-copy-button]')
+      const language = bar.querySelector('[data-code-language]')
+      if (!button || !language) continue
+      language.textContent = block.dataset.language || 'Code'
+      button.dataset.copyValue = block.textContent ?? ''
+      block.before(bar)
+    }
+  }
+
   // Close the phone contents list before the browser jumps to a heading, so the jump lands on the heading.
   for (const disclosure of document.querySelectorAll<HTMLDetailsElement>('[data-post-contents]')) {
     disclosure.addEventListener('click', event => {

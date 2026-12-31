@@ -12,13 +12,23 @@ icon, and accessibility conventions.
 
 - Primary or secondary action: `Button`, `ButtonLink`, `ButtonGroup`
 - Copy text or referenced content: `CopyButton`
-- Labeled form control: `Field`, `Label`, `Input`, `Textarea`, `Select`
+- Labeled form control: `Field` with `label`, `Input`, `Textarea`, `Select`
+- Whole form with validation and submission: `Form` with `Field`, `FieldGroup` for short fields
+  sharing a row, `FormSection`, `FormActions` and `ErrorSummary`; choice rows with `ChoiceList`
+- Score, seats or a voice note as form input: `Rating`, `SeatMap`, `VoiceRecorder`
+- Shareable code or hidden value: `QRCode`, `SecretValue`, or `DotVeil` for a spoiler that the
+  page may still contain
 - Search or suggestion input: `SearchField`, `Autocomplete`, `Combobox`, `Command`
 - Searchable choice that submits an option value: `Combobox` with `mode="select"`
 - Boolean or mode choice: `Checkbox`, `Switch`, `Toggle`, `ToggleGroup`, `RadioGroup`
 - Compact metadata or status: `Badge` (with `dot`), `StatusDot`, `Pill`, `TagGroup`
 - Inline guidance or feedback: `Alert`, `Callout`, `Progress`, `ScrollProgress`, `Spinner`,
   `Skeleton`
+- Pending work that settles into its result: `DotSurface` around the content, `DotStatus` for a
+  small loader that ends in a check or a cross
+- Decorative motion for one moment: `DotField` (with `backdrop` behind an existing section),
+  `ScrollReveal`, `SplitText`, `ViewProgress`, `AnimatedNumber`; pair continuous motion with
+  `MotionToggle`
 - Transient feedback: `Toast`, `ToastViewport`
 - Blocking decision: `Dialog`, `AlertDialog`
 - Supplemental side surface: `Drawer`, `Sheet`
@@ -42,9 +52,13 @@ icon, and accessibility conventions.
 
 ## Common Product Compositions
 
-- **Settings form:** a semantic form with `Field` and `Label` around each control, grouped under
-  headings with supporting text. Put the save action last, show inline validation, and keep toasts
-  or alerts for submission-level feedback.
+- **Settings form:** `Form` with a labelled `Field` around each control, grouped by `FormSection`
+  with supporting text, and `FormActions` last. Choose one look with `fieldVariant` and
+  `labelPlacement` on the form instead of styling fields one by one. Let the form show returned
+  errors, stay pending and move focus to `ErrorSummary`; keep toasts or alerts for
+  submission-level feedback. For several steps, local drafts or a retry after a failed send,
+  start from the React `recoverable-form` recipe; `question-form` and `sentence-form` cover
+  conversational layouts.
 - **Application shell:** `Sidebar` or `NavigationMenu` for primary navigation, `Breadcrumb` when the
   hierarchy is deeper than one level, and one main landmark. Keep mobile navigation reachable
   without conflicting active states.
@@ -68,8 +82,11 @@ icon, and accessibility conventions.
   `secondary` and `numeric`; Elements keeps the `ui-table__cell--*` classes on native cells), open rows through a `ui-table__row-link` on
   the title, keep totals in `tfoot`, and use `stickyHeader` for long tables.
 - **Create or edit flow:** a full page for long or consequential work, `Sheet` or `Drawer` for
-  supplemental editing, and `Dialog` for short focused tasks. Keep entered state on validation
-  errors and announce the result.
+  supplemental editing, and `Dialog` for short focused tasks. The `adaptive-overlay` recipe keeps
+  one dialog that becomes a bottom sheet on phones. Keep entered state on validation errors and
+  announce the result.
+- **Resizable workspace:** start from the React `workspace-panels` recipe for keyboard resizing,
+  saved layouts and collapsible details that keep edits.
 - **Dashboard:** start from the decisions users make. Use `Stat` for one value and choose charts
   with [data visualization](data-visualization.md). Compose a metric card from `Card`, `Stat`, and a
   chart with `presentation="bare"` where the adapter supports it, and keep the accessible data
@@ -96,7 +113,8 @@ Before adding a component, ask:
 
 Confirm each component and prop against the installed package types and README before using it.
 For the web catalog, run `pnpm exec lumen list` and `pnpm exec lumen show <name>` with the project's
-package manager; names also accept kebab-case aliases such as `data-table`. For a native component,
+package manager; names also accept kebab-case aliases such as `data-table`. `lumen inspect <name>`
+adds the stylesheets, usage example, events, slots and `data-slot` hooks for each web adapter. For a native component,
 inspect the matching adapter's source and documentation. Without the CLI, use the
 [component docs](https://lumen.santi020k.com/docs/components) or the
 [AI usage guide](https://github.com/santi020k/lumen/blob/main/docs/ai-usage.md).

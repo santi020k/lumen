@@ -1,9 +1,13 @@
 package com.santi020k.lumen
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -18,14 +22,23 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.inset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -35,6 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.ceil
@@ -155,6 +169,37 @@ private fun Modifier.lumenCardHalftone(halftone: LumenCardHalftone): Modifier = 
 internal fun lumenCardShadowLevel(variant: LumenCardVariant, flatCards: Boolean = false): LumenShadowLevel? =
     if (flatCards || variant == LumenCardVariant.Muted) null else LumenShadowLevel.Sm
 
+/** Cards travel half as far as compact controls, matching the React Native card. */
+internal fun lumenCardPressScale(pressed: Boolean, intensity: LumenMotionIntensity): Float =
+    if (pressed) (1f + intensity.pressScale) / 2f else 1f
+
+@Composable
+private fun Modifier.lumenCardInteraction(enabled: Boolean, onClick: (() -> Unit)?): Modifier {
+    if (onClick == null) return this
+    val interaction = remember { MutableInteractionSource() }
+    val target = clickable(
+        interactionSource = interaction,
+        indication = LocalIndication.current,
+        enabled = enabled,
+        role = Role.Button,
+        onClick = onClick
+    )
+    if (!enabled || lumenReducedMotion()) return target
+
+    val pressed by interaction.collectIsPressedAsState()
+    val intensity = LocalLumenMotionIntensity.current
+    val scale by animateFloatAsState(
+        lumenCardPressScale(pressed, intensity),
+        intensity.pressSpring.spec(),
+        label = "card press"
+    )
+    // Transform the surface and shadow inside the stationary hit target.
+    return target.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
 @Composable
 fun LumenCard(
     modifier: Modifier = Modifier,
@@ -169,11 +214,6 @@ fun LumenCard(
     val colors = theme.colors
     val named = LocalLumenNamedTheme.current
     val palette = lumenCardPalette(colors, variant, named?.elevation, named?.flatCards == true)
-    val interactionModifier = if (onClick == null) {
-        Modifier
-    } else {
-        Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-    }
 
     val shape = RoundedCornerShape(radius.scoped(theme.appearance.radiusScale))
     val depth = lumenCardShadowLevel(variant, named?.flatCards == true)?.let { lumenScopedDepth(it) } ?: LumenDepth.None
@@ -183,8 +223,8 @@ fun LumenCard(
 
     Surface(
         modifier = modifier
-            .lumenDepth(depth, shape)
-            .then(interactionModifier),
+            .lumenCardInteraction(enabled, onClick)
+            .lumenDepth(depth, shape),
         color = palette.background,
         contentColor = colors.ink,
         shape = shape,
@@ -322,15 +362,80 @@ data class LumenProgressValue(
     }
 }
 
+/**
+ * Geometry of a segmented progress track: equal rounded cells split by narrow transparent gaps.
+ * The fill runs continuously through the cells, so a value can end partway through one. Lengths
+ * are in the caller's unit, pixels while drawing.
+ */
+internal object LumenProgressSegments {
+    const val Maximum: Int = 24
+    val Gap: Dp = 3.dp
+
+    /** One cell draws the plain track; requests are bounded to 1 through 24. */
+    fun count(requested: Int): Int = requested.coerceIn(1, Maximum)
+
+    /** The gap narrows on small tracks so every cell stays at least as wide as a gap. */
+    fun gap(width: Float, segments: Int, preferred: Float): Float {
+        val cells = count(segments)
+        if (cells == 1 || !width.isFinite() || width <= 0f) return 0f
+        val safePreferred = if (preferred.isFinite()) preferred.coerceAtLeast(0f) else 0f
+        return minOf(safePreferred, width / (2 * cells - 1))
+    }
+
+    fun cellWidth(width: Float, segments: Int, preferred: Float): Float {
+        val cells = count(segments)
+        if (!width.isFinite() || width <= 0f) return 0f
+        return (width - (cells - 1) * gap(width, cells, preferred)) / cells
+    }
+
+    /**
+     * Where the fill ends in track space. Whole cells end at a cell's trailing edge, and the
+     * remainder covers the same share of the next cell.
+     */
+    fun fillExtent(fraction: Float, width: Float, segments: Int, preferred: Float): Float {
+        val cells = count(segments)
+        if (!width.isFinite() || width <= 0f) return 0f
+        val safeFraction = if (fraction.isFinite()) fraction.coerceIn(0f, 1f) else 0f
+        val filled = safeFraction * cells
+        val whole = minOf((cells - 1).toFloat(), kotlin.math.floor(filled))
+        val extent = filled * cellWidth(width, cells, preferred) + whole * gap(width, cells, preferred)
+        return extent.coerceAtMost(width)
+    }
+}
+
+/** A continuous progress track. */
 @Composable
 fun LumenProgress(
     value: Float,
     modifier: Modifier = Modifier,
     max: Float = 100f,
     label: String? = null
+) = LumenProgress(value, modifier, max, label, segments = 1)
+
+/**
+ * A determinate bar. [segments] splits the track into that many equal cells, from 1 (a plain
+ * track) through 24. Value changes animate with Lumen's standard motion, or jump when the system
+ * turns animations off.
+ */
+@Composable
+fun LumenProgress(
+    value: Float,
+    modifier: Modifier = Modifier,
+    max: Float = 100f,
+    label: String? = null,
+    segments: Int
 ) {
     val colors = LocalLumenTheme.current.colors
     val progress = LumenProgressValue.resolve(value, max)
+    val count = LumenProgressSegments.count(segments)
+    // Only the drawing moves. Accessibility reads the target value at once.
+    val reduced = lumenReducedMotion()
+    val duration = LocalLumenMotionIntensity.current.scaleMillis(LumenMotion.StandardDurationMillis)
+    val fraction by animateFloatAsState(
+        progress.fraction,
+        lumenChevronSpec(reduced, duration),
+        label = "progress fill"
+    )
     // The gradient spans the filled part, as the web bar's does.
     val brush = lumenBrandBrush(LocalLumenNamedTheme.current?.brandGradient)
     val semanticsModifier = Modifier.semantics {
@@ -338,21 +443,62 @@ fun LumenProgress(
         if (label != null) contentDescription = label
     }
 
+    if (count == 1) {
+        Box(
+            modifier = modifier
+                .then(semanticsModifier)
+                .fillMaxWidth()
+                .height(LumenSpacing.Sm)
+                .clip(RoundedCornerShape(LumenRadius.Full))
+                .background(colors.surfaceStrong)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .fillMaxHeight()
+                    .lumenFill(colors.brandSolid, brush)
+            )
+        }
+        return
+    }
+
     Box(
         modifier = modifier
             .then(semanticsModifier)
             .fillMaxWidth()
             .height(LumenSpacing.Sm)
-            .clip(RoundedCornerShape(LumenRadius.Full))
-            .background(colors.surfaceStrong)
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(progress.fraction)
-                .fillMaxHeight()
-                .lumenFill(colors.brandSolid, brush)
-        )
-    }
+            // An offscreen layer keeps the gaps transparent: the fill paints only over the cells.
+            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+            .drawBehind {
+                val preferred = LumenProgressSegments.Gap.toPx()
+                val gap = LumenProgressSegments.gap(size.width, count, preferred)
+                val cell = LumenProgressSegments.cellWidth(size.width, count, preferred)
+                val corner = CornerRadius(minOf(size.height, cell) / 2f)
+
+                for (index in 0 until count) {
+                    drawRoundRect(
+                        color = colors.surfaceStrong,
+                        topLeft = Offset(index * (cell + gap), 0f),
+                        size = Size(cell, size.height),
+                        cornerRadius = corner
+                    )
+                }
+
+                val extent = LumenProgressSegments.fillExtent(fraction, size.width, count, preferred)
+                if (extent > 0f) {
+                    // Inset the scope so a gradient spans the filled run rather than the track.
+                    val remaining = (size.width - extent).coerceAtLeast(0f)
+                    val left = if (layoutDirection == LayoutDirection.Rtl) remaining else 0f
+                    inset(left, 0f, remaining - left, 0f) {
+                        if (brush == null) {
+                            drawRect(colors.brandSolid, blendMode = BlendMode.SrcAtop)
+                        } else {
+                            drawRect(brush, blendMode = BlendMode.SrcAtop)
+                        }
+                    }
+                }
+            }
+    )
 }
 
 enum class LumenAvatarSize(val dimension: Dp) {
@@ -362,9 +508,17 @@ enum class LumenAvatarSize(val dimension: Dp) {
 }
 
 /**
- * A round avatar: [painter] cropped to the circle, or [fallback] initials in 14 sp bold ink on
- * surface muted inside a line hairline.
+ * A round avatar uses half its side. A rounded square takes the theme's medium surface radius,
+ * capped so a large theme radius can't turn it back into a circle.
  */
+internal fun LumenAvatarSize.cornerRadius(rounded: Boolean, themeRadius: Dp): Dp {
+    val half = dimension / 2
+    if (!rounded) return half
+    val cap = dimension / 4
+    return if (themeRadius.value.isFinite()) minOf(cap, themeRadius.coerceAtLeast(0.dp)) else cap
+}
+
+/** A circular portrait or initials. */
 @Composable
 fun LumenAvatar(
     modifier: Modifier = Modifier,
@@ -372,15 +526,36 @@ fun LumenAvatar(
     fallback: String = "?",
     size: LumenAvatarSize = LumenAvatarSize.Md,
     label: String? = null
+) = LumenAvatar(modifier, painter, fallback, size, label, rounded = false)
+
+/**
+ * An avatar: [painter] cropped to the shape, or [fallback] initials in 14 sp bold ink on surface
+ * muted inside a line hairline. The avatar is round unless [rounded] asks for a rounded square
+ * with the theme's medium radius.
+ */
+@Composable
+fun LumenAvatar(
+    modifier: Modifier = Modifier,
+    painter: Painter? = null,
+    fallback: String = "?",
+    size: LumenAvatarSize = LumenAvatarSize.Md,
+    label: String? = null,
+    rounded: Boolean
 ) {
-    val colors = LocalLumenTheme.current.colors
+    val theme = LocalLumenTheme.current
+    val colors = theme.colors
+    val shape = if (rounded) {
+        RoundedCornerShape(size.cornerRadius(true, LumenSurfaceRadius.Md.scoped(theme.appearance.radiusScale)))
+    } else {
+        CircleShape
+    }
 
     Box(
         modifier = modifier
             .size(size.dimension)
-            .clip(CircleShape)
+            .clip(shape)
             .background(colors.surfaceMuted)
-            .border(1.dp, colors.line, CircleShape)
+            .border(1.dp, colors.line, shape)
             .clearAndSetSemantics {
                 if (label != null) contentDescription = label
             },

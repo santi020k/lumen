@@ -3,20 +3,16 @@ import {
   Button,
   ChoiceList,
   ErrorSummary,
-  Field,
   Form,
   FormActions,
   FormSection,
-  Grid,
   Icon,
-  Input,
   RadioCard,
-  Select,
   SettingsRow,
   Switch,
-  Textarea,
   Typography
 } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextareaField, TextField } from '@santi020k/lumen-astro/form-controls'
 
 const languages = [
   { label: 'English', value: 'en' },
@@ -64,52 +60,59 @@ const alerts = [
     <ErrorSummary heading="Check these fields" id="fp-settings-errors" />
 
     <FormSection description="Shown on your comments and shared projects." headingLevel={4} id="fp-settings-profile" title="Profile">
-      <Field controlId="fp-settings-name" label="Display name" name="displayName" required>
-        {(control) => (
-          <Input {...control} autocomplete="nickname" data-error-required="Enter a display name." data-invalid-sample="" maxlength={40} value="Ada" />
-        )}
-      </Field>
-      <Field
-        controlId="fp-settings-username"
+      <TextField
+        autocomplete="nickname"
+        data-error-required="Enter a display name."
+        data-invalid-sample=""
+        id="fp-settings-name"
+        label="Display name"
+        maxlength={40}
+        name="displayName"
+        required
+        value="Ada"
+      />
+      <TextField
+        autocapitalize="none"
+        autocomplete="username"
+        data-error-pattern="Use 3 to 20 lowercase letters, numbers or underscores."
+        data-error-required="Choose a username."
+        data-invalid-sample="Ada Lovelace"
         hint="Lowercase letters, numbers and underscores. Try admin to see a taken name."
+        id="fp-settings-username"
         label="Username"
         name="username"
+        pattern="[a-z0-9_]{3,20}"
         required
-      >
-        {(control) => (
-          <Input
-            {...control}
-            autocapitalize="none"
-            autocomplete="username"
-            data-error-pattern="Use 3 to 20 lowercase letters, numbers or underscores."
-            data-error-required="Choose a username."
-            data-invalid-sample="Ada Lovelace"
-            pattern="[a-z0-9_]{3,20}"
-            spellcheck="false"
-            value="ada_l"
-          />
-        )}
-      </Field>
-      <Field controlId="fp-settings-bio" hint="Up to 160 characters." label="Bio" name="bio">
-        {(control) => (
-          <Textarea {...control} maxlength={160} rows={3}>Writes about analytical engines and the poetry of numbers.</Textarea>
-        )}
-      </Field>
+        spellcheck="false"
+        value="ada_l"
+      />
+      <TextareaField hint="Up to 160 characters." id="fp-settings-bio" label="Bio" maxlength={160} name="bio" rows={3}>Writes about analytical engines and the poetry of numbers.</TextareaField>
     </FormSection>
 
     <FormSection description="How Atlas looks and opens for you." headingLevel={4} id="fp-settings-preferences" title="Preferences">
-      <Grid class="fd-pair" columns="auto" gap="related">
-        <Field controlId="fp-settings-language" label="Language" name="language" required>
-          {(control) => (
-            <Select {...control} data-error-required="Choose a language." data-invalid-sample="" options={languages} placeholder="Choose a language" value="en" />
-          )}
-        </Field>
-        <Field controlId="fp-settings-zone" label="Time zone" name="zone" required>
-          {(control) => (
-            <Select {...control} data-error-required="Choose a time zone." options={zones} placeholder="Choose a time zone" value="America/Bogota" />
-          )}
-        </Field>
-      </Grid>
+      <FieldRow class="fd-pair">
+        <SelectField
+          data-error-required="Choose a language."
+          data-invalid-sample=""
+          id="fp-settings-language"
+          label="Language"
+          name="language"
+          options={languages}
+          placeholder="Choose a language"
+          required
+          value="en"
+        />
+        <SelectField
+          data-error-required="Choose a time zone."
+          id="fp-settings-zone"
+          label="Time zone"
+          name="zone"
+          options={zones}
+          placeholder="Choose a time zone"
+          required
+          value="America/Bogota"
+        />
+      </FieldRow>
       <ChoiceList class="fd-tiles" legend="Start page">
         {startPages.map(page => (
           <RadioCard

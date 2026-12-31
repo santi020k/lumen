@@ -93,7 +93,9 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
     .ui-search-field {
       --_ui-search-radius: 0px;
     }
@@ -103,16 +105,7 @@
 @layer lumen.components {
   @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
     @container ui-label-placement (min-width: 13rem) {
-      .ui-field > .ui-search-field {
-        --_ui-search-shift: 0.55rem;
-      }
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-label-placement="inside"]) to ([data-ui-label-placement], .ui-field-group) {
-    @container ui-label-placement (min-width: 13rem) {
+      .ui-field > .ui-search-field,
       .ui-field > lumen-search-field > .ui-search-field {
         --_ui-search-shift: 0.55rem;
       }

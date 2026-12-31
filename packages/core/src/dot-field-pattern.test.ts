@@ -1,5 +1,6 @@
 import { describe, expect, test as it } from 'vitest'
 
+import { dotDetailWeight } from './dot-clock.js'
 import { layoutDotPattern } from './dot-field-pattern.js'
 import { normalizeLumenDotFieldPattern } from './dot-options.js'
 
@@ -36,6 +37,20 @@ describe('sculpted dot fields', () => {
     orbit.project(0, 6, true)
 
     expect(orbit.dots[0]?.x).toBeCloseTo(target.dots[0]?.x ?? 0)
+  })
+
+  it('skips hidden projections and restores the same frame before switching patterns', () => {
+    const create = () => layoutDotPattern('orbit', 300, 300, 'low', [])
+    const reduced = create()
+    const full = create()
+    reduced.project(0.03, 2, false, 0.35)
+    full.project(0.03, 2, false)
+    expect(reduced.dots.some((dot, i) => !dotDetailWeight(0.35, i) && dot.x === 0)).toBe(true)
+    expect(reduced.dots.every((dot, i) => !dotDetailWeight(0.35, i) || dot.x === full.dots[i]?.x)).toBe(true)
+    expect(reduced.transitionDots()).toEqual(full.dots)
+    reduced.project(0, 3, true, 0.35)
+    full.project(0, 3, true)
+    expect(reduced.dots).toEqual(full.dots)
   })
 
   it('uses the existing lattice for missing and unknown names', () => {

@@ -48,6 +48,7 @@ interface NativeProps {
 }
 const native = vi.hoisted(() => ({
   platform: { OS: 'ios' },
+  reduced: true,
   focus: vi.fn(),
   announce: vi.fn(),
   animationStart: vi.fn(),
@@ -104,7 +105,14 @@ vi.mock('react-native', () => {
       }
     },
     StyleSheet: { hairlineWidth: 1 },
-    Animated: { Value, View: host('AnimatedView'), timing: animation, loop: animation },
+    Animated: {
+      Value,
+      View: host('AnimatedView'),
+      timing: animation,
+      loop: animation,
+      sequence: animation,
+      spring: animation
+    },
     Easing: { bezier: () => (value: number) => value },
     AccessibilityInfo: {
       sendAccessibilityEvent: native.focus,
@@ -140,7 +148,7 @@ vi.mock('./glyph-icon.js', () => ({ LumenGlyphIcon: (props: Record<string, unkno
 vi.mock('./rotating-glyph.js', () => ({
   LumenRotatingGlyph: (props: Record<string, unknown>) => createElement('Icon', props)
 }))
-vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => true }))
+vi.mock('./reduced-motion.js', () => ({ useLumenReducedMotion: () => native.reduced }))
 vi.mock('react-native-svg', () => ({ Path: 'Path', Svg: 'Svg' }))
 const roots: Root[] = []
 const render = (element: ReactElement): Root => {
@@ -183,6 +191,7 @@ afterEach(() => {
   })
   roots.length = 0
   native.platform.OS = 'ios'
+  native.reduced = true
   native.appState.currentState = 'active'
   vi.useRealTimers()
   native.back.listeners.clear()
@@ -839,6 +848,25 @@ test('popover uses a named native modal, exposes expanded state, and returns foc
   expect(nodes(root, 'Content')).toHaveLength(1)
 })
 
+test('popover respects a live motion change without replaying its entrance', () => {
+  native.reduced = false
+  const changed = vi.fn()
+  const root = render(popoverTree(true, changed))
+  expect(native.animationStart).toHaveBeenCalledTimes(1)
+
+  native.reduced = true
+  act(() => {
+    root.render(popoverTree(true, changed))
+  })
+  expect(native.animationStop).toHaveBeenCalledTimes(1)
+
+  native.reduced = false
+  act(() => {
+    root.render(popoverTree(true, changed))
+  })
+  expect(native.animationStart).toHaveBeenCalledTimes(1)
+})
+
 test('popover moves focus to the supplied initial control when the native modal is shown', () => {
   const ref = createRef<HostInstance>()
   const root = render(
@@ -1070,4 +1098,82 @@ test('accordion bodies and popover panels give default text ink-soft content col
   const probes = nodes(root, 'ThemeProbe')
   expect(probes).toHaveLength(2)
   for (const probe of probes) expect(property(probe, 'color')).toBe(theme.colors.inkSoft)
+})
+
+describe('selection tile feedback', () => {
+  const tile = (checked: boolean, disabled = false): ReactElement => (
+    <LumenCheckboxCard
+      variant="tile"
+      selectionMotion="pop"
+      checked={checked}
+      disabled={disabled}
+      label="Support"
+      onCheckedChange={() => undefined}
+    />
+  )
+
+  it('pops only when selected and stops when unchecked', () => {
+    native.reduced = false
+    const root = render(tile(true))
+    expect(native.animationStart).not.toHaveBeenCalled()
+    act(() => {
+      root.render(tile(false))
+    })
+    act(() => {
+      root.render(tile(true))
+    })
+    expect(native.animationStart).toHaveBeenCalledTimes(1)
+    act(() => {
+      root.render(tile(false))
+    })
+    expect(native.animationStop).toHaveBeenCalledTimes(1)
+    act(() => {
+      root.render(tile(true, true))
+    })
+    expect(native.animationStart).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps selected tiles still with reduced motion', () => {
+    const root = render(tile(false))
+    act(() => {
+      root.render(tile(true))
+    })
+    expect(native.animationStart).not.toHaveBeenCalled()
+    expect(property(control(root, 'Support'), 'aria-checked')).toBe(true)
+  })
+
+  it('keeps radio tiles evenly sized and keyboard selectable', () => {
+    native.reduced = false
+    native.platform.OS = 'web'
+    const changed = vi.fn()
+    const group = (value: string): ReactElement => (
+      <LumenRadioCardGroup
+        label="Plan"
+        value={value}
+        variant="tile"
+        selectionMotion="pop"
+        orientation="horizontal"
+        onValueChange={changed}
+        options={[
+          { label: 'One', value: 'one' },
+          { label: 'Two', value: 'two' }
+        ]}
+      />
+    )
+    const root = render(group('one'))
+    expect(native.animationStart).not.toHaveBeenCalled()
+    const frames = nodes(root, 'AnimatedView')
+    expect(frames).toHaveLength(2)
+    for (const frame of frames) expect(property(frame, 'style')).toMatchObject({ flexGrow: 1, flexShrink: 1 })
+    invoke(control(root, 'One'), 'onKeyDown', {
+      nativeEvent: { key: 'ArrowRight' },
+      defaultPrevented: false,
+      preventDefault: vi.fn()
+    })
+    expect(changed).toHaveBeenCalledWith('two')
+    act(() => {
+      root.render(group('two'))
+    })
+    expect(native.animationStart).toHaveBeenCalledTimes(1)
+  })
 })

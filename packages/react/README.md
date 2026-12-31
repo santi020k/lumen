@@ -507,6 +507,76 @@ nested or isn't the only child. Without `label`, `Field` renders only its childr
 or your own state. Native-backed controls forward refs to their submitted DOM controls and work
 directly with React Hook Form's `register()`. Choose one validation owner per form.
 
+### Controlled fields with other form libraries
+
+Use `useLumenTextField` for text inputs or `useLumenField` for value-based controls when a hook already owns the value and you need a custom field layout.
+The library decides when to show an error. Lumen links the label, control and visible error,
+and keeps any hint IDs you pass in `describedBy`. For a single native input with React Hook
+Form, `register()` inside a labelled `Field` is usually simpler.
+
+```tsx
+import { Field, FieldError, Input, Label, useLumenTextField, type LumenFieldOptions } from '@santi020k/lumen-react'
+
+function EmailField(props: LumenFieldOptions<string>) {
+  const email = useLumenTextField(props)
+
+  return (
+    <Field invalid={email.invalid}>
+      <Label {...email.labelProps}>Email</Label>
+      <Input {...email.inputProps} type="email" />
+      <FieldError {...email.errorProps} />
+    </Field>
+  )
+}
+```
+
+With [TanStack Form](https://tanstack.com/form/latest/docs/framework/react/quick-start),
+initialize `email` to `''` and render the component inside `form.Field`. This example uses
+a validator that returns a string. For schema errors, pass the issue's message.
+
+```tsx
+;<form.Field name="email" validators={{ onBlur: ({ value }) => (value ? undefined : 'Enter an email.') }}>
+  {field => (
+    <EmailField
+      name={field.name}
+      value={field.state.value}
+      onValueChange={field.handleChange}
+      onBlur={field.handleBlur}
+      error={field.state.meta.errors[0]}
+    />
+  )}
+</form.Field>
+```
+
+For controls that accept `value` and `onValueChange`, spread `controlProps` directly.
+With React Hook Form's `useController`, forward the ref to the focusable input and keep the
+disabled state. Initialize `amount` to a string in the parent form's `defaultValues`.
+
+```tsx
+import { AmountField, Field, FieldError, Label, useLumenField } from '@santi020k/lumen-react'
+import { type Control, useController } from 'react-hook-form'
+
+function Price({ control }: { control: Control<{ amount: string }> }) {
+  const { field, fieldState } = useController({ control, name: 'amount' })
+  const amount = useLumenField({
+    name: field.name,
+    value: field.value,
+    onValueChange: field.onChange,
+    onBlur: field.onBlur,
+    invalid: fieldState.invalid,
+    error: fieldState.error?.message
+  })
+
+  return (
+    <Field invalid={amount.invalid}>
+      <Label {...amount.labelProps}>Price in USD</Label>
+      <AmountField {...amount.controlProps} ref={field.ref} disabled={field.disabled} />
+      <FieldError {...amount.errorProps} />
+    </Field>
+  )
+}
+```
+
 ### Rules across fields
 
 `validate` receives the `FormData` and returns field or form errors, or nothing. Pass a function, or a
@@ -542,6 +612,32 @@ It also runs while fields are still empty. The schema reads one entry per field 
 as the second argument for lists, numbers, checkboxes or nested values. `DialogForm` accepts
 `validate` and `messages` too. For steps, repeatable rows or draft tracking, use the
 [workflow hooks](../../docs/powerful-forms.md).
+
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-react/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```tsx
+import { Button, Form, FormActions } from '@santi020k/lumen-react'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-react/form-controls'
+
+;<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">
+      Discard
+    </Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
 
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
@@ -590,7 +686,7 @@ For controlled composites, install the optional adapter:
 pnpm add @santi020k/lumen-react-hook-form react-hook-form@^7.76.0
 ```
 
-It exports adapters for `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
+It exports adapters for `AmountField`, `Select`, `DatePicker`, `InputOTP`, and `ListBox`. React Hook Form owns
 validation, dirty/touched state, and submission state in this mode; do not also mount
 `useFormValidation` unless two validation sources are intentional.
 
@@ -841,6 +937,12 @@ while it was closed. The visible trigger receives `aria-invalid`, `aria-describe
 explicit application validation attributes remain authoritative.
 
 ## Compatibility wrappers
+
+Spread `lumenButtonLinkPresets` or `lumenActionGroups` from `@santi020k/lumen-core` onto
+[links](https://lumen.santi020k.com/docs/components/button-link) and
+[action groups](https://lumen.santi020k.com/docs/components/button-group#action-groups).
+`ButtonLink` accepts `showArrow` and `newTab` even with `asChild`. Opening a new tab adds
+`noreferrer noopener` and changes the optional arrow to point up and right.
 
 The common wrapper primitives preserve their underlying DOM handles with React 19's ref-as-prop
 contract. `Button`, `ButtonLink`, `Link`, `Input`, `Textarea`, `Label`, `Badge`, `Card`, and
@@ -1115,7 +1217,7 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
-The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+The plus morph and the built-in open and close transitions respect reduced motion.
 
 ## Optimized images
 
@@ -1956,6 +2058,35 @@ to `stickyHeader` (pass `stickyHeader={false}` to opt out), and compact density 
 
 Use the optional `@santi020k/lumen-react/forms` entry point for validation, dependent fields,
 unsaved edit tracking, step navigation, stable repeatable rows, and cancelable asynchronous checks.
+
+Spread `getFieldProps(name)` onto a labelled `Field` to show the first visible error for that name.
+The field wires the label and message to its control. Call `validate()` on submit to check all fields
+and focus the first invalid control.
+
+```tsx
+import { Button, Field, Form, Input } from '@santi020k/lumen-react'
+import { useLumenFormWorkflow } from '@santi020k/lumen-react/forms'
+
+function Signup() {
+  const workflow = useLumenFormWorkflow()
+
+  return (
+    <Form
+      {...workflow.formProps}
+      method="post"
+      onSubmit={event => {
+        if (!workflow.validate()) event.preventDefault()
+      }}
+    >
+      <Field label="Email" {...workflow.getFieldProps('email')}>
+        <Input required type="email" />
+      </Field>
+      <Button type="submit">Subscribe</Button>
+    </Form>
+  )
+}
+```
+
 Controls associated from outside the form through `form="id"` participate in edit tracking,
 blur validation and dependent-field validation. Portaled controls use React form callbacks without
 repeating validation through native document listeners. Each native edit is processed once, and
@@ -2047,7 +2178,10 @@ for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotP
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
-For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+For a layered canvas or particle sequence, pass a project object or JSON string as `config` to
+`DotScene` or `DotSequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
@@ -2452,6 +2586,28 @@ installation, runnable examples and the provider-neutral AI conversation workflo
 
 ## Button prominence and tone
 
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
+
+To mix these effects with any variant, set the `orbit`, `shine` and `launch` boolean props. Each
+one is off by default and adds only its `ui-button--effect-*` class, so they combine with each
+other, `tone`, `shape`, `liquid` and `asChild`. For a rolling label, put a `TextRoll` inside the
+button.
+
+```tsx
+;<Button launch orbit shine variant="outline">
+  <TextRoll text="Get started" />
+  <Icon icon={ArrowRight} decorative />
+</Button>
+```
+
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
 and the default variant for the primary action. Tone changes color only; keep explicit action
@@ -2638,3 +2794,78 @@ function EditAction({ edit }: { edit: () => void }) {
   )
 }
 ```
+
+## Summary charts
+
+The nine components in `@santi020k/lumen-react/summary-charts` render on the server.
+Load the shared summary styles alongside the foundation.
+
+```tsx
+import '@santi020k/lumen-react/styles/foundation.css'
+import '@santi020k/lumen-core/styles/summary-charts.css'
+import {
+  ColorScale,
+  DataLegend,
+  GaugeChart,
+  MetricComparisonCard,
+  ProgressRing,
+  RadarChart,
+  SlopeChart,
+  Treemap,
+  WaffleChart
+} from '@santi020k/lumen-react/summary-charts'
+
+const sources = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Links', value: 20 }
+]
+
+export function Overview() {
+  return (
+    <>
+      <WaffleChart label="Visits" data={sources} />
+      <Treemap label="Sources" data={sources} />
+      <RadarChart label="Channel scores" data={sources} />
+      <SlopeChart label="Weekly visits" data={[{ label: 'Search', before: 41, after: 48 }]} />
+      <GaugeChart label="Capacity" value={72} />
+      <ProgressRing label="Reviews" value={18} max={24} />
+      <MetricComparisonCard label="Visits" value={100} previous={85} previousLabel="Last week" better="higher">
+        <DataLegend label="By channel" data={sources} />
+      </MetricComparisonCard>
+      <ColorScale
+        label="Load"
+        stops={[
+          { label: 'Low', color: 'green' },
+          { label: 'High', color: 'orange' }
+        ]}
+      />
+    </>
+  )
+}
+```
+
+Pass a larger `total` to leave empty waffle cells. Use `null` for missing slope endpoints.
+The gauge and ring clamp readings to the given bounds and accept a `formatValue` callback.
+
+## Motion scenes
+
+Import `@santi020k/lumen-core/styles/scenes.css` alongside the foundation. Install
+`@santi020k/lumen-core` as a direct dependency when using this stylesheet.
+
+```tsx
+import { ScrollScene, ScrollShrink } from '@santi020k/lumen-react/scenes'
+
+export function Stage() {
+  return (
+    <ScrollScene sticky duration="200vh">
+      <ScrollShrink to={0.65}>Selected work</ScrollShrink>
+    </ScrollScene>
+  )
+}
+```
+
+The same entry exports `HorizontalScroll`, `HoverPreview`, `ImageMosaic`, `ScrollTimeline`,
+`IntroLoader`, `CurvedSection`, `MediaTransition` and `Guidelines`. Use the
+[shared scene options](https://github.com/santi020k/lumen/blob/main/packages/astro/README.md#motion-scenes)
+with React children and pass the preview as a `preview` prop. Include a `MotionToggle` for looping scenes.

@@ -1,0 +1,119 @@
+---
+import { ButtonLink, Icon, Input, Label, Link } from '@santi020k/lumen-astro'
+import SiteLayout from '../layouts/SiteLayout.astro'
+import { sampleWord, wordmark } from '../lib/wordmark'
+
+const stops = [
+  ['origin', 'Origin', 'Scroll to explore'],
+  ['universe', 'Universe', 'Move through the stars'],
+  ['portrait', 'Life', 'A face in the light'],
+  ['flight', 'Life', 'Take flight'],
+  ['terrain', 'Life', 'Follow the peaks'],
+  ['frequency', 'Sound', 'Move to shape the waves'],
+  ['type', 'Create', 'See the finale'],
+  ['infinity', 'Infinity', 'Back to one dot']
+] as const
+---
+<SiteLayout title="Lumen Dots · Interactive dot art for the web" description="Scroll through a galaxy, a portrait and a landscape made of dots. Turn your own words into interactive art and open them in Dot Studio.">
+  <div class="story" data-story>
+    <div class="stage">
+      <canvas aria-hidden="true"></canvas>
+      <h1>Lumen Dots</h1>
+      <div class="fallback"><Link href="/showcase">Explore the showcase</Link></div>
+      <div class="writer" hidden>
+        <Label for="dot-word">Write in dots</Label>
+        <Input id="dot-word" value={sampleWord} maxlength={20} autocomplete="off" spellcheck="false" />
+      </div>
+      <div class="finish" hidden>
+        <ButtonLink href={wordmark(sampleWord,2).href} data-remix>Open Studio <Icon name="arrow-up-right" decorative /></ButtonLink>
+      </div>
+      <div class="deck shell">
+        <div class="caption">
+          <span data-number>01</span>
+          <h2 data-title>Origin</h2>
+        </div>
+        <Link class="next" variant="inherit" href="#universe" data-next>
+          <span data-hint>Scroll to explore</span><Icon name="arrow-down" decorative size="sm" />
+        </Link>
+        <nav aria-label="Jump to chapter">
+          {stops.map(([id,name],i) => i===3 || i===4 ? null : (
+            <Link href={'#'+id} aria-label={name} title={name} variant="inherit"><span></span></Link>
+          ))}
+        </nav>
+      </div>
+    </div>
+    {stops.map(([id,name,hint])=><div id={id} data-dot-stop data-name={name} data-hint={hint}></div>)}
+  </div>
+</SiteLayout>
+
+<script>
+  import { navigate } from 'astro:transitions/client'
+  import { legacyShowcasePath } from '../lib/guide-links'
+  import { mountStory } from '../lib/dot-story'
+  const redirect = () => {
+    const path = legacyShowcasePath(new URL(window.location.href))
+    if (path) void navigate(path, {history:'replace'})
+  }
+  window.addEventListener('hashchange',redirect)
+  document.addEventListener('astro:page-load',()=>{
+    redirect()
+    const root=document.querySelector<HTMLElement>('[data-story]')
+    if(root) document.addEventListener('astro:before-swap',mountStory(root),{once:true})
+  })
+</script>
+
+<style>
+  :global(body:has(.story)) {
+    --ink: 36 33% 97%;
+    --ink-soft: 240 10% 83%;
+    --canvas: 240 20% 4%;
+    --flight-night: #08080c;
+    --sky: color-mix(in srgb, var(--flight-night), #393068 calc(100% * var(--flight-dusk, 0)));
+    --horizon: color-mix(in srgb, var(--sky), #f9f6f1 calc(100% * var(--flight-light, 0)));
+    background: var(--horizon);
+    --surface-muted: 240 10% 17%;
+    --brand: 18 100% 69%;
+    --on-brand: 240 20% 4%;
+    --line: 240 5% 21%;
+  }
+  :global(body:has(.story) .mast) {position:fixed;background:linear-gradient(var(--horizon),transparent)}
+  :global(body:has(.story) .mast-row.shell) {border:0}
+  :global(body:has(.story[data-paper])), .story[data-paper] {--canvas:36 40% 96%;--ink:240 20% 8%;--ink-soft:240 15% 27%;--surface-muted:36 12% 88%;--brand:12 80% 35%;color:hsl(var(--ink))}
+  :global(:root[data-theme="dark"] body:has(.story)) {--flight-night:hsl(242 35% 3%);--canvas:242 35% 3%;--brand:264 100% 78%}
+  .story {isolation:isolate}
+  .stage::before {content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse 45% 48% at 22% 50%,#f8532410,transparent),radial-gradient(ellipse 44% 52% at 80% 50%,#765aff18,transparent)}
+  .stage::before {opacity:calc(1 - var(--flight-light, 0))}
+  .stage {position:sticky;top:0;height:100dvh;display:grid;place-items:center;overflow:hidden}
+  .stage > * {grid-area:1/1}
+  canvas {position:absolute;inset:0;width:100%;height:100%;z-index:-1;mask-image:linear-gradient(transparent,black min(16vh,8rem),black calc(100% - min(16vh,8rem)),transparent)}
+  h1 {font-size:14vw}
+  .fallback {margin-top:40vh}
+  .story[data-ready] h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .story[data-ready] .fallback,.story:not([data-ready]) :is(.deck,[data-dot-stop]) {display:none}
+  [data-dot-stop] {height:100dvh;pointer-events:none;scroll-margin:0}
+  #origin {margin-top:-100dvh}
+  .deck {align-self:end;margin-bottom:max(3.5vh,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+  .caption, .deck nav, .deck .next {display:flex;align-items:center}
+  .caption,.deck .next,.writer {gap:0.85rem}
+  .caption span,.deck h2,.deck .next,.writer {font:500 0.75rem var(--mono);letter-spacing:0.1em;text-transform:uppercase}
+  .caption span {color:hsl(var(--brand))}
+  .deck .next {text-decoration:none;min-height:44px;justify-content:center}
+  .deck .next:hover {color:hsl(var(--brand))}
+  .deck nav {justify-self:end}
+  .deck nav :global(a) {display:grid;place-items:center;width:1.7rem;height:44px}
+  .deck nav span {width:6px;height:6px;border-radius:50%;background:currentColor;opacity:0.46}
+  .deck nav :global(a:is(:hover,[aria-current])) span {opacity:1;background:hsl(var(--brand));box-shadow:0 0 0 4px hsl(var(--canvas)),0 0 0 5px hsl(var(--brand))}
+  .writer:not([hidden]) {display:grid;justify-items:center;align-self:end;margin-bottom:16dvh}
+  .writer :global(input) {text-align:center;color:#fff;background:#15151c;border:1px solid #858394;width:min(18rem,80vw);font-size:1.1rem}
+  .finish :global(a) {border-radius:99px;background:#fff;color:#101014;border:0;padding:1rem 1.5rem}
+  @media(max-width:700px){
+    .deck {grid-template-columns:1fr auto;row-gap:1rem}
+    .deck .next {grid-column:1/-1;grid-row:1;font-size:0.68rem}
+    .writer:not([hidden]) {margin-bottom:22dvh}
+  }
+  @media(max-height:550px){
+    .writer:not([hidden]) {margin-bottom:18dvh}
+    .writer :global(label),.deck .next {display:none}
+    .deck {grid-template-columns:1fr auto}
+  }
+</style>

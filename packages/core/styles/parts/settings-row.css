@@ -32,15 +32,7 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__leading {
-    display: grid;
-    flex: none;
-    place-items: center;
-    color: hsl(var(--ink-soft));
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__leading,
   .ui-settings-row > [data-slot="settings-row-leading"] {
     display: grid;
     flex: none;
@@ -50,16 +42,7 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__content {
-    display: grid;
-    min-width: 0;
-    flex: 1 1 0;
-    align-content: center;
-    gap: 0.25rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__content,
   .ui-settings-row > [data-slot="settings-row-content"] {
     display: grid;
     min-width: 0;
@@ -70,27 +53,9 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__label {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-settings-row__description {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
-  .ui-settings-row [data-slot="settings-row-label"] {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__label,
+  .ui-settings-row__description,
+  .ui-settings-row [data-slot="settings-row-label"],
   .ui-settings-row [data-slot="settings-row-description"] {
     margin: 0;
     overflow-wrap: anywhere;
@@ -98,15 +63,7 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__label {
-    color: hsl(var(--ink));
-    font-size: var(--ui-text-body-md);
-    font-weight: 600;
-    line-height: 1.4;
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__label,
   .ui-settings-row [data-slot="settings-row-label"] {
     color: hsl(var(--ink));
     font-size: var(--ui-text-body-md);
@@ -116,26 +73,14 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__label:where(label[for]) {
-    cursor: pointer;
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__label:where(label[for]),
   .ui-settings-row [data-slot="settings-row-label"]:where(label[for]) {
     cursor: pointer;
   }
 }
 
 @layer lumen.components {
-  .ui-settings-row__description {
-    color: hsl(var(--ink-muted));
-    font-size: var(--ui-text-label);
-    line-height: var(--ui-text-label-leading);
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__description,
   .ui-settings-row [data-slot="settings-row-description"] {
     color: hsl(var(--ink-muted));
     font-size: var(--ui-text-label);
@@ -144,17 +89,7 @@
 }
 
 @layer lumen.components {
-  .ui-settings-row__control {
-    display: flex;
-    min-width: 0;
-    flex: 1 0 100%;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-settings-row__control,
   .ui-settings-row > [data-slot="settings-row-control"] {
     display: flex;
     min-width: 0;
@@ -167,17 +102,7 @@
 
 @layer lumen.components {
   @container ui-settings-row (min-width: 28rem) {
-    .ui-settings-row__control {
-      max-width: 60%;
-      flex: 0 1 auto;
-      justify-content: flex-end;
-      margin-inline-start: auto;
-    }
-  }
-}
-
-@layer lumen.components {
-  @container ui-settings-row (min-width: 28rem) {
+    .ui-settings-row__control,
     .ui-settings-row > [data-slot="settings-row-control"] {
       max-width: 60%;
       flex: 0 1 auto;

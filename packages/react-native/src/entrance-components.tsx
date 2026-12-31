@@ -8,15 +8,19 @@ export interface LumenEntranceProps extends Omit<ViewProps, 'children'> {
   children?: ReactNode
   /** Milliseconds to wait before this item starts entering. */
   delay?: number
-  /** Vertical rise in points. Defaults to the theme's medium spacing. */
+  /** Vertical rise in points. Uses medium spacing for rise and zero for pop. */
   distance?: number
-  /** Animation length in milliseconds. Defaults to the theme's slow duration. */
+  /** Animation length in milliseconds. Uses slow for rise and entrance for pop. */
   duration?: number
+  /** Starting scale from 0 to 1. Defaults to 1 for rise and 0.55 for pop. */
+  fromScale?: number
   /** Position within a staggered group; each step adds `stagger` milliseconds of delay. */
   index?: number
   ref?: LumenViewRef
   /** Milliseconds added per index step. Defaults to 40. */
   stagger?: number
+  /** Pop tilts and overshoots before settling, for badges and awards. */
+  variant?: 'rise' | 'pop'
 }
 
 const defaultStagger = 40
@@ -50,9 +54,11 @@ export const LumenEntrance = ({
   delay,
   distance,
   duration,
+  fromScale,
   index,
   stagger,
   style,
+  variant = 'rise',
   ...props
 }: LumenEntranceProps): ReactElement => {
   const theme = useLumenTheme()
@@ -60,10 +66,13 @@ export const LumenEntrance = ({
   // while React attaches listeners, even before the motion preference has resolved.
   const hydrating = useSyncExternalStore(subscribe, clientRender, serverRender)
   const [staticWeb] = useState(() => Platform.OS === 'web' && hydrating)
-  const [progress] = useState(() => new Animated.Value(staticWeb || knownReducedMotion === true ? 1 : 0))
+  const [startsVisible] = useState(() => staticWeb || knownReducedMotion === true)
+  const [progress] = useState(() => new Animated.Value(startsVisible ? 1 : 0))
   const startDelay = resolveEntranceDelay({ delay, index, stagger })
-  const animationDuration = nonNegative(duration, theme.durations.slow)
-  const rise = nonNegative(distance, theme.spacing.md)
+  const pop = variant === 'pop'
+  const animationDuration = nonNegative(duration, pop ? theme.durations.entrance : theme.durations.slow)
+  const scale = Math.min(1, nonNegative(fromScale, pop ? 0.55 : 1))
+  const rise = nonNegative(distance, pop ? 0 : theme.spacing.md)
 
   useEffect(() => {
     if (staticWeb) return
@@ -89,7 +98,7 @@ export const LumenEntrance = ({
       animation = Animated.timing(progress, {
         delay: startDelay,
         duration: animationDuration,
-        easing: Easing.bezier(0.22, 1, 0.36, 1),
+        easing: pop ? Easing.bezier(0.2, 0.5, 0.4, 1) : Easing.bezier(0.22, 1, 0.36, 1),
         toValue: 1,
         useNativeDriver: Platform.OS !== 'web'
       })
@@ -97,28 +106,30 @@ export const LumenEntrance = ({
       animation.start()
     }
 
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', value => {
+    // A live change wins over a pending query. Always refresh the cache, even when a previous
+    // screen had reduced motion enabled and no entrances were mounted when it was turned off.
+    let pending = true
+    const apply = (value: boolean): void => {
+      if (!active) return
+
       knownReducedMotion = value
-
-      if (active && value) settle()
-    })
-
-    if (knownReducedMotion === true) {
-      settle()
-    } else {
-      AccessibilityInfo.isReduceMotionEnabled()
-        .then(value => {
-          knownReducedMotion = value
-
-          run(value)
-
-          return value
-        })
-        .catch(() => {
-          // Without a platform answer, show the content rather than leaving it hidden.
-          run(true)
-        })
+      if (value || (pending && !startsVisible)) run(value)
+      pending = false
     }
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', apply)
+
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(value => {
+        if (pending) apply(value)
+
+        return value
+      })
+      .catch(() => {
+        if (active && pending) {
+          pending = false
+          settle()
+        }
+      })
 
     return () => {
       active = false
@@ -127,7 +138,7 @@ export const LumenEntrance = ({
 
       subscription.remove()
     }
-  }, [animationDuration, progress, startDelay, staticWeb])
+  }, [animationDuration, pop, progress, startDelay, startsVisible, staticWeb])
 
   return (
     <Animated.View
@@ -135,8 +146,26 @@ export const LumenEntrance = ({
       style={[
         style,
         {
-          opacity: progress,
-          transform: [{ translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] }) }]
+          opacity: pop ? progress.interpolate({ inputRange: [0, 0.25, 1], outputRange: [0, 1, 1] }) : progress,
+          transform: [
+            { translateY: progress.interpolate({ inputRange: [0, 1], outputRange: [rise, 0] }) },
+            ...(pop
+              ? [
+                  {
+                    rotate: progress.interpolate({ inputRange: [0, 0.58, 1], outputRange: ['-20deg', '3deg', '0deg'] })
+                  },
+                  {
+                    scale: progress.interpolate({
+                      inputRange: [0, 0.38, 0.58, 0.8, 1],
+                      outputRange: [scale, 1, 1 + (1 - scale) * 0.2, 0.99 + scale * 0.01, 1]
+                    })
+                  }
+                ]
+              : []),
+            ...(!pop && scale < 1
+              ? [{ scale: progress.interpolate({ inputRange: [0, 1], outputRange: [scale, 1] }) }]
+              : [])
+          ]
         }
       ]}
     >

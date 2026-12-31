@@ -395,6 +395,8 @@ pub fn CollapsibleContent(props: CollapsibleContentProps) -> Element {
         div {
             class: props.class,
             "data-slot": "collapsible-content",
+            // A browser can keep the closing pixels visible during a discrete display transition.
+            inert: (!open).then_some(true),
             hidden: !open,
             ..props.attributes,
             {props.children}

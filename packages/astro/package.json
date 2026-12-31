@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-astro",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "Astro components and progressive-enhancement runtime for Lumen UI.",
   "keywords": [
     "astro",
@@ -41,6 +41,10 @@
       "types": "./index.ts",
       "import": "./index.ts"
     },
+    "./form-controls": {
+      "types": "./form-controls.ts",
+      "import": "./form-controls.ts"
+    },
     "./forms": {
       "types": "./forms.ts",
       "import": "./forms.ts"
@@ -77,7 +81,15 @@
     "./styles/themes/classic.css": "./styles/themes/classic.css",
     "./styles/themes/santi020k.css": "./styles/themes/santi020k.css",
     "./styles/effects/glass.css": "./styles/effects/glass.css",
-    "./styles/components/*.css": "./styles/components/*.css"
+    "./styles/components/*.css": "./styles/components/*.css",
+    "./summary-charts": {
+      "types": "./summary-charts.ts",
+      "import": "./summary-charts.ts"
+    },
+    "./scenes": {
+      "types": "./scenes.ts",
+      "import": "./scenes.ts"
+    }
   },
   "types": "./index.ts",
   "files": [
@@ -86,13 +98,18 @@
     "runtime",
     "styles",
     "index.ts",
+    "form-controls.ts",
     "forms.ts",
     "route-motion.ts",
     "search-dialog.ts",
     "markdown.ts",
     "AGENTS.md",
     "README.md",
-    "LICENSE"
+    "LICENSE",
+    "summary-charts",
+    "summary-charts.ts",
+    "scenes",
+    "scenes.ts"
   ],
   "scripts": {
     "build": "astro sync && tsc -p tsconfig.json --noEmit",

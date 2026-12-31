@@ -76,13 +76,224 @@
 }
 
 @layer lumen.components {
-  [data-ui-motion="reduce"] .ui-view-progress {
+  @property --_ui-view-progress-curve-top {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0.5;
+  }
+}
+
+@layer lumen.components {
+  @property --_ui-view-progress-curve-bottom {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0.5;
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress[data-curve] {
+    --_ui-curve-rest: var(--ui-curve-rest, clamp(0.375rem, 1.25vw, 1rem));
+    --_ui-curve-depth: max(
+      var(--_ui-curve-rest),
+      calc(
+        var(--_ui-curve-rest) +
+        (var(--ui-curve-depth, clamp(2.5rem, 8vw, 7.5rem)) - var(--_ui-curve-rest)) *
+        var(--_ui-motion-scale, 1)
+      )
+    );
+    --_ui-curve-fill: hsl(var(--canvas));
+    position: relative;
+    z-index: 1;
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress[data-curve][data-surface="surface"] {
+    --_ui-curve-fill: hsl(var(--surface));
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress[data-curve][data-surface="surface-muted"] {
+    --_ui-curve-fill: hsl(var(--surface-muted));
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress:is([data-curve="top"], [data-curve="both"]) {
+    margin-top: calc(-1 * var(--ui-curve-overlap, 0px));
+    padding-top: var(--_ui-curve-depth);
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress:is([data-curve="bottom"], [data-curve="both"]) {
+    margin-bottom: calc(-1 * var(--ui-curve-overlap, 0px));
+    padding-bottom: var(--_ui-curve-depth);
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress[data-curve]::before {
+    background: var(--_ui-curve-fill);
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress:is([data-curve="top"], [data-curve="both"])::before {
+    --_ui-curve-top-depth: calc(
+      var(--_ui-curve-depth) +
+      (var(--_ui-curve-rest) - var(--_ui-curve-depth)) *
+      var(--_ui-view-progress-curve-top)
+    );
+    border-top-left-radius: 50% var(--_ui-curve-top-depth);
+    border-top-right-radius: 50% var(--_ui-curve-top-depth);
+  }
+}
+
+@layer lumen.components {
+  .ui-view-progress:is([data-curve="bottom"], [data-curve="both"])::before {
+    --_ui-curve-bottom-depth: calc(
+      var(--_ui-curve-depth) +
+      (var(--_ui-curve-rest) - var(--_ui-curve-depth)) *
+      var(--_ui-view-progress-curve-bottom)
+    );
+    border-bottom-left-radius: 50% var(--_ui-curve-bottom-depth);
+    border-bottom-right-radius: 50% var(--_ui-curve-bottom-depth);
+  }
+}
+
+@layer lumen.components {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-view-progress[data-curve] {
+        view-timeline: --ui-view-curve block;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-view-progress[data-curve="top"]::before {
+        animation: ui-view-progress-curve-top linear both;
+        animation-range: cover 0% cover var(--ui-curve-range, 80vh);
+        animation-timeline: --ui-view-curve;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-view-progress[data-curve="bottom"]::before {
+        animation: ui-view-progress-curve-bottom linear both;
+        animation-range: entry-crossing 100% entry-crossing calc(100% + var(--ui-curve-range, 80vh));
+        animation-timeline: --ui-view-curve;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ui-view-progress[data-curve="both"]::before {
+        animation:
+          ui-view-progress-curve-top linear both,
+          ui-view-progress-curve-bottom linear both;
+        animation-range:
+          cover 0% cover var(--ui-curve-range, 80vh),
+          entry-crossing 100% entry-crossing calc(100% + var(--ui-curve-range, 80vh));
+        animation-timeline: --ui-view-curve, --ui-view-curve;
+      }
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-view-progress-curve-top {
+    from {
+      --_ui-view-progress-curve-top: 0;
+    }
+
+    to {
+      --_ui-view-progress-curve-top: 1;
+    }
+  }
+}
+
+@layer lumen.components {
+  @keyframes ui-view-progress-curve-bottom {
+    from {
+      --_ui-view-progress-curve-bottom: 0;
+    }
+
+    to {
+      --_ui-view-progress-curve-bottom: 1;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-view-progress[data-curve]::before {
+      background: Canvas;
+      border: 0 solid CanvasText;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-view-progress:is([data-curve="top"], [data-curve="both"])::before {
+      border-top-width: 1px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media (forced-colors: active) {
+    .ui-view-progress:is([data-curve="bottom"], [data-curve="both"])::before {
+      border-bottom-width: 1px;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media print {
+    .ui-view-progress:is([data-curve="top"], [data-curve="bottom"], [data-curve="both"]) {
+      margin-bottom: 0;
+      margin-top: 0;
+    }
+  }
+}
+
+@layer lumen.components {
+  @media print {
+    .ui-view-progress:is([data-curve="top"], [data-curve="bottom"], [data-curve="both"])::before {
+      animation: none;
+    }
+  }
+}
+
+@layer lumen.components {
+  [data-ui-motion="reduce"] .ui-view-progress,
+  [data-ui-motion="reduce"].ui-view-progress {
     animation: none;
   }
 }
 
 @layer lumen.components {
-  [data-ui-motion="reduce"].ui-view-progress {
+  :is([data-ui-motion="reduce"] .ui-view-progress, [data-ui-motion="reduce"].ui-view-progress)[data-curve]::before {
     animation: none;
   }
 }

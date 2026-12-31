@@ -1,36 +1,56 @@
 ---
-import ButtonLink from '@santi020k/lumen-astro/components/ButtonLink'
+import Button from '@santi020k/lumen-astro/components/Button'
 import Container from '@santi020k/lumen-astro/components/Container'
 import ErrorState from '@santi020k/lumen-astro/components/ErrorState'
 import Icon from '@santi020k/lumen-astro/components/Icon'
 
-import { starterHref, starterPages } from '../site'
+import { site, starterHomeHref } from '../site'
+import Lighthouse from './landing/Lighthouse.astro'
 
 interface Props {
   basePath: string
 }
 
 const { basePath } = Astro.props
-const otherPages = starterPages.filter(page => page.id !== 'landing')
 ---
 
+<!--
+  The header lists the templates. The page offers a link home and search
+  through the ⌘K command menu. The search button needs `src/scripts/command-menu.ts`, so it stays hidden
+  until that script runs, and only exists when `features.search` is on.
+-->
 <Container size="md">
   <ErrorState
-    description="This page may have moved. Return to the start or open another template."
+    description={site.features.search
+      ? 'This page is off the map. Follow the lighthouse back to the start, or search for what you need.'
+      : 'This page is off the map. Follow the lighthouse back to the start.'}
     headingLevel={1}
-    homeHref={starterHref(basePath)}
+    homeHref={starterHomeHref(basePath)}
     homeLabel="Back to the start"
     id="starter-not-found"
     kind="not-found"
     layout="page"
   >
-    <nav slot="actions" aria-label="Templates" class="starter-not-found-links">
-      {otherPages.map(page => (
-        <ButtonLink href={starterHref(basePath, page.path)} variant="ghost">
-          {page.label}
-          <Icon name="arrow-right" size="sm" decorative />
-        </ButtonLink>
-      ))}
-    </nav>
+    <div class="starter-lost-coast" slot="graphic"><Lighthouse /></div>
+    {site.features.search && (
+      <Button
+        slot="actions"
+        aria-controls="starter-command"
+        aria-haspopup="dialog"
+        data-starter-command-open
+        hidden
+        variant="outline"
+      >
+        <Icon name="search" decorative />
+        Search the site
+      </Button>
+    )}
   </ErrorState>
 </Container>
+
+<style>
+  .starter-lost-coast {
+    width: min(70vw, 20rem);
+    line-height: 0;
+  }
+</style>

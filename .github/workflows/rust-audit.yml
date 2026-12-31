@@ -29,7 +29,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -47,5 +48,5 @@ jobs:
           done < locks
           exit "$failed"
 
-      - name: Verify the D-Bus backports against RustSec and test both header decoders
+      - name: Verify D-Bus dependencies against RustSec and test both header decoders
         run: bash scripts/check-zbus-backports.sh

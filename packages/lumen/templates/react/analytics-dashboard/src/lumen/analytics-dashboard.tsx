@@ -1,5 +1,6 @@
 import './lumen-template.css'
 
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 import {
   Avatar,
   Badge,
@@ -209,7 +210,7 @@ const Person = ({ name }: { name: string }) => (
 )
 
 const RowActions = ({ name }: { name: string }) => (
-  <Button aria-label={`Open actions for ${name}`} size="icon" variant="ghost">
+  <Button aria-label={`Open actions for ${name}`} {...buttons.icon}>
     <Icon decorative name="ellipsis" />
   </Button>
 )

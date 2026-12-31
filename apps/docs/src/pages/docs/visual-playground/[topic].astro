@@ -2,6 +2,7 @@
 import { Callout, CodeTabs, Icon, Link } from '@santi020k/lumen-astro'
 
 import DocsPageHero from '../../../components/DocsPageHero.astro'
+import PlaygroundNav from '../../../components/PlaygroundNav.astro'
 import VisualGuideNavigation from '../../../components/VisualGuideNavigation.astro'
 import VisualGuideNext from '../../../components/VisualGuideNext.astro'
 import VisualWorkbench from '../../../components/VisualWorkbench.astro'
@@ -72,6 +73,7 @@ const adapters = [
 ---
 <DocsLayout title={`${guide.metaTitle} - Lumen UI`} description={guide.metaDescription} breadcrumbs={[{ href: '/docs', label: 'Docs' }, { href: '/docs/visual-playground', label: 'Visual guides' }, { href: visualGuideHref(guide.id), label: guide.label }]}>
   <div class="visual-guide-page">
+    <PlaygroundNav current="visual" />
     <div class="visual-guide-intro">
       <DocsPageHero compact eyebrow={`Visual guides / ${guide.label}`} title={guide.title} description={guide.description} />
       <VisualGuideNavigation />

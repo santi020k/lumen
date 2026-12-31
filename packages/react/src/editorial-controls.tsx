@@ -20,13 +20,35 @@ export type { LumenGlassProp } from './primitive-surface.js'
 
 type ButtonSize = 'default' | 'icon' | 'lg' | 'sm'
 
-type ButtonVariant = 'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary'
+type ButtonVariant =
+  | 'dashed'
+  | 'default'
+  | 'destructive'
+  | 'ghost'
+  | 'iris'
+  | 'launch'
+  | 'link'
+  | 'orbit'
+  | 'outline'
+  | 'raised'
+  | 'secondary'
+  | 'shine'
+  | 'soft'
+  | 'wave'
 
 export interface ButtonProps extends ComponentPropsWithRef<'button'> {
   asChild?: boolean
   /** Adds the liquid press highlight. It changes no events or semantics. */
   liquid?: boolean
+  /** Adds the trailing Lumen icon motion. Combines with any variant and the other effects. */
+  launch?: boolean
   loading?: boolean
+  /** Adds the rotating gradient border. Combines with any variant and the other effects. */
+  orbit?: boolean
+  /** Fully rounded ends. Omit it to keep the theme's button radius. */
+  shape?: 'pill'
+  /** Adds the diagonal glint. Combines with any variant and the other effects. */
+  shine?: boolean
   size?: ButtonSize
   tone?: 'danger' | 'success'
   variant?: ButtonVariant
@@ -163,19 +185,31 @@ const SlottedButton = ({ children, className, disabled, liquid, loading, forward
   )
 }
 
+interface ButtonEffects {
+  launch: boolean
+  orbit: boolean
+  shine: boolean
+}
+
 const buttonClassName = (
   className: string | undefined,
   disabledClass: boolean,
   loading: boolean,
   size: ButtonSize,
   variant: ButtonVariant,
-  tone: ButtonProps['tone']
+  tone: ButtonProps['tone'],
+  shape: ButtonProps['shape'],
+  effects: ButtonEffects
 ): string =>
   composeClassName(
     'ui-button',
     tone && `ui-button--tone-${tone}`,
     `ui-button--${variant}`,
     size === 'default' ? 'ui-button--default-size' : `ui-button--${size}`,
+    shape === 'pill' && 'ui-button--pill',
+    effects.orbit && 'ui-button--effect-orbit',
+    effects.shine && 'ui-button--effect-shine',
+    effects.launch && 'ui-button--effect-launch',
     disabledClass && 'ui-button--disabled',
     loading && 'ui-button--loading',
     className
@@ -186,9 +220,13 @@ export const Button = ({
   children,
   className,
   disabled,
+  launch = false,
   liquid = false,
   loading = false,
+  orbit = false,
   ref,
+  shape,
+  shine = false,
   size = 'default',
   type = 'button',
   tone,
@@ -199,7 +237,11 @@ export const Button = ({
   const isLiquid = liquid
   // A native button styles through `:disabled`, which follows the attribute when a script toggles
   // it. Only a slotted child, which may not support `disabled`, needs the class.
-  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone)
+  const classes = buttonClassName(className, asChild && isDisabled, loading, size, variant, tone, shape, {
+    launch,
+    orbit,
+    shine
+  })
 
   if (asChild)
     return (

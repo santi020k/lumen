@@ -1,5 +1,9 @@
 name: Apple native checks
-# cspell:words bootstatus simctl ARCHS xctestrun
+# cspell:words bootstatus simctl ARCHS xctestrun shasum
+# The PR object in the runs API follows the live branch. The plan job's first step records the event base.
+run-name: >-
+  Check Apple apps and packages ·
+  ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
 
 on:
   pull_request:
@@ -17,27 +21,51 @@ concurrency:
 
 jobs:
   classify:
-    name: Classify Apple impact
+    # The planner trusts the recorded base only from the job named exactly Plan.
+    name: Plan
+    permissions:
+      actions: read
+      contents: read
     if: github.event.repository.private == false
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      swift: ${{ steps.scope.outputs.swift }}
-      react-native: ${{ steps.scope.outputs.react-native }}
-      captures: ${{ steps.scope.outputs.captures }}
-      visual: ${{ steps.scope.outputs.visual }}
-      framework-visual: ${{ steps.scope.outputs.framework-visual }}
+      swift-lanes: ${{ steps.scope.outputs.swift-tests || steps.swift-lanes.outputs.value }}
+      components: ${{ steps.scope.outputs.components }}
+      visual-examples: ${{ steps.scope.outputs.visual-examples }}
+      # A surface runs when it is in scope and the planner was skipped or found no reusable
+      # macOS evidence. A check lane counts only when its gate step ran and passed.
+      swift: ${{ steps.scope.outputs.swift == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.jobs)['swift-checks']) }}
+      react-native: ${{ steps.scope.outputs.react-native == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks['react-native'].gate) }}
+      # The build, every group and the complete comparison count only together.
+      captures: ${{ steps.scope.outputs.captures == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.jobs)['capture-build'] || fromJSON(steps.incremental.outputs.jobs)['capture-shards'] || fromJSON(steps.incremental.outputs.jobs).captures) }}
+      visual: ${{ steps.scope.outputs.visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks.visual.gate) }}
+      framework-visual: ${{ steps.scope.outputs.framework-visual == 'true' && (steps.scope.outputs.full == 'true' || steps.incremental.outcome != 'success' || fromJSON(steps.incremental.outputs.steps).checks['framework-visual'].gate) }}
       full: ${{ steps.scope.outputs.full }}
       reason: ${{ steps.scope.outputs.reason }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # The planner reads the event base from this step name on later runs. Keep it first.
+      - name: Record PR base ${{ github.event.pull_request.base.sha }}
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "Comparing against [\`${BASE_SHA:0:8}\`]($REPOSITORY_URL/commit/$BASE_SHA)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
-          # Path classification reads commit history and this script only: skip file
-          # contents for the history and check out just the classifier.
+          # Path classification reads commit history and these scripts only: skip file
+          # contents for the history and check out only the classifier and catalog scripts.
+          # Cone mode keeps root files, so the planner also reads quality-impact.json.
           filter: blob:none
-          sparse-checkout: scripts
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+          sparse-checkout: |
+            scripts
+            apps/playground-apple/scripts
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
       - name: Resolve affected Apple surfaces
@@ -47,10 +75,34 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           HEAD_REF: ${{ github.head_ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          APPLE_PREVIEW: ${{ contains(github.event.pull_request.labels.*.name, 'ci:preview') }}
+          APPLE_FORCE: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
           PULL_REQUEST_DRAFT: ${{ github.event.pull_request.draft }}
         run: >-
           node scripts/classify-workflow-paths.mjs apple
           --base "$BASE_SHA" --head "$HEAD_SHA" --output "$GITHUB_OUTPUT"
+
+      # Only actual macOS lanes count. Linux placeholders skip the configured steps, so they
+      # cannot establish a baseline.
+      - name: Check previous Apple results
+        id: incremental
+        if: steps.scope.outputs.full == 'false' && steps.scope.outputs.reason != 'draft-release'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-apple.json
+
+      # The Swift matrix keeps its list of checks, so reduce the planner's include entries to it.
+      - name: List the Swift checks to run
+        id: swift-lanes
+        if: steps.incremental.outcome == 'success'
+        env:
+          PLANNED_MATRIX: ${{ steps.incremental.outputs.matrix }}
+        run: >-
+          node -e 'const lanes = JSON.parse(process.env.PLANNED_MATRIX)["swift-checks"].include;
+          console.log("value=" + JSON.stringify(lanes.map(lane => lane.check)))'
+          >> "$GITHUB_OUTPUT"
 
   checks:
     name: Apple ${{ matrix.check }}
@@ -65,7 +117,6 @@ jobs:
       matrix:
         check: [react-native, visual, framework-visual]
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
       LUMEN_PLAYWRIGHT_READY: "1"
     steps:
@@ -81,24 +132,31 @@ jobs:
             false) echo "Apple gate is not selected ($SCOPE_REASON)." ;;
             *) echo "Missing or invalid Apple scope." >&2; exit 1 ;;
           esac
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        if: needs.classify.outputs[matrix.check] == 'true'
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         if: needs.classify.outputs[matrix.check] == 'true'
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        if: needs.classify.outputs[matrix.check] == 'true'
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        if: needs.classify.outputs[matrix.check] == 'true'
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Set up cached browsers
         if: needs.classify.outputs[matrix.check] == 'true' && (matrix.check == 'visual' || matrix.check == 'framework-visual')
         uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
       - name: Run equivalent Apple gate
+        env:
+          LUMEN_VISUAL_EXAMPLES: ${{ needs.classify.outputs.visual-examples }}
         if: needs.classify.outputs[matrix.check] == 'true'
         run: apps/playground-apple/ci_scripts/run-native-checks.sh "${{ matrix.check }}"
       - name: Keep failure evidence
@@ -123,36 +181,39 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [swift-package, watch]
+        check: ${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_NATIVE_SETUP_READY: "1"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       # Pull requests only read Swift build caches. The cache seeding workflow writes them
-      # from main, where every pull request can restore them.
+      # from main, where every pull request can restore them. Keys name the exact Xcode build.
       - name: Restore Swift build cache
         if: matrix.check == 'swift-package'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
-          key: swift-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift') }}
-          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-27.2-
+          key: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift') }}
+          restore-keys: swift-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-
       - name: Restore playground Swift build cache
         if: matrix.check == 'swift-package'
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: apps/playground-apple/.build
-          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
-          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-27.2-
+          key: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-${{ hashFiles('Package.swift', 'apps/playground-apple/Package.swift') }}
+          restore-keys: swift-playground-${{ runner.os }}-${{ runner.arch }}-${{ env.LUMEN_XCODE_BUILD }}-
       - name: Ensure watchOS simulator support
         # CoreSimulator can still be starting on a fresh runner, which fails the download with
         # "Unable to connect to simulator".
@@ -163,12 +224,13 @@ jobs:
             sleep 30
           done
           exit 1
-      - name: Create a watch simulator matching the Xcode 27.2 runtime
+      - name: Create a watch simulator matching the selected Xcode runtime
         if: matrix.check == 'watch'
         run: |
+          runtime="$(node scripts/apple-toolchain.mjs runtime watchOS)"
           device_id="$(xcrun simctl create 'Lumen Watch' \
             com.apple.CoreSimulator.SimDeviceType.Apple-Watch-Series-12-46mm \
-            com.apple.CoreSimulator.SimRuntime.watchOS-27-2)"
+            "$runtime")"
           test -n "$device_id"
           echo "LUMEN_WATCH_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Run the selected Swift checks
@@ -207,18 +269,25 @@ jobs:
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
     runs-on: xcode-27
     timeout-minutes: 30
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+    outputs:
+      products-artifact: apple-capture-products-${{ github.run_attempt }}
+      products-digest: ${{ steps.build.outputs.digest }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - name: Verify stable Apple toolchain
-        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22.x
+      # Capture groups select the same way and reject products built by any other Xcode.
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+      - name: Verify stable Apple toolchain
+        run: apps/playground-apple/scripts/check-app-store-toolchain.sh
       - name: Build app and native Tour test bundle once
+        id: build
         run: |
           xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
             -scheme LumenApplePlaygroundPerformance -configuration Debug \
@@ -228,9 +297,14 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build-for-testing
           node .github/scripts/apple-capture-products.mjs record "$RUNNER_TEMP/capture-build/Build/Products"
           tar -czf "$RUNNER_TEMP/capture-products.tar.gz" -C "$RUNNER_TEMP/capture-build/Build/Products" .
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+          # Shards and the final gate pin this archive digest, so every group runs the same build.
+          digest="$(shasum -a 256 "$RUNNER_TEMP/capture-products.tar.gz" | cut -d ' ' -f 1)"
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+          echo "Native products: $(stat -f %z "$RUNNER_TEMP/capture-products.tar.gz") bytes, sha256 $digest"
+      - name: Upload Apple builds for screenshot capture
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: apple-capture-products
+          name: apple-capture-products-${{ github.run_attempt }}
           path: ${{ runner.temp }}/capture-products.tar.gz
           if-no-files-found: error
           compression-level: 0
@@ -242,62 +316,114 @@ jobs:
     if: github.event.repository.private == false && needs.classify.outputs.captures == 'true'
     runs-on: xcode-27
     timeout-minutes: 60
+    # Matrix outputs combine per group and survive a partial rerun, so the gate pins each
+    # group's latest successful attempt and evidence artifact.
+    outputs:
+      evidence-0: ${{ steps.pin.outputs.evidence-0 }}
+      evidence-1: ${{ steps.pin.outputs.evidence-1 }}
+      evidence-2: ${{ steps.pin.outputs.evidence-2 }}
+      evidence-3: ${{ steps.pin.outputs.evidence-3 }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: ${{ fromJSON(needs.classify.outputs.components && '[0,1]' || '[0,1,2,3]') }}
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      COMPONENTS: ${{ needs.classify.outputs.components }}
+      CAPTURE_SHARD: ${{ matrix.shard }}
+      PRODUCTS_DIGEST: ${{ needs.capture-build.outputs.products-digest }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+      # Each group compares its own PNGs, so only compact evidence leaves the runner.
+      - name: Set up pnpm workspace
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
       - name: Verify stable Apple toolchain
         run: apps/playground-apple/scripts/check-app-store-toolchain.sh
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      - name: Download Apple builds for screenshot capture
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          node-version: 22.x
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: apple-capture-products
+          name: ${{ needs.capture-build.outputs.products-artifact }}
           path: ${{ runner.temp }}/capture-download
       - name: Verify shared native products
         run: |
-          mkdir -p "$RUNNER_TEMP/capture-products"
-          tar -xzf "$RUNNER_TEMP/capture-download/capture-products.tar.gz" -C "$RUNNER_TEMP/capture-products"
+          start=$SECONDS
+          mkdir -p "$RUNNER_TEMP/capture-products" "$RUNNER_TEMP/capture-logs"
+          : > "$RUNNER_TEMP/capture-timings.txt"
+          archive="$RUNNER_TEMP/capture-download/capture-products.tar.gz"
+          [[ "$PRODUCTS_DIGEST" =~ ^[0-9a-f]{64}$ ]]
+          test "$(shasum -a 256 "$archive" | cut -d ' ' -f 1)" = "$PRODUCTS_DIGEST"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/capture-products"
           node .github/scripts/apple-capture-products.mjs verify "$RUNNER_TEMP/capture-products"
           echo "LUMEN_CAPTURE_PRODUCTS=$RUNNER_TEMP/capture-products" >> "$GITHUB_ENV"
+          echo "products=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
       - name: Select native screenshot device
         run: |
-          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+          runtime="$(node scripts/apple-toolchain.mjs runtime iOS)"
+          echo "LUMEN_SIMULATOR_RUNTIME=$runtime" >> "$GITHUB_ENV"
+          device_id="$(xcrun simctl create 'Lumen CI' com.apple.CoreSimulator.SimDeviceType.iPhone-18-Pro-Max "$runtime")"
           echo "LUMEN_SIMULATOR_UDID=$device_id" >> "$GITHUB_ENV"
       - name: Capture assigned native components
-        env:
-          CAPTURE_SHARD: ${{ matrix.shard }}
+        id: capture
         run: |
-          node .github/scripts/apple-capture-shard.mjs "$CAPTURE_SHARD" 4 > "$RUNNER_TEMP/components.txt"
+          start=$SECONDS
+          count=4
+          if [[ -n "$COMPONENTS" ]]; then count=2; fi
+          # A small focused selection stays on group 0. Group 1 then only opens Components on
+          # the iPad below. A failed plan stops the step instead of reading as an empty group.
+          if [[ "$count" == 2 && "$CAPTURE_SHARD" == 1 ]]; then
+            planned="$(node .github/scripts/apple-capture-shard.mjs 1 2)"
+            if [[ -z "$planned" ]]; then
+              : > "$RUNNER_TEMP/components.txt"
+              echo "navigation-only=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          node .github/scripts/apple-capture-shard.mjs "$CAPTURE_SHARD" "$count" > "$RUNNER_TEMP/components.txt"
           components=()
           while IFS= read -r component; do
             components+=("$component")
           done < "$RUNNER_TEMP/components.txt"
           CI_XCODE_CLOUD=1 apps/playground-apple/scripts/capture-component-screenshots.sh \
             apps/playground-apple/Screenshots "${components[@]}"
+          CI_XCODE_CLOUD=1 LUMEN_CAPTURE_APPEARANCE=dark apps/playground-apple/scripts/capture-component-screenshots.sh \
+            apps/playground-apple/Screenshots/dark "${components[@]}"
+          echo "capture=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
+      - name: Compare assigned native references
+        if: steps.capture.outputs.navigation-only != 'true'
+        run: |
+          set -o pipefail
+          start=$SECONDS
+          slugs="$(tr '[:upper:] ' '[:lower:]-' < "$RUNNER_TEMP/components.txt" | paste -sd , -)"
+          test -n "$slugs"
+          source scripts/native-capture-retry.sh
+          root="$GITHUB_WORKSPACE/apps/playground-apple/Screenshots"
+          retry_native_capture apple "$root" light 0.12 "$slugs" 2>&1 | tee "$RUNNER_TEMP/capture-logs/compare.log"
+          retry_native_capture apple "$root" dark 0.12 "$slugs" 2>&1 | tee "$RUNNER_TEMP/capture-logs/compare-dark.log"
+          echo "compare=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
       - name: Open Components from Home on iPhone and iPad
         if: matrix.shard == 0 || matrix.shard == 1
         env:
-          CAPTURE_SHARD: ${{ matrix.shard }}
+          NAVIGATION_ONLY: ${{ steps.capture.outputs.navigation-only }}
         run: |
           set -o pipefail
+          start=$SECONDS
           device_id="$LUMEN_SIMULATOR_UDID"
           if [[ "$CAPTURE_SHARD" == 1 ]]; then
-            xcrun simctl shutdown "$device_id"
-            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 com.apple.CoreSimulator.SimRuntime.iOS-27-2)"
+            if [[ "$NAVIGATION_ONLY" != true ]]; then xcrun simctl shutdown "$device_id"; fi
+            device_id="$(xcrun simctl create 'Lumen iPad CI' com.apple.CoreSimulator.SimDeviceType.iPad-Air-11-inch-M4 "$LUMEN_SIMULATOR_RUNTIME")"
           fi
           # A simulator that xcodebuild boots itself can leave the UI test runner stalled while
           # preparing; finish the first boot before testing.
           xcrun simctl boot "$device_id" 2>/dev/null || true
           xcrun simctl bootstatus "$device_id" -b
-          test_log="$RUNNER_TEMP/open-components.log"
+          test_log="$RUNNER_TEMP/capture-logs/open-components.log"
           open_components() {
             xcodebuild -xctestrun "$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun \
               -destination "platform=iOS Simulator,id=$device_id" \
@@ -312,35 +438,66 @@ jobs:
             grep -Fq "Timed out while launching application via Xcode." "$test_log" ||
             { ! grep -Fq "Test Case '" "$test_log" && grep -Fq "before establishing connection" "$test_log"; }
           }; then
-            echo "The simulator could not start the Components check. Trying once more."
+            # A runner that never connected usually stays stuck on the same boot, so restart
+            # the disposable simulator before the single retry.
+            echo "The simulator could not start the Components check. Restarting it and trying once more."
+            cp "$test_log" "$RUNNER_TEMP/capture-logs/open-components-first-attempt.log"
+            xcrun simctl shutdown "$device_id" 2>/dev/null || true
+            xcrun simctl boot "$device_id"
+            xcrun simctl bootstatus "$device_id" -b
             open_components
-          else
+          elif [[ "$status" != 0 ]]; then
             exit "$status"
           fi
-      - name: Upload native captures
+          echo "navigation=$((SECONDS - start))" >> "$RUNNER_TEMP/capture-timings.txt"
+      - name: Record native capture evidence
+        run: |
+          node .github/scripts/apple-capture-evidence.mjs record "$RUNNER_TEMP/capture-evidence"
+        env:
+          CAPTURE_ASSIGNMENTS: ${{ runner.temp }}/components.txt
+          CAPTURE_SCREENSHOTS: apps/playground-apple/Screenshots
+          CAPTURE_TIMINGS: ${{ runner.temp }}/capture-timings.txt
+          PRODUCTS_ARCHIVE: ${{ runner.temp }}/capture-download/capture-products.tar.gz
+      # Attempt-scoped names keep a rerun from mixing evidence with an earlier attempt.
+      - name: Upload native capture evidence
+        id: upload-evidence
+        if: success()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: apple-captures-${{ matrix.shard }}
-          path: apps/playground-apple/Screenshots/*.png
+          name: apple-capture-evidence-a${{ github.run_attempt }}-s${{ matrix.shard }}
+          path: ${{ runner.temp }}/capture-evidence/shard-${{ matrix.shard }}.json
           if-no-files-found: error
-          compression-level: 0
-          retention-days: 1
+          retention-days: 14
+      - name: Pin native capture evidence for the final gate
+        id: pin
+        env:
+          ARTIFACT_ID: ${{ steps.upload-evidence.outputs.artifact-id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]
+          echo "evidence-${CAPTURE_SHARD}=${GITHUB_RUN_ATTEMPT}:${ARTIFACT_ID}" >> "$GITHUB_OUTPUT"
 
       - name: Keep native capture failure evidence
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: apple-capture-failure-${{ matrix.shard }}
-          path: apps/playground-apple/Screenshots
-          retention-days: 1
+          name: apple-capture-failure-a${{ github.run_attempt }}-s${{ matrix.shard }}
+          path: |
+            apps/playground-apple/Screenshots
+            ${{ runner.temp }}/capture-logs
+            ${{ runner.temp }}/capture-timings.txt
+          retention-days: 3
 
   captures:
     name: Apple captures
     needs: [classify, capture-build, capture-shards]
     if: always() && github.event.repository.private == false
-    # Only PNG comparison runs here; all native builds and captures run on macOS.
+    # Each macOS group compares its own PNGs. This gate verifies their evidence covers the
+    # exact plan for this revision, run, build and baseline, without images. Every group must
+    # have succeeded in its latest attempt; "Re-run failed jobs" keeps the others' pinned evidence.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
+    env:
+      CAPTURE_PINS: ${{ toJSON(needs.capture-shards.outputs) }}
     steps:
       - name: Require every selected native capture group
         env:
@@ -362,32 +519,52 @@ jobs:
               ;;
             *) echo "Missing or invalid native capture scope." >&2; exit 1 ;;
           esac
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: needs.classify.outputs.captures == 'true'
         with:
           fetch-depth: 1
-      - uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+          sparse-checkout: |
+            .github/scripts
+            apps/playground-apple/scripts
+            apps/docs/src/data/native-component-captures.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: needs.classify.outputs.captures == 'true'
         with:
-          cache-save: default-branch
           node-version: 22.x
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Pin verification reports from Apple capture groups
+        id: evidence
+        if: needs.classify.outputs.captures == 'true'
+        env:
+          COMPONENTS: ${{ needs.classify.outputs.components }}
+        run: node .github/scripts/apple-capture-evidence.mjs pins >> "$GITHUB_OUTPUT"
+      - name: Collect verification reports from Apple capture groups
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         if: needs.classify.outputs.captures == 'true'
         with:
-          pattern: apple-captures-*
-          merge-multiple: true
-          path: apps/playground-apple/Screenshots
+          artifact-ids: ${{ steps.evidence.outputs.ids }}
+          path: ${{ runner.temp }}/capture-evidence
+      - name: Verify selected native capture groups
+        if: needs.classify.outputs.captures == 'true' && needs.classify.outputs.components != ''
+        env:
+          COMPONENTS: ${{ needs.classify.outputs.components }}
+          PRODUCTS_DIGEST: ${{ needs.capture-build.outputs.products-digest }}
+        run: node .github/scripts/apple-capture-evidence.mjs verify "$RUNNER_TEMP/capture-evidence"
+
+      # A focused comparison cannot supply the full-catalog evidence used for future PRs.
       - name: Compare the complete native catalog
-        if: needs.classify.outputs.captures == 'true'
-        run: |
-          pnpm --filter @santi020k/lumen-docs exec node --experimental-strip-types \
-            scripts/sync-native-component-captures.mjs \
-            --compare --platform=apple --source=default --tolerance=0.12
+        if: needs.classify.outputs.captures == 'true' && needs.classify.outputs.components == ''
+        env:
+          PRODUCTS_DIGEST: ${{ needs.capture-build.outputs.products-digest }}
+        run: node .github/scripts/apple-capture-evidence.mjs verify "$RUNNER_TEMP/capture-evidence"
 
   qualification:
     name: Apple full qualification
     needs: [classify, checks, swift, captures]
-    if: always() && github.event.repository.private == false && needs.classify.outputs.full == 'true'
+    if: always() && github.event.repository.private == false && needs.classify.outputs.full == 'true' && github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

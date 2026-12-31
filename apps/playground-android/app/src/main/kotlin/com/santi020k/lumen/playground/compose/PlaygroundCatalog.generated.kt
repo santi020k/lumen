@@ -8,7 +8,7 @@ internal data class PlaygroundSection(
     val title: String
 )
 
-internal const val playgroundLumenVersion = "7.1.0"
+internal const val playgroundLumenVersion = "7.2.0"
 
 internal val playgroundSections = listOf(
     PlaygroundSection(
@@ -174,7 +174,16 @@ internal val playgroundSections = listOf(
             "Stat group",
             "Steps",
             "Animated number",
-            "Change summary"
+            "Change summary",
+            "Waffle chart",
+            "Slope chart",
+            "Data legend",
+            "Radar chart",
+            "Treemap",
+            "Color scale",
+            "Gauge chart",
+            "Progress ring",
+            "Metric comparison card"
         )
     ),
     PlaygroundSection(

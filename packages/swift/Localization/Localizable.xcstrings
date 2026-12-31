@@ -642,6 +642,12 @@
             "state": "translated",
             "value": "Country code"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código de país"
+          }
         }
       }
     },
@@ -868,6 +874,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Enter a complete phone number."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingresa un número de teléfono completo."
           }
         }
       }
@@ -1609,6 +1621,23 @@
         }
       }
     },
+    "Modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modified"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modificado"
+          }
+        }
+      }
+    },
     "Mon": {
       "extractionState": "manual",
       "localizations": {
@@ -1616,6 +1645,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mon"
+          }
+        }
+      }
+    },
+    "More actions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más acciones"
           }
         }
       }
@@ -1764,6 +1810,17 @@
         }
       }
     },
+    "No change": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No change"
+          }
+        }
+      }
+    },
     "No chart data available.": {
       "extractionState": "manual",
       "localizations": {
@@ -1782,6 +1839,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "No command highlighted"
+          }
+        }
+      }
+    },
+    "No data to show.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No data to show."
           }
         }
       }
@@ -1991,6 +2059,17 @@
         }
       }
     },
+    "Not enough data to draw this chart.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not enough data to draw this chart."
+          }
+        }
+      }
+    },
     "Not selected": {
       "extractionState": "manual",
       "localizations": {
@@ -2141,6 +2220,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Phone number"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Número de teléfono"
           }
         }
       }
@@ -2340,6 +2425,17 @@
         }
       }
     },
+    "Remaining": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remaining"
+          }
+        }
+      }
+    },
     "Remove": {
       "extractionState": "manual",
       "localizations": {
@@ -2364,6 +2460,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Required"
+          }
+        }
+      }
+    },
+    "Reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
           }
         }
       }
@@ -2510,6 +2623,12 @@
             "state": "translated",
             "value": "Search countries"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buscar países"
+          }
         }
       }
     },
@@ -2598,6 +2717,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Select country"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seleccionar país"
           }
         }
       }
@@ -2973,6 +3098,17 @@
         }
       }
     },
+    "This scale needs two or more valid colors.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This scale needs two or more valid colors."
+          }
+        }
+      }
+    },
     "Thu": {
       "extractionState": "manual",
       "localizations": {
@@ -3030,6 +3166,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Toggle color theme"
+          }
+        }
+      }
+    },
+    "Toggle zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toggle zoom"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alternar zoom"
           }
         }
       }

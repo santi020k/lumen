@@ -78,6 +78,35 @@ export const getInitialComponentsView = ({
 }): ComponentsView =>
   embedded && normalizeComponentQuery(component).length === 0 && !isComponentCategory(category) ? 'showcase' : 'catalog'
 
+/** How the catalog lists components: grouped names, or a live gallery of interactive highlights. */
+export type ComponentsBrowseMode = 'gallery' | 'list'
+
+export const isComponentsBrowseMode = (value: string): value is ComponentsBrowseMode =>
+  value === 'gallery' || value === 'list'
+
+/**
+ * Interactive highlights the gallery mounts live for each category. Each name keeps its catalog
+ * category, and the full catalog stays one action away from every group.
+ */
+export const galleryHighlights: Readonly<Record<ComponentCategory, readonly string[]>> = {
+  actions: ['Button', 'Chip', 'Toggle group'],
+  ai: ['Message', 'Prompt suggestions', 'Approval card'],
+  data: ['Stat', 'Bar chart', 'List row', 'Disclosure'],
+  feedback: ['Badge', 'Alert', 'Progress', 'Empty state'],
+  forms: ['Text field', 'Toggle', 'Checkbox', 'Radio group', 'Segmented control', 'Tabs', 'Slider', 'Rating'],
+  foundations: ['Icon button', 'Illustration', 'Dot shape'],
+  navigation: ['Sheet', 'Navigation bar', 'Breadcrumb']
+}
+
+/** Gallery highlights in catalog order, for one category or all of them. */
+export const getGalleryComponentNames = (category: ComponentCategory | 'all'): string[] =>
+  componentCategories
+    .filter(definition => category === 'all' || definition.value === category)
+    .flatMap(definition => definition.names.filter(name => galleryHighlights[definition.value].includes(name)))
+
+/** A stable automation ID segment for a component name, such as `toggle-group`. */
+export const getComponentSlug = (name: string): string => name.trim().toLowerCase().split(' ').join('-')
+
 /** Keep phone destinations reachable below content; reserve a readable rail from tablet widths. */
 export const getPlaygroundShellLayout = (width: number): { layout: 'bar' | 'rail'; railWidth: number } => {
   if (width < 768) return { layout: 'bar', railWidth: 0 }

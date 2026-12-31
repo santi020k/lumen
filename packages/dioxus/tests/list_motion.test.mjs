@@ -175,6 +175,98 @@ test('toasts glide with a bottom stack while CSS owns entry, scoped and system r
   assert.equal(animations.length, 1)
 })
 
+test('an interrupted move resumes from its measured offset, and an unreadable offset settles at once', async context => {
+  const { root, animations, window } = await mount(
+    context,
+    ['group', 'standard', false],
+    `<div data-ui-list-motion="queue">
+      <span data-ui-motion-key="a"></span>
+      <span data-ui-motion-key="b"></span>
+      <span data-ui-motion-key="c"></span>
+    </div>`
+  )
+  const [a, b, c] = root.children
+  // The browser reports each item's animated translate while its move runs.
+  const offsets = new Map()
+  const computed = window.getComputedStyle.bind(window)
+
+  window.getComputedStyle = element => {
+    const style = computed(element)
+
+    if (!offsets.has(element)) return style
+
+    return {
+      getPropertyValue: name => (name === 'translate' ? offsets.get(element) : style.getPropertyValue(name))
+    }
+  }
+
+  root.append(a)
+  await setImmediate()
+  assert.deepEqual(
+    animations.map(animation => [animation.element, animation.frames[0].translate]),
+    [
+      [b, '0px 20px'],
+      [c, '0px 20px'],
+      [a, '0px -40px']
+    ]
+  )
+
+  // Halfway through, each item sits midway between its old and new place.
+  offsets.set(b, '0px 10px')
+  offsets.set(c, '0px 10px')
+  offsets.set(a, '0px -20px')
+  root.prepend(a)
+  await setImmediate()
+  assert.equal(
+    animations.slice(0, 3).every(animation => animation.canceled),
+    true
+  )
+  assert.deepEqual(
+    animations.slice(3).map(animation => [animation.element, animation.frames[0].translate]),
+    [
+      [a, '0px 20px'],
+      [b, '0px -10px'],
+      [c, '0px -10px']
+    ]
+  )
+
+  // A value that is not plain pixels can't place items, so the next layout applies immediately.
+  offsets.set(a, '10%')
+  root.append(a)
+  await setImmediate()
+  assert.equal(
+    animations.slice(3).every(animation => animation.canceled),
+    true
+  )
+  assert.equal(animations.length, 6)
+})
+
+test('a move interrupted while an exit copy fades settles at once', async context => {
+  const { root, animations } = await mount(
+    context,
+    ['tags', 'standard', true],
+    `<div data-ui-list-motion="chips">
+      <span data-ui-tag data-value="a">A</span>
+      <span data-ui-tag data-value="b">B</span>
+      <span data-ui-tag data-value="c">C</span>
+    </div>`
+  )
+  const [first, second] = root.children
+
+  first.remove()
+  await setImmediate()
+  assert.equal(animations.length, 3)
+
+  second.remove()
+  await setImmediate()
+  assert.equal(animations.length, 3)
+  assert.equal(
+    animations.every(animation => animation.canceled),
+    true
+  )
+  assert.equal(root.querySelector('[data-ui-motion-ghost]'), null)
+})
+
 test('motion groups skip ambiguous keys and unsafe copies, then fade only new keyed items', async context => {
   const { root, animations, window } = await mount(
     context,

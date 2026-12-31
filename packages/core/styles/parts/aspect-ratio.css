@@ -18,15 +18,7 @@
 }
 
 @layer lumen.components {
-  .ui-aspect-ratio > :is(img, video, picture, .ui-image) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-aspect-ratio > :is(img, video, picture, .ui-image),
   .ui-aspect-ratio > :is(picture, .ui-image) > img {
     display: block;
     width: 100%;

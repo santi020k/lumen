@@ -1,0 +1,1777 @@
+{
+  "revision": "5770e5c69",
+  "baseline": "v7.1.0",
+  "esbuild": "0.28.2",
+  "components": {
+    "Accordion": {
+      "raw": 3876,
+      "gzip": 1722,
+      "previousGzip": 1722,
+      "previousCssGzip": 1774
+    },
+    "Affix": {
+      "raw": 3903,
+      "gzip": 1750,
+      "previousGzip": 1751,
+      "previousCssGzip": 231
+    },
+    "Agenda": {
+      "raw": 3839,
+      "gzip": 1704,
+      "previousGzip": 1704,
+      "previousCssGzip": 726
+    },
+    "Alert": {
+      "raw": 3934,
+      "gzip": 1754,
+      "previousGzip": 1754,
+      "previousCssGzip": 787
+    },
+    "AlertDialog": {
+      "raw": 7425,
+      "gzip": 3197,
+      "previousGzip": 3197,
+      "previousCssGzip": 1891
+    },
+    "AmountField": {
+      "raw": 12057,
+      "gzip": 4948,
+      "previousGzip": 4947,
+      "previousCssGzip": 3086
+    },
+    "Anchor": {
+      "raw": 7496,
+      "gzip": 3372,
+      "previousGzip": 3371,
+      "previousCssGzip": 550
+    },
+    "AnimatedLogo": {
+      "raw": 3780,
+      "gzip": 1675,
+      "previousGzip": 1675,
+      "previousCssGzip": 536
+    },
+    "AnimatedNumber": {
+      "raw": 11908,
+      "gzip": 5008,
+      "previousGzip": 3956,
+      "previousCssGzip": 738
+    },
+    "AnimatedPortrait": {
+      "raw": 3790,
+      "gzip": 1690,
+      "previousGzip": 1690,
+      "previousCssGzip": 1534
+    },
+    "AnimationTimeline": {
+      "raw": 96868,
+      "gzip": 39745,
+      "previousGzip": 46711,
+      "previousCssGzip": 302
+    },
+    "AppHeader": {
+      "raw": 4121,
+      "gzip": 1727,
+      "previousGzip": 1727,
+      "previousCssGzip": 624
+    },
+    "ApprovalCard": {
+      "raw": 11521,
+      "gzip": 4631,
+      "previousGzip": 4628,
+      "previousCssGzip": 4880
+    },
+    "AspectRatio": {
+      "raw": 3762,
+      "gzip": 1670,
+      "previousGzip": 1667,
+      "previousCssGzip": 330
+    },
+    "Attachment": {
+      "raw": 3910,
+      "gzip": 1734,
+      "previousGzip": 1733,
+      "previousCssGzip": 1236
+    },
+    "AttachmentList": {
+      "raw": 3455,
+      "gzip": 1511,
+      "previousGzip": 1512,
+      "previousCssGzip": 325
+    },
+    "AttachmentPreview": {
+      "raw": 5795,
+      "gzip": 2681,
+      "previousGzip": 2680,
+      "previousCssGzip": 789
+    },
+    "Autocomplete": {
+      "raw": 3772,
+      "gzip": 1672,
+      "previousGzip": 1672,
+      "previousCssGzip": 2547
+    },
+    "Avatar": {
+      "raw": 4597,
+      "gzip": 2118,
+      "previousGzip": 2117,
+      "previousCssGzip": 513
+    },
+    "BackToTop": {
+      "raw": 5226,
+      "gzip": 2398,
+      "previousGzip": 2399,
+      "previousCssGzip": 669
+    },
+    "Backdrop": {
+      "raw": 3893,
+      "gzip": 1722,
+      "previousGzip": 1722,
+      "previousCssGzip": 663
+    },
+    "Badge": {
+      "raw": 3704,
+      "gzip": 1634,
+      "previousGzip": 1634,
+      "previousCssGzip": 1013
+    },
+    "Banner": {
+      "raw": 4366,
+      "gzip": 1995,
+      "previousGzip": 1996,
+      "previousCssGzip": 367
+    },
+    "BarChart": {
+      "raw": 27412,
+      "gzip": 10544,
+      "previousGzip": 10538,
+      "previousCssGzip": 6315
+    },
+    "BoxPlot": {
+      "raw": 13344,
+      "gzip": 5340,
+      "previousGzip": 5340,
+      "previousCssGzip": 4484
+    },
+    "Breadcrumb": {
+      "raw": 4208,
+      "gzip": 1880,
+      "previousGzip": 1880,
+      "previousCssGzip": 602
+    },
+    "Bubble": {
+      "raw": 3902,
+      "gzip": 1740,
+      "previousGzip": 1740,
+      "previousCssGzip": 463
+    },
+    "BulletChart": {
+      "raw": 12729,
+      "gzip": 5025,
+      "previousGzip": 5025,
+      "previousCssGzip": 3567
+    },
+    "Button": {
+      "raw": 7252,
+      "gzip": 3056,
+      "previousGzip": 3051,
+      "previousCssGzip": 3834
+    },
+    "ButtonGroup": {
+      "raw": 3710,
+      "gzip": 1645,
+      "previousGzip": 1646,
+      "previousCssGzip": 369
+    },
+    "ButtonLink": {
+      "raw": 4560,
+      "gzip": 2068,
+      "previousGzip": 2068,
+      "previousCssGzip": 4918
+    },
+    "Calendar": {
+      "raw": 19047,
+      "gzip": 7364,
+      "previousGzip": 7335,
+      "previousCssGzip": 2833
+    },
+    "CalendarHeatmap": {
+      "raw": 11692,
+      "gzip": 4870,
+      "previousGzip": 4871,
+      "previousCssGzip": 4019
+    },
+    "Callout": {
+      "raw": 3855,
+      "gzip": 1697,
+      "previousGzip": 1697,
+      "previousCssGzip": 837
+    },
+    "CanvasToolbar": {
+      "raw": 96856,
+      "gzip": 39744,
+      "previousGzip": 46712,
+      "previousCssGzip": 228
+    },
+    "Card": {
+      "raw": 4721,
+      "gzip": 2116,
+      "previousGzip": 2116,
+      "previousCssGzip": 1139
+    },
+    "CardContent": {
+      "raw": 4412,
+      "gzip": 1999,
+      "previousGzip": 1999,
+      "previousCssGzip": 1139
+    },
+    "CardDescription": {
+      "raw": 4424,
+      "gzip": 2002,
+      "previousGzip": 2002,
+      "previousCssGzip": 1139
+    },
+    "CardFooter": {
+      "raw": 4409,
+      "gzip": 2000,
+      "previousGzip": 2000,
+      "previousCssGzip": 1139
+    },
+    "CardHeader": {
+      "raw": 4409,
+      "gzip": 1998,
+      "previousGzip": 1999,
+      "previousCssGzip": 1139
+    },
+    "CardTitle": {
+      "raw": 4406,
+      "gzip": 1999,
+      "previousGzip": 1999,
+      "previousCssGzip": 1139
+    },
+    "Carousel": {
+      "raw": 3867,
+      "gzip": 1715,
+      "previousGzip": 1715,
+      "previousCssGzip": 615
+    },
+    "Cascader": {
+      "raw": 25767,
+      "gzip": 9794,
+      "previousGzip": 9671,
+      "previousCssGzip": 4731
+    },
+    "ChangeSummary": {
+      "raw": 4111,
+      "gzip": 1717,
+      "previousGzip": 1719,
+      "previousCssGzip": 840
+    },
+    "CharacterCount": {
+      "raw": 8520,
+      "gzip": 3584,
+      "previousGzip": 3584,
+      "previousCssGzip": 359
+    },
+    "Chart": {
+      "raw": 4340,
+      "gzip": 1910,
+      "previousGzip": 1909,
+      "previousCssGzip": 3034
+    },
+    "ChartMotion": {
+      "raw": 4371,
+      "gzip": 2027,
+      "previousGzip": 1877,
+      "previousCssGzip": 83
+    },
+    "Checkbox": {
+      "raw": 3495,
+      "gzip": 1546,
+      "previousGzip": 1546,
+      "previousCssGzip": 1161
+    },
+    "CheckboxCard": {
+      "raw": 4170,
+      "gzip": 1814,
+      "previousGzip": 1814,
+      "previousCssGzip": 1896
+    },
+    "CheckboxGroup": {
+      "raw": 3948,
+      "gzip": 1765,
+      "previousGzip": 1765,
+      "previousCssGzip": 382
+    },
+    "ChoiceList": {
+      "raw": 3359,
+      "gzip": 1470,
+      "previousGzip": 1470,
+      "previousCssGzip": 674
+    },
+    "Code": {
+      "raw": 19785,
+      "gzip": 7704,
+      "previousGzip": 7704,
+      "previousCssGzip": 5408
+    },
+    "CodeTabs": {
+      "raw": 28753,
+      "gzip": 11071,
+      "previousGzip": 11071,
+      "previousCssGzip": 6050
+    },
+    "Collapsible": {
+      "raw": 3616,
+      "gzip": 1588,
+      "previousGzip": 1588,
+      "previousCssGzip": 1501
+    },
+    "ColorPicker": {
+      "raw": 3734,
+      "gzip": 1660,
+      "previousGzip": 1660,
+      "previousCssGzip": 339
+    },
+    "ComboChart": {
+      "raw": 29296,
+      "gzip": 11455,
+      "previousGzip": 11451,
+      "previousCssGzip": 6872
+    },
+    "Combobox": {
+      "raw": 21607,
+      "gzip": 8417,
+      "previousGzip": 8277,
+      "previousCssGzip": 6860
+    },
+    "Command": {
+      "raw": 3859,
+      "gzip": 1714,
+      "previousGzip": 1714,
+      "previousCssGzip": 844
+    },
+    "Container": {
+      "raw": 3639,
+      "gzip": 1588,
+      "previousGzip": 1588,
+      "previousCssGzip": 279
+    },
+    "ContextMenu": {
+      "raw": 3943,
+      "gzip": 1756,
+      "previousGzip": 1756,
+      "previousCssGzip": 1306
+    },
+    "ContextNavigation": {
+      "raw": 3984,
+      "gzip": 1739,
+      "previousGzip": 1739,
+      "previousCssGzip": 505
+    },
+    "CopyButton": {
+      "raw": 11703,
+      "gzip": 4649,
+      "previousGzip": 4647,
+      "previousCssGzip": 5687
+    },
+    "CoverImage": {
+      "raw": 3914,
+      "gzip": 1759,
+      "previousGzip": 1759,
+      "previousCssGzip": 468
+    },
+    "DataTable": {
+      "raw": 32362,
+      "gzip": 12196,
+      "previousGzip": 11815,
+      "previousCssGzip": 10033
+    },
+    "DatePicker": {
+      "raw": 30902,
+      "gzip": 11444,
+      "previousGzip": 11179,
+      "previousCssGzip": 5659
+    },
+    "DateRangePicker": {
+      "raw": 4917,
+      "gzip": 2265,
+      "previousGzip": 2223,
+      "previousCssGzip": 848
+    },
+    "DescriptionDetail": {
+      "raw": 3780,
+      "gzip": 1667,
+      "previousGzip": 1667,
+      "previousCssGzip": 485
+    },
+    "DescriptionItem": {
+      "raw": 3773,
+      "gzip": 1667,
+      "previousGzip": 1666,
+      "previousCssGzip": 485
+    },
+    "DescriptionTerm": {
+      "raw": 3772,
+      "gzip": 1666,
+      "previousGzip": 1666,
+      "previousCssGzip": 485
+    },
+    "Descriptions": {
+      "raw": 4024,
+      "gzip": 1765,
+      "previousGzip": 1765,
+      "previousCssGzip": 485
+    },
+    "DeviceFrame": {
+      "raw": 5571,
+      "gzip": 2384,
+      "previousGzip": 2384,
+      "previousCssGzip": 3237
+    },
+    "Dialog": {
+      "raw": 7136,
+      "gzip": 3106,
+      "previousGzip": 3106,
+      "previousCssGzip": 1891
+    },
+    "DialogBody": {
+      "raw": 3650,
+      "gzip": 1586,
+      "previousGzip": 1586,
+      "previousCssGzip": 373
+    },
+    "DialogClose": {
+      "raw": 7784,
+      "gzip": 3256,
+      "previousGzip": 3253,
+      "previousCssGzip": 3918
+    },
+    "DialogFooter": {
+      "raw": 3659,
+      "gzip": 1583,
+      "previousGzip": 1583,
+      "previousCssGzip": 1891
+    },
+    "DialogForm": {
+      "raw": 22041,
+      "gzip": 8682,
+      "previousGzip": 8678,
+      "previousCssGzip": 303
+    },
+    "DialogHeader": {
+      "raw": 3655,
+      "gzip": 1584,
+      "previousGzip": 1584,
+      "previousCssGzip": 466
+    },
+    "DialogTitle": {
+      "raw": 3659,
+      "gzip": 1591,
+      "previousGzip": 1591,
+      "previousCssGzip": 224
+    },
+    "Direction": {
+      "raw": 3580,
+      "gzip": 1556,
+      "previousGzip": 1556,
+      "previousCssGzip": 184
+    },
+    "DotAudio": {
+      "raw": 96887,
+      "gzip": 39759,
+      "previousGzip": 46734,
+      "previousCssGzip": 279
+    },
+    "DotBorder": {
+      "raw": 96869,
+      "gzip": 39758,
+      "previousGzip": 46722,
+      "previousCssGzip": 377
+    },
+    "DotBurst": {
+      "raw": 96870,
+      "gzip": 39760,
+      "previousGzip": 46722,
+      "previousCssGzip": 377
+    },
+    "DotChart": {
+      "raw": 164569,
+      "gzip": 66863,
+      "previousGzip": 47335,
+      "previousCssGzip": 1211
+    },
+    "DotConstellation": {
+      "raw": 96894,
+      "gzip": 39761,
+      "previousGzip": 46723,
+      "previousCssGzip": 817
+    },
+    "DotCounter": {
+      "raw": 96937,
+      "gzip": 39789,
+      "previousGzip": 46745,
+      "previousCssGzip": 520
+    },
+    "DotCursor": {
+      "raw": 162917,
+      "gzip": 66227,
+      "previousGzip": 46720,
+      "previousCssGzip": 349
+    },
+    "DotDissolve": {
+      "raw": 96873,
+      "gzip": 39753,
+      "previousGzip": 46719,
+      "previousCssGzip": 211
+    },
+    "DotDrawing": {
+      "raw": 97546,
+      "gzip": 40470,
+      "previousGzip": 46925,
+      "previousCssGzip": 468
+    },
+    "DotField": {
+      "raw": 163251,
+      "gzip": 66389,
+      "previousGzip": 46888,
+      "previousCssGzip": 604
+    },
+    "DotFlow": {
+      "raw": 165048,
+      "gzip": 66951,
+      "previousGzip": 47469,
+      "previousCssGzip": 1045
+    },
+    "DotGeometry": {
+      "raw": 96896,
+      "gzip": 39760,
+      "previousGzip": 46733,
+      "previousCssGzip": 281
+    },
+    "DotGlobe": {
+      "raw": 171879,
+      "gzip": 70746,
+      "previousGzip": 51181,
+      "previousCssGzip": 913
+    },
+    "DotGradient": {
+      "raw": 96896,
+      "gzip": 39759,
+      "previousGzip": 46733,
+      "previousCssGzip": 281
+    },
+    "DotIllustration": {
+      "raw": 96908,
+      "gzip": 39759,
+      "previousGzip": 46734,
+      "previousCssGzip": 283
+    },
+    "DotImage": {
+      "raw": 163310,
+      "gzip": 66426,
+      "previousGzip": 46887,
+      "previousCssGzip": 455
+    },
+    "DotMagnet": {
+      "raw": 96933,
+      "gzip": 39787,
+      "previousGzip": 46746,
+      "previousCssGzip": 562
+    },
+    "DotMorph": {
+      "raw": 163193,
+      "gzip": 66363,
+      "previousGzip": 46859,
+      "previousCssGzip": 571
+    },
+    "DotPageTransition": {
+      "raw": 96980,
+      "gzip": 39799,
+      "previousGzip": 46760,
+      "previousCssGzip": 524
+    },
+    "DotPhysics": {
+      "raw": 96893,
+      "gzip": 39758,
+      "previousGzip": 46733,
+      "previousCssGzip": 280
+    },
+    "DotPoster": {
+      "raw": 96915,
+      "gzip": 39774,
+      "previousGzip": 46742,
+      "previousCssGzip": 360
+    },
+    "DotProgress": {
+      "raw": 163496,
+      "gzip": 66446,
+      "previousGzip": 46973,
+      "previousCssGzip": 534
+    },
+    "DotReadingProgress": {
+      "raw": 96948,
+      "gzip": 39779,
+      "previousGzip": 46747,
+      "previousCssGzip": 377
+    },
+    "DotReveal": {
+      "raw": 96867,
+      "gzip": 39752,
+      "previousGzip": 46719,
+      "previousCssGzip": 210
+    },
+    "DotScene": {
+      "raw": 96988,
+      "gzip": 39790,
+      "previousGzip": 46733,
+      "previousCssGzip": 279
+    },
+    "DotScramble": {
+      "raw": 96939,
+      "gzip": 39787,
+      "previousGzip": 46745,
+      "previousCssGzip": 521
+    },
+    "DotScroll": {
+      "raw": 96946,
+      "gzip": 39782,
+      "previousGzip": 46753,
+      "previousCssGzip": 354
+    },
+    "DotSequence": {
+      "raw": 96997,
+      "gzip": 39790,
+      "previousGzip": 46733,
+      "previousCssGzip": 282
+    },
+    "DotShape": {
+      "raw": 163200,
+      "gzip": 66349,
+      "previousGzip": 46842,
+      "previousCssGzip": 526
+    },
+    "DotSignature": {
+      "raw": 96946,
+      "gzip": 39787,
+      "previousGzip": 46753,
+      "previousCssGzip": 349
+    },
+    "DotSpectrum": {
+      "raw": 96923,
+      "gzip": 39777,
+      "previousGzip": 46741,
+      "previousCssGzip": 357
+    },
+    "DotStatus": {
+      "raw": 5101,
+      "gzip": 2316,
+      "previousGzip": 2316,
+      "previousCssGzip": 796
+    },
+    "DotSurface": {
+      "raw": 163203,
+      "gzip": 66333,
+      "previousGzip": 46828,
+      "previousCssGzip": 650
+    },
+    "DotText": {
+      "raw": 163114,
+      "gzip": 66302,
+      "previousGzip": 46796,
+      "previousCssGzip": 549
+    },
+    "DotTicker": {
+      "raw": 96956,
+      "gzip": 39797,
+      "previousGzip": 46758,
+      "previousCssGzip": 547
+    },
+    "DotTrail": {
+      "raw": 96912,
+      "gzip": 39775,
+      "previousGzip": 46743,
+      "previousCssGzip": 352
+    },
+    "DotTransition": {
+      "raw": 96933,
+      "gzip": 39772,
+      "previousGzip": 46740,
+      "previousCssGzip": 210
+    },
+    "DotTypography": {
+      "raw": 96945,
+      "gzip": 39788,
+      "previousGzip": 46746,
+      "previousCssGzip": 545
+    },
+    "DotVeil": {
+      "raw": 167507,
+      "gzip": 67877,
+      "previousGzip": 48351,
+      "previousCssGzip": 4194
+    },
+    "DotWave": {
+      "raw": 169989,
+      "gzip": 68764,
+      "previousGzip": 49192,
+      "previousCssGzip": 2297
+    },
+    "Drawer": {
+      "raw": 3918,
+      "gzip": 1744,
+      "previousGzip": 1744,
+      "previousCssGzip": 1891
+    },
+    "DropdownMenu": {
+      "raw": 13508,
+      "gzip": 5495,
+      "previousGzip": 5363,
+      "previousCssGzip": 4453
+    },
+    "DumbbellChart": {
+      "raw": 12389,
+      "gzip": 4875,
+      "previousGzip": 4877,
+      "previousCssGzip": 3806
+    },
+    "Empty": {
+      "raw": 3745,
+      "gzip": 1658,
+      "previousGzip": 1658,
+      "previousCssGzip": 475
+    },
+    "ErrorState": {
+      "raw": 10485,
+      "gzip": 4435,
+      "previousGzip": 4434,
+      "previousCssGzip": 5861
+    },
+    "ErrorSummary": {
+      "raw": 5378,
+      "gzip": 2369,
+      "previousGzip": 2368,
+      "previousCssGzip": 893
+    },
+    "Eyebrow": {
+      "raw": 3699,
+      "gzip": 1636,
+      "previousGzip": 1637,
+      "previousCssGzip": 253
+    },
+    "FeatureGrid": {
+      "raw": 4382,
+      "gzip": 1941,
+      "previousGzip": 1941,
+      "previousCssGzip": 1248
+    },
+    "Field": {
+      "raw": 5690,
+      "gzip": 2391,
+      "previousGzip": 2391,
+      "previousCssGzip": 1641
+    },
+    "FieldError": {
+      "raw": 3612,
+      "gzip": 1596,
+      "previousGzip": 1596,
+      "previousCssGzip": 226
+    },
+    "FieldGroup": {
+      "raw": 3356,
+      "gzip": 1467,
+      "previousGzip": 1467,
+      "previousCssGzip": 1018
+    },
+    "FileUpload": {
+      "raw": 7425,
+      "gzip": 3324,
+      "previousGzip": 3323,
+      "previousCssGzip": 2339
+    },
+    "FilterBar": {
+      "raw": 14153,
+      "gzip": 5551,
+      "previousGzip": 5552,
+      "previousCssGzip": 1239
+    },
+    "FloatingBadge": {
+      "raw": 3775,
+      "gzip": 1674,
+      "previousGzip": 1674,
+      "previousCssGzip": 475
+    },
+    "Form": {
+      "raw": 23663,
+      "gzip": 9251,
+      "previousGzip": 9252,
+      "previousCssGzip": 221
+    },
+    "FormActions": {
+      "raw": 3326,
+      "gzip": 1461,
+      "previousGzip": 1461,
+      "previousCssGzip": 486
+    },
+    "FormSection": {
+      "raw": 4160,
+      "gzip": 1848,
+      "previousGzip": 1849,
+      "previousCssGzip": 592
+    },
+    "FormattedDate": {
+      "raw": 3715,
+      "gzip": 1642,
+      "previousGzip": 1642,
+      "previousCssGzip": 212
+    },
+    "FormattedNumber": {
+      "raw": 7321,
+      "gzip": 3047,
+      "previousGzip": 3048,
+      "previousCssGzip": 196
+    },
+    "FunnelChart": {
+      "raw": 8200,
+      "gzip": 3405,
+      "previousGzip": 3406,
+      "previousCssGzip": 4019
+    },
+    "GradientDivider": {
+      "raw": 3917,
+      "gzip": 1762,
+      "previousGzip": 1762,
+      "previousCssGzip": 304
+    },
+    "GradientEditor": {
+      "raw": 96859,
+      "gzip": 39744,
+      "previousGzip": 46712,
+      "previousCssGzip": 329
+    },
+    "Graphic": {
+      "raw": 3946,
+      "gzip": 1757,
+      "previousGzip": 1757,
+      "previousCssGzip": 884
+    },
+    "Grid": {
+      "raw": 3740,
+      "gzip": 1658,
+      "previousGzip": 1658,
+      "previousCssGzip": 560
+    },
+    "HeadingAnchor": {
+      "raw": 15804,
+      "gzip": 6276,
+      "previousGzip": 6275,
+      "previousCssGzip": 7817
+    },
+    "Heatmap": {
+      "raw": 21040,
+      "gzip": 8287,
+      "previousGzip": 8283,
+      "previousCssGzip": 6836
+    },
+    "Hero": {
+      "raw": 5155,
+      "gzip": 2191,
+      "previousGzip": 2191,
+      "previousCssGzip": 1077
+    },
+    "Histogram": {
+      "raw": 19160,
+      "gzip": 7787,
+      "previousGzip": 7787,
+      "previousCssGzip": 3668
+    },
+    "HoverCard": {
+      "raw": 14472,
+      "gzip": 5804,
+      "previousGzip": 5676,
+      "previousCssGzip": 730
+    },
+    "Icon": {
+      "raw": 931181,
+      "gzip": 226980,
+      "previousGzip": 226980,
+      "previousCssGzip": 1669
+    },
+    "Illustration": {
+      "raw": 5134,
+      "gzip": 2262,
+      "previousGzip": 2262,
+      "previousCssGzip": 589
+    },
+    "Image": {
+      "raw": 4498,
+      "gzip": 2092,
+      "previousGzip": 2092,
+      "previousCssGzip": 400
+    },
+    "ImageComparison": {
+      "raw": 5367,
+      "gzip": 2334,
+      "previousGzip": 2334,
+      "previousCssGzip": 1400
+    },
+    "InlineEdit": {
+      "raw": 14474,
+      "gzip": 5626,
+      "previousGzip": 5623,
+      "previousCssGzip": 7037
+    },
+    "Input": {
+      "raw": 3702,
+      "gzip": 1601,
+      "previousGzip": 1601,
+      "previousCssGzip": 2522
+    },
+    "InputGroup": {
+      "raw": 3708,
+      "gzip": 1642,
+      "previousGzip": 1642,
+      "previousCssGzip": 1573
+    },
+    "InputOTP": {
+      "raw": 9695,
+      "gzip": 4002,
+      "previousGzip": 4002,
+      "previousCssGzip": 2238
+    },
+    "InstallCommand": {
+      "raw": 14042,
+      "gzip": 5443,
+      "previousGzip": 5438,
+      "previousCssGzip": 6616
+    },
+    "Item": {
+      "raw": 3855,
+      "gzip": 1721,
+      "previousGzip": 1719,
+      "previousCssGzip": 374
+    },
+    "KanbanBoard": {
+      "raw": 3800,
+      "gzip": 1691,
+      "previousGzip": 1691,
+      "previousCssGzip": 991
+    },
+    "KanbanColumn": {
+      "raw": 3751,
+      "gzip": 1665,
+      "previousGzip": 1665,
+      "previousCssGzip": 991
+    },
+    "Kbd": {
+      "raw": 3524,
+      "gzip": 1536,
+      "previousGzip": 1536,
+      "previousCssGzip": 370
+    },
+    "KeyframeEditor": {
+      "raw": 96859,
+      "gzip": 39744,
+      "previousGzip": 46712,
+      "previousCssGzip": 324
+    },
+    "Label": {
+      "raw": 3596,
+      "gzip": 1550,
+      "previousGzip": 1550,
+      "previousCssGzip": 1335
+    },
+    "LanguageToggle": {
+      "raw": 7556,
+      "gzip": 3278,
+      "previousGzip": 3278,
+      "previousCssGzip": 911
+    },
+    "LineChart": {
+      "raw": 38012,
+      "gzip": 14279,
+      "previousGzip": 14278,
+      "previousCssGzip": 6836
+    },
+    "Link": {
+      "raw": 3759,
+      "gzip": 1689,
+      "previousGzip": 1689,
+      "previousCssGzip": 300
+    },
+    "ListBox": {
+      "raw": 11507,
+      "gzip": 4786,
+      "previousGzip": 4785,
+      "previousCssGzip": 2073
+    },
+    "LoadMore": {
+      "raw": 11827,
+      "gzip": 4830,
+      "previousGzip": 4829,
+      "previousCssGzip": 4098
+    },
+    "LollipopChart": {
+      "raw": 12385,
+      "gzip": 4873,
+      "previousGzip": 4875,
+      "previousCssGzip": 3806
+    },
+    "Marker": {
+      "raw": 3801,
+      "gzip": 1692,
+      "previousGzip": 1692,
+      "previousCssGzip": 353
+    },
+    "Marquee": {
+      "raw": 8913,
+      "gzip": 3827,
+      "previousGzip": 3826,
+      "previousCssGzip": 1793
+    },
+    "MediaFilmstrip": {
+      "raw": 3352,
+      "gzip": 1452,
+      "previousGzip": 1452,
+      "previousCssGzip": 462
+    },
+    "MediaThumbnail": {
+      "raw": 8655,
+      "gzip": 3623,
+      "previousGzip": 3619,
+      "previousCssGzip": 4402
+    },
+    "MediaViewport": {
+      "raw": 12434,
+      "gzip": 4870,
+      "previousGzip": 4869,
+      "previousCssGzip": 4884
+    },
+    "Mentions": {
+      "raw": 6588,
+      "gzip": 3021,
+      "previousGzip": 2952,
+      "previousCssGzip": 2103
+    },
+    "Menubar": {
+      "raw": 8261,
+      "gzip": 3483,
+      "previousGzip": 3483,
+      "previousCssGzip": 517
+    },
+    "Message": {
+      "raw": 3757,
+      "gzip": 1671,
+      "previousGzip": 1672,
+      "previousCssGzip": 490
+    },
+    "MessageActions": {
+      "raw": 15260,
+      "gzip": 5750,
+      "previousGzip": 5750,
+      "previousCssGzip": 6247
+    },
+    "MessageScroller": {
+      "raw": 6024,
+      "gzip": 2732,
+      "previousGzip": 2732,
+      "previousCssGzip": 743
+    },
+    "Meter": {
+      "raw": 5560,
+      "gzip": 2439,
+      "previousGzip": 2439,
+      "previousCssGzip": 798
+    },
+    "MotionGroup": {
+      "raw": 10157,
+      "gzip": 4419,
+      "previousGzip": 4027,
+      "previousCssGzip": 208
+    },
+    "MotionToggle": {
+      "raw": 10676,
+      "gzip": 4273,
+      "previousGzip": 4276,
+      "previousCssGzip": 1990
+    },
+    "NativeSelect": {
+      "raw": 4140,
+      "gzip": 1848,
+      "previousGzip": 1848,
+      "previousCssGzip": 3077
+    },
+    "NavigationMenu": {
+      "raw": 4064,
+      "gzip": 1790,
+      "previousGzip": 1789,
+      "previousCssGzip": 596
+    },
+    "Note": {
+      "raw": 3872,
+      "gzip": 1712,
+      "previousGzip": 1712,
+      "previousCssGzip": 525
+    },
+    "NumberField": {
+      "raw": 8279,
+      "gzip": 3503,
+      "previousGzip": 3497,
+      "previousCssGzip": 5907
+    },
+    "PageHeader": {
+      "raw": 5626,
+      "gzip": 2241,
+      "previousGzip": 2242,
+      "previousCssGzip": 805
+    },
+    "PageNav": {
+      "raw": 6852,
+      "gzip": 2971,
+      "previousGzip": 2971,
+      "previousCssGzip": 2199
+    },
+    "Pagination": {
+      "raw": 7329,
+      "gzip": 3075,
+      "previousGzip": 3075,
+      "previousCssGzip": 789
+    },
+    "Parallax": {
+      "raw": 3942,
+      "gzip": 1769,
+      "previousGzip": 1768,
+      "previousCssGzip": 446
+    },
+    "Particles": {
+      "raw": 4446,
+      "gzip": 1998,
+      "previousGzip": 1997,
+      "previousCssGzip": 510
+    },
+    "PasswordField": {
+      "raw": 14082,
+      "gzip": 5496,
+      "previousGzip": 5498,
+      "previousCssGzip": 6652
+    },
+    "PhoneInput": {
+      "raw": 557485,
+      "gzip": 268414,
+      "previousGzip": 268314,
+      "previousCssGzip": 4961
+    },
+    "PieChart": {
+      "raw": 16054,
+      "gzip": 6305,
+      "previousGzip": 6302,
+      "previousCssGzip": 6484
+    },
+    "Pill": {
+      "raw": 4038,
+      "gzip": 1775,
+      "previousGzip": 1775,
+      "previousCssGzip": 608
+    },
+    "Popconfirm": {
+      "raw": 19193,
+      "gzip": 7404,
+      "previousGzip": 7266,
+      "previousCssGzip": 4226
+    },
+    "Popover": {
+      "raw": 13498,
+      "gzip": 5490,
+      "previousGzip": 5356,
+      "previousCssGzip": 750
+    },
+    "PresetGallery": {
+      "raw": 96856,
+      "gzip": 39744,
+      "previousGzip": 46712,
+      "previousCssGzip": 244
+    },
+    "Progress": {
+      "raw": 4432,
+      "gzip": 1979,
+      "previousGzip": 1979,
+      "previousCssGzip": 1229
+    },
+    "PromptComposer": {
+      "raw": 31697,
+      "gzip": 11955,
+      "previousGzip": 11953,
+      "previousCssGzip": 6628
+    },
+    "PromptSuggestions": {
+      "raw": 10793,
+      "gzip": 4372,
+      "previousGzip": 4366,
+      "previousCssGzip": 3902
+    },
+    "Prose": {
+      "raw": 3779,
+      "gzip": 1686,
+      "previousGzip": 1686,
+      "previousCssGzip": 1674
+    },
+    "QRCode": {
+      "raw": 20255,
+      "gzip": 8378,
+      "previousGzip": 8378,
+      "previousCssGzip": 547
+    },
+    "RadioCard": {
+      "raw": 4168,
+      "gzip": 1816,
+      "previousGzip": 1816,
+      "previousCssGzip": 1896
+    },
+    "RadioGroup": {
+      "raw": 3738,
+      "gzip": 1657,
+      "previousGzip": 1657,
+      "previousCssGzip": 961
+    },
+    "RangeChart": {
+      "raw": 24176,
+      "gzip": 9491,
+      "previousGzip": 9486,
+      "previousCssGzip": 6836
+    },
+    "Rating": {
+      "raw": 12524,
+      "gzip": 5204,
+      "previousGzip": 5091,
+      "previousCssGzip": 2072
+    },
+    "Reasoning": {
+      "raw": 4728,
+      "gzip": 2127,
+      "previousGzip": 2128,
+      "previousCssGzip": 1272
+    },
+    "ReorderableList": {
+      "raw": 13167,
+      "gzip": 5350,
+      "previousGzip": 5350,
+      "previousCssGzip": 2505
+    },
+    "Resizable": {
+      "raw": 8854,
+      "gzip": 3692,
+      "previousGzip": 3692,
+      "previousCssGzip": 869
+    },
+    "RevealGroup": {
+      "raw": 9270,
+      "gzip": 3988,
+      "previousGzip": 3275,
+      "previousCssGzip": 847
+    },
+    "RichTextEditor": {
+      "raw": 3897,
+      "gzip": 1727,
+      "previousGzip": 1727,
+      "previousCssGzip": 2072
+    },
+    "RouteProgress": {
+      "raw": 5854,
+      "gzip": 2545,
+      "previousGzip": 2545,
+      "previousCssGzip": 702
+    },
+    "ScatterChart": {
+      "raw": 25902,
+      "gzip": 9939,
+      "previousGzip": 9937,
+      "previousCssGzip": 6836
+    },
+    "Schedule": {
+      "raw": 3867,
+      "gzip": 1718,
+      "previousGzip": 1718,
+      "previousCssGzip": 1135
+    },
+    "ScrollArea": {
+      "raw": 3849,
+      "gzip": 1712,
+      "previousGzip": 1712,
+      "previousCssGzip": 291
+    },
+    "ScrollProgress": {
+      "raw": 5352,
+      "gzip": 2400,
+      "previousGzip": 2399,
+      "previousCssGzip": 647
+    },
+    "ScrollReveal": {
+      "raw": 9095,
+      "gzip": 3899,
+      "previousGzip": 3184,
+      "previousCssGzip": 822
+    },
+    "SearchDialog": {
+      "raw": 24311,
+      "gzip": 9095,
+      "previousGzip": 9091,
+      "previousCssGzip": 8899
+    },
+    "SearchDialogTrigger": {
+      "raw": 6005,
+      "gzip": 2562,
+      "previousGzip": 2562,
+      "previousCssGzip": 3978
+    },
+    "SearchField": {
+      "raw": 3587,
+      "gzip": 1572,
+      "previousGzip": 1572,
+      "previousCssGzip": 3002
+    },
+    "SeatMap": {
+      "raw": 26965,
+      "gzip": 11052,
+      "previousGzip": 11051,
+      "previousCssGzip": 2611
+    },
+    "SecretValue": {
+      "raw": 175774,
+      "gzip": 70631,
+      "previousGzip": 51028,
+      "previousCssGzip": 6391
+    },
+    "SectionHeader": {
+      "raw": 6503,
+      "gzip": 2554,
+      "previousGzip": 2554,
+      "previousCssGzip": 1371
+    },
+    "Segmented": {
+      "raw": 4300,
+      "gzip": 1893,
+      "previousGzip": 1893,
+      "previousCssGzip": 902
+    },
+    "Select": {
+      "raw": 14568,
+      "gzip": 5759,
+      "previousGzip": 5758,
+      "previousCssGzip": 3077
+    },
+    "SelectionBar": {
+      "raw": 11190,
+      "gzip": 4642,
+      "previousGzip": 4632,
+      "previousCssGzip": 4352
+    },
+    "Separator": {
+      "raw": 3651,
+      "gzip": 1588,
+      "previousGzip": 1588,
+      "previousCssGzip": 442
+    },
+    "SettingsRow": {
+      "raw": 5181,
+      "gzip": 2155,
+      "previousGzip": 2155,
+      "previousCssGzip": 726
+    },
+    "ShareLinks": {
+      "raw": 16651,
+      "gzip": 6504,
+      "previousGzip": 6503,
+      "previousCssGzip": 6579
+    },
+    "Sheet": {
+      "raw": 3958,
+      "gzip": 1765,
+      "previousGzip": 1765,
+      "previousCssGzip": 1891
+    },
+    "Sidebar": {
+      "raw": 7319,
+      "gzip": 3178,
+      "previousGzip": 2579,
+      "previousCssGzip": 1105
+    },
+    "SidebarItem": {
+      "raw": 5510,
+      "gzip": 2296,
+      "previousGzip": 2296,
+      "previousCssGzip": 1001
+    },
+    "SidebarTrigger": {
+      "raw": 8264,
+      "gzip": 3447,
+      "previousGzip": 3443,
+      "previousCssGzip": 4070
+    },
+    "SiteFooter": {
+      "raw": 4654,
+      "gzip": 1939,
+      "previousGzip": 1939,
+      "previousCssGzip": 1050
+    },
+    "SiteFooterGroup": {
+      "raw": 5264,
+      "gzip": 2318,
+      "previousGzip": 2318,
+      "previousCssGzip": 1050
+    },
+    "SiteHeader": {
+      "raw": 13489,
+      "gzip": 5116,
+      "previousGzip": 5115,
+      "previousCssGzip": 2393
+    },
+    "Skeleton": {
+      "raw": 5528,
+      "gzip": 2424,
+      "previousGzip": 2424,
+      "previousCssGzip": 1089
+    },
+    "SkipLink": {
+      "raw": 3533,
+      "gzip": 1545,
+      "previousGzip": 1545,
+      "previousCssGzip": 612
+    },
+    "Slider": {
+      "raw": 3735,
+      "gzip": 1658,
+      "previousGzip": 1658,
+      "previousCssGzip": 269
+    },
+    "SourceCitation": {
+      "raw": 4783,
+      "gzip": 2106,
+      "previousGzip": 2105,
+      "previousCssGzip": 1007
+    },
+    "Sparkline": {
+      "raw": 8007,
+      "gzip": 3545,
+      "previousGzip": 3545,
+      "previousCssGzip": 637
+    },
+    "SpeedDial": {
+      "raw": 936238,
+      "gzip": 228034,
+      "previousGzip": 228130,
+      "previousCssGzip": 2750
+    },
+    "Spinner": {
+      "raw": 4000,
+      "gzip": 1751,
+      "previousGzip": 1751,
+      "previousCssGzip": 387
+    },
+    "SplitText": {
+      "raw": 12141,
+      "gzip": 5110,
+      "previousGzip": 4403,
+      "previousCssGzip": 667
+    },
+    "Stack": {
+      "raw": 3788,
+      "gzip": 1667,
+      "previousGzip": 1667,
+      "previousCssGzip": 656
+    },
+    "Stat": {
+      "raw": 4310,
+      "gzip": 1907,
+      "previousGzip": 1907,
+      "previousCssGzip": 766
+    },
+    "StatDescription": {
+      "raw": 3855,
+      "gzip": 1712,
+      "previousGzip": 1712,
+      "previousCssGzip": 233
+    },
+    "StatGroup": {
+      "raw": 3672,
+      "gzip": 1600,
+      "previousGzip": 1600,
+      "previousCssGzip": 495
+    },
+    "StatIcon": {
+      "raw": 3729,
+      "gzip": 1651,
+      "previousGzip": 1650,
+      "previousCssGzip": 403
+    },
+    "StatLabel": {
+      "raw": 3837,
+      "gzip": 1706,
+      "previousGzip": 1706,
+      "previousCssGzip": 222
+    },
+    "StatTrend": {
+      "raw": 3785,
+      "gzip": 1679,
+      "previousGzip": 1679,
+      "previousCssGzip": 528
+    },
+    "StatValue": {
+      "raw": 3837,
+      "gzip": 1710,
+      "previousGzip": 1710,
+      "previousCssGzip": 283
+    },
+    "StatusDot": {
+      "raw": 4097,
+      "gzip": 1823,
+      "previousGzip": 1823,
+      "previousCssGzip": 640
+    },
+    "Stepper": {
+      "raw": 4353,
+      "gzip": 1903,
+      "previousGzip": 1904,
+      "previousCssGzip": 1212
+    },
+    "Steps": {
+      "raw": 4403,
+      "gzip": 1960,
+      "previousGzip": 1960,
+      "previousCssGzip": 983
+    },
+    "StreamMessage": {
+      "raw": 4945,
+      "gzip": 2118,
+      "previousGzip": 2118,
+      "previousCssGzip": 2628
+    },
+    "SwipeCard": {
+      "raw": 10128,
+      "gzip": 4254,
+      "previousGzip": 4252,
+      "previousCssGzip": 4561
+    },
+    "Switch": {
+      "raw": 3752,
+      "gzip": 1667,
+      "previousGzip": 1667,
+      "previousCssGzip": 1340
+    },
+    "Table": {
+      "raw": 11397,
+      "gzip": 4954,
+      "previousGzip": 4955,
+      "previousCssGzip": 4614
+    },
+    "Tabs": {
+      "raw": 10725,
+      "gzip": 4610,
+      "previousGzip": 4612,
+      "previousCssGzip": 1399
+    },
+    "TagGroup": {
+      "raw": 11327,
+      "gzip": 4954,
+      "previousGzip": 4548,
+      "previousCssGzip": 756
+    },
+    "Terminal": {
+      "raw": 14040,
+      "gzip": 5397,
+      "previousGzip": 5393,
+      "previousCssGzip": 6510
+    },
+    "Testimonial": {
+      "raw": 5812,
+      "gzip": 2572,
+      "previousGzip": 2572,
+      "previousCssGzip": 1378
+    },
+    "TestimonialGroup": {
+      "raw": 6331,
+      "gzip": 2797,
+      "previousGzip": 2797,
+      "previousCssGzip": 1530
+    },
+    "TextRoll": {
+      "raw": 5090,
+      "gzip": 2217,
+      "previousGzip": 2217,
+      "previousCssGzip": 608
+    },
+    "Textarea": {
+      "raw": 3593,
+      "gzip": 1555,
+      "previousGzip": 1555,
+      "previousCssGzip": 1862
+    },
+    "ThemeBuilder": {
+      "raw": 3886,
+      "gzip": 1724,
+      "previousGzip": 1724,
+      "previousCssGzip": 553
+    },
+    "ThemeToggle": {
+      "raw": 9990,
+      "gzip": 3993,
+      "previousGzip": 3993,
+      "previousCssGzip": 3044
+    },
+    "Thread": {
+      "raw": 10063,
+      "gzip": 4067,
+      "previousGzip": 4065,
+      "previousCssGzip": 681
+    },
+    "TimeField": {
+      "raw": 3750,
+      "gzip": 1663,
+      "previousGzip": 1664,
+      "previousCssGzip": 2545
+    },
+    "Timeline": {
+      "raw": 3725,
+      "gzip": 1647,
+      "previousGzip": 1647,
+      "previousCssGzip": 629
+    },
+    "Timer": {
+      "raw": 8602,
+      "gzip": 3753,
+      "previousGzip": 3753,
+      "previousCssGzip": 399
+    },
+    "Toast": {
+      "raw": 4191,
+      "gzip": 1888,
+      "previousGzip": 1889,
+      "previousCssGzip": 4575
+    },
+    "ToastViewport": {
+      "raw": 3946,
+      "gzip": 1763,
+      "previousGzip": 1763,
+      "previousCssGzip": 4694
+    },
+    "Toggle": {
+      "raw": 4626,
+      "gzip": 2045,
+      "previousGzip": 2045,
+      "previousCssGzip": 678
+    },
+    "ToggleGroup": {
+      "raw": 8074,
+      "gzip": 3387,
+      "previousGzip": 3387,
+      "previousCssGzip": 369
+    },
+    "ToolActivity": {
+      "raw": 4739,
+      "gzip": 2021,
+      "previousGzip": 2022,
+      "previousCssGzip": 1963
+    },
+    "Toolbar": {
+      "raw": 8224,
+      "gzip": 3454,
+      "previousGzip": 3456,
+      "previousCssGzip": 1063
+    },
+    "Tooltip": {
+      "raw": 5767,
+      "gzip": 2484,
+      "previousGzip": 2484,
+      "previousCssGzip": 731
+    },
+    "Tour": {
+      "raw": 8440,
+      "gzip": 3609,
+      "previousGzip": 3606,
+      "previousCssGzip": 4049
+    },
+    "Transfer": {
+      "raw": 16939,
+      "gzip": 6561,
+      "previousGzip": 6562,
+      "previousCssGzip": 6225
+    },
+    "Tree": {
+      "raw": 3850,
+      "gzip": 1711,
+      "previousGzip": 1711,
+      "previousCssGzip": 1210
+    },
+    "TreeGrid": {
+      "raw": 3868,
+      "gzip": 1722,
+      "previousGzip": 1722,
+      "previousCssGzip": 1486
+    },
+    "TreeSelect": {
+      "raw": 17870,
+      "gzip": 7005,
+      "previousGzip": 6877,
+      "previousCssGzip": 3426
+    },
+    "Typography": {
+      "raw": 4010,
+      "gzip": 1766,
+      "previousGzip": 1766,
+      "previousCssGzip": 812
+    },
+    "ViewProgress": {
+      "raw": 3460,
+      "gzip": 1534,
+      "previousGzip": 1533,
+      "previousCssGzip": 430
+    },
+    "VirtualList": {
+      "raw": 11674,
+      "gzip": 4603,
+      "previousGzip": 4603,
+      "previousCssGzip": 938
+    },
+    "VisualEffect": {
+      "raw": 5044,
+      "gzip": 2216,
+      "previousGzip": 2208,
+      "previousCssGzip": 1178
+    },
+    "VisuallyHidden": {
+      "raw": 3653,
+      "gzip": 1588,
+      "previousGzip": 1588,
+      "previousCssGzip": 338
+    },
+    "VoiceRecorder": {
+      "raw": 35325,
+      "gzip": 14483,
+      "previousGzip": 14429,
+      "previousCssGzip": 6033
+    },
+    "WaterfallChart": {
+      "raw": 18622,
+      "gzip": 7617,
+      "previousGzip": 7617,
+      "previousCssGzip": 3668
+    },
+    "Watermark": {
+      "raw": 4559,
+      "gzip": 2149,
+      "previousGzip": 2148,
+      "previousCssGzip": 319
+    },
+    "WorkspacePanel": {
+      "raw": 5170,
+      "gzip": 2162,
+      "previousGzip": 2162,
+      "previousCssGzip": 972
+    },
+    "WorldMap": {
+      "raw": 186637,
+      "gzip": 74521,
+      "previousGzip": 54847,
+      "previousCssGzip": 8426
+    }
+  }
+}

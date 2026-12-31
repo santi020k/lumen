@@ -7,7 +7,7 @@ import test from 'node:test'
 import { classifyCanaryPaths } from './classify-workflow-paths.mjs'
 import { swiftApiBaselines } from './swift-api-products.mjs'
 
-// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon
+// cspell:words bootstatus mktemp simctl xlarge keyevent keyguard stayon shasum
 
 const repositoryRoot = resolve(import.meta.dirname, '..')
 const workflowDirectory = resolve(repositoryRoot, '.github', 'workflows')
@@ -118,6 +118,7 @@ const swiftApiInputs = [
   ...Object.values(swiftApiBaselines),
   'scripts/check-swift-api-baseline.mjs',
   'scripts/smoke-swift-package-candidate.mjs',
+  'scripts/swift-destination-builds.mjs',
   'scripts/swift-api-products.mjs',
   'scripts/swift-api-products.test.mjs'
 ]
@@ -179,6 +180,71 @@ test('the web canary executes every release gate', () => {
   ])
 })
 
+test('Apple checks select the newest stable Xcode while signed delivery keeps its verified pin', async () => {
+  const pinned = /DEVELOPER_DIR: \/Applications\/Xcode_\d/u
+  const selection = 'node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"'
+
+  for (const name of [
+    'apple-native.yml',
+    'ci-caches.yml',
+    'dioxus.yml',
+    'figma-plugin.yml',
+    'gpui-theme.yml',
+    'publish-gpui.yml',
+    'publish-gpui-ce.yml',
+    'verify-native-release.yml'
+  ]) {
+    const workflow = await readWorkflow(name)
+
+    assert.doesNotMatch(workflow, pinned, name)
+
+    assert.doesNotMatch(workflow, /SimRuntime\.(?:iOS|watchOS)-\d/u, name)
+
+    for (const job of workflow.split('\njobs:\n')[1].split(/\n(?= {2}[a-z][a-z0-9-]*:\n)/u)) {
+      if (!job.includes('xcode-27')) continue
+
+      assert.ok(job.includes(selection), `${name}: ${job.split('\n')[0]}`)
+
+      // The selection precedes every build, test and cache step that depends on Xcode.
+      const selected = job.indexOf(selection)
+
+      for (const step of [
+        'xcodebuild',
+        'swift build',
+        'cargo ',
+        'actions/cache',
+        'run-native-checks.sh',
+        'verify:native'
+      ]) {
+        const index = job.indexOf(step)
+
+        if (index !== -1) assert.ok(selected < index, `${name}: ${step}`)
+      }
+    }
+  }
+
+  const appleWorkflow = await readWorkflow('apple-native.yml')
+
+  assert.doesNotMatch(appleWorkflow, /-27\.2-/u, 'Swift cache keys name the selected Xcode build')
+
+  assert.equal(appleWorkflow.split('apps/playground-apple/scripts/check-app-store-toolchain.sh').length - 1, 4)
+
+  // Signed App Store delivery keeps its verified pin. Published consumers still require the guard.
+  const delivery = await readWorkflow('apple-store-release.yml')
+
+  assert.match(delivery, pinned)
+
+  assert.match(delivery, /apps\/playground-apple\/scripts\/check-app-store-toolchain\.sh/u)
+
+  assert.doesNotMatch(delivery, /apple-toolchain\.mjs/u)
+
+  assert.ok(
+    (await readWorkflow('verify-native-release.yml')).includes(
+      'apps/playground-apple/scripts/check-app-store-toolchain.sh'
+    )
+  )
+})
+
 test('the React Native package smoke builds its package outside the release scope', () => {
   assertOrderedCommands(canaryWorkflow, 'React Native package canary', [
     'pnpm --filter @santi020k/lumen-react-native... run build',
@@ -204,11 +270,12 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'runs-on: xcode-27',
     `timeout-minutes: \${{ matrix.check == 'swift-package' && 90 || 60 }}`,
     'fail-fast: false',
-    'check: [swift-package, watch]',
+    `check: \${{ fromJSON(needs.classify.outputs.swift-lanes || '["swift-package","watch"]') }}`,
+    'node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"',
     'apps/playground-apple/scripts/check-app-store-toolchain.sh',
     'xcodebuild -downloadPlatform watchOS',
     "if: matrix.check == 'watch'",
-    'com.apple.CoreSimulator.SimRuntime.watchOS-27-2',
+    'runtime="$(node scripts/apple-toolchain.mjs runtime watchOS)"',
     'LUMEN_WATCH_SIMULATOR_UDID=$device_id',
     `run: apps/playground-apple/ci_scripts/run-native-checks.sh "\${{ matrix.check }}"`,
     'apps/playground-apple/.build/watch-tests/Logs/Test'
@@ -232,15 +299,76 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     /name: Apple captures[\s\S]*needs: \[classify, capture-build, capture-shards\][\s\S]*if: always\(\)/u
   )
 
-  assert.match(appleWorkflow, /shard: \[0, 1, 2, 3\]/u)
+  assert.match(appleWorkflow, /shard: .*needs\.classify\.outputs\.components && '\[0,1\]' \|\| '\[0,1,2,3\]'/u)
 
   assert.match(appleWorkflow, /capture-shards:[\s\S]*needs: \[classify, capture-build\]/u)
 
   assert.match(appleWorkflow, /CODE_SIGNING_ALLOWED=NO build-for-testing/u)
 
-  assert.match(appleWorkflow, /name: apple-capture-products/u)
+  assert.match(appleWorkflow, /name: apple-capture-products-\$\{\{ github\.run_attempt \}\}/u)
 
   assert.match(appleWorkflow, /apple-capture-products\.mjs verify/u)
+
+  const captureShards = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  capture-shards:'),
+    appleWorkflow.indexOf('\n  captures:')
+  )
+
+  assertOrderedCommands(captureShards, 'per-group native comparison and evidence', [
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'santi020k/quality/actions/setup-pnpm@',
+    `name: \${{ needs.capture-build.outputs.products-artifact }}`,
+    'test "$(shasum -a 256 "$archive" | cut -d \' \' -f 1)" = "$PRODUCTS_DIGEST"',
+    'tar -xzf "$archive"',
+    'navigation-only=true',
+    'apple-capture-shard.mjs "$CAPTURE_SHARD" "$count"',
+    "if: steps.capture.outputs.navigation-only != 'true'",
+    'source scripts/native-capture-retry.sh',
+    'retry_native_capture apple "$root" light 0.12 "$slugs"',
+    'retry_native_capture apple "$root" dark 0.12 "$slugs"',
+    'if: matrix.shard == 0 || matrix.shard == 1',
+    'apple-capture-evidence.mjs record',
+    'if: success()',
+    `name: apple-capture-evidence-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'id: pin',
+    `ARTIFACT_ID: \${{ steps.upload-evidence.outputs.artifact-id }}`,
+    `echo "evidence-\${CAPTURE_SHARD}=\${GITHUB_RUN_ATTEMPT}:\${ARTIFACT_ID}" >> "$GITHUB_OUTPUT"`,
+    'if: failure()',
+    `name: apple-capture-failure-a\${{ github.run_attempt }}-s\${{ matrix.shard }}`,
+    'retention-days: 3'
+  ])
+
+  assert.doesNotMatch(captureShards, /apps\/playground-apple\/Screenshots\/\*\.png|apple-captures-/u)
+
+  // Each group publishes its own pin, so a partial rerun replaces only the rerun groups.
+  for (const shard of [0, 1, 2, 3])
+    assert.ok(
+      captureShards.includes(`evidence-${shard}: \${{ steps.pin.outputs.evidence-${shard} }}`),
+      `capture group ${shard} must publish its evidence pin`
+    )
+
+  const capturesGate = appleWorkflow.slice(
+    appleWorkflow.indexOf('\n  captures:'),
+    appleWorkflow.indexOf('\n  qualification:')
+  )
+
+  assertOrderedCommands(capturesGate, 'native capture evidence gate', [
+    'name: Apple captures',
+    `CAPTURE_PINS: \${{ toJSON(needs.capture-shards.outputs) }}`,
+    'test "$BUILD_RESULT" = success',
+    'test "$CAPTURE_RESULT" = success',
+    'apps/docs/src/data/native-component-captures.json',
+    'apple-capture-evidence.mjs pins >> "$GITHUB_OUTPUT"',
+    `artifact-ids: \${{ steps.evidence.outputs.ids }}`,
+    `PRODUCTS_DIGEST: \${{ needs.capture-build.outputs.products-digest }}`,
+    'apple-capture-evidence.mjs verify'
+  ])
+
+  // Reports come only from pinned artifact IDs, never from a name pattern or another run.
+  assert.doesNotMatch(
+    capturesGate,
+    /setup-pnpm|sync-native-component-captures|apple-captures-|pattern: apple-capture-evidence|run-id:|github-token:/u
+  )
 
   assertOrderedCommands(appleWorkflow, 'Components navigation on both device sizes', [
     'if: matrix.shard == 0 || matrix.shard == 1',
@@ -259,7 +387,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
 
   assert.match(appleWorkflow, /test "\$CAPTURE_RESULT" = success/u)
 
-  assert.match(appleWorkflow, /--compare --platform=apple --source=default --tolerance=0\.12/u)
+  assert.match(appleWorkflow, /set -o pipefail[\s\S]+retry_native_capture apple/u)
 
   assert.match(appleWorkflow.slice(0, appleWorkflow.indexOf('\n  checks:')), /fetch-depth: 0/u)
 
@@ -290,7 +418,7 @@ test('public Apple checks use free standard GitHub runners and preserve every ga
     'swift build --package-path apps/playground-apple',
     'pnpm run check:swift-package-candidate --check-api-baseline',
     'pnpm run check:react-native-native-package:ios',
-    'capture-component-screenshots.sh'
+    'bash scripts/verify-phone-captures.sh apple'
   ])
 
   assert.match(xcodeCloudChecks, /pnpm run "test:\$mode"/u)
@@ -347,15 +475,23 @@ test('iOS version bumps do not implicitly launch a macOS store upload', () => {
   assert.match(playgroundMacWorkflow, /workflow_dispatch:/u)
 })
 
-test('native capture jobs need Node and Xcode without installing the web workspace', async () => {
+test('only capture groups install the web workspace, for their own comparison', async () => {
   const workflow = await readWorkflow('apple-native.yml')
-  const captureJobs = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  captures:'))
+  const build = workflow.slice(workflow.indexOf('\n  capture-build:'), workflow.indexOf('\n  capture-shards:'))
+  const shards = workflow.slice(workflow.indexOf('\n  capture-shards:'), workflow.indexOf('\n  captures:'))
+  const gate = workflow.slice(workflow.indexOf('\n  captures:'), workflow.indexOf('\n  qualification:'))
 
-  assert.equal(captureJobs.match(/uses: actions\/setup-node@/gu)?.length, 2)
+  assert.equal(build.match(/uses: actions\/setup-node@/gu)?.length, 1)
 
-  assert.doesNotMatch(captureJobs, /setup-pnpm|pnpm install/u)
+  assert.doesNotMatch(build, /setup-pnpm|pnpm install/u)
 
-  assert.match(workflow.slice(workflow.indexOf('\n  captures:')), /setup-pnpm/u)
+  assert.equal(shards.match(/uses: santi020k\/quality\/actions\/setup-pnpm@/gu)?.length, 1)
+
+  assert.doesNotMatch(shards, /actions\/setup-node@/u)
+
+  assert.match(gate, /uses: actions\/setup-node@/u)
+
+  assert.doesNotMatch(gate, /setup-pnpm|pnpm install/u)
 })
 
 test('watch tests share one deadline and retry only before any test has started', async () => {
@@ -432,9 +568,9 @@ test('release pull requests run source checks and social-image regressions', asy
   assert.ok(shell, 'source validation must expose an executable shell block')
 
   for (const release of ['true', 'false']) {
-    for (const [nodeLine, tasks, lint] of [
-      ['22.x', ['build', 'typecheck', 'test'], release === 'true' ? ['lint'] : []],
-      ['24.x', ['build', 'test'], []]
+    for (const [nodeLine, tasks] of [
+      ['22.x', ['build', 'typecheck', 'test']],
+      ['24.x', ['build', 'test']]
     ]) {
       const result = spawnSync('bash', ['-e', '-c', `pnpm() { printf "%s\\n" "$@"; }\n${shell}`], {
         encoding: 'utf8',
@@ -443,18 +579,30 @@ test('release pull requests run source checks and social-image regressions', asy
 
       assert.equal(result.status, 0, result.stderr)
 
-      // Pawl lints from the root after the build, because typed rules read the built package declarations.
+      // Release lint runs in its own matrix, outside both Node builds.
       assert.deepEqual(result.stdout.trim().split('\n'), [
         'exec',
         'turbo',
         'run',
         ...tasks,
+        '--filter=!@santi020k/lumen-arkui',
+        '--filter=!@santi020k/lumen-playground-harmony',
         ...(release === 'false' ? ['--affected'] : []),
-        '--concurrency=50%',
-        ...lint.flatMap(script => ['run', script])
+        '--concurrency=50%'
       ])
     }
   }
+
+  const lintJob = ciWorkflow.split('  release-lint:\n')[1]?.split('  build:\n')[0]
+  assert.ok(lintJob, 'CI must retain the release lint matrix')
+  assert.ok(lintJob.includes("if: needs.classify.outputs.release-pr == 'true'"))
+  assert.ok(lintJob.includes('scope: [apps, packages]'))
+  assertOrderedCommands(lintJob, 'build declarations before each scoped lint', [
+    "pnpm exec turbo run build --filter='./packages/*'",
+    `SCOPE: \${{ matrix.scope }}`,
+    'pnpm run lint "$SCOPE"'
+  ])
+  assert.ok(ciWorkflow.includes(`LINT_RESULT: \${{ needs.release-lint.result }}`))
 
   assert.match(sourceCheck, /NODE_LINE: \$\{\{ matrix\.node-version \}\}/u)
 
@@ -481,11 +629,16 @@ test('release pull requests run source checks and social-image regressions', asy
     'pnpm run test:portable-editorial --project=chromium',
     'pnpm run test:rendered-audit --project=chromium'
   ])
-  assert.match(accessibilityJob, /shard: \[1, 2\]/u)
+  assert.ok(accessibilityJob.includes(`matrix: \${{ fromJSON(needs.classify.outputs.matrix).accessibility }}`))
+  const policy = JSON.parse(await readFile(resolve(repositoryRoot, 'scripts/incremental-ci.json'), 'utf8'))
+  assert.deepEqual(
+    Object.values(policy.jobs.accessibility.lanes).map(lane => lane.matrix.shard),
+    [1, 2]
+  )
   assert.match(accessibilityJob, /test:a11y --shard=\$\{\{ matrix\.shard \}\}\/2\n/u)
   assert.match(
     accessibilityJob,
-    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.playwright == 'true'\n/u
+    /if: needs\.classify\.outputs\.release-pr != 'true' && needs\.classify\.outputs\.run-accessibility == 'true'\n/u
   )
 
   const motion = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/motion/package.json'), 'utf8'))
@@ -524,6 +677,23 @@ test('release pull requests run source checks and social-image regressions', asy
   const turbo = JSON.parse(await readFile(resolve(repositoryRoot, 'turbo.json'), 'utf8'))
 
   assert.ok(turbo.tasks.test.passThroughEnv.includes('PLAYWRIGHT_BROWSERS_PATH'))
+})
+
+test('the local Turborepo cache stays bounded and skips temporary docs builds', async () => {
+  const turbo = JSON.parse(await readFile(resolve(repositoryRoot, 'turbo.json'), 'utf8'))
+  const docsTurbo = JSON.parse(await readFile(resolve(repositoryRoot, 'apps/docs/turbo.json'), 'utf8'))
+  const docsOutputs = docsTurbo.tasks.build.outputs
+
+  assert.equal(turbo.cacheMaxAge, '7d')
+  assert.equal(turbo.cacheMaxSize, '3GB')
+  assert.equal(turbo.remoteCache.uploadTimeout, 180)
+  assert.ok(turbo.tasks.build.outputs.includes('dist/**'))
+  assert.ok(turbo.tasks.build.outputs.includes('.astro/**'))
+  assert.ok(docsOutputs.includes('$TURBO_EXTENDS$'))
+  assert.ok(docsOutputs.includes('.og-cache.json'))
+  assert.ok(docsOutputs.includes('!.astro/*-dist-*/**'), 'temporary preview builds stay out of the cache')
+  assert.ok(docsOutputs.includes('!.astro/lighthouse/**'), 'Lighthouse reports stay out of the cache')
+  assert.ok(docsOutputs.includes('!.astro/shared-docs/**'), 'shared docs builds stay out of the cache')
 })
 
 test('pull-request compatibility checks reuse the affected build outputs', () => {
@@ -737,6 +907,8 @@ test('initial npm publication verifies the complete family before tagging', () =
     '--lockfile "$release_audit_directory/package-lock.json"',
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"',
+    'if [[ "$package_name" == "@santi020k/lumen" ]]',
+    '"$package_name" "$package_version" "$audit_registry" "$audit_revision" >> "$GITHUB_OUTPUT"',
     'name: Create repository version tag and GitHub Release'
   ])
 
@@ -767,10 +939,21 @@ test('initial npm publication verifies the complete family before tagging', () =
     'git merge-base --is-ancestor "$audit_revision" "$GITHUB_SHA"',
     'audit_args+=(--after-major-release)',
     'audit_revision="$GITHUB_SHA"',
+    `git rev-parse --verify --quiet "\${GITHUB_SHA}^1"`,
+    `git ls-tree --name-only "\${GITHUB_SHA}^1" -- registry/release-manifest.json`,
+    `git show "\${GITHUB_SHA}^1:registry/release-manifest.json" >"$previous_release_manifest"`,
+    `echo '{}' >"$previous_release_manifest"`,
+    'audit_args+=(--previous-release-manifest "$previous_release_manifest")',
     `node scripts/check-published-package-family.mjs --audit-packages "\${audit_args[@]}"`,
     'pnpm run check:npm-release-provenance',
     '--revision "$audit_revision"'
   ])
+
+  assert.equal(
+    auditStep.slice(auditStep.indexOf('previous_release_manifest=')).includes('2>/dev/null'),
+    false,
+    'a failed previous manifest read must fail the audit rather than widen or empty it'
+  )
 
   assert.equal(
     auditStep.includes('<<<"$PUBLISHED_PACKAGES"'),
@@ -787,6 +970,8 @@ test('initial npm publication verifies the complete family before tagging', () =
 
   assertOrderedCommands(npmWorkflow, 'recoverable repository tag', [
     `npm view "@santi020k/lumen@\${VERSION}" version`,
+    `if [[ "$VERIFIED_UMBRELLA" == "@santi020k/lumen@\${VERSION} $registry $release_commit" ]]; then`,
+    'else',
     'repository_tag_audit_directory="$(mktemp -d)"',
     'cd "$repository_tag_audit_directory"',
     'npm init --yes',
@@ -911,6 +1096,7 @@ test('Compose publication validates approved release contracts', () => {
 test('initial Compose publication verifies the shared release commit before credentials', () => {
   assertOrderedCommands(composeWorkflow, 'Compose publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'if [[ "$GITHUB_REF" != "refs/tags/compose-v$LUMEN_COMPOSE_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
     'name: Verify coordinated release revision',
@@ -999,6 +1185,7 @@ test('Dioxus publication verifies the approved release commit before crates.io c
 
   assertOrderedCommands(dioxusWorkflow, 'Dioxus publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'if [[ "$GITHUB_REF" != "refs/tags/dioxus-v$LUMEN_DIOXUS_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
     'name: Verify approved release candidate',
@@ -1112,6 +1299,7 @@ test('GPUI fonts publication verifies the approved release commit before crates.
 
   assertOrderedCommands(gpuiWorkflow, 'GPUI fonts publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'if [[ "$GITHUB_REF" != "refs/tags/gpui-fonts-v$LUMEN_GPUI_FONTS_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
     'name: Verify approved release candidate',
@@ -1156,6 +1344,7 @@ test('GPUI theme publication verifies the approved release commit before crates.
 
   assertOrderedCommands(gpuiWorkflow, 'GPUI theme publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'if [[ "$GITHUB_REF" != "refs/tags/gpui-theme-v$LUMEN_GPUI_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
     'name: Verify approved release candidate',
@@ -1163,14 +1352,16 @@ test('GPUI theme publication verifies the approved release commit before crates.
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     'node scripts/check-release-contract.mjs --require-approved',
     'node scripts/sync-gpui-version.mjs --check',
+    'cargo fmt --check',
+    'cargo clippy --all-targets --all-features --locked -- -D warnings',
+    'cargo test --all-features --locked',
     'name: Wait for lumen-gpui-fonts on crates.io',
     'LUMEN_GPUI_FONTS_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-fonts)"',
     `"https://crates.io/api/v1/crates/lumen-gpui-fonts/\${LUMEN_GPUI_FONTS_VERSION}"`,
     'Publish lumen-gpui-fonts first (docs/gpui-release.md)',
-    'cargo fmt --check',
-    'cargo clippy --all-targets --all-features --locked -- -D warnings',
-    'cargo test --all-features --locked',
-    'cargo package --locked',
+    'name: Package the crate against published dependencies',
+    'working-directory: packages/gpui-theme',
+    'run: cargo package --locked --all-features',
     'name: Authenticate with crates.io Trusted Publishing',
     'rust-lang/crates-io-auth-action@',
     'cargo publish --locked --no-verify',
@@ -1229,6 +1420,7 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
 
   assertOrderedCommands(gpuiWorkflow, 'lumen-gpui publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'LUMEN_GPUI_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui)"',
     'if [[ "$GITHUB_REF" != "refs/tags/gpui-v$LUMEN_GPUI_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
@@ -1237,15 +1429,17 @@ test('lumen-gpui publication waits for its theme dependency before crates.io cre
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     'node scripts/check-release-contract.mjs --require-approved',
     'node scripts/sync-gpui-version.mjs --check',
-    'name: Wait for lumen-gpui-theme on crates.io',
-    'LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
-    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
-    'Publish lumen-gpui-theme first (docs/gpui-release.md)',
     'cargo fmt --check',
     'cargo clippy --all-targets --all-features --locked -- -D warnings',
     'cargo clippy --lib --no-default-features --locked -- -D warnings',
     'cargo test --all-features --locked',
-    'cargo package --locked',
+    'name: Wait for lumen-gpui-theme on crates.io',
+    'LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
+    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
+    'Publish lumen-gpui-theme first (docs/gpui-release.md)',
+    'name: Package the crate against published dependencies',
+    'working-directory: packages/gpui',
+    'run: cargo package --locked',
     'name: Authenticate with crates.io Trusted Publishing',
     'rust-lang/crates-io-auth-action@',
     'cargo publish --locked --no-verify',
@@ -1307,6 +1501,7 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
 
   assertOrderedCommands(gpuiCeWorkflow, 'lumen-gpui-ce publication', [
     'fetch-depth: 0',
+    'filter: blob:none',
     'LUMEN_GPUI_CE_VERSION="$(node scripts/sync-gpui-version.mjs --print --crate lumen-gpui-ce)"',
     'if [[ "$GITHUB_REF" != "refs/tags/gpui-ce-v$LUMEN_GPUI_CE_VERSION" ]]; then',
     'git merge-base --is-ancestor "$GITHUB_SHA" origin/main',
@@ -1315,10 +1510,6 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
     '--require-current-approval --candidate-ref "$GITHUB_SHA"',
     'node scripts/check-release-contract.mjs --require-approved',
     'node scripts/sync-gpui-version.mjs --check',
-    'name: Wait for lumen-gpui-theme on crates.io',
-    'LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
-    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
-    'Publish lumen-gpui-theme first (docs/gpui-release.md)',
     'cmp packages/gpui/src/ai/state.rs packages/gpui-ce/src/ai/state.rs',
     'cmp packages/gpui/src/form/state.rs packages/gpui-ce/src/form/state.rs',
     'working-directory: packages/gpui-ce',
@@ -1326,7 +1517,13 @@ test('lumen-gpui-ce publication waits for its theme dependency before crates.io 
     'cargo clippy --all-targets --all-features --locked -- -D warnings',
     'cargo clippy --lib --no-default-features --locked -- -D warnings',
     'cargo test --all-features --locked',
-    'cargo package --locked',
+    'name: Wait for lumen-gpui-theme on crates.io',
+    'LUMEN_GPUI_THEME_VERSION="$(node scripts/sync-gpui-version.mjs --print)"',
+    `"https://crates.io/api/v1/crates/lumen-gpui-theme/\${LUMEN_GPUI_THEME_VERSION}"`,
+    'Publish lumen-gpui-theme first (docs/gpui-release.md)',
+    'name: Package the crate against published dependencies',
+    'working-directory: packages/gpui-ce',
+    'run: cargo package --locked',
     'name: Authenticate with crates.io Trusted Publishing',
     'rust-lang/crates-io-auth-action@',
     'working-directory: packages/gpui-ce',
@@ -1619,4 +1816,21 @@ test('Compose instrumentation prepares an awake unlocked emulator before real Ba
   assert.ok(ciWorkflow.includes(`\${{ runner.temp }}/lumen-emulator.log`))
 
   assert.ok(ciWorkflow.includes(`\${{ runner.temp }}/lumen-emulator-power.log`))
+})
+
+test('the starter refresh follows npm verification and proposes only a reviewed update', async () => {
+  const workflow = await readWorkflow('astro-starter.yml')
+  assert.doesNotMatch(workflow, /task-cache-(?:path|key):/u)
+  const verification = npmWorkflow.indexOf('Verify published npm package family')
+  const dispatch = npmWorkflow.indexOf('gh workflow run astro-starter.yml')
+
+  assert.ok(verification >= 0 && dispatch > verification)
+  assert.match(npmWorkflow.slice(verification, dispatch), /if: steps\.publish\.outcome == 'success'/u)
+  assert.match(workflow, /github\.ref == 'refs\/heads\/main'/u)
+  assert.match(workflow, /registry\/release-manifest\.json/u)
+  assert.match(workflow, /npm view --prefer-online/u)
+  assert.match(workflow, /pnpm install --frozen-lockfile[\s\S]+pnpm run check[\s\S]+pnpm run build/u)
+  assert.ok(workflow.includes('pnpm run build\n          pnpm run audit:site'))
+  assert.match(workflow, /capture-astro-starter\.mjs[\s\S]+actions\/upload-artifact@[\s\S]+gh pr create --base main/u)
+  assert.doesNotMatch(workflow, /gh pr merge|git push origin main|prepare-astro-listing/u)
 })

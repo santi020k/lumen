@@ -357,6 +357,16 @@ describe('lumen-mcp data snapshot', () => {
     expect(table?.frameworkDetails.elements.attributes).not.toContain('expandedRowIds')
   })
 
+  it('parses the formatter-wrapped Astro Button variant union', () => {
+    const button = resolveComponent('Button', loadLumenData())
+
+    expect(button?.frameworkDetails.astro.props).toContainEqual({
+      name: 'variant',
+      optional: true,
+      type: "'default' | 'destructive' | 'ghost' | 'link' | 'outline' | 'secondary' | 'soft' | 'dashed' | 'raised' | 'wave' | 'iris' | 'orbit' | 'shine' | 'launch'"
+    })
+  })
+
   it('documents wrapped code and Astro motion runtime requirements', () => {
     const data = loadLumenData()
     const accordion = resolveComponent('Accordion', data)
@@ -706,6 +716,18 @@ describe('native component tools', () => {
     expect(result.text).toContain('Available platforms: swiftui')
   })
 
+  it('filters native availability independently of the search query and detail level', () => {
+    const gaps = listNativeComponents({ detail: 'descriptions', missingOn: 'harmonyos' })
+    const expected = loadLumenData().nativeComponents.filter(component => !component.implementations.harmonyos)
+
+    expect(
+      nativeEntries(gaps)
+        .map(entry => entry.id)
+        .sort()
+    ).toEqual(expected.map(entry => entry.id).sort())
+    expect(listNativeComponents({ missingOn: 'swiftui', platform: 'swiftui', query: 'button' }).data.count).toBe(0)
+  })
+
   it('lists exactly the ArkUI pilot components for harmonyos', () => {
     const result = listNativeComponents({ detail: 'descriptions', platform: 'harmonyos' })
     const ids = nativeEntries(result).map(component => component.id)
@@ -715,8 +737,8 @@ describe('native component tools', () => {
         .map(component => component.id)
     )
 
-    expect(result.data.count).toBe(129)
-    expect(new Set(ids).size).toBe(129)
+    expect(result.data.count).toBe(132)
+    expect(new Set(ids).size).toBe(132)
     expect(ids).toEqual(
       expect.arrayContaining([
         'theme',
@@ -759,6 +781,9 @@ describe('native component tools', () => {
     ['accordion', 'LumenAccordion'],
     ['popover', 'LumenPopover'],
     ['timer', 'LumenTimer'],
+    ['floating-badge', 'LumenFloatingBadge'],
+    ['steps', 'LumenSteps'],
+    ['change-summary', 'LumenChangeSummary'],
     ['descriptions', 'LumenDescriptions']
   ])('returns pilot ArkTS usage and source for %s on harmonyos', (name, symbol) => {
     const result = getNativeComponent({ detail: 'source', name, platform: 'harmonyos' })
@@ -1846,7 +1871,7 @@ describe('catalog freshness and diagnostics', () => {
     const result = diagnose()
 
     expect(result.data.status).toBe('healthy')
-    expect(result.data.nativeCoverage.harmonyos).toBe(129)
+    expect(result.data.nativeCoverage.harmonyos).toBe(132)
     expect(Object.keys(result.data.nativeCoverage).sort()).toEqual(['compose', 'harmonyos', 'react-native', 'swiftui'])
     expect(result.data.nativeCoverage.compose).toBe(
       data.nativeComponents.filter(component => component.implementations.compose).length
@@ -1854,7 +1879,7 @@ describe('catalog freshness and diagnostics', () => {
     expect(result.text).toContain(
       `Native coverage — React Native: ${result.data.nativeCoverage['react-native']}, ` +
         `SwiftUI: ${result.data.nativeCoverage.swiftui}, Compose: ${result.data.nativeCoverage.compose}, ` +
-        'ArkUI (pilot): 129'
+        'ArkUI (pilot): 132'
     )
   })
 
@@ -1903,7 +1928,7 @@ describe('Dioxus contracts', () => {
     }
   }
 
-  it('bundles a lumen-dioxus contract for every catalog component', () => {
+  it('bundles a lumen-dioxus contract for every catalog component', async () => {
     const data = loadLumenData()
     const button = resolveComponent('Button', data)?.dioxus
 
@@ -1929,11 +1954,18 @@ describe('Dioxus contracts', () => {
       language: 'rust',
       sourceFile: 'packages/dioxus/src/button.rs'
     })
+    const source = await fs.promises.readFile(new URL('../../dioxus/src/button.rs', import.meta.url), 'utf8')
+    const variants = source.split('pub enum ButtonVariant {')[1]?.split('}')[0] ?? ''
+    const names = Array.from(variants.matchAll(/^[ \t]*([A-Z][A-Za-z0-9]*),/gmu), match => match[1])
+    expect(names).toContain('Default')
+    const variant = button?.props.find(prop => prop.name === 'variant')
+    expect(variant).toMatchObject({ default: 'Default', type: 'ButtonVariant' })
+    expect(Array.from((variant?.description ?? '').matchAll(/`([^`]+)`/gu), match => match[1])).toEqual(names)
     expect(button?.props).toContainEqual({
-      default: 'Default',
-      description: '`Default`, `Secondary`, `Outline`, `Ghost`, `Destructive`, or `Link`',
-      name: 'variant',
-      type: 'ButtonVariant'
+      default: 'None',
+      description: '`Pill` for rounded ends, otherwise the theme radius',
+      name: 'shape',
+      type: 'Option<ButtonShape>'
     })
     expect(button?.example).toContain('use lumen_dioxus::prelude::*;')
     expect(button?.example).toContain('rsx!')
@@ -2590,6 +2622,19 @@ describe('getComponents', () => {
     expect(result.text).toContain('## Related parts')
     expect(result.text).toContain('\n- CardTitle — ')
     expect(result.text).toContain('## Types\n```ts\n')
+  })
+
+  it('keeps related part signatures and expands their types when requested', () => {
+    const dialog = getComponents({ framework: 'react', names: ['Dialog'] })
+    const form = dialog.data.parts?.find(part => part.name === 'DialogForm')
+
+    expect(form?.propsExtends).toContain('LumenFormAppearance')
+    expect(dialog.data.types).not.toHaveProperty('DialogFormState')
+
+    const both = getComponents({ framework: 'react', names: ['Dialog', 'DialogForm'] })
+
+    expect(both.data.types).toHaveProperty('DialogFormState')
+    expect(both.data.types).toHaveProperty('LumenFormAppearance')
   })
 
   it('lists no related parts or types for summary detail or other frameworks', () => {

@@ -11,7 +11,7 @@ social cards also reuse the web preview; the [homepage card](../og/README.md) ha
 Keep each capture at its original aspect ratio and display the complete image without a cover
 crop or a fading overlay.
 
-- `web.webp`: the homepage `HomeWorkbench` canvas, captured in the Lumen light theme at a
+- `web.webp`: the former homepage dashboard, captured in the Lumen light theme at a
   1440 px viewport. Only the canvas bounds are captured (1184 × 744 px).
 - `react-native.webp`: the local Expo browser preview at
   `/native-previews/react-native-live/index.html?destination=examples&pattern=profile&scheme=light`,

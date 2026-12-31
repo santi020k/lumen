@@ -1,4 +1,5 @@
 ---
+import { buttons } from '../lib/buttons'
 import '../styles/storefront.css'
 
 import Badge from '@santi020k/lumen-astro/components/Badge'
@@ -10,6 +11,7 @@ import CardFooter from '@santi020k/lumen-astro/components/CardFooter'
 import CardHeader from '@santi020k/lumen-astro/components/CardHeader'
 import CardTitle from '@santi020k/lumen-astro/components/CardTitle'
 import Container from '@santi020k/lumen-astro/components/Container'
+import DotCounter from '@santi020k/lumen-astro/components/DotCounter'
 import Empty from '@santi020k/lumen-astro/components/Empty'
 import FormattedNumber from '@santi020k/lumen-astro/components/FormattedNumber'
 import Hero from '@santi020k/lumen-astro/components/Hero'
@@ -26,12 +28,20 @@ import Stat from '@santi020k/lumen-astro/components/Stat'
 import ToastViewport from '@santi020k/lumen-astro/components/ToastViewport'
 import VisuallyHidden from '@santi020k/lumen-astro/components/VisuallyHidden'
 
+import { starterDetailHref } from '../site'
 import ProductArt from './ProductArt.astro'
 import Newsletter from './store/Newsletter.astro'
 import ProductCard from './store/ProductCard.astro'
 import { categories, freeShippingThreshold, products } from './store/products'
 import QuickView from './store/QuickView.astro'
 
+interface Props {
+  /** Site base path without a trailing slash. Defaults to Astro's base URL. */
+  basePath?: string
+}
+
+const { basePath = import.meta.env.BASE_URL.replace(/\/$/u, '') } = Astro.props
+const productHref = (id: string) => starterDetailHref(basePath, 'ecommerce', id)
 const featured = products.find(product => product.id === 'arc')
 
 const services = [
@@ -48,10 +58,11 @@ const services = [
 <Container size="lg">
   <div class="starter-store-bar">
     <p class="starter-store-brand">form<span> / everyday objects</span></p>
-    <ButtonLink href="#bag" variant="secondary">
+    <ButtonLink class="starter-bag-link" data-store-bag href="#bag" variant="secondary">
       <Icon name="shopping-bag" />
       Your bag
-      <Badge data-cart-count variant="secondary">0</Badge>
+      <Badge class="starter-bag-count" data-cart-count variant="secondary">0</Badge>
+      <DotCounter aria-hidden="true" class="starter-bag-dots" data-store-bag-dots value={0} />
       <VisuallyHidden>items</VisuallyHidden>
     </ButtonLink>
   </div>
@@ -67,11 +78,20 @@ const services = [
     <div slot="aside" class="starter-hero-gallery">
       {featured && (
         <figure class="starter-hero-feature">
-          <ProductArt
-            kind={featured.art}
-            finish={featured.finish}
-            label={`Illustration of the ${featured.name.toLowerCase()}`}
-          />
+          <div class="starter-hero-stage" data-store-stage>
+            <ProductArt
+              featuredLamp
+              kind={featured.art}
+              finish={featured.finish}
+              label={`Illustration of the ${featured.name.toLowerCase()}`}
+            />
+            {/* Dots theme only: a light that follows the pointer behind the lamp. */}
+            <div class="starter-hero-light" aria-hidden="true"></div>
+            <p class="starter-hero-index" aria-hidden="true">
+              <span>No. 02</span>
+              <span>{featured.category}</span>
+            </p>
+          </div>
           <figcaption>
             <Card class="starter-hero-caption" density="compact">
               <span class="starter-hero-caption-copy">
@@ -81,8 +101,7 @@ const services = [
               <Button
                 aria-label={`Quick view, ${featured.name}`}
                 data-ui-dialog-trigger={`quick-view-${featured.id}`}
-                size="sm"
-                variant="secondary"
+                {...buttons.compactSecondary}
               >
                 Quick view
               </Button>
@@ -110,9 +129,9 @@ const services = [
 </Container>
 <Container as="section" size="lg" class="starter-section" id="collection" aria-labelledby="collection-title">
   <SectionHeader
-    class="starter-section-header"
+    class="starter-section-header starter-collection-header"
     eyebrow="The collection"
-    description="Lighting, furniture, and ceramics for the rooms you use most. Open a quick view for materials and finishes."
+    description="Lighting, furniture, and ceramics for the rooms you use most."
   >
     <span slot="title" id="collection-title">Good company, every day.</span>
     <Segmented
@@ -129,10 +148,12 @@ const services = [
     <p class="starter-fine" data-store-filter-status role="status">Showing all {products.length} pieces.</p>
     {/* A fade keeps every button in place while the cards appear, so an early click lands where it aims. */}
     <RevealGroup animation="fade" as="ul" class="starter-products" aria-label="Products" stagger={70}>
-      {products.map(product => <ProductCard product={product} />)}
+      {products.map(product => (
+        <ProductCard href={productHref(product.id)} lead={product.id === featured?.id} product={product} />
+      ))}
     </RevealGroup>
   </div>
-  {products.map(product => <QuickView product={product} />)}
+  {products.map(product => <QuickView href={productHref(product.id)} product={product} />)}
 </Container>
 <Container
   as="section"
@@ -168,7 +189,7 @@ const services = [
         >
           <ProductArt class="starter-cart-thumb" kind={product.art} finish={product.finish} />
           <div class="starter-cart-item-copy">
-            <strong>{product.name}</strong>
+            <strong data-cart-name>{product.name}</strong>
             <small>
               {product.category} · <FormattedNumber currency="USD" format="currency" value={product.price} /> each
             </small>
@@ -188,9 +209,8 @@ const services = [
             <Button
               aria-label={`Remove ${product.name}`}
               data-remove-product={product.id}
-              size="icon"
+              {...buttons.icon}
               tone="danger"
-              variant="ghost"
             >
               <Icon name="trash" />
             </Button>
@@ -212,6 +232,7 @@ const services = [
         </p>
         <Progress
           aria-label="Progress toward free shipping"
+          aria-valuetext={`$0.00 of $${freeShippingThreshold.toFixed(2)}`}
           data-shipping-progress
           max={freeShippingThreshold}
           value={0}
@@ -238,6 +259,7 @@ const services = [
 <ToastViewport aria-label="Bag updates" placement="bottom-right" />
 <script>
   import '../scripts/cart'
+  import '../scripts/storefront-hero'
 </script>
 <script>
   // Category filter: show the matching products and say how many are visible.

@@ -1,0 +1,47 @@
+# Copy to .github/workflows/verify.yml in the standalone site to enable it.
+name: Verify Astro site
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PUBLIC_SITE_URL: ${{ vars.PUBLIC_SITE_URL }}
+      PUBLIC_BASE_PATH: ${{ vars.PUBLIC_BASE_PATH }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          if test -f package-lock.json; then
+            npm ci
+            echo "MANAGER=npm" >> "$GITHUB_ENV"
+          else
+            # Installs the pnpm version pinned in package.json.
+            manager=$(node -p "require('./package.json').packageManager")
+            [[ "$manager" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+            npm install --global "$manager"
+            pnpm install --frozen-lockfile
+            echo "MANAGER=pnpm" >> "$GITHUB_ENV"
+          fi
+      # validate runs Astro Check, Pawl, Tilde and Astro Doctor through quality.yml.
+      # build:production runs check:production before the build.
+      - name: Validate, build and audit the site
+        run: |
+          "$MANAGER" run validate
+          "$MANAGER" run build:production
+          "$MANAGER" run audit:site

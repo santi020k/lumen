@@ -533,7 +533,8 @@ const useOverlayFocus = (
 
     wasVisibleRef.current = visible
 
-    if (!closed || !returnFocusRef?.current) return
+    // On the web the modal traps focus until its exit animation has completed.
+    if (Platform.OS === 'web' || !closed || !returnFocusRef?.current) return
 
     const frame = requestAnimationFrame(() => {
       if (!wasVisibleRef.current) focusOverlayControl(returnFocusRef.current)
@@ -603,6 +604,13 @@ const SheetModal = (props: SheetModalProps): ReactElement => {
       accessibilityLabel={props.accessibilityLabel ?? props.title}
       animationType={getSheetAnimation(centered, reducedMotion)}
       onRequestClose={dismiss}
+      onDismiss={
+        Platform.OS === 'web'
+          ? () => {
+              if (!visible) focusOverlayControl(returnFocusRef?.current)
+            }
+          : undefined
+      }
       onShow={onShow}
       transparent
       visible={visible}

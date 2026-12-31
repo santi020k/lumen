@@ -1,0 +1,7 @@
+---
+import type { RadialProps } from '@santi020k/lumen-core/summary-charts'
+import RadialReading from '../internal/RadialReading.astro'
+
+type Props = RadialProps
+---
+<RadialReading {...Astro.props} gauge={true} />

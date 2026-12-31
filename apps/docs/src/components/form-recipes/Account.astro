@@ -1,0 +1,26 @@
+---
+import { Button, Form, PasswordField, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Tabs initialValue="sign-in">
+  <TabsList aria-label="Account access">
+    <TabsTrigger value="sign-in">Sign in</TabsTrigger>
+    <TabsTrigger value="register">Register</TabsTrigger>
+  </TabsList>
+  <TabsPanel value="sign-in">
+    <Form method="dialog" preset="default">
+      <TextField label="Email" name="email" type="email" autocomplete="username" required />
+      <PasswordField name="password" autocomplete="current-password" required />
+      <Button type="submit">Sign in</Button>
+    </Form>
+  </TabsPanel>
+  <TabsPanel value="register">
+    <Form method="dialog" preset="default">
+      <TextField label="Full name" name="name" autocomplete="name" required />
+      <TextField label="Email" name="email" type="email" autocomplete="username" required />
+      <PasswordField name="password" autocomplete="new-password" minlength={12} hint="Use at least 12 characters." required />
+      <Button type="submit">Create account</Button>
+    </Form>
+  </TabsPanel>
+</Tabs>

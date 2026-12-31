@@ -36,6 +36,7 @@ for (const width of [390, 1280]) {
       await expect(sheetToggle).toBeFocused()
       await sheetToggle.click()
       await expect.poll(isSheetOpen).toBe(true)
+      await expect(sheet.getByRole('button', { name: 'Close menu', exact: true })).toBeFocused()
       await page.setViewportSize({ width: 1280, height: 900 })
       await expect.poll(isSheetOpen).toBe(false)
       // The hidden close button hands focus to the same links, now inline in the header.

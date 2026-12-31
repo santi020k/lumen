@@ -1,0 +1,189 @@
+---
+import { Breadcrumb, ButtonLink, CodeTabs, Link } from '@santi020k/lumen-astro'
+import DocsReferenceTable from '../../../docs/src/components/DocsReferenceTable.astro'
+import { componentExampleVariants } from '../../../docs/src/data/component-example-variants'
+import { componentDocs } from '../../../docs/src/data/docs'
+import { createExampleLookup, type LiveExamples } from '../../../docs/src/lib/examples'
+import { buildSnippets } from '../../../docs/src/lib/snippets'
+import DocsLayout from '../layouts/DocsLayout.astro'
+import { dotsComponentsPath, dotsNeighbors, getDotsEntry } from '../lib/dots-catalog'
+import { metaDescription } from '../lib/seo'
+import { studioRemixHref } from '../lib/studio-remix'
+
+import '../styles/guide.css'
+
+interface Props {
+  name: string
+  /** The page's own live examples, imported by its generated route. */
+  examples: LiveExamples
+}
+
+const { examples, name } = Astro.props
+const entry = getDotsEntry(name)
+const reference = componentDocs.find(component => component.name === name)
+if (!reference) throw new Error(`Missing reference for ${name}`)
+const { index, next, previous, total } = dotsNeighbors(name)
+const studioHref = studioRemixHref(name)
+
+const { getExample } = createExampleLookup(examples)
+
+// The same framework code Lumen's component page shows, built from the canonical example at build time.
+const codeItems = (example: string, source: string, dioxus: boolean) =>
+  buildSnippets(example, source, { dioxus }).map(snippet => ({
+    code: snippet.code,
+    label: snippet.label,
+    language: snippet.lang,
+    value: snippet.label.toLowerCase()
+  }))
+
+const main = getExample(name)
+const Main = main.component
+const mainCode = codeItems(name, main.source, true)
+
+const variants = (componentExampleVariants[name] ?? []).map(variant => {
+  const live = getExample(variant.example)
+
+  return { ...variant, Example: live.component, code: codeItems(variant.example, live.source, false) }
+})
+
+const rest = name.replace(/^Dot/u, '')
+const position = `${String(index + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`
+---
+
+<DocsLayout
+  title={name}
+  description={metaDescription(entry.description)}
+  breadcrumbs={[
+    { href: '/', label: 'Lumen Dots' },
+    { href: '/docs', label: 'Docs' },
+    { href: dotsComponentsPath, label: 'Components' },
+    { href: entry.dotsPath, label: name }
+  ]}
+>
+  <article class="dots-guide" aria-labelledby="guide-title">
+    <Breadcrumb
+      class="dots-guide__trail"
+      items={[
+        { href: '/', label: 'Dots' },
+        { href: dotsComponentsPath, label: 'Components' },
+        { label: name }
+      ]}
+    />
+
+    <header class="dots-guide__header">
+      <p class="dots-guide__eyebrow">
+        <span>{entry.category}</span>
+        <span aria-label={`Component ${index + 1} of ${total}`}>{position}</span>
+      </p>
+      <h1 class="dots-guide__title" id="guide-title">
+        <span class="dots-guide__prefix">Dot</span>{rest.split(/(?=[A-Z])/u).map(part => <><wbr />{part}</>)}
+      </h1>
+      <p class="dots-guide__lede">{entry.description}</p>
+      <div class="dots-guide__actions">
+        {studioHref && <ButtonLink href={studioHref}>Remix in Studio</ButtonLink>}
+        <ButtonLink href="#api-title" showArrow variant={studioHref ? 'secondary' : 'primary'}>
+          API reference
+        </ButtonLink>
+        <ButtonLink href="/explore" variant="ghost">Explore</ButtonLink>
+      </div>
+    </header>
+
+    <section class="dots-guide__section" aria-labelledby="guide-live">
+      <div class="dots-guide__section-head">
+        <h2 id="guide-live">Try it</h2>
+        <p>Live Astro example. Your system's reduced motion setting holds the dots still.</p>
+      </div>
+      <div class="dots-guide__stage component-doc-preview">
+        <Main />
+      </div>
+      <div class="dots-guide__code">
+        <h3 class="dots-guide__label" id="guide-code">Copy the code</h3>
+        <CodeTabs
+          ariaLabel={`${name} code by framework`}
+          items={mainCode}
+          recoveryLabel="Select and copy the complete example"
+          storageKey="lumen-dots-framework"
+        />
+      </div>
+    </section>
+
+    {variants.map(({ Example, code, description, id, title }) => (
+      <section class="dots-guide__section" aria-labelledby={id}>
+        <div class="dots-guide__section-head">
+          <h2 id={id}>{title}</h2>
+          <p>{description.map(part => (typeof part === 'string' ? part : <code>{part.code}</code>))}</p>
+        </div>
+        <div class="dots-guide__stage">
+          <Example />
+        </div>
+        <div class="dots-guide__code">
+          <CodeTabs
+            ariaLabel={`${title} code by framework`}
+            items={code}
+            recoveryLabel="Select and copy the complete example"
+            storageKey="lumen-dots-framework"
+          />
+        </div>
+      </section>
+    ))}
+
+    <section class="dots-guide__section" aria-labelledby="api-title">
+      <div class="dots-guide__section-head">
+        <h2 id="api-title">API reference</h2>
+        <p>{reference.guidance?.when ?? reference.summary}</p>
+      </div>
+      <DocsReferenceTable columns={['Attribute', 'Values', 'Default', 'Description']} labelledBy="api-title"
+        rows={reference.apiReference.map(row => [row.attribute, row.values, row.defaultValue, row.description])} />
+      {reference.adapterNotes?.map(note => <p><strong>{note.framework}</strong> {note.text}</p>)}
+      {reference.keyboardInteractions && reference.keyboardInteractions.length > 0 && <>
+        <h3 id="keyboard">Keyboard controls</h3>
+        <DocsReferenceTable columns={['Key', 'Action']} labelledBy="keyboard"
+          rows={reference.keyboardInteractions.map(row => [row.key, row.action])} />
+      </>}
+      {reference.runtimeEvents && reference.runtimeEvents.length > 0 && <>
+        <h3 id="events">Runtime events</h3>
+        <DocsReferenceTable columns={['Event', 'Target', 'Detail', 'When']} labelledBy="events"
+          rows={reference.runtimeEvents.map(row => [row.name, row.target, row.detail, row.when])} />
+      </>}
+    </section>
+
+    <aside class="dots-guide__further" aria-labelledby="guide-further">
+      <h2 class="dots-guide__label" id="guide-further">Keep going</h2>
+      <ul>
+        <li>
+          <Link href={entry.lumenDocsHref}>Lumen catalog</Link>
+          <span>{name} in the wider design system</span>
+        </li>
+        <li>
+          <Link href="/explore">Explore</Link>
+          <span>Every effect side by side</span>
+        </li>
+        {studioHref && (
+          <li>
+            <Link href={studioHref}>Studio</Link>
+            <span>Start from this scene and export your own</span>
+          </li>
+        )}
+      </ul>
+    </aside>
+
+    <nav class="dots-guide__pager" aria-label="Other components">
+      {previous ? (
+        <Link class="dots-guide__pager-link" href={previous.dotsPath} rel="prev" variant="inherit">
+          <span>Previous</span>
+          {previous.name}
+        </Link>
+      ) : <span aria-hidden="true"></span>}
+      <Link class="dots-guide__pager-link dots-guide__pager-link--all" href={dotsComponentsPath} variant="inherit">
+        <span>Index</span>
+        All {total} components
+      </Link>
+      {next ? (
+        <Link class="dots-guide__pager-link dots-guide__pager-link--next" href={next.dotsPath} rel="next" variant="inherit">
+          <span>Next</span>
+          {next.name}
+        </Link>
+      ) : <span aria-hidden="true"></span>}
+    </nav>
+  </article>
+</DocsLayout>

@@ -17,8 +17,10 @@ the other packages adapt or expose shared pieces.
 - `packages/tokens` publishes the canonical platform-neutral token document.
 - `packages/react-native`, `packages/swift`, and `packages/compose` hold native platform adapters;
   the repository-root `Package.swift` exposes the SwiftUI sources to Swift Package Manager.
-- `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. Keep decisions in its tested `.ts`
-  resolvers; its `.ets` components can't be compiled without DevEco Studio.
+- `packages/arkui` holds the HarmonyOS ArkUI pilot adapter. [HarmonyOS is experimental and paused](docs/harmonyos.md).
+  Keep the adapter and both playgrounds available. Skip new ports, feature parity, device work
+  and publication until the owner resumes development. Ordinary releases have no HarmonyOS
+  prerequisites. Preserve shared generated outputs and existing public contracts.
 - `packages/dioxus` holds the stable `lumen-dioxus` Rust crate for Dioxus web, desktop, mobile, and
   Dioxus Native. It mirrors every registry component with lumen-react markup. Run
   `pnpm run generate:dioxus-css` after changing component CSS, `pnpm run generate:dioxus-fixtures`
@@ -104,8 +106,10 @@ and visual guidance.
 - Treat the installed `libphonenumber-js` max metadata as the source for Lumen's dependency-free
   Swift and ArkUI phone engines. Run `pnpm run generate:swift-phone-metadata` after upgrading it and
   commit both generated resources and notices.
+- Run `pnpm run generate:dioxus-dots` after changing the web dot runtime, including the renderer,
+  worker or sampling dependencies. This refreshes both the lazy worker source and the Dioxus bundle.
 - Treat `packages/core/src/dot-model.ts` as the canonical dot math. After changing it, run
-  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose, ArkUI and GPUI
+  `pnpm run generate:dot-fixtures` and `generate:dioxus-dots`, then port the change to the Swift, Compose and GPUI
   models, whose tests read the generated values. Keep `src/dots/model.rs` identical in both GPUI crates.
 - Treat `registry/arkui-examples/` as the canonical ArkUI consumer examples. Run
   `pnpm run generate:arkui-examples` after changing examples or public ArkUI properties, then
@@ -124,6 +128,10 @@ and visual guidance.
 - A major release moves every published package and app to `X.0.0`. For minor and patch releases,
   bump only changed packages and apps, each from its own version. Follow
   [Shared major versions](CONTRIBUTING.md#shared-major-versions).
+- When a new feature increases size, compare the before and after measurements. If the feature
+  justifies the growth, raise only the affected budget and document the measurements, reason and
+  new limit with the change. Keep size checks enabled. Avoid optimizations that risk breaking
+  functionality, accessibility or the user experience just to meet the previous limit.
 - Keep generated or built output out of commits unless the repo already tracks it.
 - Playwright screenshot baselines live in `santi020k/lumen-visual-baselines`, not in this
   repository. After `test:visual:update`, run `pnpm run push:visual-baselines` and commit the
@@ -152,15 +160,15 @@ those tools support 7.
 
 ### Linting and formatting
 
-[Pawl](https://pawl.santi020k.com) runs once from the repo root; packages have no `lint` scripts.
+[Pawl](https://pawl.santi020k.com) runs from the repo root; packages have no `lint` scripts.
 
 - Biome lints and formats JavaScript, TypeScript, JSON and CSS. ESLint runs only the Pawl packs
   Biome can't cover, such as typed TypeScript rules, Astro, Tailwind, YAML and Markdown.
 - Change rules in `pawl.config.ts`. `biome.json` and `.pawl/` are written by `pnpm exec pawl sync`,
   and `eslint.config.js` is a one-line bridge; don't edit them by hand.
 - `pnpm run lint` checks the whole repo and `pnpm run lint:fix` applies safe fixes. Run `lint` after
-  `pnpm run build`, because the typed rules read built workspace declarations. Both give Node a 12 GB
-  heap: one ESLint run type-checks every workspace project and outgrew 8 GB in December 2026.
+  `pnpm run build`, because the typed rules read built workspace declarations. Both check the root, apps and
+  packages sequentially so ESLint can release typed projects between runs within a 12 GB heap.
 - `pnpm run lint:affected` checks changed files with Pawl and Tilde, and changed docs templates with
   Astro Doctor. `pnpm run check:pawl` is the repository-level gate for files outside `apps/` and
   `packages/`; it runs before the full build and first builds only `@santi020k/lumen-core`, which
@@ -183,8 +191,10 @@ any broader instruction to validate during development, at handoff, or after loc
   Tilde on the staged files; fix what it reports instead of bypassing it.
 - Before pushing a branch for a pull request, run `pnpm run validate` once on the final revision,
   from a checkout with no local changes. Quality reuses that validation only for the same clean
-  tree. A verified retry of the same clean push can reuse passing independent platform and
-  browser checks for four hours. Release checks, live audits, visual baseline checks and deployment
+  tree. The five checks in `scripts/validation-source-checks.mjs` and the reviewed checks for
+  verified single-branch pushes in `scripts/lib/push-retry.mjs` can reuse passes across clean
+  worktrees and commits without an age limit while their inputs and runtime match.
+  See [the push workflow](CONTRIBUTING.md). Release checks, live audits, visual baseline checks and deployment
   preparation always run. Use `quality ci plan` to inspect steps and `quality ci local --step N`
   to run a step fresh. Keep those steps aligned with CI.
 - Run a narrow check earlier only when the user asks for it, or to diagnose a failure you can't

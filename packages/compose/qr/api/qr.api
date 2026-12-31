@@ -32,8 +32,25 @@ public final class com/santi020k/lumen/LumenQRCodeResult$Ready : com/santi020k/l
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class com/santi020k/lumen/LumenQRCodeStyle {
+	public static final field $stable I
+	public fun <init> ()V
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/ImageBitmap;D)V
+	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/graphics/ImageBitmap;DILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun getBackground ()Ljava/lang/String;
+	public final fun getColor ()Ljava/lang/String;
+	public final fun getCornerColor ()Ljava/lang/String;
+	public final fun getCorners ()Ljava/lang/String;
+	public final fun getGradient ()Ljava/lang/String;
+	public final fun getGradientColor ()Ljava/lang/String;
+	public final fun getLogo ()Landroidx/compose/ui/graphics/ImageBitmap;
+	public final fun getLogoSize ()D
+	public final fun getShape ()Ljava/lang/String;
+}
+
 public final class com/santi020k/lumen/QRCodeComponentsKt {
 	public static final fun LumenQRCode-aA_HZ9I (Ljava/lang/String;Ljava/lang/String;Landroidx/compose/ui/Modifier;FLcom/santi020k/lumen/LumenQRCodeCorrection;ILjava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
+	public static final fun LumenQRCode-gNPyAyM (Ljava/lang/String;Ljava/lang/String;Lcom/santi020k/lumen/LumenQRCodeStyle;Landroidx/compose/ui/Modifier;FLcom/santi020k/lumen/LumenQRCodeCorrection;ILjava/lang/String;ZLandroidx/compose/runtime/Composer;II)V
 	public static final fun encodeLumenQRCode (Ljava/lang/String;Lcom/santi020k/lumen/LumenQRCodeCorrection;I)Lcom/santi020k/lumen/LumenQRCodeResult;
 	public static synthetic fun encodeLumenQRCode$default (Ljava/lang/String;Lcom/santi020k/lumen/LumenQRCodeCorrection;IILjava/lang/Object;)Lcom/santi020k/lumen/LumenQRCodeResult;
 }

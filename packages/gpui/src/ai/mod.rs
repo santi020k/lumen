@@ -8,6 +8,7 @@ mod approval_card;
 mod prompt_composer;
 mod reasoning;
 mod response;
+mod reveal;
 mod state;
 mod stream_message;
 mod tool_activity;

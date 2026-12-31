@@ -36,9 +36,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10
   },
   preview: {
-    height: 60,
+    gap: 8,
+    height: 76,
     justifyContent: 'flex-end',
     padding: 8
+  },
+  previewDot: {
+    borderRadius: 3,
+    height: 6,
+    width: 6
+  },
+  previewLine: {
+    borderRadius: 2,
+    height: 4
+  },
+  previewLines: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 4,
+    paddingHorizontal: 2
   },
   previewSample: {
     alignItems: 'center',
@@ -113,6 +129,13 @@ const ThemeSwatch = ({ checked, onPress, option, sample, wide }: ThemeSwatchProp
       testID={`theme-swatch-${option.value}`}
     >
       <View style={[styles.preview, { backgroundColor: colors.canvas }]}>
+        {/* Heading and body text weights in the theme's ink roles, with its status color. */}
+        <View style={styles.previewLines}>
+          <View style={[styles.previewLine, { backgroundColor: colors.ink, width: '46%' }]} />
+          <View style={[styles.previewLine, { backgroundColor: colors.inkMuted, opacity: 0.7, width: '28%' }]} />
+          <View style={styles.sampleSpacer} />
+          <View style={[styles.previewDot, { backgroundColor: colors.success }]} />
+        </View>
         <View
           style={[
             styles.previewSample,

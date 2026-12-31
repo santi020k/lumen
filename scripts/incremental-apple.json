@@ -1,0 +1,99 @@
+{
+  "workflow": "apple-native.yml",
+  "impact": "quality-impact.json",
+  "fullLabels": ["ci:full"],
+  "maxAgeHours": null,
+  "baseFromPlanStep": true,
+  "shared": [
+    "**/package.json",
+    ".quality-version",
+    ".node-version",
+    ".nvmrc",
+    "fonts/**",
+    "apps/store-assets/**",
+    "apps/playground-apple/scripts/check-app-store-toolchain.sh",
+    "scripts/apple-toolchain.mjs",
+    "apps/playground-apple/ci_scripts/**"
+  ],
+  "ignore": ["packages/mcp/**", "skills/**", "plugins/**", ".changeset/*.md"],
+  "jobs": {
+    "swift-checks": {
+      "node": "swift",
+      "paths": ["docs/native-components.md", "docs/playgrounds.md"],
+      "lanes": {
+        "swift-package": { "name": "Run Apple swift-package", "matrix": { "check": "swift-package" } },
+        "watch": { "name": "Run Apple watch", "matrix": { "check": "watch" } }
+      }
+    },
+    "capture-build": {
+      "node": "apple-captures",
+      "paths": [
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
+        "scripts/verify-phone-captures.sh"
+      ],
+      "name": "Build native capture products"
+    },
+    "capture-shards": {
+      "node": "apple-captures",
+      "paths": [
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
+        "scripts/verify-phone-captures.sh"
+      ],
+      "name": ["Apple capture group 0", "Apple capture group 1", "Apple capture group 2", "Apple capture group 3"],
+      "needs": ["capture-build"]
+    },
+    "captures": {
+      "node": "apple-captures",
+      "paths": [
+        "apps/docs/scripts/capture-stable-frame.mjs",
+        "apps/docs/scripts/frame-stability.mjs",
+        "scripts/native-capture-retry.sh",
+        "scripts/verify-phone-captures.sh"
+      ],
+      "name": "Apple captures",
+      "needs": ["capture-shards"],
+      "steps": {
+        "comparison": { "name": "Compare the complete native catalog" }
+      }
+    },
+    "checks": {
+      "paths": ["apps/playground-apple/ci_scripts/run-native-checks.sh"],
+      "lanes": {
+        "react-native": {
+          "name": "Apple react-native",
+          "matrix": { "check": "react-native" },
+          "node": "react-native"
+        },
+        "visual": {
+          "name": "Apple visual",
+          "matrix": { "check": "visual" },
+          "node": "visual",
+          "paths": [
+            "packages/compose/**",
+            "apps/playground-android/**",
+            "apps/playground-apple/Store/**",
+            "packages/dioxus/**",
+            "packages/gpui*/**",
+            "packages/swift/**",
+            "packages/arkui/**",
+            "apps/templates/**",
+            "apps/figma-plugin/**",
+            "figma/**"
+          ]
+        },
+        "framework-visual": {
+          "name": "Apple framework-visual",
+          "matrix": { "check": "framework-visual" },
+          "node": "framework-visual"
+        }
+      },
+      "steps": {
+        "gate": { "name": "Run equivalent Apple gate" }
+      }
+    }
+  }
+}

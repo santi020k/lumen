@@ -104,7 +104,7 @@ for (const width of [390, 1440]) {
     await page.evaluate(() => document.fonts.ready)
 
     const layout = await page.evaluate(() => {
-      const section = document.querySelector('.home-use-cases')
+      const section = document.querySelector('.home > section:last-of-type')
       const footer = document.querySelector('.docs-site-footer')
 
       if (!section || !footer) throw new Error('Missing homepage section or footer')
@@ -301,4 +301,78 @@ test('component search precedes demos and filters the catalog on mobile', async 
   await search.fill('ImageComparison')
   await expect(page.locator('[data-component-card]:visible')).toHaveCount(1)
   await expect(page.locator('[data-component-card]:visible')).toContainText('ImageComparison')
+})
+
+test('platform tabs pair setup commands with the matching guide and catalog', async ({ page }) => {
+  await page.goto('/docs')
+  const picker = page.locator('#platforms')
+  await expect(picker.locator('.platform-picker')).toHaveAttribute('data-ui-bound', 'true')
+  const tabs = picker.getByRole('tablist', { name: 'Start with the platform' }).getByRole('tab')
+  await tabs.first().focus()
+  for (const platform of ['web', 'react-native', 'apple', 'android']) {
+    if (platform !== 'web') await page.keyboard.press('ArrowRight')
+    const panel = picker.locator('.platform-picker > [role="tabpanel"]:visible')
+    await expect(panel).toHaveAttribute('id', `platform-panel-${platform}`)
+    await expect(panel.locator('[data-ui-copy-button]:visible').first()).toBeVisible()
+    await expect(panel.getByRole('link', { name: /Open .* docs/u })).toHaveAttribute('href', `/docs/${platform}`)
+    await expect(panel.getByRole('link', { name: 'Browse components' })).toHaveAttribute(
+      'href',
+      platform === 'web' ? '/docs/components' : `/docs/${platform}/components`
+    )
+  }
+})
+
+test('catalog and component headings keep artwork out of the title and show category counts', async ({ page }) => {
+  await page.goto('/docs/components')
+  const navigation = page.locator('#navigation')
+
+  await expect(navigation.getByRole('heading', { name: 'Navigation', level: 2 })).toBeVisible()
+  await expect(page.locator('.components-section__heading .ui-dot-illustration')).toHaveCount(0)
+  const count = navigation.locator('[data-category-count]')
+  await expect(count).toHaveText(String(await navigation.locator('[data-component-card]').count()))
+  await page.locator('[data-component-filter]').fill('Breadcrumb')
+  await expect(count).toHaveText(String(await navigation.locator('[data-component-card]:not([hidden])').count()))
+  await expect(page.locator('main h1, .components-section__heading h2').locator('[data-dot-word], canvas')).toHaveCount(
+    0
+  )
+
+  await page.goto('/docs/components/button')
+  const title = page.getByRole('heading', { level: 1, name: 'Button' })
+
+  await expect(title).toBeVisible()
+  await expect(page.locator('.component-doc-hero [data-dot-word], .component-doc-hero canvas')).toHaveCount(0)
+})
+
+test('Actions previews fit their cards and reflow in reading order', async ({ page }) => {
+  await page.goto('/docs/components')
+  const cards = page.locator('#actions [data-component-card]')
+  const samples = cards.locator('[data-miniature]')
+
+  await expect(samples).toHaveCount(await cards.count())
+  await page.evaluate(() => document.fonts.ready)
+
+  for (const width of [1440, 1024, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 })
+    const frames = await samples.evaluateAll(elements =>
+      elements.map(element => {
+        const rect = element.getBoundingClientRect()
+        return {
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          overflow: element.scrollWidth - element.clientWidth
+        }
+      })
+    )
+
+    for (const [index, frame] of frames.entries()) {
+      expect(frame.overflow).toBeLessThanOrEqual(1)
+      const previous = frames[index - 1]
+      if (previous)
+        expect(frame.top > previous.top || (frame.top === previous.top && frame.left > previous.left)).toBe(true)
+    }
+
+    if (width === 1440) expect(new Set(frames.map(frame => Math.round(frame.width))).size).toBeGreaterThan(1)
+    if (width <= 390) expect(new Set(frames.map(frame => frame.left)).size).toBe(1)
+  }
 })

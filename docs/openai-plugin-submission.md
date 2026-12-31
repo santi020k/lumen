@@ -61,20 +61,21 @@ Portal publication changes external state and is deliberately not automated by r
 
 ### Long description
 
-Build, review, and migrate accessible Lumen interfaces using version-checked component contracts
-for web and native frameworks.
+Build, review, and migrate accessible interfaces for web, Rust, and native apps. Match
+components and recipes to your Lumen version, then check themes, responsive layouts, and motion.
 
 ### Starter prompts
 
-1. Find the right Lumen components for this interface.
-2. Build this screen with Lumen for React.
-3. Review this UI against Lumen's accessibility contracts.
+1. Find the right Lumen components and recipes for this interface.
+2. Build this form with Lumen for React, with validation and saved drafts.
+3. Review this UI on phones and desktops for focus, contrast, and reduced motion.
 4. Plan and verify my migration to Lumen 7.
 
 ### Release notes
 
-Lumen UI 7.1.0 includes build, review, and migration skills for Lumen 7. The read-only catalog
-returns text by default and supports batch component lookups. Migration guidance defaults to
+Lumen UI 7.2.0 adds recipe suggestions, native catalog comparisons and guidance for
+recoverable forms, adaptive dialogs and motion. Review layouts on phones and desktops
+and compare screenshots offline during upgrades. Migration guidance defaults to
 7.0.0 and remains available for 6.0.0 on request.
 
 ## Server deployment contract
@@ -200,11 +201,11 @@ external state.
 - After approval, deliberately select **Publish** in the portal.
 - Once publication is confirmed, record the version and verify the public directory link.
 
-## Plugin 7.1.0 candidate for Lumen 7
+## Plugin 7.2.0 candidate for Lumen 7
 
 The local candidate uses portable `plugin.json` and `mcp.json` manifests and generated Codex/Claude
-wrappers. Both client manifests carry version 7.1.0.
-The local stdio configuration pins `@santi020k/lumen-mcp@7.1.0`. Publish that package before
+wrappers. Both client manifests carry version 7.2.0.
+The local stdio configuration pins `@santi020k/lumen-mcp@7.2.0`. Publish that package before
 distributing the plugin update.
 
 The public upload includes three skills and connects to 19 read-only tools. Only the local
@@ -218,7 +219,7 @@ smoke tests. Confirm the hosted tools and plugin capabilities in the disclosure.
 deployment, and directory review require separate confirmation.
 
 For the [coordinated plugin release](../CONTRIBUTING.md#plugin-distributions), use
-`lumen-ui-7.1.0-codex.zip` in the new candidate directory. For an agent-only build,
+`lumen-ui-7.2.0-codex.zip` in the new candidate directory. For an agent-only build,
 `pnpm run package:plugin` writes the two ZIPs directly under `dist/plugins/`.
 The Codex archive replaces the local stdio connection with the production
 HTTPS endpoint while retaining the canonical metadata and three skills. It excludes Claude
@@ -227,7 +228,7 @@ checks. Archive generation validates snapshots first, includes only explicit plu
 preserves existing output. It requires the system `zip` executable.
 
 Before uploading, verify the deployed catalog reports the pinned MCP package version and matches
-the released snapshot hash. Check the three workflow prompts and all hosted tools, including
+the released snapshot hash. Check the four starter prompts and all hosted tools, including
 `lumen_get_setup`, `lumen_search_icons`, and `lumen_check_compatibility`. Call
 `lumen_get_migration` with no target for 7.0.0 and with `targetVersion: "6.0.0"` for v6.
 Check both a consumer matching the [release manifest](../registry/release-manifest.json)
@@ -248,9 +249,15 @@ do not replace the separate authenticated-agent and native-device evidence.
 
 The `Deploy MCP` GitHub workflow follows a successful `Release` run on `main`. It checks out that
 release's exact revision. A read-only job checks for the Git tag of the published
-`@santi020k/lumen-mcp` version before requesting production approval. The deployment job requires the approved
-contract for the current Lumen major and an immutable version tag at that
-revision, and rejects a revision that is no longer the current `main`. It also requires the exact
+`@santi020k/lumen-mcp` version. If the catalog needs an update, a job without production secrets
+checks the committed snapshot, builds the workspace packages and runs the MCP typecheck, Pawl,
+tests and evaluation. Production approval follows a successful verification.
+When an upload fails, **Re-run failed jobs** repeats only the deployment job. It installs Wrangler
+and the MCP package dependencies from the frozen lockfile. Wrangler bundles the Worker directly
+from the same revision's sources and catalog snapshot.
+
+The deployment job requires the approved contract for the current Lumen major and an immutable
+version tag at that revision. It rejects a revision that is no longer the current `main` and requires the exact
 MCP npm version to exist before deployment. A manual rerun is restricted to `main` and enforces the
 same gates. A successful release-preparation run without a published tag cannot deploy.
 

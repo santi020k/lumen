@@ -241,11 +241,38 @@ pub(crate) fn native_foreground() -> Option<String> {
         .map_or((ButtonVariant::Secondary, None, false), |ctx| *ctx.0.read());
     let [r, g, b] = match (variant, tone) {
         _ if disabled => color("ink-muted")?,
-        (ButtonVariant::Default | ButtonVariant::Destructive, Some(ButtonTone::Success)) => {
-            color("ui-button-success-foreground").or_else(|| color("on-danger"))?
+        (
+            ButtonVariant::Default
+            | ButtonVariant::Destructive
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
+            Some(ButtonTone::Success),
+        ) => color("ui-button-success-foreground").or_else(|| color("on-danger"))?,
+        (
+            ButtonVariant::Default
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
+            None,
+        ) => color("on-brand")?,
+        (
+            ButtonVariant::Destructive
+            | ButtonVariant::Default
+            | ButtonVariant::Raised
+            | ButtonVariant::Iris
+            | ButtonVariant::Shine,
+            _,
+        ) => color("on-danger")?,
+        (ButtonVariant::Soft | ButtonVariant::Dashed | ButtonVariant::Launch, tone) => {
+            let accent = color(match tone {
+                Some(ButtonTone::Danger) => "danger",
+                Some(ButtonTone::Success) => "success",
+                None => "brand",
+            })?;
+            let ink = color("ink")?;
+            std::array::from_fn(|i| (accent[i] * 0.38 + ink[i] * 0.62).round())
         }
-        (ButtonVariant::Default, None) => color("on-brand")?,
-        (ButtonVariant::Destructive | ButtonVariant::Default, _) => color("on-danger")?,
         (_, Some(tone)) => {
             let foreground = color(match tone {
                 ButtonTone::Danger => "danger",
@@ -256,6 +283,7 @@ pub(crate) fn native_foreground() -> Option<String> {
         }
         (ButtonVariant::Ghost, _) => color("ink-soft")?,
         (ButtonVariant::Link, _) => color("brand")?,
+        // Native SVG paints use the resting ink for Wave and Orbit buttons without a tone.
         _ => color("ink")?,
     };
     Some(format!("rgb({r},{g},{b})"))

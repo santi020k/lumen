@@ -11,6 +11,9 @@ ignore-patterns = [
     "(?:\\b|\\\\n)[oxhwOXHW]{4,}\\b",
 ]
 words = [
+    "subtests",
+    "fullwidth",
+    "dialable",
     "fieldset",
     "hreflang",
     "rescanning",
@@ -270,6 +273,7 @@ words = [
     "constexpr",
     "Layoutable",
     "autocapitalize",
+    "autocapitalization",
     "autocorrection",
     "Comparación",
     "Ciudad",
@@ -514,6 +518,7 @@ words = [
     "estado",
     "está",
     "gráfico",
+    "nada",
     "idioma",
     "lista",
     "Localización",
@@ -608,6 +613,7 @@ words = [
     "santi",
     "Segoe",
     "sparkline",
+    "treemap",
     "subnavigation",
     "swiftmodule",
     "symbolgraph",
@@ -726,6 +732,8 @@ words = [
     "nopass",
     "figcaption",
     "frameless",
+    "Modificado",
+    "hapticfeedback",
     "loadingdone",
 ]
 
@@ -849,8 +857,6 @@ words = [
 [[overrides]]
 files = [
     "packages/dioxus/Cargo.toml",
-    "packages/dioxus/examples/renderer/zbus-xml/Cargo.toml",
-    "packages/dioxus/examples/renderer/zbus-xml/src/lib.rs",
     "biome.json",
     "packages/dioxus/README.md",
     "packages/gpui/Cargo.toml",
@@ -865,118 +871,11 @@ files = [
     ".github/workflows/rust-audit.yml",
     "vendor/zbus/**",
 ]
-words = ["zbus"]
+words = ["zbus", "zvariant", "accesskit", "atspi", "winit"]
 
 [[overrides]]
 files = ["vendor/zbus/checks/tests/headers.rs"]
 words = ["zvariant", "dbus"]
-
-# Names, system calls and protocol identifiers from the two zbus source archives.
-[[overrides]]
-files = ["vendor/zbus/zbus-*/**"]
-words = [
-    "activatable",
-    "addrs",
-    "autobenches",
-    "autobins",
-    "autoexamples",
-    "autolaunch",
-    "autolib",
-    "autotests",
-    "azync",
-    "busctl",
-    "cfgs",
-    "cmsg",
-    "cmsgs",
-    "cmsgspace",
-    "connman",
-    "controllen",
-    "creds",
-    "ctxt",
-    "dbus",
-    "deque",
-    "derefs",
-    "deregistering",
-    "distros",
-    "doctest",
-    "doctests",
-    "econnrefused",
-    "enumflags",
-    "estab",
-    "execlp",
-    "expl",
-    "fdpass",
-    "firsthdr",
-    "footgun",
-    "getegid",
-    "getenv",
-    "geteuid",
-    "getgrouplist",
-    "gethostuuid",
-    "getpeereid",
-    "getpeerpid",
-    "getpwuid",
-    "getsockopt",
-    "heapless",
-    "hexcode",
-    "hostuuid",
-    "ibus",
-    "iektc",
-    "iface",
-    "inaddr",
-    "infoa",
-    "introspectable",
-    "inval",
-    "iovec",
-    "iovlen",
-    "keyrings",
-    "mechs",
-    "mpris",
-    "msghdr",
-    "myiface",
-    "ngroups",
-    "nonblocking",
-    "noncefile",
-    "nosignal",
-    "nsec",
-    "ntest",
-    "objectserver",
-    "peelz",
-    "peercred",
-    "peerpidfd",
-    "peersec",
-    "pidfd",
-    "polkit",
-    "ppath",
-    "recvmsg",
-    "rustix",
-    "sasl",
-    "sdbus",
-    "sendmsg",
-    "setuid",
-    "socat",
-    "socklen",
-    "sockopt",
-    "subcrate",
-    "sysctlbyname",
-    "tcptable",
-    "tctiog",
-    "timespec",
-    "tuds",
-    "ucred",
-    "unistd",
-    "unixexec",
-    "vmaddr",
-    "vsock",
-    "wakeups",
-    "wsaior",
-    "xmlgen",
-    "xzrk",
-    "zeenix",
-    "zeeshan",
-    "zerror",
-    "zvariant",
-]
 
 [[overrides]]
 files = [
@@ -1010,6 +909,9 @@ files = [
     "packages/swift/Localization/Localizable.xcstrings",
 ]
 words = [
+    "país",
+    "países",
+    "teléfono",
     "Aprobar",
     "Asistente",
     "Buena",
@@ -1149,3 +1051,54 @@ files = [
     "icons/native-icon-words.generated.txt",
 ]
 use-dictionaries = ["lumen-native-icons"]
+
+# Spanish catalog and AppGallery copy.
+[[overrides]]
+files = [
+    "apps/playground-arkui/Store/listing.json",
+    "apps/playground-arkui/harmony/AppScope/resources/es/element/string.json",
+    "apps/playground-arkui/harmony/entry/src/main/resources/es_ES/element/string.json",
+]
+words = [
+    "abre", "abren", "accesibilidad", "accesos", "acerca", "activado", "actívalo", "adaptan",
+    "ajusta", "ajustados", "ajustan", "ajustar", "ajuste", "almacenamiento", "alrededor",
+    "alterna", "animaciones", "aparecen", "apariencia", "arrastra", "aspecto", "auméntalo",
+    "avatares", "añade", "añadida", "añadiendo", "añadir", "baja", "barrido", "busca", "cada",
+    "calma", "calmada", "categorías", "colores", "compara", "componente", "comprobación",
+    "comprobar", "conexión", "contadores", "contraste", "contraído", "copia", "copiado", "copiar",
+    "corazón", "corto", "cualquier", "demostración", "densidad", "dependa", "desactivado",
+    "discreta", "documentación", "duración", "empieza", "entrada", "entradas", "esquema",
+    "estados", "estrella", "estudios", "están", "estándar", "etiqueta", "expandido", "explora",
+    "expresiva", "favorito", "favoritos", "formas", "formularios", "foto", "fotos", "fuente",
+    "fundamentos", "gráfica", "gráficos", "guarda", "guardan", "guardando", "hacen", "hacer",
+    "iconos", "indica", "indicador", "informa", "instante", "instantánea", "intención",
+    "intensidad", "interactivas", "lado", "lanzar", "largas", "lecturas", "limpio", "llenar",
+    "mantiene", "marca", "mediano", "moverse", "movimiento", "nativos", "navegador", "necesitas",
+    "neutro", "nombres", "novedades", "numerados", "nunca", "ofrece", "onda", "otra", "peligro",
+    "pequeño", "personaliza", "personalizar", "piloto", "política", "predeterminada",
+    "predeterminado", "prefiere", "promedio", "propiedades", "pruébalos", "puede", "pégalo",
+    "quitar", "rechazada", "recientes", "reducido", "reducir", "repetir", "repite", "respuesta",
+    "resultado", "revelar", "secundaria", "segmentado", "según", "sigue", "sobre", "superficie",
+    "sólida", "tarjeta", "tema", "tenerlo", "terminada", "tipografía", "toca", "tono", "usado",
+    "veces", "versiones", "vistazo", "éxito", "órbita",
+]
+
+[[overrides]]
+files = ["apps/playground-android/**/QRCodeParityExample.kt", "apps/playground-apple/**/QRCodeParityExample.swift"]
+words = [
+    "Barras", "blanco", "Círculo", "Colores", "Cuadradas", "Cuadrado", "Degradado",
+    "Esquinas", "Fluido", "Hoja", "módulos", "Redondeadas", "Redondeado", "Según", "sobre",
+]
+
+[[overrides]]
+files = ["packages/swift/Sources/LumenUI/QRCodeDrawing.swift"]
+words = ["signum"]
+
+# WebGL context events and the GLSL precision qualifier.
+[[overrides]]
+files = ["apps/dots/src/lib/flight-gpu.ts", "apps/dots/src/lib/flight-gpu.test.ts", "apps/dots/src/lib/flight-shaders.ts"]
+words = ["webglcontextlost", "webglcontextrestored", "highp"]
+
+[[overrides]]
+files = ["apps/playground-react-native/src/WorkspaceExample.tsx"]
+words = ["aparecen", "cambian", "edición", "Opciones"]

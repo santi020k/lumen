@@ -32,9 +32,13 @@
     font: inherit;
     font-size: var(--ui-density-input-font-size, var(--_ui-input-font-size, 0.875rem));
     line-height: 1.4;
+    /* Motion tokens time every state change both ways, so leaving hover or focus settles at the
+       same pace it arrived and motion intensity tunes it. */
     transition:
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color var(--ui-duration-fast) var(--ui-ease),
+      border-color var(--ui-duration-fast) var(--ui-ease),
+      box-shadow var(--ui-duration) var(--ui-ease),
+      opacity var(--ui-duration-fast) var(--ui-ease);
   }
 }
 
@@ -50,27 +54,29 @@
 }
 
 @layer lumen.components {
-  .ui-input-otp:disabled {
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.55;
   }
 }
 
 @layer lumen.components {
-  .ui-input-otp:not(
-    :disabled,
-    [aria-disabled="true"],
-    [readonly],
-    [aria-invalid="true"],
-    :user-invalid,
-    :focus-visible
-  ):hover {
-    --_ui-field-edge: var(
-      --ui-field-border-color,
-      var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
-    );
+  @media (hover: hover) {
+    .ui-input-otp:not(
+      :disabled,
+      [aria-disabled="true"],
+      [readonly],
+      [aria-invalid="true"],
+      :user-invalid,
+      :focus-visible
+    ):hover {
+      --_ui-field-edge: var(
+        --ui-field-border-color,
+        var(--_ui-field-hover-edge, color-mix(in srgb, hsl(var(--line)), hsl(var(--ink)) 18%))
+      );
 
-    border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+      border-color: var(--_ui-field-frame, var(--_ui-field-edge));
+    }
   }
 }
 
@@ -188,12 +194,7 @@
 }
 
 @layer lumen.components {
-  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4) {
-    order: 2;
-  }
-}
-
-@layer lumen.components {
+  .ui-input-otp-field[data-ui-input-otp-length="6"] .ui-input-otp__segment:nth-child(n + 4),
   .ui-input-otp-field[data-ui-input-otp-length="8"] .ui-input-otp__segment:nth-child(n + 5) {
     order: 2;
   }
@@ -214,7 +215,7 @@
 }
 
 @layer lumen.components {
-  .ui-input-otp:disabled {
+  .ui-input-otp:is(:disabled, [aria-disabled="true"]) {
     background-color: hsl(var(--surface-muted));
     box-shadow: none;
   }
@@ -388,28 +389,8 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: initial;
-      --_ui-field-rest-edge: initial;
-      --_ui-field-hover-edge: initial;
-      --_ui-field-frame: initial;
-      --_ui-field-shadow: initial;
-      --_ui-field-focus-shadow: initial;
-      --_ui-field-radius: initial;
-      --_ui-field-padding: initial;
-      --_ui-field-border-width: initial;
-      --_ui-field-addon-bg: initial;
-      --_ui-field-label-inset: initial;
-      --_ui-field-hover-bg: initial;
-      --_ui-field-textarea-offset: initial;
-      --_ui-search-radius: initial;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant], [data-ui-form-preset]) to ([data-ui-field-variant]) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: initial;
       --_ui-field-rest-edge: initial;
@@ -431,17 +412,7 @@
 
 @layer lumen.components {
   @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
-      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
-      --_ui-field-addon-bg: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant]) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-strong)) 62%, hsl(var(--surface-muted)));
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
@@ -461,23 +432,10 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: transparent;
-      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-      --_ui-field-hover-edge: color-mix(in srgb, hsl(var(--ink-muted)), hsl(var(--ink)) 35%);
-      --_ui-field-border-width: 0 0 1.5px;
-      --_ui-field-radius: 0;
-      --_ui-field-padding: 0;
-      --_ui-field-shadow: none;
-      --_ui-field-focus-shadow: 0 1.5px 0 hsl(var(--_ui-field-ring));
-      --_ui-field-addon-bg: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="underline"], [data-ui-form-preset="minimal"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: transparent;
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
@@ -494,18 +452,7 @@
 
 @layer lumen.components {
   @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: transparent;
-      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-      --_ui-field-padding: 0.5rem;
-      --_ui-field-shadow: none;
-      --_ui-field-addon-bg: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant="quiet"]) to ([data-ui-field-variant]) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: transparent;
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
@@ -525,20 +472,12 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
-      --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
-      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 70%, hsl(var(--line)));
-      --_ui-field-radius: var(--ui-radius);
-      --_ui-field-shadow: none;
-      --_ui-field-addon-bg: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--brand-soft)) 45%, hsl(var(--surface-muted)));
       --_ui-field-hover-bg: color-mix(in srgb, hsl(var(--brand-soft)) 55%, hsl(var(--surface-strong)));
@@ -551,7 +490,11 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-input-otp {
       --_ui-field-frame: transparent;
     }
@@ -559,7 +502,11 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+  @scope (
+    [data-ui-field-variant="soft"],
+    [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+    [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+  ) to ([data-ui-field-variant]) {
     .ui-input-otp__segment {
       --_ui-field-rest-edge: transparent;
     }
@@ -567,25 +514,10 @@
 }
 
 @layer lumen.components {
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
-    .ui-input-otp {
-      --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
-      --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
-      --_ui-field-shadow: var(
-        --_ui-field-well,
-        inset 0 1px 2px hsl(0 0% 0% / 0.1),
-        inset 0 0 0 1px hsl(0 0% 0% / 0.02)
-      );
-      --_ui-field-focus-shadow:
-        var(--_ui-field-well, inset 0 1px 2px hsl(0 0% 0% / 0.1)), 0 0 0 1px hsl(var(--_ui-field-ring)),
-        0 0 0 4px hsl(var(--_ui-field-ring) / 0.18);
-      --_ui-field-addon-bg: transparent;
-    }
-  }
-}
-
-@layer lumen.components {
-  @scope ([data-ui-field-variant="inset"]) to ([data-ui-field-variant]) {
+  @scope ([data-ui-field-variant="inset"], [data-ui-form-preset="elevated"]:not([data-ui-field-variant])) to (
+    [data-ui-field-variant]
+  ) {
+    .ui-input-otp,
     .ui-input-otp__segment {
       --_ui-field-bg: color-mix(in srgb, hsl(var(--surface-muted)) 70%, hsl(var(--canvas)));
       --_ui-field-rest-edge: color-mix(in srgb, hsl(var(--ink-muted)) 45%, hsl(var(--line)));
@@ -604,7 +536,11 @@
 
 @layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-input-otp {
         --_ui-field-frame: initial;
       }
@@ -614,7 +550,11 @@
 
 @layer lumen.components {
   @media (prefers-contrast: more), (forced-colors: active) {
-    @scope ([data-ui-field-variant="soft"]) to ([data-ui-field-variant]) {
+    @scope (
+      [data-ui-field-variant="soft"],
+      [data-ui-form-preset="soft"]:not([data-ui-field-variant]),
+      [data-ui-form-preset="rounded"]:not([data-ui-field-variant])
+    ) to ([data-ui-field-variant]) {
       .ui-input-otp__segment {
         --_ui-field-rest-edge: initial;
       }

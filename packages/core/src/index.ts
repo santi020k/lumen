@@ -3,8 +3,10 @@ export {
   dropLumenFiles,
   type LumenFileDropResult
 } from './accepted-files.js'
+export { lumenActionGroups } from './action-groups.js'
 export * from './ai-surfaces.js'
 export {
+  compareLumenAmountValues,
   createLumenAmountFieldController,
   formatLumenAmountDraft,
   getLumenAmountRangeState,
@@ -42,10 +44,24 @@ export {
 export { createLumenBulletGeometry, type LumenBulletOptions, type LumenBulletRange } from './bullet-chart.js'
 export {
   type LumenButtonLinkVariant,
+  lumenButtonLinkPresets,
   lumenButtonLinkVariants,
   normalizeLumenButtonLinkVariant
 } from './button-link.js'
-export { setLumenButtonLoading } from './button-loading.js'
+export {
+  createLumenAsyncButton,
+  type LumenAsyncButtonActionContext,
+  type LumenAsyncButtonAnnouncementKind,
+  type LumenAsyncButtonController,
+  type LumenAsyncButtonLabel,
+  type LumenAsyncButtonLabels,
+  type LumenAsyncButtonOptions,
+  type LumenAsyncButtonResult,
+  type LumenAsyncButtonState,
+  type LumenAsyncButtonStatus,
+  setLumenButtonLoading
+} from './button-loading.js'
+export { lumenButtonPresets } from './button-presets.js'
 export {
   bindLumenCalendarPointerFocus,
   handleLumenCalendarPointerFocus,
@@ -231,6 +247,18 @@ export {
   resolveLumenStepsStart
 } from './content-lists.js'
 export {
+  formatLumenCurrencyDraft,
+  fromLumenCurrencyMinorUnits,
+  type LumenCurrencyAffixes,
+  type LumenCurrencyAmountOptions,
+  type LumenCurrencyFormat,
+  type LumenCurrencySymbolDisplay,
+  normalizeLumenCurrencyValue,
+  parseLumenCurrencyDraft,
+  resolveLumenCurrencyFormat,
+  toLumenCurrencyMinorUnits
+} from './currency-amount.js'
+export {
   type LumenActiveFilter,
   type LumenChangeSummaryItem,
   readLumenActiveFilters,
@@ -262,6 +290,39 @@ export {
   toggleDataViewSelection,
   unpinDataViewColumn
 } from './data.js'
+export {
+  applyLumenGridChanges,
+  copyLumenGridRange,
+  createLumenGridHistory,
+  getLumenGridRowId,
+  type LumenGridCellAddress,
+  type LumenGridCellErrorCode,
+  type LumenGridCellIssue,
+  type LumenGridCellResult,
+  type LumenGridChange,
+  type LumenGridClipboard,
+  type LumenGridClipboardLimits,
+  type LumenGridColumn,
+  type LumenGridColumnType,
+  type LumenGridCopyInput,
+  type LumenGridEditInput,
+  type LumenGridEditPlan,
+  type LumenGridHistory,
+  type LumenGridHistoryStep,
+  type LumenGridPasteInput,
+  type LumenGridRow,
+  type LumenGridRowId,
+  type LumenGridTransaction,
+  type LumenGridValue,
+  parseLumenGridCell,
+  parseLumenGridClipboard,
+  planLumenGridEdit,
+  planLumenGridPaste,
+  recordLumenGridTransaction,
+  redoLumenGridHistory,
+  serializeLumenGridClipboard,
+  undoLumenGridHistory
+} from './data-grid-edit.js'
 export {
   appendLumenDataTableRecords,
   createLumenDataTableExpansionController,
@@ -360,6 +421,53 @@ export {
   type LumenStructureDesignToken
 } from './figma.js'
 export type { LumenFigmaThemeStyles } from './figma-theme-styles.js'
+export {
+  addLumenFilterNode,
+  countLumenFilterConditions,
+  createLumenFilterCondition,
+  createLumenFilterGroup,
+  createLumenFilterPredicate,
+  createLumenFilterUrl,
+  createLumenSavedFiltersStorageKey,
+  filterLumenRecords,
+  findLumenFilterNode,
+  findLumenSavedFilter,
+  getLumenFilterOperators,
+  isLumenFilterEqual,
+  type LumenFilterCombinator,
+  type LumenFilterCondition,
+  type LumenFilterField,
+  type LumenFilterFieldOption,
+  type LumenFilterFieldType,
+  type LumenFilterGroup,
+  type LumenFilterIssue,
+  type LumenFilterIssueCode,
+  type LumenFilterLimits,
+  type LumenFilterNode,
+  type LumenFilterNodePatch,
+  type LumenFilterOperator,
+  type LumenFilterRecord,
+  type LumenFilterUrlOptions,
+  type LumenSavedFilter,
+  type LumenSaveFilterInput,
+  loadLumenSavedFilters,
+  lumenFilterOperators,
+  lumenFilterTypeOperators,
+  matchLumenFilter,
+  moveLumenFilterNode,
+  parseLumenFilter,
+  parseLumenSavedFilters,
+  readLumenFilterSearchParams,
+  removeLumenFilterNode,
+  removeLumenSavedFilter,
+  saveLumenFilter,
+  serializeLumenFilter,
+  serializeLumenSavedFilters,
+  storeLumenSavedFilters,
+  updateLumenFilterNode,
+  validateLumenFilter,
+  writeLumenFilterSearchParams
+} from './filter-builder.js'
 export {
   connectLumenFloatingPanel,
   type LumenFloatingPanelOptions,

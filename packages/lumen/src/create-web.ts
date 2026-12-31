@@ -1,6 +1,6 @@
 import { createThemeFromHue, exportThemeBuilderCss } from '@santi020k/lumen-core'
 
-import type { LumenCreateConfig } from './create.js'
+import { isApplicationTemplate, type LumenCreateConfig } from './create.js'
 import { type LumenStarterRelease, lumenStarterToolchains } from './create-native.js'
 import type { LumenRegistryFile } from './registry-types.js'
 
@@ -34,6 +34,13 @@ footer { padding: 1rem; text-align: center; }
 `
 }
 
+const starterCoreDependency = (config: LumenCreateConfig, release: LumenStarterRelease) => {
+  const { framework, template } = config
+  const usesCore = isApplicationTemplate(template) || (framework !== 'elements' && template in templateExports)
+
+  return usesCore ? { '@santi020k/lumen-core': release.npm['@santi020k/lumen-core'] } : {}
+}
+
 const astroStarter = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
   const blank = config.template === 'blank'
 
@@ -48,6 +55,7 @@ const astroStarter = (config: LumenCreateConfig, release: LumenStarterRelease): 
         scripts: { dev: 'astro dev', build: 'astro build', preview: 'astro preview' },
         dependencies: {
           '@santi020k/lumen-astro': release.npm['@santi020k/lumen-astro'],
+          ...starterCoreDependency(config, release),
           astro: lumenStarterToolchains.astro
         }
       })
@@ -87,16 +95,24 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
     version: '0.0.0',
     private: true,
     type: 'module',
-    scripts: { dev: 'vite', build: 'tsc --noEmit && vite build', preview: 'vite preview' },
+    scripts: {
+      dev: 'vite',
+      // Tauri needs icons/icon.png (Unix) and icons/icon.ico (Windows) before cargo builds the shell.
+      build: `${config.template === 'desktop' ? 'node src-tauri/icons.mjs && ' : ''}tsc --noEmit && vite build`,
+      preview: 'vite preview'
+    },
     dependencies: {
       [`@santi020k/lumen-${config.framework}`]: release.npm[`@santi020k/lumen-${config.framework}`],
+      ...starterCoreDependency(config, release),
       ...(config.framework === 'react'
         ? { react: lumenStarterToolchains.react, 'react-dom': lumenStarterToolchains.react }
         : {})
     },
     devDependencies: {
       vite: lumenStarterToolchains.vite,
-      typescript: lumenStarterToolchains.typescript,
+      // Keep the compiler API for lumen add and doctor. Only the native compiler provides tsc.
+      typescript: 'npm:@typescript/typescript6@~6.0.2',
+      'typescript-7': lumenStarterToolchains.typescript7,
       ...(config.framework === 'react'
         ? {
             '@types/react': lumenStarterToolchains.reactTypes,
@@ -110,12 +126,18 @@ const viteManifest = (config: LumenCreateConfig, release: LumenStarterRelease): 
 const reactEntry = (config: LumenCreateConfig): string => {
   const blank = config.template === 'blank'
 
+  const exported =
+    config.template === 'blank' || config.template === 'settings' || isApplicationTemplate(config.template)
+      ? 'StarterApp'
+      : templateExports[config.template]
+
   return `import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ButtonLink, Card, Link } from '@santi020k/lumen-react'
 import '@santi020k/lumen-react/styles.css'
 import './theme.css'
-${config.template === 'blank' ? '' : `import { ${templateExports[config.template]} as Starter } from './lumen/${config.template}'`}
+${isApplicationTemplate(config.template) ? "import './application.css'" : ''}
+${config.template === 'blank' ? '' : `import { ${exported} as Starter } from './lumen/${config.template}'`}
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing app root.')

@@ -1,4 +1,5 @@
-import { bindLumenMediaViewport, normalizeLumenMediaViewport, syncLumenMediaViewport } from '@santi020k/lumen-core'
+import { bindLumenMediaViewport, syncLumenMediaViewport } from '@santi020k/lumen-core/media-viewport'
+import { normalizeLumenMediaViewport } from '@santi020k/lumen-core/media-workspace'
 
 import { queryScope } from '../scope.js'
 

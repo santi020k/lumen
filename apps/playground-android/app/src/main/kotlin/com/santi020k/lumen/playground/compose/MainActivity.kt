@@ -1,3 +1,5 @@
+// cspell:words Buscar Volver Restablecer filtros Todas Categorías componente componentes
+// cspell:words Biblioteca Busca componentes categorías Vista catálogo Lista Galería
 package com.santi020k.lumen.playground.compose
 
 import android.os.Bundle
@@ -7,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.core.view.WindowCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -39,6 +42,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +53,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -173,25 +180,36 @@ class MainActivity : ComponentActivity() {
             else -> PlaygroundScheme.Light
         }
         setContent {
-            LumenAndroidPlayground(
-                initialScheme = initialScheme,
-                initialTheme = PlaygroundThemePreset.fromId(intent.getStringExtra("theme")),
-                onResolvedScheme = { isDark ->
-                    enableEdgeToEdge(
-                        statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
-                        navigationBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-                    )
-                    WindowCompat.getInsetsController(window, window.decorView).apply {
-                        isAppearanceLightStatusBars = !isDark
-                        isAppearanceLightNavigationBars = !isDark
-                    }
-                },
-                initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty(),
-                initialDestination = PlaygroundDestination.fromLaunchValue(
-                    intent.getStringExtra(DESTINATION_EXTRA).orEmpty()
-                ),
-                initialSection = PlaygroundComponentSection.fromLaunchValue(intent.getStringExtra("section").orEmpty())
-            )
+            val systemDensity = androidx.compose.ui.platform.LocalDensity.current
+            val scale = when (intent.getStringExtra("captureText")) {
+                "standard" -> 1f
+                "large" -> 1.6f
+                else -> systemDensity.fontScale
+            }
+            val density = remember(systemDensity, scale) {
+                androidx.compose.ui.unit.Density(systemDensity.density, scale)
+            }
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides density) {
+                LumenAndroidPlayground(
+                    initialScheme = initialScheme,
+                    initialTheme = PlaygroundThemePreset.fromId(intent.getStringExtra("theme")),
+                    onResolvedScheme = { isDark ->
+                        enableEdgeToEdge(
+                            statusBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+                            navigationBarStyle = if (isDark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                        )
+                        WindowCompat.getInsetsController(window, window.decorView).apply {
+                            isAppearanceLightStatusBars = !isDark
+                            isAppearanceLightNavigationBars = !isDark
+                        }
+                    },
+                    initialComponent = intent.getStringExtra(COMPONENT_EXTRA).orEmpty(),
+                    initialDestination = PlaygroundDestination.fromLaunchValue(
+                        intent.getStringExtra(DESTINATION_EXTRA).orEmpty()
+                    ),
+                    initialSection = PlaygroundComponentSection.fromLaunchValue(intent.getStringExtra("section").orEmpty())
+                )
+            }
         }
     }
 
@@ -241,7 +259,7 @@ internal fun LumenAndroidPlayground(
                 catalog = remember {
                     playgroundSections.map { section -> CatalogCategorySummary(section.title, section.names.size) }
                 },
-                components = { category ->
+                components = { category, detail ->
                     PlaygroundComponentSections(
                         darkTheme = darkTheme,
                         onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
@@ -252,7 +270,8 @@ internal fun LumenAndroidPlayground(
                             initialComponent = "",
                             enhancedDiscovery = true,
                             onToggleTheme = { scheme = if (darkTheme) PlaygroundScheme.Light else PlaygroundScheme.Dark },
-                            initialCategory = category
+                            initialCategory = category,
+                            initialDetail = detail
                         )
                     }
                 }
@@ -267,11 +286,12 @@ private fun PlaygroundContent(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String? = null
+    initialCategory: String? = null,
+    initialDetail: String? = null
 ) {
     // Demos such as the theme toggle drive the playground's own appearance.
     CompositionLocalProvider(LocalPlaygroundScheme provides PlaygroundSchemeControl(darkTheme, onToggleTheme)) {
-        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory)
+        PlaygroundContentBody(darkTheme, initialComponent, enhancedDiscovery, onToggleTheme, initialCategory, initialDetail)
     }
 }
 
@@ -281,7 +301,8 @@ private fun PlaygroundContentBody(
     initialComponent: String,
     enhancedDiscovery: Boolean,
     onToggleTheme: () -> Unit,
-    initialCategory: String?
+    initialCategory: String?,
+    initialDetail: String?
 ) {
     var email by rememberSaveable { mutableStateOf("hello@lumen.dev") }
     var notificationsEnabled by rememberSaveable { mutableStateOf(true) }
@@ -295,7 +316,10 @@ private fun PlaygroundContentBody(
     var selectedCategory by rememberSaveable(enhancedDiscovery, initialCategory) {
         mutableStateOf(resolveCatalogCategory(initialCategory))
     }
-    var focusedComponent by rememberSaveable(initialCategory) { mutableStateOf<String?>(null) }
+    var focusedComponent by rememberSaveable(initialCategory, initialDetail) { mutableStateOf(initialDetail) }
+    var largeGallery by rememberSaveable { mutableStateOf(false) }
+    var compactGallery by rememberSaveable { mutableStateOf(false) }
+    var catalogView by rememberSaveable { mutableStateOf(PlaygroundCatalogView.List.name) }
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
     val component = focusedComponent ?: initialComponent
@@ -307,6 +331,7 @@ private fun PlaygroundContentBody(
     val exactMatch = !enhancedDiscovery || focusedComponent != null
     val browseListState = rememberLazyListState()
     val detailListState = rememberLazyListState()
+    val galleryScope = rememberCoroutineScope()
     BackHandler(enabled = focusedComponent != null) { focusedComponent = null }
     val visibleSections = playgroundSections.filter { section ->
         (selectedCategory == ALL_CATEGORIES || section.title == selectedCategory) &&
@@ -317,6 +342,15 @@ private fun PlaygroundContentBody(
     }
 
     val filtered = query.isNotBlank() || selectedCategory != ALL_CATEGORIES
+    // A search always lists matching components; the gallery shows curated live examples while browsing.
+    val showGallery = enhancedDiscovery && focusedComponent == null && query.isBlank() &&
+        PlaygroundCatalogView.fromSaved(catalogView) == PlaygroundCatalogView.Gallery
+    val openComponent: (String) -> Unit = { name ->
+        focusManager.clearFocus()
+        keyboardController?.hide()
+        detailListState.requestScrollToItem(0)
+        focusedComponent = name
+    }
     val resetFilters = {
         query = ""
         selectedCategory = ALL_CATEGORIES
@@ -325,6 +359,19 @@ private fun PlaygroundContentBody(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gutter = maxOf(20.dp, (maxWidth - 880.dp) / 2)
         val catalogColumns = if (playgroundUsesPairedPanes((maxWidth - gutter * 2).value, LocalDensity.current.fontScale)) 2 else 1
+        // Leave the five radar values above the navigation bar on short screens.
+        val compactRadar = exactMatch && displayQuery == "Radar chart" && maxHeight < 900.dp
+        val searchField: @Composable (Modifier) -> Unit = { fieldModifier ->
+            LumenSearchField(
+                value = query,
+                onValueChange = { value ->
+                    query = value
+                    if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
+                },
+                prompt = tr("Search components", "Buscar componentes"),
+                modifier = fieldModifier
+            )
+        }
         LumenSurface(
             modifier = Modifier
                 .fillMaxSize()
@@ -344,14 +391,33 @@ private fun PlaygroundContentBody(
                     top = 16.dp,
                     bottom = 40.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(if (showGallery) 8.dp else 16.dp)
             ) {
                 item {
-                    if (focusedComponent != null) {
+                    if (compactRadar) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (focusedComponent == null) {
+                                searchField(Modifier.weight(1f))
+                            } else {
+                                LumenIconButton(
+                                    name = LumenIcons.ArrowLeft,
+                                    contentDescription = "Back to components",
+                                    onClick = { focusedComponent = null },
+                                    intent = LumenButtonIntent.Quiet
+                                )
+                                Box(Modifier.weight(1f)) { PlaygroundDisplayTitle(component) }
+                            }
+                            SchemeToggle(darkTheme, onToggleTheme)
+                        }
+                    } else if (focusedComponent != null) {
                         Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                             LumenButton(onClick = { focusedComponent = null }, intent = LumenButtonIntent.Quiet) {
                                 LumenIcon(LumenIcons.ArrowLeft, contentDescription = null)
-                                Text("Back to components")
+                                Text(tr("Back to components", "Volver a los componentes"))
                             }
                             PlaygroundPageHeader(
                                 title = component,
@@ -360,33 +426,43 @@ private fun PlaygroundContentBody(
                             )
                         }
                     } else if (enhancedDiscovery) {
-                        CatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
+                        val viewOptions = PlaygroundCatalogView.entries.map { LumenSelectionOption(it.name, tr(it.label, it.spanishLabel)) }
+                        LibraryHeader(
+                            controlMinWidth = librarySegmentMinWidth(viewOptions.map { it.label }, LocalDensity.current.fontScale).dp,
+                            title = { LumenText(tr("Library", "Biblioteca"), variant = LumenTextVariant.Title) },
+                            control = {
+                                LumenSegmentedControl(
+                                    label = tr("Catalog view", "Vista del catálogo"),
+                                    options = viewOptions,
+                                    value = if (showGallery) "Gallery" else "List",
+                                    onValueChange = {
+                                        catalogView = it
+                                        if (it == PlaygroundCatalogView.Gallery.name) query = ""
+                                    },
+                                    showLabel = false
+                                )
+                            },
+                            trailing = { SchemeToggle(darkTheme, onToggleTheme) }
+                        )
                     } else {
                         CaptureCatalogHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
                     }
                 }
 
-                if (focusedComponent == null) item {
-                    LumenSearchField(
-                        value = query,
-                        onValueChange = { value ->
-                            query = value
-                            if (enhancedDiscovery && value.isNotBlank()) selectedCategory = ALL_CATEGORIES
-                        },
-                        prompt = "Search components",
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                if (focusedComponent == null && !compactRadar) item {
+                    searchField(Modifier.fillMaxWidth())
                 }
 
                 if (enhancedDiscovery && focusedComponent == null) {
                     item {
+                        val categoryLabel = tr("Component categories", "Categorías de componentes")
                         LazyRow(
-                            modifier = Modifier.semantics { contentDescription = "Component categories" },
+                            modifier = Modifier.semantics { contentDescription = categoryLabel },
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             items(listOf(ALL_CATEGORIES) + playgroundSections.map { it.title }) { category ->
                                 LumenChip(
-                                    label = category,
+                                    label = catalogCategoryLabel(category),
                                     selected = category == selectedCategory,
                                     onClick = {
                                         selectedCategory = category
@@ -398,24 +474,27 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (focusedComponent == null) item {
+                if (focusedComponent == null && !compactRadar) item {
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         LumenText(
-                            "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
+                            tr(
+                                "$visibleCount ${if (visibleCount == 1) "component" else "components"}",
+                                "$visibleCount ${if (visibleCount == 1) "componente" else "componentes"}"
+                            ),
                             modifier = Modifier.weight(1f),
                             variant = LumenTextVariant.Label
                         )
                         if (enhancedDiscovery && filtered) {
                             LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Quiet, size = LumenControlSize.Sm) {
-                                Text("Reset filters")
+                                Text(tr("Reset filters", "Restablecer filtros"))
                             }
                         } else {
                             LumenText(
-                                if (enhancedDiscovery) "All categories" else "Android · Compose",
+                                if (enhancedDiscovery) tr("All categories", "Todas las categorías") else "Android · Compose",
                                 variant = LumenTextVariant.Caption,
                                 tone = LumenTextTone.Muted
                             )
@@ -423,11 +502,38 @@ private fun PlaygroundContentBody(
                     }
                 }
 
-                if (enhancedDiscovery && focusedComponent == null) {
+                if (compactRadar) {
+                    item {
+                        LumenCard(modifier = Modifier.fillMaxWidth(), padding = LumenSurfacePadding.Lg) {
+                            ChartExample(setOf(displayQuery))
+                        }
+                    }
+                } else if (showGallery) {
+                    item {
+                        GallerySettings(largeGallery, compactGallery, { largeGallery = it }, { compactGallery = it })
+                    }
+                    items(visibleSections, key = { "gallery:${it.title}" }) { section ->
+                        PlaygroundGallerySection(
+                            section = section,
+                            columns = if (largeGallery) 1 else catalogColumns,
+                            showHeading = visibleSections.size > 1,
+                            compact = compactGallery,
+                            largeText = largeGallery,
+                            onOpenComponent = openComponent,
+                            onBrowseCategory = {
+                                selectedCategory = section.title
+                                catalogView = PlaygroundCatalogView.List.name
+                            },
+                            modifier = Modifier.padding(top = LumenSpacing.Sm),
+                            // Hold the toggled card's header in place when another card collapses.
+                            onAnchorShift = { shift -> galleryScope.launch { browseListState.scrollBy(shift) } }
+                        )
+                    }
+                } else if (enhancedDiscovery && focusedComponent == null) {
                     items(visibleSections, key = { it.title }) { section ->
                         val names = section.names.filter { matchesComponentQuery(it, query) }
                         PlaygroundOpenSection(
-                            title = section.title,
+                            title = catalogCategoryLabel(section.title),
                             subtitle = section.description,
                             count = names.size.toString(),
                             modifier = Modifier.padding(top = LumenSpacing.Sm)
@@ -533,7 +639,7 @@ private fun PlaygroundContentBody(
                                 }
                                 if (shownComponent == null) PullToRefreshExample()
                             }
-                            "Data" -> if (component in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(component) } else if (component in setOf("Sparkline", "Line chart", "Bar chart", "Pie chart", "Scatter chart", "Waterfall chart", "Lollipop chart", "Dumbbell chart", "Bullet chart", "Histogram", "Calendar heatmap", "Funnel chart", "Box plot", "Heatmap", "Range chart", "Combo chart")) { ChartExample(setOf(component)) } else if (component == "Image comparison") { ImageComparisonExample() } else if (component == "Stat") {
+                            "Data" -> if (component in setOf("Media viewport", "Media thumbnail", "Media filmstrip")) { MediaWorkspaceExample(component) } else if (component in chartExampleNames) { ChartExample(setOf(component)) } else if (component == "Image comparison") { ImageComparisonExample() } else if (component == "Stat") {
                                 StatExample()
                             } else if (component in setOf("Avatar", "List row", "Section header", "Gauge")) {
                                 DataExample(saved = saved, onToggleSaved = { saved = !saved }, visibleName = component)
@@ -579,7 +685,7 @@ private fun PlaygroundContentBody(
                             graphic = { LumenIcon(LumenIcons.SearchX, contentDescription = null, size = LumenIconSize.Lg) },
                             actions = {
                                 LumenButton(onClick = resetFilters, intent = LumenButtonIntent.Secondary) {
-                                    Text("Reset filters")
+                                    Text(tr("Reset filters", "Restablecer filtros"))
                                 }
                             }
                         )
@@ -607,17 +713,6 @@ private fun PlaygroundContentBody(
 }
 
 @Composable
-private fun CatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
-    val componentCount = playgroundSections.sumOf { it.names.size }
-    PlaygroundPageHeader(
-        title = "Components",
-        description = "Search $componentCount components across ${playgroundSections.size} categories.",
-        meta = "lumen-compose $playgroundLumenVersion",
-        trailing = { SchemeToggle(darkTheme, onToggleTheme) }
-    )
-}
-
-@Composable
 private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -633,6 +728,61 @@ private fun CaptureCatalogHeader(darkTheme: Boolean, onToggleTheme: () -> Unit) 
             )
         }
         SchemeToggle(darkTheme, onToggleTheme)
+    }
+}
+
+/**
+ * The Library title, its view [control] and a [trailing] action on one line when they fit. When the
+ * title and a control of [controlMinWidth] don't fit, as with Spanish copy on a phone, the control
+ * moves to a full-width second line and the title keeps its line with the action.
+ */
+@Composable
+private fun LibraryHeader(
+    controlMinWidth: Dp,
+    title: @Composable () -> Unit,
+    control: @Composable () -> Unit,
+    trailing: @Composable () -> Unit
+) {
+    Layout(contents = listOf(title, control, trailing), modifier = Modifier.fillMaxWidth()) { (titles, controls, trailingItems), constraints ->
+        val width = constraints.maxWidth
+        val gap = LumenSpacing.Sm.roundToPx()
+        val trailingPlaceable = trailingItems.firstOrNull()?.measure(Constraints(maxWidth = width))
+        val trailingWidth = trailingPlaceable?.width ?: 0
+        val trailingHeight = trailingPlaceable?.height ?: 0
+        val titleNatural = titles.firstOrNull()?.maxIntrinsicWidth(Constraints.Infinity) ?: 0
+        val controlMin = controlMinWidth.roundToPx()
+        val stacked = libraryHeaderStacks(
+            available = width.toFloat(), title = titleNatural.toFloat(), controlMin = controlMin.toFloat(),
+            trailing = trailingWidth.toFloat(), gap = gap.toFloat()
+        )
+        if (stacked) {
+            val titlePlaceable = titles.firstOrNull()?.measure(Constraints(maxWidth = (width - trailingWidth - gap).coerceAtLeast(0)))
+            val titleHeight = titlePlaceable?.height ?: 0
+            val firstLine = maxOf(titleHeight, trailingHeight)
+            val controlPlaceable = controls.firstOrNull()?.measure(Constraints.fixedWidth(width))
+            val height = firstLine + gap + (controlPlaceable?.height ?: 0)
+            layout(width, height) {
+                titlePlaceable?.placeRelative(0, (firstLine - titleHeight) / 2)
+                trailingPlaceable?.placeRelative(width - trailingWidth, (firstLine - trailingHeight) / 2)
+                controlPlaceable?.placeRelative(0, firstLine + gap)
+            }
+        } else {
+            // Same proportions as before: the control takes 1.6 parts to the title's one, never
+            // narrower than its minimum and never squeezing the title below its natural width.
+            val remaining = (width - trailingWidth - gap * 2).coerceAtLeast(0)
+            val lower = minOf(controlMin, remaining)
+            val upper = maxOf(lower, remaining - titleNatural)
+            val controlWidth = (remaining * 1.6f / 2.6f).toInt().coerceIn(lower, upper)
+            val titleArea = (remaining - controlWidth).coerceAtLeast(0)
+            val titlePlaceable = titles.firstOrNull()?.measure(Constraints(maxWidth = titleArea))
+            val controlPlaceable = controls.firstOrNull()?.measure(Constraints.fixedWidth(controlWidth))
+            val height = maxOf(titlePlaceable?.height ?: 0, controlPlaceable?.height ?: 0, trailingHeight)
+            layout(width, height) {
+                titlePlaceable?.let { it.placeRelative(0, (height - it.height) / 2) }
+                controlPlaceable?.let { it.placeRelative(titleArea + gap, (height - it.height) / 2) }
+                trailingPlaceable?.placeRelative(width - trailingWidth, (height - trailingHeight) / 2)
+            }
+        }
     }
 }
 
@@ -887,7 +1037,8 @@ private fun FormsExample(
         mutableStateOf(LumenPhoneNumber.empty(defaultPhoneCountry))
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Controls sit one token step further apart than the fields inside each group, so groups read as units.
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Text field") TextFieldStatesExample(email, onEmailChange)
         if (visibleName == null || visibleName == "Phone input") {
             LumenPhoneInput(
@@ -1157,7 +1308,7 @@ private fun FocusedFormsExample(name: String) {
 
 @Composable
 private fun FeedbackStatesExample(visibleName: String? = null) {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Skeleton") Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1499,7 +1650,8 @@ private fun FeedbackExample(
 ) {
     var shownToasts by remember { mutableStateOf(setOf("saved", "storage", "upload")) }
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // Feedback groups sit a full token step apart so stacked alerts and toasts stay distinct.
+    Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xl)) {
         if (visibleName == null || visibleName == "Badge") {
             Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Sm), verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)) {
@@ -1532,7 +1684,7 @@ private fun FeedbackExample(
                 AlertExample(LumenAlertVariant.Destructive, "Publishing failed", "The store rejected the build. Check the signing key.")
             }
         }
-        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage")
+        if (visibleName == null || visibleName == "Progress") LumenProgress(value = 86f, label = "Documentation coverage", segments = 8)
         if ((visibleName == null || visibleName == "Banner") && showBanner) {
             LumenBanner(
                 title = "Native structured feedback",
@@ -1660,8 +1812,8 @@ private fun DataExample(saved: Boolean, onToggleSaved: () -> Unit, visibleName: 
             val portrait = remember(colors) { AvatarArtPainter(colors.brandSoft, colors.brand, colors.surface) }
             Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md), verticalAlignment = Alignment.CenterVertically) {
                 LumenAvatar(painter = portrait, size = LumenAvatarSize.Lg, label = "Ana Ruiz")
-                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI")
-                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz")
+                LumenAvatar(fallback = "LU", size = LumenAvatarSize.Lg, label = "Lumen UI", rounded = true)
+                LumenAvatar(painter = portrait, size = LumenAvatarSize.Md, label = "Ana Ruiz", rounded = true)
                 LumenAvatar(fallback = "SM", size = LumenAvatarSize.Md, label = "Santiago Molina")
                 LumenAvatar(fallback = "JD", size = LumenAvatarSize.Sm, label = "Jordan Diaz")
             }

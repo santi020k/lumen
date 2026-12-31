@@ -137,14 +137,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: reduce) {
-    .ui-reasoning > summary {
-      transition: none;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: reduce) {
+    .ui-reasoning > summary,
     .ui-reasoning > summary::after {
       transition: none;
     }

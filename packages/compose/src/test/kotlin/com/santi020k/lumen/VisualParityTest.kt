@@ -18,6 +18,14 @@ class VisualParityTest {
     private val dark = LumenColors.Dark
 
     @Test
+    fun cardPressIsSubtlerThanACompactControlAndAlwaysReturnsToRest() {
+        for (intensity in LumenMotionIntensity.entries) {
+            assertEquals(1f, lumenCardPressScale(false, intensity), 0f)
+            assertEquals((1f + intensity.pressScale) / 2f, lumenCardPressScale(true, intensity), 0f)
+        }
+    }
+
+    @Test
     fun colorMixMatchesCssSrgbChannelArithmetic() {
         // color-mix(in srgb, line 55%, surface) for the default light and dark card borders.
         assertEquals(Color(0xFFE4E4E8), lumenColorMix(light.line, light.surface, LumenColorMix.CardBorder))

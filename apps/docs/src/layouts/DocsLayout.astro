@@ -38,7 +38,7 @@ if (currentPath === '/changelog') navigationLabel = 'Changelog'
 const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavigation) && pageNavigation.length >= 3)
 ---
 
-<BaseLayout skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, breadcrumbLabel ?? title, breadcrumbs)} description={description} title={title}>
+<BaseLayout contentLayout="docs" skipTargetId="docs-main-content" breadcrumbs={getDocsBreadcrumbs(currentPath, breadcrumbLabel ?? title, breadcrumbs)} description={description} title={title}>
   <div class="docs-shell" data-page-rail={reservesPageRail ? 'reserved' : undefined}>
     <div class="docs-shell__wash" aria-hidden="true"></div>
     <aside
@@ -95,7 +95,6 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
       </div>
       <div class="docs-mobile-drawer__body">
         <DocsPlatformSelect currentPath={currentPath} id="docs-platform-select-drawer" />
-        <DocsNavigation currentPath={currentPath} platform={activePlatform} />
       </div>
     </Drawer>
   </div>
@@ -130,6 +129,23 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
     if (!(drawer instanceof HTMLDialogElement)) return
 
     drawerBreakpointController = new AbortController()
+
+    // The drawer requires JavaScript. Share the server-rendered sidebar links on every route, but
+    // copy them only when a reader opens the drawer, so page load skips hundreds of hidden nodes.
+    const fillDrawerNavigation = (): void => {
+      const body = drawer.querySelector('.docs-mobile-drawer__body')
+      const navigation = document.querySelector('[data-docs-sidebar] [data-docs-nav]')
+
+      if (body && navigation && !body.querySelector('[data-docs-nav]')) body.append(navigation.cloneNode(true))
+    }
+
+    // Populate before keyboard or pointer activation moves focus into the dialog.
+    const options = { once: true, capture: true, signal: drawerBreakpointController.signal }
+    const trigger = document.querySelector('[data-ui-drawer-trigger="docs-mobile-navigation"]')
+    trigger?.addEventListener('click', fillDrawerNavigation, options)
+    drawer.addEventListener('beforetoggle', fillDrawerNavigation, options)
+
+    if (drawer.open) fillDrawerNavigation()
 
     const desktop = window.matchMedia('(min-width: 64rem)')
     let focusedHref: string | null = null
@@ -190,8 +206,7 @@ const reservesPageRail = pageNavigation === undefined || (Array.isArray(pageNavi
       setHeight('--docs-sticky-navigation-height', navigationHeight)
     }
 
-    updateHeight()
-
+    // The initial observer callback measures after layout and before paint.
     headerObserver = new ResizeObserver(updateHeight)
 
     headerObserver.observe(header)

@@ -25,9 +25,11 @@ import { createThemeFromHue, lumenTokenNames } from '@santi020k/lumen-core'
 
 import DocsActionLink from '../../components/DocsActionLink.astro'
 import DocsPageHero from '../../components/DocsPageHero.astro'
+import PlaygroundNav from '../../components/PlaygroundNav.astro'
 import PrimitiveShowcase from '../../components/PrimitiveShowcase.astro'
 import StudioReference from '../../components/StudioReference.astro'
 import ThemeAppearanceGallery from '../../components/ThemeAppearanceGallery.astro'
+import ThemeWorkspace from '../../components/ThemeWorkspace.astro'
 import { playgroundAppearances } from '../../data/playground-appearances'
 import DocsLayout from '../../layouts/DocsLayout.astro'
 
@@ -57,6 +59,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
   title="Theme playground - Lumen UI"
 >
   <div class="theme-page">
+    <PlaygroundNav current="theme" />
     <DocsPageHero
       description="Generate a complete semantic theme from a pair of colors, preview it against real Lumen primitives, and export production-ready CSS, Figma variables, or JSON."
       eyebrow="Theme studio"
@@ -142,6 +145,16 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
         <Field>
           <Label for="theme-density">Density</Label>
           <Select id="theme-density" data-theme-density value="comfortable" options={['compact', 'comfortable', 'spacious']} />
+        </Field>
+        <Field>
+          <Label for="theme-motion">Preview motion</Label>
+          <Select id="theme-motion" value="inherit" options={[
+            { label: 'Site default', value: 'inherit' },
+            { label: 'Calm', value: 'calm' },
+            { label: 'Standard', value: 'standard' },
+            { label: 'Expressive', value: 'expressive' },
+            { label: 'Reduced', value: 'reduce' }
+          ]} />
         </Field>
         <Button data-theme-share variant="outline">Copy workbench link</Button>
         <p role="status" data-theme-share-status></p>
@@ -283,14 +296,12 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
             <Button
               aria-pressed="true"
               data-ui-theme-scheme="light"
-              type="button"
               variant="secondary"
             >Light
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-scheme="dark"
-              type="button"
               variant="outline"
             >Dark
             </Button>
@@ -301,7 +312,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
       <section class="theme-playground__preview-shell" aria-labelledby="theme-preview-title">
         <div class="theme-playground__section-heading">
           <p>Live preview</p>
-          <h2 id="theme-preview-title">Representative primitives</h2>
+          <h2 id="theme-preview-title">Project workspace</h2>
         </div>
 
         <Field>
@@ -310,6 +321,7 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
         </Field>
         <p data-theme-inspector role="status">Focus a preview control to inspect its styling tokens.</p>
         <Stack id="theme-playground-preview" data-ui-theme-preview data-lumen-scheme={defaultScheme} style={`color-scheme: ${defaultScheme}; ${tokenStyle}`}>
+          <ThemeWorkspace />
           <DotMagnet class="palette-word" text="Lumen" />
         <Grid minItemWidth="16rem">
           <Card>
@@ -358,21 +370,18 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
             <Button
               aria-pressed="true"
               data-ui-theme-export-format="css"
-              type="button"
               variant="secondary"
             >CSS
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-export-format="figma"
-              type="button"
               variant="outline"
             >Figma
             </Button>
             <Button
               aria-pressed="false"
               data-ui-theme-export-format="tokens"
-              type="button"
               variant="outline"
             >JSON
             </Button>
@@ -385,13 +394,13 @@ ${lumenTokenNames.map(token => `  --${token}: ${defaultTokens[token] ?? ''};`).j
           rows={18}
         >{defaultCss}
         </Textarea>
-        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-          <Button data-ui-theme-export type="button">Copy CSS</Button>
-          <Button data-ui-theme-import type="button" variant="outline">Import CSS</Button>
-          <Button data-ui-theme-check-contrast type="button" variant="secondary">Fix Contrast</Button>
+        <Stack direction="horizontal" gap="sm" wrap>
+          <Button data-ui-theme-export>Copy CSS</Button>
+          <Button data-ui-theme-import variant="outline">Import CSS</Button>
+          <Button data-ui-theme-check-contrast variant="secondary">Fix Contrast</Button>
           <ButtonLink data-create-theme-handoff href="/create?theme=custom&amp;hue=264&amp;accentHue=54" variant="secondary">Start with these base colors</ButtonLink>
           <ButtonLink href="/docs/theme-packs" variant="inline">Export a portable theme pack</ButtonLink>
-        </div>
+        </Stack>
         <p>Transfer the preset or generated hues to a starter. Copy the CSS to retain manual colors, dimensions, typography, and elevation. Density applies only to this preview.</p>
       </Card>
     </ThemeBuilder>

@@ -68,7 +68,7 @@ try {
       'react@19.3.0',
       'react-native@0.86.2',
       'react-native-svg@15.15.4',
-      'typescript@6.0.3'
+      'typescript@7.1.2'
     ],
     consumerDirectory
   )

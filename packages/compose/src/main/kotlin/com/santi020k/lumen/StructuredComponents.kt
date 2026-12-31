@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -468,6 +469,7 @@ fun LumenBanner(
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
                     Text(
                         text = title,
+                        modifier = Modifier.semantics { heading() },
                         color = colors.ink,
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
                     )
@@ -482,7 +484,7 @@ fun LumenBanner(
                 }
             }
 
-            if (maxWidth < 520.dp) {
+            if (maxWidth < 520.dp * LocalDensity.current.fontScale.coerceAtLeast(1f) || lumenUsesLargeText()) {
                 Column(verticalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(LumenSpacing.Md)) {
                         leading()
@@ -753,10 +755,14 @@ private fun SectionHelp(topic: LumenHelpTopic, inline: Boolean) {
         }
     }
     if (inline) {
-        trigger(Modifier.semantics {
-            stateDescription = if (expanded) topic.expandedLabel else topic.collapsedLabel
-        })
-        if (expanded) LumenText(topic.message, tone = LumenTextTone.Soft)
+        Column {
+            trigger(Modifier.semantics {
+                stateDescription = if (expanded) topic.expandedLabel else topic.collapsedLabel
+            })
+            LumenExpandableBody(expanded, label = "section help") {
+                LumenText(topic.message, Modifier.padding(top = LumenSpacing.Xs), tone = LumenTextTone.Soft)
+            }
+        }
     } else {
         LumenPopover(expanded, onDismissRequest = { expanded = false }, anchor = trigger, label = topic.label,
             expandedLabel = topic.expandedLabel, collapsedLabel = topic.collapsedLabel) {

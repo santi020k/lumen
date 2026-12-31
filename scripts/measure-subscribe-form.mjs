@@ -213,7 +213,7 @@ export const measureSubscribeForm = async directory => {
       // styles (5099ae7fa, 603f0bdb8), the component root font (573995626) and the field redesign (b495246d5).
       // 7.1.0 adds liquid button behavior. At 33c62827c Elements measured 97,723 raw and 22,719 gzip
       // bytes, up from 20,208 gzip on 7.0.0. See docs/import-and-icon-performance.md.
-      const gzipBudget = adapter === 'react' ? 75000 : 23900
+      const gzipBudget = adapter === 'react' ? 80800 : 26350
 
       assert.ok(selective.modules <= 45, 'Selective subscribe form exceeded its module budget')
 

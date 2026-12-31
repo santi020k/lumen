@@ -99,9 +99,13 @@ internal fun lumenFieldLabelStyle(): TextStyle = lumenTextStyle(14.sp, LumenTypo
 internal fun lumenInsideLabelStyle(): TextStyle =
     lumenTextStyle(LumenTypography.CaptionTextSize, LumenTypography.MediumWeight, LumenInsideLabelLineHeight)
 
+/** An inside label stays visible over the value, so it takes soft ink: muted ink falls short on tinted fills. */
+internal fun lumenFieldLabelColor(colors: LumenColorPalette, inside: Boolean): Color =
+    if (inside) colors.inkSoft else colors.ink
+
 /**
  * A field label above its control: 14 sp semibold ink, as the web's `.ui-label`. [inside] the
- * field's frame it is one line of muted 12 sp caption text.
+ * field's frame it is one line of 12 sp caption text in soft ink, which stays while the field has a value.
  */
 @Composable
 internal fun LumenFieldLabel(text: String, modifier: Modifier = Modifier, inside: Boolean = false) {
@@ -109,7 +113,7 @@ internal fun LumenFieldLabel(text: String, modifier: Modifier = Modifier, inside
     Text(
         text = text,
         modifier = modifier,
-        color = if (inside) colors.inkMuted else colors.ink,
+        color = lumenFieldLabelColor(colors, inside),
         overflow = if (inside) TextOverflow.Ellipsis else TextOverflow.Clip,
         maxLines = if (inside) 1 else Int.MAX_VALUE,
         style = if (inside) lumenInsideLabelStyle() else lumenFieldLabelStyle()

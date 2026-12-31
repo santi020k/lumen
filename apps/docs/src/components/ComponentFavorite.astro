@@ -1,0 +1,52 @@
+---
+import { Button, Icon } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+
+interface Props {
+  name: string
+  slug: string
+  detail?: boolean
+}
+
+const { name, slug, detail = false } = Astro.props
+const label = `Favorite ${name}`
+---
+
+<Button
+  {...buttons.iconOutline}
+  class="component-favorite"
+  data-component-favorite={slug}
+  data-component-visit={detail ? '' : undefined}
+  aria-pressed="false"
+  aria-label={label}
+  aria-keyshortcuts={detail ? 'Alt+Shift+S' : undefined}
+  title={detail ? `${label} (Alt+Shift+S)` : label}
+  hidden
+>
+  <Icon name="star" decorative size="sm" />
+</Button>
+
+<script>
+  import { initComponentLibrary } from '../lib/component-library'
+
+  document.addEventListener('astro:page-load', initComponentLibrary)
+</script>
+
+<style>
+  .component-favorite {
+    min-width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .component-favorite[aria-pressed="true"] {
+    background: hsl(var(--brand-soft));
+    color: hsl(var(--brand));
+    border-color: currentColor;
+  }
+
+  .component-favorite[aria-pressed="true"] :global(svg) { fill: currentColor; }
+
+  @media (scripting: none) {
+    .component-favorite { display: none; }
+  }
+</style>

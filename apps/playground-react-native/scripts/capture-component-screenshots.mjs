@@ -136,6 +136,7 @@ try {
     url.searchParams.set('embed', 'true')
 
     url.searchParams.set('scheme', scheme)
+    if (process.env.LUMEN_CAPTURE_THEME) url.searchParams.set('theme', process.env.LUMEN_CAPTURE_THEME)
 
     // A busy attachment's progress sweep is mid-flight at an arbitrary point when captured; reduced motion holds
     // it as a static bar so the capture is reproducible.
@@ -150,6 +151,28 @@ try {
     await page.evaluate(async () => {
       await document.fonts.ready
     })
+
+    // A web-only text stress preview. Measure before writing to avoid compounding inherited sizes.
+    if (process.env.LUMEN_CAPTURE_TEXT === 'large') {
+      await page.getByTestId('component-preview').evaluate(root => {
+        const sizes = [...root.querySelectorAll('*')]
+          .filter(
+            element =>
+              element instanceof HTMLElement &&
+              (element.matches('input,textarea') ||
+                [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE))
+          )
+          .map(element => {
+            const style = getComputedStyle(element)
+            return { element, font: Number.parseFloat(style.fontSize), line: Number.parseFloat(style.lineHeight) }
+          })
+        for (const { element, font, line } of sizes) {
+          if (!(element instanceof HTMLElement)) continue
+          element.style.fontSize = `${font * 1.6}px`
+          if (Number.isFinite(line)) element.style.lineHeight = `${line * 1.6}px`
+        }
+      })
+    }
 
     if (component.slug === 'popover') {
       await page.getByRole('button', { name: 'Notification preferences', exact: true }).click()

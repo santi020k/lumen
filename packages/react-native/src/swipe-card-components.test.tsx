@@ -1,9 +1,14 @@
 import { act, createElement, Fragment, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, type Mock, test, vi } from 'vitest'
 
-import { LumenSwipeCard, type LumenSwipeCardProps } from './swipe-card-components.js'
+import {
+  LumenSwipeCard,
+  type LumenSwipeCardProps,
+  LumenSwipeCardStack,
+  type LumenSwipeCardStackProps
+} from './swipe-card-components.js'
 
 interface Gesture {
   dx: number
@@ -20,6 +25,7 @@ interface ResponderConfig {
 
 interface NativeState {
   announcements: string[]
+  completions: (() => void)[]
   os: 'android' | 'ios' | 'web'
   responderCreates: number
   reduceMotion: boolean
@@ -27,6 +33,7 @@ interface NativeState {
   responder: ResponderConfig | undefined
   rtl: boolean
   springs: number[]
+  stops: number
   timings: number[]
   values: number[]
 }
@@ -34,6 +41,7 @@ interface NativeState {
 const native = vi.hoisted(
   (): NativeState => ({
     announcements: [] as string[],
+    completions: [] as (() => void)[],
     os: 'ios',
     responderCreates: 0,
     reduceMotion: false,
@@ -41,6 +49,7 @@ const native = vi.hoisted(
     responder: undefined,
     rtl: false,
     springs: [] as number[],
+    stops: 0,
     timings: [] as number[],
     values: [] as number[]
   })
@@ -65,6 +74,19 @@ vi.mock('react-native', () => {
     }
   }
 
+  const animation = (list: number[], toValue: number) => ({
+    start: (callback?: (result: { finished: boolean }) => void) => {
+      list.push(toValue)
+
+      native.completions.push(() => {
+        callback?.({ finished: true })
+      })
+    },
+    stop: () => {
+      native.stops += 1
+    }
+  })
+
   return {
     AccessibilityInfo: {
       addEventListener: (_name: string, listener: (value: boolean) => void) => {
@@ -86,16 +108,8 @@ vi.mock('react-native', () => {
       isReduceMotionEnabled: () => Promise.resolve(native.reduceMotion)
     },
     Animated: {
-      spring: (_value: Value, config: { toValue: number }) => ({
-        start: () => {
-          native.springs.push(config.toValue)
-        }
-      }),
-      timing: (_value: Value, config: { toValue: number }) => ({
-        start: () => {
-          native.timings.push(config.toValue)
-        }
-      }),
+      spring: (_value: Value, config: { toValue: number }) => animation(native.springs, config.toValue),
+      timing: (_value: Value, config: { toValue: number }) => animation(native.timings, config.toValue),
       Value,
       View: (props: Record<string, unknown>): ReactElement => createElement('AnimatedView', props)
     },
@@ -151,6 +165,7 @@ const roots: Root[] = []
 
 beforeEach(() => {
   native.announcements = []
+  native.completions = []
   native.os = 'ios'
   native.responderCreates = 0
   native.reduceMotion = false
@@ -158,6 +173,7 @@ beforeEach(() => {
   native.responder = undefined
   native.rtl = false
   native.springs = []
+  native.stops = 0
   native.timings = []
   native.values = []
 })
@@ -172,11 +188,13 @@ afterEach(() => {
 
 const read = (instance: TestInstance, key: string): unknown => (instance.props as Record<string, unknown>)[key]
 
-type Rendered = Promise<{ root: Root; swipe: ReturnType<typeof vi.fn> }>
+type CardSwipe = NonNullable<LumenSwipeCardProps['onSwipe']>
+type StackSwipe = LumenSwipeCardStackProps['onSwipe']
+type Rendered<Swipe extends CardSwipe | StackSwipe> = Promise<{ root: Root; swipe: Mock<Swipe> }>
 
-const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered => {
+const render = async (props: Partial<LumenSwipeCardProps> = {}): Rendered<CardSwipe> => {
   const root = createRoot()
-  const swipe = vi.fn()
+  const swipe = vi.fn<CardSwipe>()
 
   roots.push(root)
 
@@ -388,6 +406,75 @@ test('reduced motion commits instantly without a fly-out', async () => {
   expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
 })
 
+test('turning on reduced motion stops a spring-back mid-way and settles the card', async () => {
+  await render()
+
+  release({ dx: 60, dy: 0, vx: 0.1 })
+
+  expect(native.springs).toEqual([0])
+  expect(native.values.at(-1)).toBe(60)
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(1)
+  expect(native.values.at(-1)).toBe(0)
+})
+
+test('turning on reduced motion stops a fly-out mid-way and hides the card', async () => {
+  const { root } = await render()
+
+  call(button(root, 'end'), 'onPress')
+
+  expect(native.timings).toEqual([450])
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(1)
+  expect(native.values.at(-1)).toBe(0)
+  expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
+
+  act(() => {
+    native.reduceMotionListener?.(false)
+  })
+
+  expect(read(cardOf(root), 'style')).toMatchObject({ opacity: 0 })
+})
+
+test('a finished spring-back is left alone when reduced motion turns on', async () => {
+  await render()
+
+  release({ dx: 60, dy: 0, vx: 0.1 })
+
+  act(() => {
+    for (const complete of native.completions) complete()
+  })
+
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+
+  expect(native.stops).toBe(0)
+  expect(native.values).toEqual([60])
+})
+
+test('unmounting stops an animation in flight', async () => {
+  const { root } = await render()
+
+  call(button(root, 'start'), 'onPress')
+
+  act(() => {
+    root.unmount()
+  })
+
+  roots.length = 0
+
+  expect(native.stops).toBe(1)
+})
+
 test('disabled cards ignore gestures, actions, and buttons', async () => {
   const { root, swipe } = await render({ disabled: true })
 
@@ -424,4 +511,112 @@ test('creates the pan responder once and reads the latest width and props from i
   expect(swipe).not.toHaveBeenCalled()
   expect(native.announcements.at(-1)).toBe('Keep')
   expect(responder().onMoveShouldSetPanResponder(null, { dx: 30, dy: 0, vx: 0 })).toBe(false)
+})
+
+const renderStack = async (): Rendered<StackSwipe> => {
+  const root = createRoot()
+  const swipe = vi.fn<StackSwipe>()
+  roots.push(root)
+  await act(async () => {
+    root.render(
+      <LumenSwipeCardStack
+        endAction={{ label: 'Save' }}
+        startAction={{ label: 'Skip' }}
+        items={['a', 'b', 'c', 'd'].map(id => ({
+          id,
+          content: createElement('Text', null, id),
+          accessibilityLabel: id
+        }))}
+        testID="swipe"
+        onSwipe={swipe}
+      />
+    )
+    await Promise.resolve()
+  })
+  call(cardOf(root), 'onLayout', { nativeEvent: { layout: { width: 300 } } })
+  return { root, swipe }
+}
+
+test('only the top card accepts input and both previews advance with the drag', async () => {
+  const { root } = await renderStack()
+  const layers = root.container.queryAll(
+    node => node.type === 'AnimatedView' && String(read(node, 'testID')).startsWith('swipe-layer-')
+  )
+  expect(layers.map(layer => read(layer, 'testID'))).toEqual(['swipe-layer-2', 'swipe-layer-1'])
+  for (const layer of layers) {
+    expect(read(layer, 'pointerEvents')).toBe('none')
+    expect(read(layer, 'aria-hidden')).toBe(true)
+    expect(read(layer, 'importantForAccessibility')).toBe('no-hide-descendants')
+  }
+  expect(layers[1]?.props).toMatchObject({
+    style: { transform: [{ translateY: { outputRange: [0, 8, 0] } }, { scale: { outputRange: [1, 0.96, 1] } }] }
+  })
+  expect(read(cardOf(root), 'accessibilityLabel')).toBe('a')
+})
+
+test('a stack commits once after the exit even when two buttons fire', async () => {
+  const { root, swipe } = await renderStack()
+  call(button(root, 'end'), 'onPress')
+  call(button(root, 'start'), 'onPress')
+  expect(swipe).not.toHaveBeenCalled()
+  expect(native.timings).toEqual([450])
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).toHaveBeenCalledTimes(1)
+  expect(swipe).toHaveBeenCalledWith('a', 'end')
+})
+
+test('reduced motion mid-exit delivers a pending stack choice exactly once', async () => {
+  const { swipe } = await renderStack()
+  release({ dx: -150, dy: 0, vx: 0 })
+  act(() => {
+    native.reduceMotionListener?.(true)
+  })
+  expect(swipe).toHaveBeenCalledWith('a', 'start')
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).toHaveBeenCalledTimes(1)
+})
+
+test.each(['new', 'a'])('refreshing during an exit delivers the original choice once with top %s', async top => {
+  const { root, swipe } = await renderStack()
+  const refreshed = vi.fn<StackSwipe>()
+  call(button(root, 'start'), 'onPress')
+  act(() => {
+    root.render(
+      <LumenSwipeCardStack
+        startAction={{ label: 'Skip' }}
+        endAction={{ label: 'Save' }}
+        onSwipe={refreshed}
+        items={(top === 'a' ? ['a', 'b'] : ['new', 'a', 'b']).map(id => ({
+          id,
+          content: createElement('Text', null, id)
+        }))}
+      />
+    )
+  })
+  expect(refreshed).toHaveBeenCalledTimes(top === 'a' ? 0 : 1)
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).not.toHaveBeenCalled()
+  expect(refreshed).toHaveBeenCalledTimes(1)
+  expect(refreshed).toHaveBeenCalledWith('a', 'start')
+})
+
+test('clearing a stack during the exit cancels the old callback', async () => {
+  const { root, swipe } = await renderStack()
+  call(button(root, 'start'), 'onPress')
+  act(() => {
+    root.render(
+      <LumenSwipeCardStack startAction={{ label: 'Skip' }} endAction={{ label: 'Save' }} onSwipe={swipe} items={[]} />
+    )
+  })
+  act(() => {
+    for (const finish of native.completions) finish()
+  })
+  expect(swipe).not.toHaveBeenCalled()
+  expect(root.container.queryAll(node => node.type === 'Button')).toHaveLength(0)
 })

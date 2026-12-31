@@ -66,13 +66,17 @@ const initializeFeatures = async (requests: readonly FeatureRequest[]): Promise<
 
     const { controller, dismissal, feature, scope } = result.value
 
-    dismissal?.bindDismissal(controller, scope)
+    // One controller that throws during setup must not stop the remaining features from starting.
+    try {
+      dismissal?.bindDismissal(controller, scope)
 
-    controller.init(scope)
+      controller.init(scope)
+      loaded.set(feature, controller)
 
-    loaded.set(feature, controller)
-
-    if (feature.name === 'toast') toastReady = true
+      if (feature.name === 'toast') toastReady = true
+    } catch (error) {
+      errors.push(error)
+    }
   }
 
   if (errors.length) throw new AggregateError(errors, 'Unable to load one or more Lumen controllers.')
@@ -188,7 +192,13 @@ const prepareInteraction = (event: MouseEvent | KeyboardEvent, trigger: HTMLElem
   if (!needed.length) return
 
   if (needed.every(({ feature }) => loaded.has(feature))) {
-    for (const { feature, scope } of needed) loaded.get(feature)?.init(scope)
+    for (const { feature, scope } of needed) {
+      try {
+        loaded.get(feature)?.init(scope)
+      } catch (error) {
+        reportError(error)
+      }
+    }
 
     return
   }

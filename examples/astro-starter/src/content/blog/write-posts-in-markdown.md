@@ -37,14 +37,14 @@ coverTone: accent
 
 Only `title`, `description`, and `pubDate` are required. Everything else has a default:
 
-| Field         | Default | What it changes                                     |
-| ------------- | ------- | --------------------------------------------------- |
-| `tags`        | none    | The filters on the index and the labels on the post |
-| `cover`       | `grid`  | The artwork pattern: `glow`, `grid`, or `orbit`     |
-| `coverTone`   | `brand` | The artwork color: `brand`, `accent`, or `neutral`  |
-| `featured`    | `false` | Leads the index with this post                      |
-| `updatedDate` | none    | Shows an updated date beside the published one      |
-| `draft`       | `false` | Keeps the post off the site and out of the feed     |
+| Field and default     | What it changes                                               |
+| --------------------- | ------------------------------------------------------------- |
+| `tags` (none)         | Sets the filters on the index and labels on the post.         |
+| `cover` (`grid`)      | Selects the artwork pattern from `glow`, `grid`, and `orbit`. |
+| `coverTone` (`brand`) | Sets the artwork color to `brand`, `accent`, or `neutral`.    |
+| `featured` (`false`)  | Leads the index with this post.                               |
+| `updatedDate` (none)  | Shows the revision date beside the publication date.          |
+| `draft` (`false`)     | Keeps the post off the site and out of the feed.              |
 
 ## Writing the body
 

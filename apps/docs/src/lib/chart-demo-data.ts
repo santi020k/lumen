@@ -126,3 +126,19 @@ export const chartDemoBoxPlots: readonly LumenBoxPlotDatum[] = [
   { id: 'south', label: 'South team', min: 16, q1: 29, median: 38, q3: 48, max: 66, outliers: [78] },
   { id: 'east', label: 'East team', min: 10, q1: 18, median: 24, q3: 36, max: 53 }
 ]
+
+export const summarySources = chartDemoChannels.data.map(({ x, y }) => ({ label: String(x), value: y ?? 0 }))
+export const summaryTeams = chartDemoComparisons.map(({ label, reference, value }) => ({
+  label,
+  before: reference,
+  after: value
+}))
+export const summaryReviews = [
+  { label: 'Design', value: 8 },
+  { label: 'Engineering', value: 10 }
+]
+export const summaryStops = [
+  { label: '0 ms', color: 'hsl(var(--chart-series-1))' },
+  { label: '150 ms', color: 'hsl(var(--chart-series-2))' },
+  { label: '300 ms', color: 'hsl(var(--chart-series-3))' }
+]

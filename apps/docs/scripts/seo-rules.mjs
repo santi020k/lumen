@@ -1,14 +1,12 @@
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 
-import { JSDOM } from 'jsdom'
-
 import { metadataLimits } from '../src/lib/seo.ts'
+
+import { decodeMetadataText } from './decode-metadata-text.mjs'
 
 /** @typedef {import('@santi020k/og/audit').AuditedPage} AuditedPage */
 /** @typedef {import('@santi020k/og/audit').AuditIssue} AuditIssue */
-
-export const decodeMetadataText = value => JSDOM.fragment(value).textContent ?? ''
 
 /** Catch drift that basic image-existence and sitemap audits cannot detect. */
 export const auditSocialCardMetadata = async ({ directory, pages }) => {

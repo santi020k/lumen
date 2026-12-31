@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-# cspell:words bootstatus simctl udid UDID pathlib shutil startswith copyfile xctestrun
+# cspell:words UICT bootstatus simctl udid UDID pathlib shutil startswith copyfile xctestrun
 
 set -euo pipefail
 
@@ -11,6 +11,10 @@ bundle_id="com.santi020k.lumen.playground.apple"
 appearance="${LUMEN_CAPTURE_APPEARANCE:-light}"
 theme="${LUMEN_CAPTURE_THEME:-lumen}"
 appearance_arguments=(--theme "$theme")
+case "${LUMEN_CAPTURE_TEXT:-}" in
+  standard) appearance_arguments+=(-UIPreferredContentSizeCategoryName UICTContentSizeCategoryL) ;;
+  large) appearance_arguments+=(-UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL) ;;
+esac
 case "$appearance" in
   light) ;;
   dark) appearance_arguments+=(--dark) ;;
@@ -70,24 +74,74 @@ xcrun simctl install "${device_id}" "${app_path}"
 data_container="$(xcrun simctl get_app_container "${device_id}" "${bundle_id}" data)"
 ready_file="${data_container}/tmp/lumen-component-capture-ready"
 
-for component in "${components[@]}"; do
-  slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
-  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
+# Must match screenshotStalledStatus in capture-stable-frame.mjs.
+screenshot_stalled_status=75
+simulator_rebooted=false
+
+# Called only as a plain command so that `set -e` still applies inside it.
+launch_component() {
+  # A single simctl invocation replaces the previous process. XCTest still needs its own stop.
   rm -f "$ready_file"
-  xcrun simctl launch "${device_id}" "${bundle_id}" --component "${component}" "${appearance_arguments[@]}" --capture-ready
-  ready=false
-  for (( attempt=0; attempt<60; attempt++ )); do
+  xcrun simctl launch --terminate-running-process "${device_id}" "${bundle_id}" --component "$1" "${appearance_arguments[@]}" --capture-ready
+  local ready=false attempt
+  for (( attempt=0; attempt<240; attempt++ )); do
     if [[ -s "$ready_file" ]]; then ready=true; break; fi
-    sleep 1
+    sleep 0.25
   done
   if [[ "$ready" != true ]]; then
-    echo "The component view did not become ready for capture: ${component}" >&2
+    echo "The component view did not become ready for capture: $1" >&2
     exit 1
   fi
-  # Allow SwiftUI layout and the generated icon asset catalog to settle before capture.
-  sleep "${LUMEN_CAPTURE_SETTLE_SECONDS:-6}"
-  xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
+}
+
+for component in "${components[@]}"; do
+  # The interaction test below supplies the only approved viewport for these examples.
+  if [[ "$theme" == lumen ]]; then
+    case "$component" in
+      Tour|"Kanban board"|"Kanban column") continue ;;
+    esac
+  fi
+  slug="$(printf '%s' "${component}" | tr '[:upper:] ' '[:lower:]-')"
+  launch_component "$component"
+  if [[ -n "${LUMEN_CAPTURE_SETTLE_SECONDS:-}" ]]; then
+    sleep "$LUMEN_CAPTURE_SETTLE_SECONDS"
+    xcrun simctl io "${device_id}" screenshot "${output_dir}/${slug}.png"
+    continue
+  fi
+  capture_status=0
+  node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png" \
+    || capture_status=$?
+  # A persistently stalled screenshot service recovers only after a reboot. Restrict that to
+  # the disposable simulator a GitHub Actions capture job created, and to a single reboot.
+  if (( capture_status == screenshot_stalled_status )) \
+    && [[ "$simulator_rebooted" != true && "${GITHUB_ACTIONS:-}" == true \
+      && -n "${LUMEN_SIMULATOR_UDID:-}" && -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
+    simulator_rebooted=true
+    echo "Rebooting simulator ${device_id} once after a stalled screenshot of ${component}" >&2
+    xcrun simctl shutdown "${device_id}"
+    xcrun simctl boot "${device_id}"
+    xcrun simctl bootstatus "${device_id}" -b
+    xcrun simctl ui "${device_id}" appearance "$appearance"
+    launch_component "$component"
+    capture_status=0
+    node "$playground_dir/../docs/scripts/capture-stable-frame.mjs" "$device_id" "$output_dir/$slug.png" \
+      || capture_status=$?
+  fi
+  if (( capture_status != 0 )); then exit "$capture_status"; fi
 done
+
+interaction_restarted=false
+
+# Runs one shared-products interaction test and keeps its output for the startup check.
+# pipefail, set above, keeps the xcodebuild status through tee.
+run_interaction_test() {
+  xcodebuild -xctestrun "$1" \
+    -destination "platform=iOS Simulator,id=${device_id}" \
+    -resultBundlePath "${interaction_dir}/tour.xcresult" \
+    -parallel-testing-enabled NO \
+    "-only-testing:LumenApplePlaygroundUITests/CatalogParityInteractionTests/$2" \
+    test-without-building 2>&1 | tee "$3"
+}
 
 for interaction in "Tour" "Kanban board" "Kanban column"; do
   # XCTest variants reproduce the same interactive viewport in each appearance.
@@ -111,14 +165,31 @@ for interaction in "Tour" "Kanban board" "Kanban column"; do
   test_method="test${test_component}${appearance_infix}CaptureMatchesDocumentation"
   attachment_prefix="${interaction_slug}-${appearance}-ready_"
   interaction_dir="$(mktemp -d "${derived_data}/${interaction_slug}-capture.XXXXXX")"
+  # XCTest fails when it cannot end an app instance that simctl launched earlier,
+  # so stop it here before the runner takes over.
+  xcrun simctl terminate "${device_id}" "${bundle_id}" 2>/dev/null || true
   if [[ -n "${LUMEN_CAPTURE_PRODUCTS:-}" ]]; then
     test_run=("$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun)
-    xcodebuild -xctestrun "${test_run[0]}" \
-      -destination "platform=iOS Simulator,id=${device_id}" \
-      -resultBundlePath "${interaction_dir}/tour.xcresult" \
-      -parallel-testing-enabled NO \
-      "-only-testing:LumenApplePlaygroundUITests/CatalogParityInteractionTests/${test_method}" \
-      test-without-building
+    interaction_log="${interaction_dir}/test.log"
+    interaction_status=0
+    run_interaction_test "${test_run[0]}" "$test_method" "$interaction_log" || interaction_status=$?
+    # A runner that never started a test gets one simulator restart, like a stalled screenshot.
+    # Any started test, assertion or crash keeps its failure.
+    if (( interaction_status != 0 )) \
+      && [[ "$interaction_restarted" != true && "${GITHUB_ACTIONS:-}" == true && -n "${LUMEN_SIMULATOR_UDID:-}" ]] \
+      && ! grep -Fq "Test Case '" "$interaction_log" \
+      && grep -Eq "Timed out while launching application via Xcode\.|before establishing connection" "$interaction_log"; then
+      interaction_restarted=true
+      echo "The ${interaction} capture test never started; restarting simulator ${device_id} once" >&2
+      rm -rf "${interaction_dir}/tour.xcresult"
+      xcrun simctl shutdown "${device_id}" 2>/dev/null || true
+      xcrun simctl boot "${device_id}"
+      xcrun simctl bootstatus "${device_id}" -b
+      xcrun simctl ui "${device_id}" appearance "$appearance"
+      interaction_status=0
+      run_interaction_test "${test_run[0]}" "$test_method" "$interaction_log" || interaction_status=$?
+    fi
+    if (( interaction_status != 0 )); then exit "$interaction_status"; fi
   else
     xcodebuild \
       -project "${playground_dir}/LumenApplePlayground.xcodeproj" \
@@ -156,6 +227,7 @@ if source.parent != root or source.suffix != ".png" or not source.is_file():
     raise SystemExit("Invalid exported native interaction screenshot")
 shutil.copyfile(source, sys.argv[2])
 PY
+  rm -rf "$interaction_dir"
 done
 
 printf 'Captured %s component screenshots in %s\n' "${#components[@]}" "${output_dir}"

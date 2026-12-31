@@ -215,8 +215,8 @@ test('audits nested token overrides once below recognized and unsupported instan
 describe('versioned Astro exports', () => {
   it('defaults to the v7 contract and still asks the agent to check the installed version', () => {
     const result = analyzeSelection(componentNode('Button', { Label: 'Continue', Variant: 'Default', Size: 'Default' }))
-    expect(defaultTarget.version).toBe('7.1.0')
-    expect(result.lumenVersion).toBe('7.1.0')
+    expect(defaultTarget.version).toBe('7.2.0')
+    expect(result.lumenVersion).toBe('7.2.0')
     expect(result.handoff).not.toContain('release candidate')
     expect(result.handoff).toContain('Check the exact installed version first.')
     expect(result.handoff).toContain('Each Astro component loads its CSS')
@@ -260,18 +260,29 @@ describe('versioned Astro exports', () => {
     expect(layoutFor({ version: '6.0.0', appearance: 'project' }, true)).toContain('/styles/effects/glass.css')
   })
 
-  it('exports the Lumen 7.1 Dots theme import and preset with a starting mode', () => {
+  it.each(['7.2.0', '7.1.0'] as const)(
+    'exports the Lumen %s Dots theme import and preset with a starting mode',
+    version => {
+      for (const platform of ['astro', 'react', 'elements'] as const) {
+        const result = analyzeSelection(componentNode('Card'), {
+          platform,
+          version,
+          appearance: 'dots',
+          scheme: 'dark'
+        })
+        expect(result.lumenVersion).toBe(version)
+        expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/dots.css`)
+        expect(result.layout).toContain(platform === 'astro' ? 'data-lumen-preset="dots"' : '"dots"')
+        expect(result.layout).toContain('data-theme="dark"')
+      }
+    }
+  )
+
+  it('keeps the Lumen 7.1 dialog and form recipe hints on the 7.2 contract', () => {
     for (const platform of ['astro', 'react', 'elements'] as const) {
-      const result = analyzeSelection(componentNode('Card'), {
-        platform,
-        version: '7.1.0',
-        appearance: 'dots',
-        scheme: 'dark'
-      })
-      expect(result.lumenVersion).toBe('7.1.0')
-      expect(result.layout).toContain(`@santi020k/lumen-${platform}/styles/themes/dots.css`)
-      expect(result.layout).toContain(platform === 'astro' ? 'data-lumen-preset="dots"' : '"dots"')
-      expect(result.layout).toContain('data-theme="dark"')
+      const result = analyzeSelection(settingsFixture, { platform, version: '7.2.0', appearance: 'project' })
+      expect(result.handoff).toContain(`lumen add adaptive-overlay --target ${platform}`)
+      expect(result.handoff).toContain('Form and Field contracts')
     }
   })
 
@@ -496,6 +507,7 @@ describe('versioned Astro exports', () => {
       'santi020k',
       'santi020k-mono'
     ])
+    expect(appearancesFor('7.2.0')).toEqual(appearancesFor('7.1.0'))
     for (const version of ['5.0.0', '4.4.0'] as const) {
       expect(appearancesFor(version).map(option => option.value)).toContain('santi020k')
       expect(appearancesFor(version).map(option => option.value)).not.toContain('santi020k-mono')

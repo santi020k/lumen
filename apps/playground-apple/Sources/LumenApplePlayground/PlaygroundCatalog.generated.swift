@@ -33,7 +33,7 @@ enum PlaygroundComponentCategory: String, CaseIterable, Identifiable {
 }
 
 enum PlaygroundCatalog {
-    static let lumenVersion = "7.1.0"
+    static let lumenVersion = "7.2.0"
 
     static let categories: [(category: PlaygroundComponentCategory, names: [String])] = [
         (
@@ -197,6 +197,15 @@ enum PlaygroundCatalog {
                 "Steps",
                 "Animated number",
                 "Change summary",
+                "Waffle chart",
+                "Slope chart",
+                "Data legend",
+                "Radar chart",
+                "Treemap",
+                "Color scale",
+                "Gauge chart",
+                "Progress ring",
+                "Metric comparison card",
                 "About header"
             ]
         ),

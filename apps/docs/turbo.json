@@ -1,25 +1,42 @@
 {
   "extends": ["//"],
   "tasks": {
+    "prepare:docs-assets": {
+      "cache": false,
+      "inputs": ["scripts/prepare-docs-assets.mjs", "public/native-components/**", "public/launch/**"],
+      "env": ["LUMEN_DOCS_OUT_DIR"]
+    },
     "build": {
+      "dependsOn": ["$TURBO_EXTENDS$", "prepare:docs-assets"],
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/docs/**",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/apps/dots/src/components/StudioRedirect.astro",
+        "$TURBO_ROOT$/apps/dots/src/lib/studio-links.ts",
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,AGENTS.md,CLAUDE.md,.quality-version,.env.example,env.mjs,ci/verify.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,pawl.config.ts,tilde.toml,quality.yml,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
         "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ],
-      "outputs": ["$TURBO_EXTENDS$", ".og-cache.json"],
+      "outputs": [
+        "$TURBO_EXTENDS$",
+        ".og-cache.json",
+        "!.astro/*-dist-*/**",
+        "!.astro/lighthouse/**",
+        "!.astro/shared-docs/**",
+        "!dist/native-components/**",
+        "!dist/launch/**"
+      ],
       "env": [
         "LUMEN_DOCS_OUT_DIR",
         "PUBLIC_EXPOSURE_ANALYTICS_ENDPOINT",
         "PUBLIC_NEWSLETTER_FORM_ACTION",
+        "PUBLIC_DOTS_URL",
         "PUBLIC_SITE_URL"
       ]
     },
     "typecheck": {
       "inputs": [
         "$TURBO_EXTENDS$",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,AGENTS.md,CLAUDE.md,.quality-version,.env.example,env.mjs,ci/verify.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,pawl.config.ts,tilde.toml,quality.yml,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
         "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ]
     },
@@ -27,7 +44,7 @@
       "inputs": [
         "$TURBO_EXTENDS$",
         "$TURBO_ROOT$/scripts/{check-inline-whitespace.mjs,lib/inline-whitespace.mjs}",
-        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
+        "$TURBO_ROOT$/examples/astro-starter/{src/**,public/**,AGENTS.md,CLAUDE.md,.quality-version,.env.example,env.mjs,ci/verify.yml,site.config.json,site.config.schema.json,setup.mjs,production-check.mjs,pawl.config.ts,tilde.toml,quality.yml,audit.mjs,package.json,pnpm-lock.yaml,pnpm-workspace.yaml,astro.config.mjs,tsconfig.json,README.md,LICENSE,.gitignore}",
         "$TURBO_ROOT$/examples/ai-benchmark/{replicate-results.json,apps/replicates/screenshots/*-r1-*.webp}"
       ]
     }

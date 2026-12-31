@@ -129,3 +129,39 @@ test('does not scroll a controlled cursor that the pointer proposed', () => {
   controller.setControlledCursor(10)
   expect(plot.scrollLeft).toBe(960)
 })
+
+test('enters from the last point when navigating backwards', () => {
+  const { root, plot } = fixture()
+  plot.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }))
+  expect(root.querySelector('[data-ui-chart-announcement]')?.textContent).toBe('End. A: 9')
+})
+
+test('pins only completed taps and leaves synchronized charts alone during touch scrolling', () => {
+  const { root, plot } = fixture('touch')
+  const peer = fixture('touch')
+  scrollable(plot)
+  const listener = vi.fn()
+  root.addEventListener('ui:chart-cursor-change', listener)
+  const touch = (type: string, clientX = 88, pointerId = 1) => {
+    const event = new MouseEvent(type, { bubbles: true, clientX, clientY: 40 })
+    Object.assign(event, { pointerId, pointerType: 'touch', isPrimary: pointerId === 1 })
+    plot.dispatchEvent(event)
+  }
+
+  touch('pointerdown')
+  touch('pointercancel')
+  touch('pointerup')
+  touch('pointerdown')
+  touch('pointermove', 140)
+  touch('pointerup')
+  touch('pointerdown')
+  touch('pointerdown', 120, 2)
+  touch('pointerup')
+  touch('pointerdown')
+  expect(listener).not.toHaveBeenCalled()
+  expect(peer.root.querySelector('[data-ui-chart-inspection]')?.hasAttribute('hidden')).toBe(true)
+  touch('pointerup', 90)
+  expect(listener).toHaveBeenCalledOnce()
+  expect(peer.root.querySelector('[data-ui-chart-point="0"]')?.hasAttribute('hidden')).toBe(false)
+  expect(plot.scrollLeft).toBe(0)
+})

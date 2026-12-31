@@ -435,6 +435,8 @@ private struct LumenReasoningHeader: View {
 /// streaming ends (unless `collapseOnComplete` is false); once the person opens or closes it, it
 /// never changes on its own again. Pass `isExpanded` to own the open state.
 public struct LumenReasoning<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
     @State private var internalExpanded: Bool
@@ -473,7 +475,9 @@ public struct LumenReasoning<Content: View>: View {
         VStack(alignment: .leading, spacing: spacing) {
             Button {
                 userToggled = true
-                expansion.wrappedValue.toggle()
+                LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                    expansion.wrappedValue.toggle()
+                }
             } label: {
                 LumenReasoningHeader(label: label, expanded: expanded, shimmering: status == .streaming)
             }
@@ -497,13 +501,21 @@ public struct LumenReasoning<Content: View>: View {
                             .accessibilityHidden(true)
                     }
                     .lumenBusy(status == .streaming)
+                    .lumenDisclosureBody()
             }
         }
+        // Streaming opens and closes, and controlled bindings, animate like a tap.
+        .lumenDisclosureMotion(expanded)
         .frame(maxWidth: .infinity, alignment: .leading)
         .lumenOnValueChange(of: status) { next in
-            expansion.wrappedValue = resolveLumenReasoningOpen(open: expansion.wrappedValue, previous: previousStatus,
-                                                               next: next, userToggled: userToggled,
-                                                               collapseOnComplete: collapseOnComplete)
+            let open = resolveLumenReasoningOpen(open: expansion.wrappedValue, previous: previousStatus,
+                                                 next: next, userToggled: userToggled,
+                                                 collapseOnComplete: collapseOnComplete)
+            if open != expansion.wrappedValue {
+                LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
+                    expansion.wrappedValue = open
+                }
+            }
             previousStatus = next
         }
     }
@@ -992,6 +1004,7 @@ private struct LumenToolActivitySummary: View {
 /// `isExpanded` to own the open state; it starts collapsed otherwise.
 public struct LumenToolActivity<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.lumenMotionIntensity) private var motionIntensity
     @Environment(\.colorSchemeContrast) private var contrast
     @Environment(\.lumenTheme) private var theme
     @State private var internalExpanded = false
@@ -1022,7 +1035,7 @@ public struct LumenToolActivity<Content: View>: View {
         let shape = RoundedRectangle(cornerRadius: theme.surfaceRadius(.lg), style: .continuous)
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                withAnimation(reduceMotion ? nil : .easeOut(duration: LumenMotion.fastDuration)) {
+                LumenDisclosureMotion.toggle(reduceMotion: reduceMotion, intensity: motionIntensity) {
                     expansion.wrappedValue.toggle()
                 }
             } label: {
@@ -1047,9 +1060,10 @@ public struct LumenToolActivity<Content: View>: View {
                 .padding(.horizontal, LumenToolActivityMetrics.inset)
                 .padding(.vertical, LumenToolActivityMetrics.inset)
                 .lumenBusy(status == .running)
-                .transition(.opacity)
+                .lumenDisclosureBody()
             }
         }
+        .lumenDisclosureMotion(expanded)
         .background(theme.colors.surface)
         .clipShape(shape)
         .overlay {

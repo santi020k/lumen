@@ -1,0 +1,56 @@
+import { expect, test } from '@playwright/test'
+
+test('samples export colors independently of the editor theme', async ({ page }) => {
+  await page.setViewportSize({ width: 480, height: 720 })
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.goto('/')
+  const art = page.locator('.selection-art')
+  const panel = page.locator('html')
+  const accent = () =>
+    art.evaluate(async element => {
+      const transitions = element.getAnimations().filter(animation => animation instanceof CSSTransition)
+      await Promise.allSettled(transitions.map(transition => transition.finished))
+      return getComputedStyle(element).color
+    })
+  await page.getByRole('combobox', { name: 'Project appearance' }).click()
+  await page.getByRole('option', { name: 'Paper', exact: true }).click()
+  await page.getByRole('radio', { name: 'Light' }).check()
+  await expect(art).toHaveAttribute('data-theme', 'light')
+  await expect(panel).toHaveAttribute('data-theme', 'dark')
+  const light = await accent()
+  await page.keyboard.press('ArrowRight')
+  await expect(art).toHaveAttribute('data-theme', 'dark')
+  await expect.poll(accent).not.toBe(light)
+  const dark = await accent()
+  await page.getByRole('combobox', { name: 'Brand palette' }).click()
+  await page.getByRole('option', { name: 'Clay starter' }).click()
+  await expect.poll(accent).not.toBe(dark)
+  await expect(page.getByRole('button', { name: 'Inspect selection' })).toBeInViewport({ ratio: 1 })
+  await page.getByRole('combobox', { name: 'Export target' }).click()
+  await page.getByRole('option', { name: 'React Native', exact: true }).click()
+  await expect(art).not.toHaveAttribute('data-theme')
+  await expect(art).toHaveCSS(
+    'color',
+    await page.locator('.selection-copy .ui-eyebrow').evaluate(element => getComputedStyle(element).color)
+  )
+})
+
+test('restores export settings and previews the data included in the ZIP', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 })
+  await page.goto('/')
+  await page.getByRole('combobox', { name: 'Project appearance' }).click()
+  await page.getByRole('option', { name: 'Paper', exact: true }).click()
+  await page.getByRole('radio', { name: 'Dark' }).check()
+  await page.reload()
+  await expect(page.getByRole('combobox', { name: 'Project appearance' })).toHaveText('Paper')
+  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked()
+  await page.getByRole('button', { name: 'Inspect selection' }).click()
+  await expect(page.getByLabel('Design health')).toContainText('Matched')
+  await page.getByRole('button', { name: 'Open handoff' }).click()
+  await page.getByRole('tab', { name: 'Design data' }).click()
+  await expect(page.getByRole('tabpanel')).toContainText('"selection"')
+  await expect(page.getByRole('tabpanel')).toContainText('"scheme": "dark"')
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Export all' }).click()
+  expect((await download).suggestedFilename()).toBe('lumen-figma.zip')
+})

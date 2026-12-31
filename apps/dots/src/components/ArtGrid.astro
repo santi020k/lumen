@@ -1,0 +1,61 @@
+---
+import { DotScene, Icon, Link } from '@santi020k/lumen-astro'
+import type { Artwork } from '../data/art'
+import PortraitScene from './PortraitScene.astro'
+
+interface Props {
+  items: Artwork[]
+  featured?: boolean
+}
+const { items, featured } = Astro.props
+---
+<div class:list={["art-grid",{featured}]}>
+  {items.map(item => (
+    <Link class="artwork" variant="inherit" data-preset-name={item.name} href={item.href} aria-label={`Remix ${item.name} in Studio`}>
+      <div class="art">
+        {item.name === 'Afterglow' ? <PortraitScene config={item.config} paused /> : <DotScene config={item.config} paused data-dot-limit="1600" />}
+        <span class="remix">Remix <Icon name="arrow-up-right" decorative size="sm"/></span>
+      </div>
+      <span class="label">{item.name}<Icon name="arrow-up-right" size="sm" decorative /></span>
+    </Link>
+  ))}
+</div>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    for (const link of document.querySelectorAll('[data-preset-name]')) {
+      const scene = link.querySelector('[data-slot="dot-scene"]')
+      const sync = () => scene?.toggleAttribute('data-paused', !link.matches(':hover, :focus-visible'))
+      for (const event of ['pointerenter','pointerleave','focus','blur']) link.addEventListener(event,sync)
+    }
+  })
+</script>
+<style>
+  .art-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.15rem,2vw,2rem)}
+  .art-grid :global(.artwork) {display:block;text-decoration:none;min-width:0}
+  .art {position:relative;aspect-ratio:1.54;overflow:hidden;border-radius:1rem;--ui-dot-height:100%;background:#121224}
+  .art-grid :global(.artwork:nth-child(3n + 2)) .art {background:#1c1127}
+  .art-grid :global(.artwork:nth-child(3n)) .art {background:#101c28}
+  .label {display:flex;justify-content:space-between;align-items:center;min-height:3.6rem;font-size:1.08rem;letter-spacing:-.03em;font-weight:550}
+  .remix {position:absolute;inset:auto .8rem .8rem auto;opacity:0;background:white;color:#18172d;border-radius:2rem;display:flex;align-items:center;gap:.35rem;padding:.45rem .8rem;font-size:.83rem;font-weight:590}
+  .art-grid :global(.artwork:is(:hover,:focus-visible)) .remix {opacity:1}
+  .art-grid :global(.artwork:is(:hover,:focus-visible)) .label {color:hsl(var(--brand))}
+  .featured .art {background:#0c101c}
+  .featured :global(.artwork:nth-child(2)) .art {background:#181124}
+  .featured :global(.artwork:nth-child(3)) .art {background:#170d0c}
+  .featured :global(.artwork:nth-child(5)) .art {background:#15170e}
+  @media(min-width:50.01rem){
+    .featured{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .featured :global(.artwork){grid-column:span 2}
+    .featured :global(.artwork:nth-child(-n+2)){grid-column:span 3}
+    .featured :global(.artwork:nth-child(-n+2)) .art {aspect-ratio:1.86}
+    .featured .art {border-radius:1.25rem}
+    .featured .label {font-size:1.16rem}
+  }
+  @media(max-width:50rem){
+    .featured :global(.artwork:first-child){grid-column:span 2}
+    .featured :global(.artwork:first-child) .art{aspect-ratio:1.99}
+  }
+  @media(prefers-reduced-motion:no-preference){.remix {transition:opacity .2s}}
+  @media(max-width:50rem){.art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem}.label{font-size:.94rem;min-height:2.8rem}}
+  @media(max-width:33rem){.art {aspect-ratio:1.22;border-radius:.7rem}.label{font-size:.91rem;line-height:1.15;gap:.15rem}.label :global(svg){flex-shrink:0}}
+</style>

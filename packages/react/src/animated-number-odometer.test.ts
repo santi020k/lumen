@@ -97,3 +97,37 @@ test('a client render binds the reveal controller and leaves the reels to CSS', 
   container.remove()
   vi.unstubAllGlobals()
 })
+
+test('a paused count keeps its formatted value and leaves no observer when replaced with reels', () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
+  const observe = vi.fn()
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = observe
+      disconnect = vi.fn()
+    }
+  )
+  const scope = document.createElement('div')
+  scope.dataset.uiMotion = 'reduce'
+  document.body.append(scope)
+  const root = createRoot(scope)
+  try {
+    act(() => {
+      root.render(createElement(AnimatedNumber, { locale: 'en-US', value: 1234 }))
+    })
+    expect(scope.querySelector('[data-ui-animated-number-output]')?.textContent).toBe('1,234')
+    expect(observe).not.toHaveBeenCalled()
+    act(() => {
+      root.render(createElement(AnimatedNumber, { locale: 'en-US', value: 1234, variant: 'odometer' }))
+    })
+    expect(scope.querySelectorAll('.ui-animated-number__digit')).toHaveLength(4)
+  } finally {
+    act(() => {
+      root.unmount()
+    })
+    scope.remove()
+    vi.unstubAllGlobals()
+  }
+})

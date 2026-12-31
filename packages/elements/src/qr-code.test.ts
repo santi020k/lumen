@@ -84,6 +84,27 @@ test('shows its children when the value does not fit', async () => {
   expect(element.innerHTML).toBe('<a href="/join">Join</a>')
 })
 
+test('keeps an authored image as the fallback and drops blank text, comments and drawn parts', async () => {
+  const element = mount(
+    { value: 'a'.repeat(5000) },
+    '\n  <!-- note -->\n  <img alt="Scan at the desk" src="/desk.png">\n  Ask staff\n'
+  )
+
+  await vi.waitFor(() => {
+    expect(element.querySelector('.ui-qr-code__frame img')?.getAttribute('alt')).toBe('Scan at the desk')
+  })
+
+  const frame = element.querySelector('.ui-qr-code__frame')
+
+  expect([...(frame?.childNodes ?? [])].map(node => node.nodeName)).toEqual(['IMG', '#text'])
+  expect(frame?.textContent?.trim()).toBe('Ask staff')
+
+  element.removeAttribute('value')
+
+  expect(element.querySelector('.ui-qr-code__frame, .ui-qr-code__value')).toBeNull()
+  expect([...element.childNodes].map(node => node.nodeName)).toEqual(['IMG', '#text'])
+})
+
 test('leaves authored children alone without a value', () => {
   expect(mount({}, '<span>Pending</span>').innerHTML).toBe('<span>Pending</span>')
 })

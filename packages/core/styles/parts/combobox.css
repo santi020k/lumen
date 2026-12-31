@@ -8,13 +8,7 @@
 }
 
 @layer lumen.components {
-  .ui-combobox__list {
-    box-sizing: border-box;
-    overflow-wrap: anywhere;
-  }
-}
-
-@layer lumen.components {
+  .ui-combobox__list,
   .ui-combobox__empty {
     box-sizing: border-box;
     overflow-wrap: anywhere;
@@ -22,13 +16,7 @@
 }
 
 @layer lumen.components {
-  .ui-combobox__list[popover] {
-    width: var(--ui-floating-trigger-width, 100%);
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-combobox__list[popover],
   .ui-combobox__empty[popover] {
     width: var(--ui-floating-trigger-width, 100%);
     color: hsl(var(--ink));
@@ -194,12 +182,14 @@
     transition:
       opacity var(--ui-duration-fast) var(--ui-ease),
       transform var(--ui-spring-fast-duration) var(--ui-spring-fast),
+      overlay var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete,
       display var(--ui-spring-fast-duration) var(--ui-ease) allow-discrete;
   }
 }
 
 @layer lumen.components {
   .ui-combobox__list[data-state="closed"] {
+    pointer-events: none;
     opacity: 0;
     transform: translateY(-0.25rem) scale(0.98);
   }
@@ -211,6 +201,12 @@
       opacity: 0;
       transform: translateY(-0.25rem) scale(0.98);
     }
+  }
+}
+
+@layer lumen.components {
+  .ui-combobox__list:is([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) {
+    transition: none;
   }
 }
 

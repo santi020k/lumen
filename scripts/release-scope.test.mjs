@@ -154,6 +154,16 @@ test('release scope reads package names from the Quality release plan', () => {
   assert.throws(() => selectPendingReleaseNames({ schema_version: 1 }), /releases array/u)
 })
 
+test('the standalone Dots renderer selects the web release checks', () => {
+  assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-dots']), {
+    mcp: false,
+    mcpPackage: false,
+    native: false,
+    reactNative: false,
+    web: true
+  })
+})
+
 test('an isolated React release selects web validation only', () => {
   assert.deepEqual(classifyReleasePackages(['@santi020k/lumen-react']), {
     mcp: true,

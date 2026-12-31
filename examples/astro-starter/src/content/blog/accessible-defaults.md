@@ -2,6 +2,7 @@
 
 title: Accessible defaults are a design decision
 description: The most accessible choice should also be the easiest one. Five defaults I set before drawing a single screen.
+exercise: focus
 pubDate: 2026-08-19
 updatedDate: 2026-11-12
 tags: [Accessibility, Design]

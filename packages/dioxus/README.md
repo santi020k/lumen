@@ -28,9 +28,12 @@ so they also work where there is no JavaScript.
 ## Install
 
 On Linux and FreeBSD, check your application's desktop backend for
-[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html). If it still uses
-zbus 4 or 5, apply the [D-Bus backport](https://github.com/santi020k/lumen/tree/v7.1.0/vendor/zbus)
-in your workspace root. Cargo does not inherit patches from libraries.
+[RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) and
+[GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv). Use zbus 5.19.2 or
+6.10.0 and zvariant 5.15.2 or later. If AccessKit still pulls in zbus 4, apply the
+[AccessKit patch](https://github.com/santi020k/lumen/tree/main/vendor/zbus) in your workspace
+root. Cargo does not inherit patches from libraries, so the gallery's patch does not reach your
+app.
 
 In a Dioxus 0.7 project, install the published crate from crates.io.
 
@@ -44,7 +47,7 @@ The `Cargo.toml` example below uses Lumen 7. For an app that stays on v6, use th
 ```toml
 [dependencies]
 dioxus = { version = "0.7", features = ["web"] }
-lumen-dioxus = "7.1"
+lumen-dioxus = "7.2"
 ```
 
 Pick the renderer in your app's own `dioxus` dependency: `web`, `desktop`, `mobile`, or `native`.
@@ -122,7 +125,7 @@ To draw the theme fonts (Inter, Manrope, Bricolage Grotesque, Montserrat, Geist,
 `fonts` feature:
 
 ```toml
-lumen-dioxus = { version = "7.1", features = ["fonts"] }
+lumen-dioxus = { version = "7.2", features = ["fonts"] }
 ```
 
 `LumenStyles` then adds a second `<style>` element with the faces as WOFF2 data URLs, about 754 KB.
@@ -269,7 +272,7 @@ Runtime names stay enabled by default so an upgrade keeps existing `Icon { name:
 working. To drop the lookup table and keep localized display numbers, use this dependency.
 
 ```toml
-lumen-dioxus = { version = "7.1", default-features = false, features = ["locale-data"] }
+lumen-dioxus = { version = "7.2", default-features = false, features = ["locale-data"] }
 ```
 
 ### Living icons
@@ -376,6 +379,31 @@ new `dash: None` field. Dioxus Native embeds both automatic and explicit pattern
 
 <!-- END:generated-components -->
 
+### Summary charts
+
+The `lumen_dioxus::summary_charts` module holds static dashboard summaries: `WaffleChart`,
+`SlopeChart`, `DataLegend`, `RadarChart`, `Treemap`, `ColorScale`, `GaugeChart`, `ProgressRing`, and
+`MetricComparisonCard`. They port the shared models in
+`packages/core/src/{summary-chart-model,radar-treemap,radial}.ts`. Each chart writes its values as
+visible text and shows a status message for empty or invalid data. The charts need only
+`LumenStyles`. On Dioxus Native, SVG marks get literal paints from the nearest `LumenTheme`.
+
+```rust
+use dioxus::prelude::*;
+use lumen_dioxus::summary_charts::*;
+
+#[component]
+fn Traffic() -> Element {
+    let channels = vec![SummaryDatum::new("Search", 48.0), SummaryDatum::new("Direct", 32.0)];
+
+    rsx! {
+        WaffleChart { label: "Visits per 100", data: channels.clone() }
+        Treemap { label: "Traffic sources", data: channels }
+        ProgressRing { label: "Completed", value: 18.0, max: 24.0 }
+    }
+}
+```
+
 ## Behavior and accessibility
 
 - **Controlled or uncontrolled.** Stateful components accept a controlled value (`value`, `checked`,
@@ -414,7 +442,7 @@ with Dioxus Native 0.7, has these limits:
 
 - **Events and focus.** Blitz reports click, mouse, keyboard, and input events only: no pointer,
   hover, focus/blur, scroll, wheel, resize, double-click, submit, or mounted events. Hover cards
-  can toggle on click; tooltips require a controlled `open` prop. Programmatic focus and focus
+  and tooltips toggle on click. Carousel buttons disable at the bounds of native paging. Programmatic focus and focus
   restoration remain unavailable without mounted element handles. Drags (Resizable, Kanban, WorldMap, SwipeCard) use
   mouse events with approximate sizes, because elements cannot be measured; scroll-linked
   components (ScrollProgress, BackToTop, Anchor, Parallax, ViewProgress, MessageScroller, and
@@ -429,6 +457,7 @@ with Dioxus Native 0.7, has these limits:
   Blitz cannot infer arbitrary CSS overrides, responsive SVG rules or animations.
   SVG marks cannot receive clicks.
   Use the chart's action menu, legend, or data table to explore individual values.
+  Click a chart summary or press Enter or Space to open its table or action menu.
 - **Check controls.** Checkbox, Switch, and the controls built on them render as
   `<button role="checkbox">` and `<button role="switch">` with `aria-checked` on every renderer,
   because Blitz ignores `appearance: none` on native inputs. A named, checked control renders a

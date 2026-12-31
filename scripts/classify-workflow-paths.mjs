@@ -9,12 +9,17 @@ const dependencyFiles =
   /^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|apps\/[^/]+\/package\.json|packages\/[^/]+\/package\.json)$/u
 const swiftApiBaseline = /^registry\/swift-(?:(?:fonts|icons|phone|tokens|widget)-)?api-baseline\.json$/u
 const swiftApiTools =
-  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|smoke-swift-package-candidate)\.mjs$/u
+  /^scripts\/(?:check-swift-api-baseline|swift-api-products(?:\.test)?|swift-destination-builds|smoke-swift-package-candidate)\.mjs$/u
+const packedConsumer =
+  /^scripts\/(?:smoke-consumer-packages|react-hook-form-consumer|starter-consumer|consumer-cli-workflows|consumer-mcp-recipes|consumer-records-browser)\.mjs$/u
+const nativeCaptureInput =
+  /^(?:scripts\/(?:verify-phone-captures|native-capture-retry)\.sh$|apps\/docs\/(?:public\/native-components\/|scripts\/(?:sync-native-component-captures|capture-stable-frame|frame-stability)\.mjs$|src\/data\/(?:native-component-captures\.json|native-components\.ts|arkui-components\.generated\.ts)$))/u
 const astroStarter = /^examples\/astro-starter\//u
 
 const publicPackageNames = new Map([
   ['astro', '@santi020k/lumen-astro'],
   ['core', '@santi020k/lumen-core'],
+  ['dots', '@santi020k/lumen-dots'],
   ['elements', '@santi020k/lumen-elements'],
   ['icons-brand', '@santi020k/lumen-icons-brand'],
   ['lumen', '@santi020k/lumen'],
@@ -37,16 +42,18 @@ const webAppleChecks = ['visual', 'framework-visual']
  */
 const isOutsideAppleChecks = path =>
   path === 'tilde.toml' ||
+  /^packages\/core\/src\/.+\.test\.ts$/u.test(path) ||
+  path === 'scripts/canary-browser-matrix.mjs' ||
+  path === 'scripts/incremental-release-canary.json' ||
   (/^scripts\/(?:[^/]+\/)*[^/]+\.test\.mjs$/u.test(path) &&
-    !/apple|swift|xcode|app-store|playground|native|phone|capture|visual|release|workflow/u.test(path))
+    !/apple|swift|xcode|app-store|playground|native|phone|capture|screenshot|visual|release|workflow/u.test(path))
 
 // Shared tooling and unknown paths qualify every Apple surface. Only explicitly owned paths narrow it.
 const appleScopeRules = [
   {
-    // The Swift scripts import no npm package and the capture jobs install none, so locked npm
-    // dependencies reach only the React Native consumer and the browser screenshots.
+    // The simulator frame sampler and comparator both use the locked Sharp version.
     pattern: /^pnpm-(?:lock|workspace)\.yaml$/u,
-    checks: ['react-native', ...webAppleChecks]
+    checks: ['captures', 'react-native', ...webAppleChecks]
   },
   {
     pattern:
@@ -59,23 +66,32 @@ const appleScopeRules = [
     pattern: /^(?:Package\.(?:swift|resolved)|packages\/(?:swift|swift-widget)\/|apps\/playground-apple\/)/u,
     checks: ['swift', 'captures']
   },
+  { pattern: /^apps\/docs\/package\.json$/u, checks: ['captures', ...webAppleChecks] },
   { pattern: /^(?:packages\/react-native\/|apps\/playground-react-native\/)/u, checks: ['react-native', 'visual'] },
   { pattern: /^(?:apps\/playground-(?:arkui|harmony)|packages\/arkui)\//u, checks: [] },
   {
-    pattern: /^packages\/(?:astro|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    pattern: /^packages\/(?:elements|lumen|react)\//u,
     checks: webAppleChecks
   },
+  { pattern: /^packages\/(?:astro|dots|icons-brand|react-hook-form|templates)\//u, checks: ['visual'] },
   {
-    pattern:
-      /^apps\/docs\/(?:public\/native-components\/|scripts\/sync-native-component-captures\.mjs$|src\/data\/native-component-captures\.json$)/u,
+    pattern: nativeCaptureInput,
     checks: ['captures', 'visual']
   },
+  { pattern: /^docs\/(?:native-components|playgrounds|ai-usage)\.md$/u, checks: ['swift'] },
   { pattern: /^(?:apps\/docs\/|docs\/|[A-Z][A-Z_]*\.md$)/u, checks: ['visual'] },
   { pattern: /^apps\/next-smoke\//u, checks: ['framework-visual'] },
+  // The framework screenshots build the Next host with React and Elements.
+  // The two visual suites share their baseline pin and Playwright settings.
   {
     pattern:
-      /^(?:apps\/(?:figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
+      /^(?:tests\/frameworks\/|tests\/visual\/baselines\.json$|playwright(?:\.(?:frameworks|shared))?\.config\.ts$)/u,
     checks: webAppleChecks
+  },
+  {
+    pattern:
+      /^(?:apps\/(?:dots|figma-plugin|motion|templates)\/|examples\/astro-starter\/|figma\/|tests\/(?:a11y|editorial|figma|fixtures|frameworks|motion|product-workflows|rendered-audit|visual)\/|playwright(?:\.[^/]*)?\.config\.ts$)/u,
+    checks: ['visual']
   },
   // The docs show the Compose and Rust packages; no Apple build compiles them.
   {
@@ -107,7 +123,8 @@ export const classifyApplePaths = (paths, { full = false, deferred = false } = {
   return {
     captures: selected.has('captures'),
     'framework-visual': selected.has('framework-visual'),
-    full: appleChecks.every(check => selected.has(check)),
+    // A development PR may touch every surface. Its next delta can still be narrow.
+    full: !deferred && (full || unknown),
     'react-native': selected.has('react-native'),
     reason,
     swift: selected.has('swift'),
@@ -161,7 +178,8 @@ export const classifyChangedNpmPackages = paths => {
     /^package\.json$/u,
     /^pnpm-workspace\.yaml$/u,
     /^turbo\.json$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|smoke-consumer-packages|react-hook-form-consumer)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/check-bundle-size(?:\.test)?\.mjs$/u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
     /^scripts\/(check-publish-dry-run|sync-registry|validate-registry)\.mjs$/u,
     /^\.github\/workflows\/ci\.yml$/u
@@ -182,10 +200,11 @@ export const classifyChangedNpmPackages = paths => {
 export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const compatibility = matchesAny(paths, [
     /^apps\/(next-smoke|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|mcp|react|react-hook-form|templates|tokens)\//u,
     /^registry\//u,
     /^scripts\/lib\/bundle-size\.mjs$/u,
-    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|smoke-consumer-packages|react-hook-form-consumer|sync-registry|validate-registry)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/(check-bundle-size(?:\.test)?|check-framework-contracts|check-publish-dry-run|sync-registry|validate-registry)\.mjs$/u,
     /^(?:eslint\.config\.js|pawl\.config\.ts|biome\.json)$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
@@ -201,19 +220,21 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^(skills|plugins|\.claude-plugin)\//u,
     /^scripts\/(?:generate-plugin-package|check-plugin-package|plugin-contract\.test|evaluate-ai-agents(?:\.test)?)\.mjs$/u,
     /^scripts\/(?:lib\/plugin-(?:archive|contract)\.mjs|schemas\/agent-[^/]+\.json)$/u,
-    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin)\.md$/u,
+    /^docs\/(?:agent-benchmarks|ai-usage|claude-code-plugin|harmonyos)\.md$/u,
     /^registry\/lumen-[67]-contract\.json$/u,
     /^packages\/(astro|core|elements|lumen|mcp|react|tokens)\//u,
     // The MCP snapshot bundles native adapter sources, brand icons, and lumen-dioxus contracts from the
     // crate reference, README, manifest, sources, and stylesheet.
-    /^packages\/(?:arkui|compose|icons-brand|react-native|swift)\//u,
+    /^packages\/(?:arkui|compose|icons-brand|react-native|swift|swift-widget)\//u,
     /^Package\.swift$/u,
     /^packages\/dioxus\/(?:Cargo\.toml|README\.md|docs\/components\/[^/]+\.md|src\/|assets\/)/u,
     /^packages\/gpui-theme\/(?:Cargo\.toml|README\.md|themes\/|src\/)/u,
     /^scripts\/(?:lib\/dioxus-catalog\.mjs|sync-dioxus-version\.mjs|sync-gpui-version\.mjs)$/u,
     /^(?:fonts|icons|tokens)\//u,
-    /^registry\/(?:lumen\.registry|native-components|release-manifest)\.json$/u,
-    /^apps\/docs\/src\/data\/site-themes\.ts$/u,
+    /^registry\/(?:lumen\.registry|native-components|release-manifest|web-api-baseline)\.json$/u,
+    /^apps\/docs\/src\/data\/(?:site-themes|docs|native-components|arkui-components\.generated)\.ts$/u,
+    /^apps\/playground-harmony\/README\.md$/u,
+    /^packages\/gpui\/(?:README\.md|src\/lib\.rs)$/u,
     /^llms\.txt$/u,
     /^tsconfig[^/]*\.json$/u,
     /^vitest\.config\.ts$/u,
@@ -221,11 +242,13 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const playwright = matchesAny(paths, [
+    /^scripts\/(android-capture-scope|capture-references)\.mjs$/u,
+    packedConsumer,
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
-    /^apps\/(docs|figma-plugin|motion|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
-    /^tests\/(a11y|editorial|product-workflows|rendered-audit|figma|motion|visual)\//u,
+    /^apps\/(docs|dots|figma-plugin|motion|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form|templates)\//u,
+    /^tests\/(a11y|editorial|product-workflows|rendered-audit|figma|frameworks|motion|visual)\//u,
     /^tests\/fixtures\/(editorial|product-workflows|portable-editorial|delivery)\//u,
     /^playwright(?:\.[^/]*)?\.config\.ts$/u,
     /^scripts\/(measure-route-delivery|check-route-runtime|check-component-css-rendering)\.mjs$/u,
@@ -234,10 +257,11 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const reactNativeCaptures = matchesAny(paths, [
-    /^apps\/playground-(?:harmony|react-native)\//u,
+    /^scripts\/(android-capture-scope|capture-references)\.mjs$/u,
+    /^apps\/playground-react-native\//u,
     /^packages\/(core|react-native|tokens)\//u,
     /^tokens\//u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/generate-platform-tokens\.mjs$/u,
     /^\.github\/workflows\/ci\.yml$/u,
     sharedConfiguration
@@ -246,12 +270,11 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   const nativeContracts = matchesAny(paths, [
     /^apps\/playground-(android|apple|react-native)\//u,
     /^packages\/(arkui|compose|core|react-native|swift|swift-widget|tokens)\//u,
-    /^apps\/playground-arkui\//u,
     /^tokens\//u,
     swiftApiBaseline,
     swiftApiTools,
     /^registry\/(compose-api-classification|lumen-(?:6|7)-contract|native-api-baseline|native-components|wear-api-classification)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^Package\.swift$/u,
     /^\.github\/workflows\/(ci|publish-compose)\.yml$/u,
@@ -265,7 +288,7 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     swiftApiBaseline,
     swiftApiTools,
     /^registry\/(lumen-(?:6|7)-contract|native-api-baseline)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
+    nativeCaptureInput,
     /^scripts\/(check-native-api-baseline|check-playground-apple-release(?:\.test)?|generate-platform-tokens)\.mjs$/u,
     /^\.github\/scripts\/monitor-xcode-cloud(?:\.test)?\.mjs$/u,
     /^Package\.swift$/u,
@@ -278,8 +301,8 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
     /^packages\/(compose|tokens)\//u,
     /^tokens\//u,
     /^registry\/(compose-api-classification|native-api-baseline|wear-api-classification)\.json$/u,
-    /^apps\/docs\/(public\/native-components\/|scripts\/sync-native-component-captures\.mjs|src\/data\/native-component-captures\.json)/u,
-    /^scripts\/(check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
+    nativeCaptureInput,
+    /^scripts\/(android-capture-scope|capture-references|check-compose-api-classification|check-wear-api-classification|check-native-api-baseline|generate-platform-tokens)\.mjs$/u,
     /^\.github\/workflows\/(ci|publish-compose)\.yml$/u,
     sharedConfiguration
   ])
@@ -292,8 +315,8 @@ export const classifyCiPaths = (paths, { releasePullRequest = false } = {}) => {
   ])
 
   const consumerPackages = matchesAny(paths, [
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
-    /^scripts\/smoke-consumer-packages\.mjs$/u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    packedConsumer,
     sharedConfiguration
   ])
 
@@ -351,12 +374,13 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
     consumerStaging,
     astroStarter,
     /^\.github\/actions\/setup-playwright\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
-    /^apps\/(docs|next-smoke|playground-react-native|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|mcp|react|react-hook-form|react-native|templates|tokens)\//u,
+    /^apps\/(docs|dots|next-smoke|playground-react-native|templates)\//u,
     /^docs\/(native-compatibility|native-device-validation|playgrounds|web-consumer-validation)\.md$/u,
     swiftApiBaseline,
     /^registry\/(compose-api-classification|lumen-[67]-contract|native-api-baseline|release-manifest|wear-api-classification|web-api-baseline|web-consumer-evidence)\.json$/u,
-    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-consumer-packages|smoke-react-native-native-package)\.mjs$/u,
+    packedConsumer,
+    /^scripts\/(check-approved-release-revision(?:\.test)?|check-coordinated-release-revision(?:\.test)?|check-release-contract(?:\.test)?|contract-approval|check-maven-(pom-metadata|release-artifacts)(?:\.test)?|maven-pom-metadata|check-npm-release-provenance(?:\.test)?|check-published-package-family(?:\.test)?|check-package-majors(?:\.test)?|check-playground-eas-version(?:\.test)?|check-react-native-peer-docs(?:\.test)?|check-release-workflows\.test|check-web-api-baseline(?:\.test)?|check-web-consumer-evidence(?:\.test)?|generate-release-manifest(?:\.test)?|smoke-react-native-native-package)\.mjs$/u,
     /^scripts\/prepare-packed-react-native-canary\.mjs$/u,
     /^\.github\/workflows\/(publish-compose|publish-dioxus|publish-gpui|publish-gpui-ce|publish-gpui-fonts|publish-gpui-theme|release|release-canary|verify-native-release)\.yml$/u,
     sharedConfiguration
@@ -390,10 +414,11 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
 
   const browser = matchesAny(paths, [
     astroStarter,
+    /^scripts\/(?:canary-browser-matrix\.mjs|incremental-release-canary\.json)$/u,
     /^\.github\/workflows\/release-canary\.yml$/u,
     /^\.github\/actions\/setup-playwright\//u,
-    /^apps\/(docs|templates)\//u,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form|templates|tokens)\//u,
+    /^apps\/(docs|dots|templates)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form|templates|tokens)\//u,
     /^tests\/(a11y|editorial|product-workflows|rendered-audit|motion|visual)\//u,
     /^tests\/fixtures\/(editorial|product-workflows|portable-editorial|delivery)\//u,
     /^playwright(?:\.[^/]*)?\.config\.ts$/u,
@@ -402,14 +427,14 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   ])
 
   const consumerPackages = matchesAny(paths, [
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
-    /^scripts\/smoke-consumer-packages\.mjs$/u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    packedConsumer,
     sharedConfiguration
   ])
 
   const webContracts = matchesAny(paths, [
     consumerStaging,
-    /^packages\/(astro|core|elements|icons-brand|lumen|react|react-hook-form)\//u,
+    /^packages\/(astro|core|dots|elements|icons-brand|lumen|react|react-hook-form)\//u,
     /^registry\/(web-api-baseline|web-consumer-evidence)\.json$/u,
     /^scripts\/check-web-(api-baseline|consumer-evidence)(?:\.test)?\.mjs$/u,
     sharedConfiguration
@@ -456,6 +481,18 @@ export const classifyCanaryPaths = (paths, { manual = false, ciPullRequest = fal
   }
 }
 
+// Dots imports docs components, routes and assets. Docs imports the Dots Studio redirect.
+// Narrow only paths owned by one site. New or shared paths require both measurements.
+export function classifyPerformancePaths(paths) {
+  const docsOnly = /^(?:examples\/astro-starter\/|apps\/docs\/src\/pages\/(?:docs|guides|starters)\/)/u
+  // The shared redirect imports lib/studio-links. Keep helpers in both site scopes.
+  const dotsOnly = /^apps\/dots\/(?:src\/(?:pages|data)\/|public\/)/u
+  return {
+    docs: !paths.length || !paths.every(path => dotsOnly.test(path)),
+    dots: !paths.length || !paths.every(path => docsOnly.test(path))
+  }
+}
+
 const parseArguments = arguments_ => {
   const [workflow, ...rest] = arguments_
   const values = new Map()
@@ -470,7 +507,7 @@ const parseArguments = arguments_ => {
 const runCli = async () => {
   const { values, workflow } = parseArguments(process.argv.slice(2))
 
-  assert.ok(['ci', 'canary', 'apple'].includes(workflow), 'Expected workflow to be ci, canary or apple')
+  assert.ok(['ci', 'canary', 'apple', 'performance'].includes(workflow), 'Unexpected workflow')
 
   const base = values.get('--base')
   const head = values.get('--head')
@@ -498,10 +535,18 @@ const runCli = async () => {
       repository: process.env.GITHUB_REPOSITORY
     }
 
+    const draft = defersAppleChecks(context)
+    const preview = draft && process.env.APPLE_PREVIEW === 'true'
     classification = classifyApplePaths(paths, {
-      deferred: defersAppleChecks(context),
-      full: requiresFullAppleChecks(context)
+      deferred: draft && !preview,
+      full: requiresFullAppleChecks(context) && !preview
     })
+    if (!classification.full && classification.reason === 'owned-inputs' && process.env.APPLE_FORCE !== 'true') {
+      const { appleFeedback } = await import('./apple-feedback.mjs')
+      Object.assign(classification, appleFeedback(paths, base, head))
+    }
+  } else if (workflow === 'performance') {
+    classification = classifyPerformancePaths(paths)
   } else if (workflow === 'ci') {
     classification = classifyCiPaths(paths, { releasePullRequest: process.env.IS_RELEASE_PR === 'true' })
   } else {

@@ -64,3 +64,23 @@ test('grouping="false" drops the thousands separator', () => {
 
   expect(document.querySelector('lumen-animated-number .ui-sr-only')?.textContent).toBe('2026')
 })
+
+test('a pending count settles on the latest value when its ancestor pauses motion', async () => {
+  vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }))
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = vi.fn()
+      disconnect = vi.fn()
+    }
+  )
+  document.body.innerHTML = '<div><lumen-animated-number locale="en-US" value="100"></lumen-animated-number></div>'
+  const number = document.querySelector('lumen-animated-number')
+  if (!number?.parentElement) throw new Error('Expected a count fixture')
+  number.setAttribute('value', '1234')
+  expect(number.textContent).toBe('0')
+  number.parentElement.dataset.uiMotion = 'reduce'
+  await Promise.resolve()
+  expect(number.textContent).toBe('1,234')
+  expect(number.getAttribute('aria-label')).toBe('1,234')
+})

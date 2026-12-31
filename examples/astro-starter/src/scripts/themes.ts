@@ -1,7 +1,3 @@
-// The docs use the workspace adapter. Standalone builds check the installed adapter in astro.config.mjs.
-declare const __LUMEN_STARTER_DOTS__: boolean
-const hasDots = typeof __LUMEN_STARTER_DOTS__ === 'undefined' || __LUMEN_STARTER_DOTS__
-
 /** One family in the starter's theme picker. */
 export interface StarterTheme {
   /** Saved preference and picker option value. */
@@ -40,17 +36,7 @@ export const starterThemes = [
   { value: 'voltage', label: 'Voltage', description: 'Bold and high energy', root: 'lumen', preset: 'voltage' },
   { value: 'studio', label: 'Studio', description: 'Quiet, compact pro tools', root: 'lumen', preset: 'studio' },
   { value: 'aura', label: 'Aura', description: 'Glowing and atmospheric', root: 'lumen', preset: 'aura' },
-  ...(hasDots
-    ? [
-        {
-          value: 'dots',
-          label: 'Dots',
-          description: 'Halftone edges and orange accents',
-          root: 'lumen',
-          preset: 'dots'
-        } as const
-      ]
-    : []),
+  { value: 'dots', label: 'Dots', description: 'Halftone edges in Lumen colors', root: 'lumen', preset: 'dots' },
   { value: 'signal', label: 'Signal', description: 'Crisp and purposeful', root: 'lumen', preset: 'signal' },
   {
     value: 'glass',
@@ -76,5 +62,27 @@ export const starterFamilyKey = 'lumen-starter-family'
 export const findStarterTheme = (value: string | null | undefined): StarterTheme | undefined =>
   starterThemes.find(theme => theme.value === value)
 
-/** Change this name to set the site's first visit and no-script appearance. */
+/** Families the landing gallery shows before the reader expands it: one row on wide screens, three on phones. */
+export const starterThemeGalleryPreviewCount = 6
+
+/**
+ * The family values a collapsed gallery shows. It keeps `count` cards: the first ones in order, with the chosen
+ * family taking the last place when it would otherwise be hidden, so the selection is always visible.
+ */
+export const collapsedThemeGalleryValues = (
+  values: readonly string[],
+  chosen: string | null | undefined,
+  count: number = starterThemeGalleryPreviewCount
+): string[] => {
+  const limit = Math.max(0, Math.floor(count))
+  const shown = values.slice(0, limit)
+
+  const selected = values.find(value => value === chosen)
+
+  if (limit === 0 || selected === undefined || shown.includes(selected)) return shown
+
+  return [...shown.slice(0, limit - 1), selected]
+}
+
+/** Browser fallback when the layout has no family set. */
 export const defaultStarterTheme = findStarterTheme('harbor') ?? starterThemes[0]

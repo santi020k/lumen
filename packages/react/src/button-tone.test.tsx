@@ -4,7 +4,22 @@ import { describe, expect, test as it } from 'vitest'
 
 import { Button } from './editorial-controls.js'
 
-const variants = ['default', 'secondary', 'outline', 'ghost', 'link', 'destructive'] as const
+const variants = [
+  'default',
+  'secondary',
+  'outline',
+  'ghost',
+  'link',
+  'destructive',
+  'soft',
+  'dashed',
+  'raised',
+  'wave',
+  'iris',
+  'orbit',
+  'shine',
+  'launch'
+] as const
 const tones = ['danger', 'success'] as const
 
 describe('Button semantic tone', () => {
@@ -28,6 +43,37 @@ describe('Button semantic tone', () => {
 
     expect(html).toContain('ui-button--destructive')
     expect(html).not.toContain('ui-button--tone-')
+  })
+
+  it('keeps the default variant and radius when variant and shape are omitted', () => {
+    const html = renderToStaticMarkup(<Button>Save</Button>)
+
+    expect(html).toContain('class="ui-button ui-button--default ui-button--default-size"')
+    expect(html).not.toContain('ui-button--pill')
+    expect(html).not.toContain(' shape=')
+  })
+
+  it('adds the pill shape after the size without leaking the prop', () => {
+    const html = renderToStaticMarkup(
+      <Button shape="pill" size="sm" variant="soft">
+        Follow
+      </Button>
+    )
+
+    expect(html).toContain('class="ui-button ui-button--soft ui-button--sm ui-button--pill"')
+    expect(html).not.toContain(' shape=')
+  })
+
+  it('applies the pill shape to a slotted child', () => {
+    const html = renderToStaticMarkup(
+      <Button asChild shape="pill" variant="dashed">
+        <a href="/add">Add</a>
+      </Button>
+    )
+
+    expect(html).toContain('ui-button--dashed')
+    expect(html).toContain('ui-button--pill')
+    expect(html).not.toContain(' shape=')
   })
 
   it('preserves pending semantics on a quiet semantic action', () => {

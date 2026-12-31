@@ -36,7 +36,8 @@ const correctionIndex = (correction: LumenQRCodeCorrection): number => {
 export const lumenQRCodeMatrix = (
   value: string,
   correction: LumenQRCodeCorrection = LumenQRCodeCorrection.Medium,
-  quietZone = 4
+  quietZone = 4,
+  logo = false
 ): LumenQRCodeMatrix => {
   const level = correctionIndex(correction)
   if (level < 0 || !Number.isInteger(quietZone) || quietZone < 4 || quietZone > 32 || typeof value !== 'string')
@@ -44,7 +45,7 @@ export const lumenQRCodeMatrix = (
   if (value.length === 0) return failed(LumenQRCodeError.Empty)
   if (value.length > 7089) return failed(LumenQRCodeError.Capacity)
   try {
-    const modules = encodeLumenQRModules(value, level, quietZone)
+    const modules = encodeLumenQRModules(value, logo ? 3 : level, quietZone, logo ? 3 : 1)
     return { error: LumenQRCodeError.None, modules, dimension: modules.length }
   } catch {
     return failed(LumenQRCodeError.Capacity)

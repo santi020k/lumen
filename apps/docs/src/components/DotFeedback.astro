@@ -1,6 +1,5 @@
 ---
-import lu from '@santi020k/lumen/lu/still.webp'
-import { Button, Dialog, DialogClose, DotDrawing, DotImage, DotMorph, DotTrail } from '@santi020k/lumen-astro'
+import { Button, Dialog, DialogClose, DotDrawing, DotMorph, DotTrail } from '@santi020k/lumen-astro'
 
 import DeferredDots from './DeferredDots.astro'
 ---
@@ -16,17 +15,12 @@ import DeferredDots from './DeferredDots.astro'
       <DotTrail path="M1 14 Q28 78 54 36T98 88" />
     </DeferredDots>
   </div>
-  <div data-dot-notice="lu" hidden>
-    <DeferredDots margin="0px">
-      <DotImage alt="" src={lu.src} width={160} height={176} interactive={false} />
-    </DeferredDots>
-  </div>
 </div>
 
 <Dialog id="dot-sketch" layout="fullscreen" aria-labelledby="dot-sketch-title">
   <div class="sketch-bar">
     <strong id="dot-sketch-title">Draw with dots</strong>
-    <Button variant="outline" type="button" data-sketch-clear>Clear</Button>
+    <Button variant="outline" data-sketch-clear>Clear</Button>
     <DialogClose>Done</DialogClose>
   </div>
   <div class="sketch-page">
@@ -95,11 +89,9 @@ import DeferredDots from './DeferredDots.astro'
     document.addEventListener('astro:before-swap', cancel, {once:true})
   })
 
-  let visits = 0
-  let last = 0
   let timer = 0
 
-  const show = (target: Element, name: 'copy' | 'download' | 'lu') => {
+  const show = (target: Element, name: 'copy' | 'download') => {
     if (matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches ||
       document.documentElement.dataset.uiMotion === 'reduce') return
 
@@ -124,25 +116,11 @@ import DeferredDots from './DeferredDots.astro'
     timer = window.setTimeout(() => {
       notice.hidden = true
       if (name === 'copy') notice.querySelector('path')?.setAttribute('d','M10 10h4v4h-4Z')
-    },name === 'lu' ? 3200 : 2300)
+    },2300)
   }
 
   document.addEventListener('click', event => {
     if (!(event.target instanceof Element)) return
-
-    const brand = event.target.closest('.docs-header-brand')
-
-    if (brand && location.pathname === '/' && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      const now = performance.now()
-
-      visits = now - last < 1250 ? visits + 1 : 1
-      last = now
-      if (visits === 3) {
-        show(brand,'lu')
-        visits = 0
-      }
-      if (scrollY === 0 && !location.hash) event.preventDefault()
-    }
 
     const download = event.target.closest('[download],[data-create-download],[data-export]')
 
@@ -187,10 +165,5 @@ import DeferredDots from './DeferredDots.astro'
   }
   .dot-feedback [data-dot-notice="download"] { width:min(10rem,45vw); height:4rem; }
   .dot-feedback [data-dot-notice="download"] :global(.ui-dot-trail) { height:100%; }
-  .dot-feedback [data-dot-notice="lu"] { width:9rem; height:10rem; }
-  @media (prefers-reduced-motion:no-preference) {
-    .dot-feedback [data-dot-notice="lu"]:not([hidden]) { animation: greet .7s ease-in-out 3 alternate; }
-    @keyframes greet { from { transform:rotate(-6deg); } to { transform:rotate(7deg) translateY(.65rem); } }
-  }
   :global([data-ui-motion="reduce"]) .dot-feedback { display:none; }
 </style>

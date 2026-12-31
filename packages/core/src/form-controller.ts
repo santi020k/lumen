@@ -5,7 +5,8 @@ import {
   isFormElement,
   isFormHtmlElement,
   isNativeFormControl,
-  type NativeFormControl
+  type NativeFormControl,
+  snapshotFormControls
 } from './form-dom.js'
 import {
   adoptRenderedErrors,
@@ -24,6 +25,7 @@ import {
   readVisibleSummary,
   renderFormErrors,
   requestSubmission,
+  resolveErrorControls,
   resolveLumenFormErrorFocusTarget,
   settleSubmission,
   syncSummaryEntry
@@ -247,8 +249,12 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
     renderFormErrors(form, errors)
   }
 
-  const settle = async (results: readonly PromiseLike<LumenFormErrorInput>[], release: () => void): Promise<void> => {
-    const errors = await settleSubmission(results, () => form.dataset.failureMessage?.trim() || lumenFormFailureMessage)
+  const settle = async (
+    results: readonly PromiseLike<LumenFormErrorInput>[],
+    release: () => void,
+    submitted: Map<NativeFormControl, string>
+  ): Promise<void> => {
+    const result = await settleSubmission(results, () => form.dataset.failureMessage?.trim() || lumenFormFailureMessage)
 
     release()
 
@@ -257,8 +263,24 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
 
     pending = false
 
+    const current = snapshotFormControls(form)
+    const unchanged = (control: HTMLElement) =>
+      !isNativeFormControl(control) || submitted.get(control) === current.get(control)
+    const changed = current.size !== submitted.size || ![...current.keys()].every(unchanged)
+    const errors = changed
+      ? {
+          form: result.form,
+          fields: result.fields.filter(error => {
+            const targets = resolveErrorControls(form, error)
+            return targets.length
+              ? targets.every(unchanged)
+              : ![...submitted.keys()].some(control => control.name === error.name)
+          })
+        }
+      : result
+
     if (!hasFormErrors(errors)) {
-      setStatus(form, 'success')
+      setStatus(form, changed ? 'idle' : 'success')
 
       return
     }
@@ -274,7 +296,10 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
     focusErrors(returned.errors)
   }
 
-  const wait = (results: readonly PromiseLike<LumenFormErrorInput>[]): void => {
+  const wait = (
+    results: readonly PromiseLike<LumenFormErrorInput>[],
+    submitted: Map<NativeFormControl, string>
+  ): void => {
     pending = true
 
     // A new attempt starts without the last one's errors, even when the page rendered them.
@@ -288,7 +313,7 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
 
     setStatus(form, 'submitting')
 
-    settle(results, markPendingActions(form)).catch(reportError)
+    settle(results, markPendingActions(form), submitted).catch(reportError)
   }
 
   form.addEventListener('click', event => {
@@ -351,12 +376,14 @@ export const enhanceLumenForm = (form: HTMLFormElement): void => {
     )
 
     if (!isDialogForm(form) && !event.defaultPrevented) {
+      // Listeners can edit the form synchronously while handling the submission.
+      const submitted = snapshotFormControls(form)
       const { proceed, results } = requestSubmission(lumenFormSubmitEventName, form, submitter)
 
       if (results.length) {
         event.preventDefault()
 
-        wait(results)
+        wait(results, submitted)
 
         return
       }

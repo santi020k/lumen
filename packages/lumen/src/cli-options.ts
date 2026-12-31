@@ -3,7 +3,12 @@ import type { LumenCreateConfig } from './create.js'
 
 const valueOptions = new Set([
   '--accent-hue',
+  '--after',
+  '--before',
+  '--build-dir',
+  '--build-report',
   '--config',
+  '--out',
   '--cwd',
   '--hue',
   '--scheme',
@@ -65,14 +70,24 @@ const getPositionals = (args: readonly string[]): string[] => {
 }
 
 export interface ParsedCliOptions {
+  /** upgrade --preview: the after screenshot for the optional visual comparison. */
+  afterPath?: string
   allowDirty: boolean
   apply: boolean
+  /** upgrade --preview: the before screenshot for the optional visual comparison. */
+  beforePath?: string
+  /** audit-unused: the build output directory that holds the report's assets. */
+  buildDir?: string
+  /** audit-unused: a Lumen build report from lumenBuildReport(). */
+  buildReportPath?: string
   command: string
   conflict: 'error' | 'merge' | 'skip'
   create: { configPath?: string; choices: Partial<Record<keyof LumenCreateConfig, string>> }
   cwd?: string
   dryRun: boolean
   excludeValues: string[]
+  /** doctor: apply safe fixes, or preview them with --dry-run. */
+  fix: boolean
   force: boolean
   frameworkValue?: string
   json: boolean
@@ -81,6 +96,10 @@ export interface ParsedCliOptions {
   /** Every positional argument after the command, such as the recipes passed to `lumen add`. */
   names: string[]
   noVerify: boolean
+  /** theme import: the stylesheet to write; upgrade --preview: the new comparison report. */
+  outPath?: string
+  /** upgrade: print the migration diff without changing files. */
+  preview: boolean
   registrySource?: string
   registryToken?: string
   reportPath?: string
@@ -103,6 +122,33 @@ const resolveConflictMode = (args: readonly string[]): 'error' | 'merge' | 'skip
   if (args.includes('--merge')) return 'merge'
 
   return 'skip'
+}
+
+const upgradeComparisonUsage =
+  'Usage: lumen upgrade --preview --before <screenshot> --after <screenshot> --out <report.html>. All three are required together.'
+
+type OptionValues = ReturnType<typeof readOptionValues>
+
+/** The comparison is opt-in: the screenshots and the output path come together, once each, or not at all. */
+const validateUpgradeComparison = (
+  args: readonly string[],
+  before: OptionValues,
+  after: OptionValues,
+  out: OptionValues
+): void => {
+  const options = [before, after, out]
+
+  if (!options.some(option => option.present)) return
+
+  if (options.some(option => option.values.length !== 1)) throw new Error(upgradeComparisonUsage)
+
+  if (!args.includes('--preview')) throw new Error(upgradeComparisonUsage)
+
+  if (before.values[0] === after.values[0])
+    throw new Error('Provide two different screenshots for --before and --after.')
+
+  if (out.values[0] === before.values[0] || out.values[0] === after.values[0])
+    throw new Error('The comparison --out path must differ from both screenshots.')
 }
 
 const optionalEntry = <K extends string>(key: K, value: string | undefined): Partial<Record<K, string>> =>
@@ -133,6 +179,11 @@ export const parseCliOptions = (
   )
 
   const createConfigOption = readOptionValues(args, '--config', 'Provide a path after --config.')
+  const outOption = readOptionValues(args, '--out', 'Provide a path after --out.')
+  const buildReportOption = readOptionValues(args, '--build-report', 'Provide a path after --build-report.')
+  const buildDirOption = readOptionValues(args, '--build-dir', 'Provide a path after --build-dir.')
+  const beforeOption = readOptionValues(args, '--before', 'Provide a screenshot path after --before.')
+  const afterOption = readOptionValues(args, '--after', 'Provide a screenshot path after --after.')
 
   const createChoices: Partial<Record<keyof LumenCreateConfig, string>> = {
     ...optionalEntry('framework', frameworkOption.values[0])
@@ -159,6 +210,13 @@ export const parseCliOptions = (
   if ((command === 'codemod' || command === 'rollout') && apply && dryRun)
     throw new Error('Choose either --dry-run or --apply.')
 
+  if (command === 'upgrade' && apply)
+    throw new Error('lumen upgrade only previews. Apply the upgrade with lumen rollout <version> --apply.')
+
+  if (command === 'doctor' && apply) throw new Error('Use lumen doctor --fix, with --dry-run to preview.')
+
+  if (command === 'upgrade') validateUpgradeComparison(args, beforeOption, afterOption, outOption)
+
   if (command === 'codemod') {
     const flags = new Set(['--cwd', '--json', '--apply', '--dry-run'])
 
@@ -172,14 +230,19 @@ export const parseCliOptions = (
   }
 
   return {
+    ...optionalEntry('afterPath', afterOption.values[0]),
     allowDirty: args.includes('--allow-dirty'),
     apply,
+    ...optionalEntry('beforePath', beforeOption.values[0]),
+    ...optionalEntry('buildDir', buildDirOption.values[0]),
+    ...optionalEntry('buildReportPath', buildReportOption.values[0]),
     command,
     conflict: resolveConflictMode(args),
     create: { ...optionalEntry('configPath', createConfigOption.values[0]), choices: createChoices },
     ...optionalEntry('cwd', cwdOption.values[0]),
     dryRun,
     excludeValues: excludeOption.values,
+    fix: args.includes('--fix'),
     force: args.includes('--force'),
     ...optionalEntry('frameworkValue', frameworkOption.values[0]),
     json: args.includes('--json'),
@@ -187,6 +250,8 @@ export const parseCliOptions = (
     ...optionalEntry('name', positionals[0]),
     names: positionals,
     noVerify: args.includes('--no-verify'),
+    ...optionalEntry('outPath', outOption.values[0]),
+    preview: args.includes('--preview'),
     ...optionalEntry('registrySource', registryOption.values[0]),
     ...optionalEntry('registryToken', registryToken),
     ...optionalEntry('reportPath', reportOption.values[0]),

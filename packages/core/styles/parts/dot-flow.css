@@ -63,18 +63,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-flow__sources {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-flow__sources,
   .ui-dot-flow__targets {
     display: flex;
     flex-direction: column;
@@ -100,15 +89,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-flow__sources > :where(li) {
-    display: flex;
-    min-height: min-content;
-    flex: var(--ui-dot-flow-share, 1) 1 0;
-    align-items: center;
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-flow__sources > :where(li),
   .ui-dot-flow__targets > :where(li) {
     display: flex;
     min-height: min-content;
@@ -159,12 +140,7 @@
 }
 
 @layer lumen.components {
-  .ui-dot-flow__item:where(button):hover {
-    background-color: hsl(var(--ink) / 0.07);
-  }
-}
-
-@layer lumen.components {
+  .ui-dot-flow__item:where(button):hover,
   .ui-dot-flow__item[aria-pressed="true"] {
     background-color: hsl(var(--ink) / 0.07);
   }

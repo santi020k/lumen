@@ -635,7 +635,7 @@ mod examples {
                     storage_key: "package-manager",
                     items: vec![
                         CodeTabsItem::new("cargo", "cargo add lumen-dioxus").language("bash"),
-                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.1\"").language("toml"),
+                        CodeTabsItem::new("toml", "lumen-dioxus = \"7.2\"").language("toml"),
                     ],
                 }
             }
@@ -4349,7 +4349,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                DotScene { }
+                DotScene { paused: true }
             }
         }
 
@@ -4368,7 +4368,7 @@ mod examples {
         #[component]
         fn Example() -> Element {
             rsx! {
-                DotSequence { }
+                DotSequence { position: 0.5 }
             }
         }
 

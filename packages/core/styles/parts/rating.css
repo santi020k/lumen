@@ -28,7 +28,7 @@
     border: 0;
     border-radius: var(--ui-radius-sm);
     background: transparent;
-    color: hsl(var(--line));
+    color: hsl(var(--ink-muted));
     font-size: calc(var(--ui-text-body) * 1.25);
     line-height: 1;
     cursor: pointer;
@@ -40,13 +40,15 @@
 
 @layer lumen.components {
   .ui-rating__star :where(svg) {
-    fill: currentColor;
+    fill: var(--_ui-rating-fill, none);
     stroke: currentColor;
   }
 }
 
 @layer lumen.components {
   .ui-rating__star[data-active="true"] {
+    --_ui-rating-fill: currentColor;
+
     color: hsl(var(--warning));
   }
 }
@@ -61,7 +63,9 @@
 @layer lumen.components {
   @media (hover: hover) {
     .ui-rating:not(.ui-rating--readonly):has(.ui-rating__star:hover) .ui-rating__star {
-      color: hsl(var(--line));
+      --_ui-rating-fill: none;
+
+      color: hsl(var(--ink-muted));
     }
   }
 }
@@ -69,6 +73,8 @@
 @layer lumen.components {
   @media (hover: hover) {
     .ui-rating:not(.ui-rating--readonly) .ui-rating__star:is(:hover, :has(~ .ui-rating__star:hover)) {
+      --_ui-rating-fill: currentColor;
+
       color: hsl(var(--warning));
     }
   }

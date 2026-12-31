@@ -131,7 +131,7 @@ https://github.com/santi020k/lumen-swift
 
 In Xcode, choose **File → Add Package Dependencies** and paste
 `https://github.com/santi020k/lumen-swift`. Choose **Exact Version**
-`7.1.0` for reproducible builds or **Up to Next Major Version** from `7.1.0` to accept compatible
+`7.2.0` for reproducible builds or **Up to Next Major Version** from `7.2.0` to accept compatible
 updates. Add `LumenUI` to your application target and use `import LumenUI` in your view. No npm
 package, CocoaPod, or copied source is required.
 
@@ -143,7 +143,7 @@ Merge these entries into your existing package and target dependencies.
 dependencies: [
     .package(
         url: "https://github.com/santi020k/lumen-swift",
-        exact: "7.1.0"
+        exact: "7.2.0"
     )
 ],
 targets: [
@@ -170,11 +170,11 @@ Link `LumenIcons`, `LumenPhone` or `LumenFonts` to include their files.
 `LumenIcons`, `LumenPhone` and `LumenFonts` depend on `LumenUI`. `LumenUI` and `LumenWidgetUI` share
 one token module, so `LumenColors`, `LumenSpacing` and `LumenRadius` are the same types in both.
 
-To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.1.0")`.
+To accept compatible updates, use `.package(url: "https://github.com/santi020k/lumen-swift", from: "7.2.0")`.
 Commit `Package.resolved` for applications, generated Xcode projects and CI builds. With an exact
-pin, verify its `version` is `7.1.0` and its `revision` matches the mirror's `v7.1.0` tag before
+pin, verify its `version` is `7.2.0` and its `revision` matches the mirror's `v7.2.0` tag before
 shipping. XcodeGen projects use the same policy in
-`project.yml` with `version: 7.1.0` for compatible updates or `exactVersion: 7.1.0` for an exact
+`project.yml` with `version: 7.2.0` for compatible updates or `exactVersion: 7.2.0` for an exact
 pin. Deterministic project generators should declare the requirement in their checked-in source
 and regenerate the project instead of patching the generated `.xcodeproj`.
 
@@ -477,6 +477,79 @@ ScrollView {
 - `LumenChoiceList` holds `LumenCheckboxCard` views or a `LumenRadioCardGroup` as rows, on iOS, macOS
   and visionOS.
 
+### Control appearances
+
+Everyday controls take an optional `appearance`. Leave it out to keep the default look. The case
+names match Compose's `Lumen*Appearance` enums and the React Native string unions.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, appearance: .tinted)
+LumenRadioGroup("Plan", selection: $plan, options: plans, appearance: .row)
+LumenTabs("Sections", selection: $section, options: sections, appearance: .underline) { section in
+    SectionView(section)
+}
+LumenSegmentedControl("View", selection: $layout, options: [
+    LumenSelectionOption("Grid", value: .grid) { Image(systemName: "square.grid.2x2") },
+    LumenSelectionOption("List", value: .list) { Image(systemName: "list.bullet") },
+], appearance: .icons)
+LumenToggle("Wi-Fi", isOn: $wifi, appearance: .icon)
+LumenSlider("Quality", value: $quality, in: 0...10, step: 1, appearance: .labeled)
+LumenRating("Score", value: $score, appearance: .hearts)
+LumenTextField("Name", text: $name, appearance: .minimal)
+```
+
+| Control                 | `appearance` cases                           | Notes                                                                                                                                  |
+| ----------------------- | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox`         | `.solid`, `.tinted`, `.outlined`, `.compact` | The mixed state and disabled look are unchanged.                                                                                       |
+| `LumenRadioGroup`       | `.ring`, `.solid`, `.trailing`, `.row`       | `.row` frames each option and tints the selected one.                                                                                  |
+| `LumenTabs`             | `.track`, `.underline`, `.pill`              | Keyboard focus and arrow keys work the same in every look.                                                                             |
+| `LumenSegmentedControl` | `.compact`, `.fill`, `.icons`                | With `.icons`, the option title is the accessible name.                                                                                |
+| `LumenToggle`           | `.standard`, `.compact`, `.icon`             | `.icon` adds a check or cross to the knob. The row keeps its 44-point target.                                                          |
+| `LumenToggleGroup`      | `.connected`, `.separated`, `.pill`          | Inside a `LumenToolbar`, the toolbar's look applies.                                                                                   |
+| `LumenSlider`           | `.continuous`, `.stepped`, `.labeled`        | Ticks come from `step`. `.continuous` hides them, and `.labeled` adds the bounds below the track.                                      |
+| `LumenRating`           | `.stars`, `.hearts`, `.numbers`              | `.numbers` highlights only the chosen score.                                                                                           |
+| `LumenTextField`        | `.outlined`, `.filled`, `.minimal`           | These set the field's `LumenFieldVariant` (`.outline`, `.filled` or `.underline`) and override `lumenFieldVariant(_:)` for that field. |
+
+Empty checkboxes and radio marks both draw a muted-ink edge, so an unselected option stays visible
+next to divider lines. A stepped slider draws its thumb on the nearest step; format `valueLabel`
+from `LumenSlider.displayedValue(_:in:step:)` so the label moves with the thumb. A tab list that
+overflows scrolls and fades the edge that has more tabs past it.
+
+#### SwiftUI variants
+
+SwiftUI adds variants as modifiers, so they combine with any `appearance` and existing
+initializers keep their signatures. Every variant keeps a 44-point target and the theme tokens.
+
+```swift
+LumenCheckbox("Email updates", isChecked: $subscribed, description: "Weekly summary")
+    .markShape(.circular)
+    .layout(.card)
+LumenRadioGroup("Plan", selection: $plan, options: plans.map { plan in
+    LumenSelectionOption(plan.title, value: plan.id).icon { Image(systemName: plan.symbol) }
+})
+.layout(.tiles)
+LumenTabs("Mail", selection: $box, options: [
+    LumenSelectionOption("Inbox", value: .inbox).icon { Image(systemName: "tray") }.badge("3"),
+    LumenSelectionOption("Sent", value: .sent).icon { Image(systemName: "arrow.up") },
+]) { box in MailList(box) }
+.tabLabels(.iconAndTitle)
+.fillsWidth()
+LumenTextField("Project name", text: $name).persistentLabel(placeholder: "Atlas")
+```
+
+| Modifier                                       | Values                                         | Notes                                                                                                            |
+| ---------------------------------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `LumenCheckbox.markShape(_:)`                  | `.square` (default), `.rounded`, `.circular`   | The mark keeps its size, so rows still line up.                                                                  |
+| `LumenCheckbox.layout(_:)`                     | `.inline` (default), `.card`, `.row`           | `.card` is a selectable card that tints when checked; `.row` puts the mark at the trailing edge over a hairline. |
+| `LumenRadioGroup.layout(_:)`                   | `.vertical` (default), `.horizontal`, `.tiles` | `.horizontal` stacks when it doesn't fit or at accessibility sizes. Tiles show the option icon above the title.  |
+| `LumenSelectionOption.icon(_:)`                | Any view                                       | Drawn by radio groups and by tabs with an icon label style. The title stays the accessible name.                 |
+| `LumenSelectionOption.badge(_:)`               | A short string                                 | Tabs draw it after the title and read it after the selection state.                                              |
+| `LumenTabs.tabLabels(_:)`                      | `.title` (default), `.icon`, `.iconAndTitle`   | Icon-only tabs are at least 44 points wide. Tabs without an icon keep their title.                               |
+| `LumenTabs.fillsWidth(_:)`                     | `Bool`                                         | Tabs share the offered width equally and still scroll when they don't fit.                                       |
+| `LumenTextField.persistentLabel(placeholder:)` | An optional placeholder                        | Keeps the title above the field while it holds text. The placeholder uses muted ink for contrast.                |
+
+These variants are SwiftUI-only for now; Compose and React Native keep the shared `appearance` cases.
+
 ### Native composition
 
 Selection controls also use native localization keys for their accessibility state values.
@@ -513,8 +586,9 @@ Use `LumenSlider(..., onEditingChanged:)` to begin and end an application-owned 
 Use `Float`, `CGFloat` or `Double` for the binding, bounds and step. iOS 16 and watchOS use the
 native slider. iOS 17 and later, macOS and visionOS use the Lumen track with keyboard adjustment.
 Use `tone` to color the thumb and active track with a `LumenMetricTone` from the current palette.
-The default is `.brand`. Disabled sliders use muted ink. Include the meaning in `valueLabel` so
-it remains available without color. Set `showsLabel: false` when a setting has its own heading.
+The default is `.brand`. Pass `activeColor` for a product scale. Disabled sliders use muted ink.
+Include the meaning in `valueLabel` so it remains available without color.
+Set `showsLabel: false` when a setting has its own heading.
 The adjustable control keeps its accessible name and value.
 
 ```swift
@@ -529,8 +603,56 @@ LumenSlider(
 )
 ```
 
-Without `valueLabel`, the slider retains the platform's value announcement. Keep haptics,
-persistence, caption generation, and other domain workflows outside Lumen.
+Without `valueLabel`, the slider retains the platform's value announcement. For signed adjustments,
+mark the neutral position and opt into detents. On Lumen tracks, `resettable` reserves taps for
+double-tap reset. The named reset action also works with assistive technology. Record one undo
+entry per completed change in the host app.
+
+```swift
+LumenSlider("Exposure", value: $exposure, in: -2...2)
+    .neutralValue(0)
+    .resettable(to: 0)
+    .hapticDetents([0])
+    .onEditingCompleted { initial, final in recordExposureChange(initial, final) }
+```
+
+### Photo editing controls
+
+For an edge-to-edge comparison, supply the same crop and aspect ratio to both images. The binding
+tracks the visible fraction of the edited image, starting at the leading edge. The default framed
+comparison still uses a separate slider. The interactive handle replaces that slider.
+
+```swift
+LumenImageComparison("Compare", value: $reveal, beforeLabel: "Original", afterLabel: "Edited",
+                     aspectRatio: photoRatio) {
+    original.resizable().scaledToFit()
+} after: {
+    edited.resizable().scaledToFit()
+}
+.stage(.fullBleed)
+.labelPlacement(.overlay)
+.revealHandle(.interactive)
+```
+
+Use `LumenMediaViewport` with `grid: .thirds`, `.quarters` or `.golden` for fixed composition guides.
+Double-tap a point to zoom around it and double-tap again to fit. Set `doubleTapZoom` to change
+the default 2× zoom. Pinch, pan and toolbar actions share the same viewport binding.
+
+Inside `LumenMediaFilmstrip`, pass a `LumenMediaThumbnailScore` with a short display value and
+a spoken label to each scored `LumenMediaThumbnail`. Use `state: .loading` with a localized
+`stateLabel` while processing. Supply `LumenMediaThumbnailAction` values for the actions menu.
+The app owns the image, its score and all edits.
+
+```swift
+LumenToolPalette("Adjustments", selection: $tool, tools: [
+    LumenToolPaletteItem(id: "light", label: "Exposure", systemName: "sun.max",
+                         isModified: exposure != 0),
+    LumenToolPaletteItem(id: "crop", label: "Crop", systemName: "crop")
+])
+```
+
+Bind `tool` to an optional string ID. Supply localized tool names and a `modifiedLabel` for
+the spoken equivalent of the modified indicator.
 
 For an app that follows the host appearance, use `.lumenTheme(.system)`. Store a
 `LumenColorScheme` in settings to offer System, Light and Dark. Its raw values are
@@ -639,7 +761,13 @@ Font Awesome Free brands used by web, React Native, and Compose. Import it to us
 boundary.
 
 `LumenDisclosure` supports concise text labels and rich application-owned label views, with either
-controlled or presentation-local expansion state. `LumenLink` applies semantic link treatment while
+controlled or presentation-local expansion state. It animates the panel and surrounding layout,
+as do `LumenAccordion`, `LumenReasoning`, `LumenToolActivity`, `LumenFilterBar`, `LumenCascader` and
+`LumenTreeSelect`. Interactive `LumenCard` surfaces compress gently on press and spring back on
+release. `LumenProgress` eases its fill to each new value while VoiceOver gets the target immediately.
+These effects respect the motion intensity and Reduce Motion settings.
+
+`LumenLink` applies semantic link treatment while
 delegating URL opening, focus, disabled state, and accessibility behavior to SwiftUI.
 
 `LumenImage` applies the shared fit, aspect-ratio, semantic-radius, and accessibility contract to
@@ -741,6 +869,11 @@ LumenPhoneInput("Hospital or OB phone number", value: $phone)
 
 The phone component uses localized country metadata, as-you-type formatting, and exposes E.164 only
 for valid numbers. It is available on iOS, macOS, and visionOS, not watchOS or tvOS.
+The phone editor accepts pasted `tel:` numbers, fullwidth plus signs and Unicode decimal digits.
+Extensions stay out of E.164. A pasted number outside the allowed countries stays editable and
+invalid. Pass `invalidNumberMessage` to customize the error. Include the host localization catalog
+for Spanish defaults. Use `resolveLumenPhoneNumber` for pasted contacts. The low-level
+`sanitizeLumenPhoneInput` keeps all digits, including extension digits.
 
 ```swift
 struct AccountActions: View {
@@ -1105,6 +1238,12 @@ LumenCard {
 }
 ```
 
+For a duration trend, use `yRange: 0...72` and a reference at 60 seconds. Set
+`pointColor: colorsByID[id]` on each `LumenChartDatum` to override its line marker color.
+A missing color uses the usual tone or series marker.
+Keep the intensity description in each datum’s localized `toneLabel`. A line chart ignores an
+invalid range or one that would hide a reading or reference and scales automatically.
+
 Use `.time(Date)` for real time coordinates and `.number(Double)` for numeric coordinates. Keep
 `showData` enabled unless equivalent accessible values appear nearby. `bare` and `height` are
 currently options on these two Swift chart types, not shared options on every native adapter.
@@ -1197,6 +1336,51 @@ data work together. Domains include zero and all measurements; invalid inputs fa
 Null values stay distinct from zero. See the [chart guide](https://github.com/santi020k/lumen/blob/main/docs/data-visualization.md#actual-values-and-targets)
 for the input, localization, and domain contracts.
 
+### Summary charts
+
+Nine compact dashboard views follow the Astro summary-chart contract. Plots are decorative to
+VoiceOver; every value also appears as visible text beside the plot.
+
+```swift
+let channels = [
+    LumenSummaryDatum("Search", value: 48),
+    LumenSummaryDatum("Direct", value: 32),
+    LumenSummaryDatum("Referral", value: 20)
+]
+
+LumenWaffleChart(label: "Visits per 100", data: channels)
+LumenTreemap(label: "Traffic sources", data: channels)
+LumenDataLegend(label: "Visits", items: channels.map { LumenDataLegendItem($0.label, value: $0.value) }, orientation: .horizontal)
+LumenSlopeChart(label: "Weekly visits", data: [
+    LumenSlopeDatum("Search", before: 38, after: 48),
+    LumenSlopeDatum("Direct", before: 42, after: 32)
+])
+LumenRadarChart(label: "Review scores", data: [
+    LumenSummaryDatum("Speed", value: 4), LumenSummaryDatum("Quality", value: 5), LumenSummaryDatum("Cost", value: 3)
+], max: 5)
+LumenColorScale(label: "Load", stops: [LumenColorScaleStop("Low", tone: .success), LumenColorScaleStop("High", tone: .danger)])
+LumenGaugeChart(label: "Storage used", value: 64)
+LumenProgressRing(label: "Completed", value: 18, max: 24)
+LumenMetricComparisonCard(label: "Reviews", value: 18, previous: 14, previousLabel: "Last week", better: .higher)
+```
+
+- `LumenWaffleChart` assigns 100 cells by share with the largest remainder method. Set `total`
+  above the sum for an outlined remainder named by `remainderLabel`. `LumenTreemap` sizes tiles by
+  positive value and numbers them by rank in the plot and the list. Both reject negative or
+  nonfinite values.
+- `LumenSlopeChart` uses one shared domain. Pass `nil` for an unavailable endpoint; a fixed
+  `domain` that clips a value is invalid. `LumenRadarChart` needs three or more finite values and
+  clamps the plot from zero to `max` (default 100).
+- `LumenDataLegend` takes numbers, preformatted text, or missing values, which read as
+  `labels.notAvailable`. `LumenColorScale` evenly spaces two or more `Color` or theme-tone stops.
+- `LumenGaugeChart` and `LumenProgressRing` default to `0...100`, clamp the value and show the
+  share of the range. Pass `formatValue` for a reading in original units; an invalid range shows "—".
+- `LumenMetricComparisonCard` renders a `LumenStat` with the signed difference from `previous`.
+  `better: .higher` or `.lower` colors it; the default is neutral. Equal values show `unchangedLabel`.
+- The waffle, slope, radar, treemap and legend views take `LumenChartLabels` for empty, invalid and
+  number formatting, and use the environment
+  locale by default. Empty data and invalid data show different messages.
+
 ### Rankings and paired comparisons
 
 Use `LollipopChart` for zero-based rankings and `DumbbellChart` for paired measurements (native
@@ -1283,6 +1467,11 @@ The host owns persistence and may reset the controlled value to zero.
 
 ## Progress, history and location
 
+Use `LumenProgress(value: 62.5, segments: 8)` and `LumenAvatar(fallback: "LU", rounded: true)`
+for a segmented task bar and a rounded-square identity. The track accepts 1 to 24 cells.
+A fractional value fills part of a cell while assistive technology gets the exact target.
+Existing calls keep the continuous bar and circular avatar. Both image and initials use the same crop.
+
 `LumenStepper` presents controlled complete/current/upcoming steps, stable IDs,
 descriptions and localized state labels, which are announced rather than printed beside
 each step. Vertical is the native default; horizontal
@@ -1316,7 +1505,8 @@ See the [native Tree contract](https://github.com/santi020k/lumen/blob/main/docs
 ## QRCode and Cascader
 
 `LumenQRCode` generates accessible offline QR values with explicit capacity errors,
-quiet zones and scanner-safe contrast. See the [QRCode contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/qrcode.md).
+quiet zones and scanner-safe contrast. Pass a `LumenQRCodeStyle` as `style` for module shapes,
+marker corners, opaque hex colors, gradients and an optional local logo. See the [QRCode contract](https://github.com/santi020k/lumen/blob/main/docs/native-parity/qrcode.md).
 The Android adapter uses the Apache-2.0 ZXing core encoder; SwiftUI uses Core Image
 and React Native reuses the web catalog's uqr engine. No runtime request is needed.
 
@@ -1653,6 +1843,8 @@ LumenFilterBar(filters: filters, resultLabel: "24 projects",
   the count in the anchor's own name.
 - `LumenStatGroup` lays stats in as many columns of at least `minimumWidth` points (default 160) as
   fit, with equal row heights. `dividers: true` puts them on one framed surface split by hairlines.
+  Larger text increases the minimum column width. Banner actions stack at accessibility sizes.
+  See the [adaptive settings recipe](../../docs/native-patterns.md#adaptive-settings-with-a-persistent-notice).
 - `LumenSteps` numbers `LumenStep` values from `start` (values beyond one million either way fall
   back to 1), as a list or a `rail` joined by a connector. Titles are headings read with their
   displayed number, such as "3. Invite your team"; the markers are hidden from assistive
@@ -1913,6 +2105,16 @@ its accessible value still updates. This component is UI feedback, not a backgro
 `LumenGauge("Seats", value: 3, max: 5, valueLabel: "3 of 5 seats", segments: 5)` draws a quota
 ring. Counts from 2 through 24 match web Meter; other counts preserve a continuous ring. Partial
 values remain proportional, and the host-localized `valueLabel` describes one accessible measurement.
+
+For a decimal score, pass the numeric value for the ring and a localized string for the center.
+A non-null loading label replaces the score with a spinner and gives screen readers the current
+status. Compact, standard and large rings measure 72, 108 and 144 points respectively. Existing calls
+keep the standard size. Value animation is opt-in and respects reduced motion.
+
+```swift
+LumenGauge("Score", value: 8.5, max: 10, valueLabel: "8.5")
+    .presentation(size: .compact, loadingLabel: pending ? "Analyzing" : nil, animated: true)
+```
 
 Both `LumenKanbanBoard` and `LumenKanbanColumn` accept `onMove`, called after updating their binding
 for a valid drag or accessible-control request. `LumenKanbanMoveDetail` has the same shape as the

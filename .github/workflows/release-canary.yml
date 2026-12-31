@@ -1,4 +1,8 @@
 name: Release candidate canaries
+# The plan job's first step records the event base for later runs.
+run-name: >-
+  Release candidate canaries ·
+  ${{ github.event_name == 'pull_request' && format('PR #{0}', github.event.pull_request.number) || github.ref_name }}
 
 on:
   pull_request:
@@ -58,6 +62,7 @@ on:
       - "registry/wear-api-classification.json"
       - "registry/release-manifest.json"
       - "scripts/check-swift-api-baseline.mjs"
+      - "scripts/swift-destination-builds.mjs"
       - "scripts/swift-api-products.mjs"
       - "scripts/swift-api-products.test.mjs"
       - "scripts/check-compose-api-classification.mjs"
@@ -101,6 +106,9 @@ on:
       - "scripts/sync-swift-version.test.mjs"
       - "scripts/smoke-react-native-native-package.mjs"
       - "scripts/smoke-swift-package-candidate.mjs"
+      - "scripts/canary-browser-matrix.mjs"
+      - "scripts/incremental-release-canary.json"
+      - "scripts/quality/incremental-ci.mjs"
       - "scripts/classify-workflow-paths.mjs"
       - "scripts/classify-workflow-paths.test.mjs"
       - "scripts/release-scope.mjs"
@@ -121,11 +129,18 @@ concurrency:
 
 jobs:
   classify:
-    name: Classify release surfaces
+    # The planner trusts the recorded base only from the job named exactly Plan.
+    name: Plan
+    permissions:
+      contents: read
+      actions: read
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
       browser: ${{ steps.paths.outputs.browser }}
+      browser-matrix: ${{ steps.shards.outputs.matrix }}
+      run-browser: ${{ steps.shards.outputs.run }}
+      reuse-android: ${{ github.event_name == 'pull_request' && toJSON(fromJSON(steps.plan.outputs.jobs)['react-native-android']) == 'false' }}
       # The ci-* outputs name gates the CI workflow already runs for this revision.
       ci-accessibility: ${{ steps.paths.outputs.ci-accessibility }}
       ci-browser: ${{ steps.paths.outputs.ci-browser }}
@@ -140,11 +155,19 @@ jobs:
       web: ${{ steps.paths.outputs.web }}
       web-contracts: ${{ steps.paths.outputs.web-contracts }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The planner reads the event base from this step name on later runs. Keep it first.
+      - name: Record PR base ${{ github.event.pull_request.base.sha }}
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "Comparing against [\`${BASE_SHA:0:8}\`]($REPOSITORY_URL/commit/$BASE_SHA)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-          # Path classification reads commit history and this script only: skip file
-          # contents for the history and check out just the classifier.
           filter: blob:none
           sparse-checkout: scripts
           ref: ${{ github.event.pull_request.head.sha }}
@@ -163,25 +186,44 @@ jobs:
           --head "$HEAD_SHA"
           --output "$GITHUB_OUTPUT"
 
+      - name: Check earlier consumer results on this pull request
+        id: plan
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
+          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-release-canary.json
+
+      - name: Select the browser shards for this pull request
+        id: shards
+        env:
+          CI_ACCESSIBILITY: ${{ steps.paths.outputs.ci-accessibility }}
+          CI_BROWSER: ${{ steps.paths.outputs.ci-browser }}
+          PLANNED_JOBS: ${{ steps.plan.outputs.jobs }}
+          PLANNED_MATRIX: ${{ steps.plan.outputs.matrix }}
+        run: node scripts/canary-browser-matrix.mjs
+
   preflight:
     name: Release contract preflight
     needs: classify
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
       # The release workflow tests plan versions with quality release status.
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -220,22 +262,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+      TURBO_CACHE: local:rw,remote:r
       LUMEN_RELEASE_PACKAGES: ${{ needs.classify.outputs.npm-packages }}
       TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
       TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
-          task-cache-path: .turbo/cache
-          task-cache-key: canary-web
       - name: Bind task cache to the resolved runtime
         shell: bash
         run: |
@@ -272,14 +316,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
           install: false
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           problem-matcher: true
           distribution: temurin
@@ -305,13 +351,14 @@ jobs:
   react-native-android:
     name: Packed React Native Android consumer
     needs: [classify, preflight]
-    if: needs.classify.outputs.react-native == 'true'
+    if: needs.classify.outputs.react-native == 'true' && needs.classify.outputs.reuse-android != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -322,7 +369,8 @@ jobs:
         run: |
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           problem-matcher: true
           distribution: temurin
@@ -341,33 +389,35 @@ jobs:
         run: pnpm run check:react-native-native-package:android
 
   browser:
-    name: Release browser contracts (${{ matrix.shard }}/2)
+    name: ${{ matrix.name }}
     needs: [classify, preflight]
-    if: needs.classify.outputs.browser == 'true'
+    if: needs.classify.outputs.browser == 'true' && needs.classify.outputs.run-browser == 'true'
     runs-on: ubuntu-latest
-    # The a11y shard alone takes about 14 minutes; five suites run one after another.
+    # A single retried shard keeps its original partition of every suite.
     timeout-minutes: 35
     strategy:
-      fail-fast: true
-      matrix:
-        shard: [1, 2]
+      # Keep a passing shard available when only its sibling needs a retry.
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.classify.outputs.browser-matrix) }}
     env:
+      TURBO_TOKEN: ${{ secrets.TURBO_TOKEN }}
+      TURBO_TEAM: ${{ secrets.TURBO_TEAM }}
+      TURBO_CACHE: local:rw,remote:r
       LUMEN_RELEASE_PACKAGES: ${{ needs.classify.outputs.npm-packages }}
       TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
       TURBO_SCM_HEAD: ${{ github.event.pull_request.head.sha }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@92057e0741feb659d2e6b7fc7adea1a91fbea2fb # v4.5.1
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
         with:
           cache-save: default-branch
           node-version: 22.x
-          task-cache-path: .turbo/cache
-          task-cache-key: canary-browser-${{ matrix.shard }}
       - name: Bind task cache to the resolved runtime
         shell: bash
         run: |
@@ -388,19 +438,19 @@ jobs:
       - name: Verify release-candidate accessibility
         # CI shards the same suite for every pull request except a release.
         if: needs.classify.outputs.browser == 'true' && needs.classify.outputs.ci-accessibility != 'true'
-        run: pnpm run test:a11y --shard=${{ matrix.shard }}/2 --max-failures=1
+        run: pnpm run test:a11y --shard=${{ matrix.shard }}/${{ matrix.total }} --max-failures=1
       - name: Verify installed editorial recipes
         if: needs.classify.outputs.browser == 'true'
-        run: pnpm run test:editorial --shard=${{ matrix.shard }}/2 --max-failures=1
+        run: pnpm run test:editorial --shard=${{ matrix.shard }}/${{ matrix.total }} --max-failures=1
       - name: Check product workflow recipes
         if: needs.classify.outputs.browser == 'true'
-        run: pnpm run test:product-workflows --shard=${{ matrix.shard }}/2 --max-failures=1
+        run: pnpm run test:product-workflows --shard=${{ matrix.shard }}/${{ matrix.total }} --max-failures=1
       - name: Verify portable recipes and selective wrappers
         if: needs.classify.outputs.browser == 'true'
-        run: pnpm run test:portable-editorial --shard=${{ matrix.shard }}/2 --max-failures=1
+        run: pnpm run test:portable-editorial --shard=${{ matrix.shard }}/${{ matrix.total }} --max-failures=1
       - name: Verify explicit rendered audits
         if: needs.classify.outputs.browser == 'true'
-        run: pnpm run test:rendered-audit --shard=${{ matrix.shard }}/2 --max-failures=1
+        run: pnpm run test:rendered-audit --shard=${{ matrix.shard }}/${{ matrix.total }} --max-failures=1
       # CI's browser contracts already cover the remaining gates for the same revision.
       - name: Verify release-candidate framework behavior
         if: matrix.shard == 1 && needs.classify.outputs.ci-browser != 'true'
@@ -418,7 +468,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-browser-${{ matrix.shard }}
+          name: release-browser-${{ matrix.shard }}-${{ github.run_attempt }}
           path: test-results/
           if-no-files-found: ignore
           retention-days: 7

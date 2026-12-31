@@ -42,8 +42,14 @@ vi.mock('react-native', () => {
       this.value = initial
     }
 
-    setValue(next: number): void {
-      this.value = next
+    interpolate({ outputRange }: { outputRange: [number, number] }): { readonly value: number } {
+      const currentHeight = (): number => this.value * outputRange[1]
+
+      return {
+        get value() {
+          return currentHeight()
+        }
+      }
     }
   }
 
@@ -205,10 +211,7 @@ describe('expandable content', () => {
 
     layout(root, 120)
 
-    expect(native.started).toEqual([
-      expect.objectContaining({ duration, toValue: 120, useNativeDriver: false }),
-      expect.objectContaining({ duration, toValue: 1, useNativeDriver: false })
-    ])
+    expect(native.started).toEqual([expect.objectContaining({ duration, toValue: 1, useNativeDriver: false })])
 
     finish()
     // Resizing while open flows naturally without another animation.
@@ -216,7 +219,7 @@ describe('expandable content', () => {
     layout(root, 200)
 
     expect(prop(frame(root), 'style')).toBeUndefined()
-    expect(native.started).toHaveLength(2)
+    expect(native.started).toHaveLength(1)
     expect(openBody).toHaveBeenCalledTimes(calls)
 
     // A new renderer while open renders fresh content.
@@ -235,7 +238,7 @@ describe('expandable content', () => {
 
     expect(label(root)).toBe('open')
     expect(frameMotion(root)).toEqual({ height: 140, opacity: 1 })
-    expect(native.started.map(config => config.toValue)).toEqual([0, 0])
+    expect(native.started.map(config => config.toValue)).toEqual([0])
     expect(style(frame(root))).toMatchObject({ pointerEvents: 'none' })
     expect(prop(body(root), 'aria-hidden')).toBe(true)
     expect(prop(body(root), 'accessibilityElementsHidden')).toBe(true)
@@ -253,15 +256,15 @@ describe('expandable content', () => {
     layout(root, 100)
     render(root, false)
 
-    const [heightTiming] = native.running
+    const [timing] = native.running
 
-    if (!heightTiming) throw new Error('Missing closing animation')
+    if (!timing) throw new Error('Missing closing animation')
 
     // Halfway through closing, the user opens it again.
-    heightTiming.value.value = 50
+    timing.value.value = 0.5
     render(root, true)
 
-    expect(native.running.map(entry => entry.config.toValue)).toEqual([100, 1])
+    expect(native.running.map(entry => entry.config.toValue)).toEqual([1])
     expect(frameMotion(root).height).toBe(50)
     expect(style(frame(root))).toMatchObject({ pointerEvents: 'auto' })
 
@@ -272,6 +275,48 @@ describe('expandable content', () => {
     expect(label(root)).toBe('open')
     expect(prop(frame(root), 'style')).toBeUndefined()
     expect(native.running).toEqual([])
+  })
+
+  it('follows a growing nested panel without restarting the outer transition', () => {
+    const root = mount(false)
+
+    render(root, true)
+    layout(root, 120)
+
+    const [timing] = native.running
+
+    if (!timing) throw new Error('Missing opening animation')
+
+    timing.value.value = 0.5
+    expect(frameMotion(root)).toEqual({ height: 60, opacity: 0.5 })
+    layout(root, 144)
+    layout(root, 180)
+    expect(frameMotion(root)).toEqual({ height: 90, opacity: 0.5 })
+    expect(native.started).toHaveLength(1)
+    finish()
+    expect(prop(frame(root), 'style')).toBeUndefined()
+  })
+
+  it('drops an unmeasured opening and ignores stale completion after reversal', () => {
+    const root = mount(false)
+
+    render(root, true)
+    render(root, false)
+    expect(frame(root)).toBeUndefined()
+    expect(native.started).toEqual([])
+
+    render(root, true)
+    layout(root, 100)
+
+    const opening = native.running[0]
+
+    render(root, false)
+    act(() => {
+      opening?.end?.({ finished: true })
+    })
+    expect(prop(body(root), 'aria-hidden')).toBe(true)
+    finish()
+    expect(frame(root)).toBeUndefined()
   })
 
   it('skips measurement and motion when the theme gives transitions zero duration', () => {
@@ -311,7 +356,7 @@ describe('expandable content', () => {
     layout(root, 80)
     render(root, false)
 
-    expect(native.running).toHaveLength(2)
+    expect(native.running).toHaveLength(1)
 
     native.reduced = true
     render(root, false)
@@ -335,6 +380,6 @@ describe('expandable content', () => {
 
     layout(root, 60)
 
-    expect(native.started.map(config => config.toValue)).toEqual([60, 1])
+    expect(native.started.map(config => config.toValue)).toEqual([1])
   })
 })

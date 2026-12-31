@@ -1,0 +1,101 @@
+---
+import { Label, Select, ThemeToggle } from '@santi020k/lumen-astro'
+
+import WorkflowGallery from '../../../components/WorkflowGallery.astro'
+import { siteThemeFamilies } from '../../../data/site-themes'
+import DocsLayout from '../../../layouts/DocsLayout.astro'
+
+const themes = siteThemeFamilies.map(({ value, label }) => ({ value, label }))
+const motion = [
+  { value: 'preset', label: 'Auto' },
+  { value: 'calm', label: 'Calm' },
+  { value: 'standard', label: 'Standard' },
+  { value: 'expressive', label: 'Expressive' },
+  { value: 'reduce', label: 'Reduced' }
+]
+---
+
+<DocsLayout
+  title="Interactive Component Gallery - Lumen UI"
+  breadcrumbLabel="Component gallery"
+  description="Explore a working analytics dashboard with Lumen charts, counters, commands and forms. Change the theme and motion while keeping your work in place."
+  pageNavigation={false}
+>
+  <div class="gallery" data-docs-toc-ignore>
+    <header>
+      <h1 class="docs-title">Component gallery</h1>
+      <p>Switch themes and motion without losing your dashboard edits.</p>
+    </header>
+    <div class="gallery-controls">
+      <div>
+        <Label for="gallery-theme">Theme</Label>
+        <Select id="gallery-theme" data-theme-select options={themes} value="lumen" />
+      </div>
+      <div>
+        <Label for="gallery-motion">Motion</Label>
+        <Select id="gallery-motion" options={motion} value="preset" />
+      </div>
+      <ThemeToggle controlled />
+    </div>
+    <div id="gallery-preview">
+      <WorkflowGallery />
+    </div>
+  </div>
+</DocsLayout>
+
+<script>
+  const bindGalleryMotion = () => {
+    const motion = document.querySelector('#gallery-motion')
+    const preview = document.getElementById('gallery-preview')
+    if (!(motion instanceof HTMLSelectElement) || !preview || motion.dataset.bound) return
+    motion.dataset.bound = 'true'
+    const sync = () => {
+      if (motion.value === 'preset') delete preview.dataset.uiMotion
+      else preview.dataset.uiMotion = motion.value
+    }
+    motion.addEventListener('change', sync)
+    sync()
+  }
+  bindGalleryMotion()
+  document.addEventListener('astro:page-load', bindGalleryMotion)
+</script>
+
+<style>
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 2vw, 1.75rem);
+    container-type: inline-size;
+  }
+  header p {
+    max-width: 62ch;
+    margin: .65rem 0 0;
+    color: hsl(var(--ink-soft));
+    text-wrap: pretty;
+  }
+  .gallery-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: .75rem;
+  }
+  .gallery-controls > div {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+    flex: 1 1 10rem;
+    max-width: 16rem;
+  }
+  @container (max-width: 34rem) {
+    .gallery-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+      gap: .5rem;
+    }
+    .gallery-controls > div { max-width: none; }
+  }
+  @container (max-width: 20rem) {
+    .gallery-controls { grid-template-columns: minmax(0, 1fr) auto; }
+    .gallery-controls > div + div { grid-column: 1 / -1; grid-row: 2; }
+  }
+</style>

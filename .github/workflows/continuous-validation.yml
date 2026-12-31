@@ -1,0 +1,302 @@
+name: Continuous validation
+# cspell:words elif
+# Repeats the commands in quality-validation.json on the open release branch and records flaky results.
+# It is read-only and independent: no other workflow, required check, release approval or tag depends
+# on it. See docs/continuous-validation.md.
+
+on:
+  push:
+    branches: ["release/v*"]
+  schedule:
+    # Nightly full run, 03:17 UTC.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Release branch, such as release/vX.Y.Z. Empty selects the open release branch.
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  # Reads this workflow's earlier runs to choose the comparison base.
+  actions: read
+
+# Never cancel: each push run compares with the last successful push run, so a pending run that GitHub
+# replaces is still covered by the next one. Full runs queue separately and never displace push runs.
+concurrency:
+  group: continuous-validation-${{ github.event_name == 'push' && format('push-{0}', github.ref_name) || 'full' }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate release branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      # Fresh commands: no remote task cache and no local cache hits between attempts.
+      TURBO_FORCE: "true"
+    steps:
+      - name: Choose the release branch
+        id: branch
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          PUSH_BRANCH: ${{ github.ref_name }}
+          INPUT_BRANCH: ${{ inputs.branch }}
+        run: |
+          echo "OUT_DIR=$RUNNER_TEMP/continuous-validation" >> "$GITHUB_ENV"
+          pattern='^release/v[0-9]+\.[0-9]+\.[0-9]+$'
+          skip() {
+            echo "::notice::$1"
+            echo "Skipped: $1" >> "$GITHUB_STEP_SUMMARY"
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            branch="$PUSH_BRANCH"
+            [[ "$branch" =~ $pattern ]] || skip "$branch is not a release branch."
+          elif [[ -n "$INPUT_BRANCH" ]]; then
+            branch="$INPUT_BRANCH"
+            if [[ ! "$branch" =~ $pattern ]]; then
+              echo "::error::$branch is not a release branch name such as release/vX.Y.Z."
+              exit 1
+            fi
+            if error="$(gh api "repos/$REPOSITORY/branches/${branch//\//%2F}" --silent 2>&1)"; then
+              :
+            elif [[ "$error" == *'HTTP 404'* ]]; then
+              skip "$branch no longer exists; nothing to validate."
+            else
+              echo "::error::Could not read $branch: $error"
+              exit 1
+            fi
+          else
+            # Nightly and default manual runs follow the open release branch, so opening the next
+            # release needs no workflow edit.
+            refs="$(gh api --paginate "repos/$REPOSITORY/git/matching-refs/heads/release/v" --jq '.[].ref')"
+            list="$(sed -n 's#^refs/heads/##p' <<< "$refs" | grep -E "$pattern" || true)"
+            [[ -n "$list" ]] || skip 'No release branch is open; nothing to validate.'
+            # Compare each version field numerically.
+            sorted="$(awk -F'[v.]' '{ printf "%d %d %d %s\n", $2, $3, $4, $0 }' <<< "$list" \
+              | sort -n -k1,1 -k2,2 -k3,3 | cut -d' ' -f4)"
+            branch="$(tail -n 1 <<< "$sorted")"
+            if [[ "$(wc -l <<< "$sorted" | tr -d ' ')" -gt 1 ]]; then
+              echo "::warning::Several release branches are open ($(tr '\n' ' ' <<< "$sorted")); validating the newest, $branch."
+            fi
+          fi
+          echo 'skip=false' >> "$GITHUB_OUTPUT"
+          echo "branch=$branch" | tee -a "$GITHUB_OUTPUT"
+          echo "RELEASE_BRANCH=$branch" >> "$GITHUB_ENV"
+
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.branch.outputs.skip != 'true'
+        with:
+          ref: ${{ github.event_name == 'push' && github.sha || steps.branch.outputs.branch }}
+          fetch-depth: 0
+          # The base check needs history, not old file contents.
+          filter: blob:none
+          persist-credentials: false
+
+      - name: Set up pnpm workspace
+        if: steps.branch.outputs.skip != 'true'
+        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        with:
+          cache-save: default-branch
+          node-version: 22.x
+
+      - name: Locate PR performance run
+        id: performance
+        if: steps.branch.outputs.skip != 'true' && github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A release branch can receive pushes before its PR opens. Confirm coverage for
+          # this exact repository, ref and revision. Unknown coverage keeps both nodes.
+          covered=false
+          if gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/docs-performance.yml/runs" \
+              -f event=pull_request -f head_sha="$GITHUB_SHA" -f branch="$RELEASE_BRANCH" \
+            | jq -e --arg sha "$GITHUB_SHA" --arg ref "$RELEASE_BRANCH" --arg repo "$GITHUB_REPOSITORY" '
+                any(.workflow_runs[];
+                  .head_sha == $sha and .head_branch == $ref and .head_repository.full_name == $repo and
+                  .event == "pull_request" and (.status == "in_progress" or .status == "queued" or
+                  .conclusion == "success" or .conclusion == "failure"))
+              ' >/dev/null; then
+            covered=true
+          fi
+          echo "covered=$covered" >> "$GITHUB_OUTPUT"
+
+      - name: Set up cached Chromium
+        if: steps.branch.outputs.skip != 'true' && steps.performance.outputs.covered != 'true'
+        uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+
+      - name: Install the pinned Quality release
+        if: steps.branch.outputs.skip != 'true'
+        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+
+      - name: Choose scope
+        id: scope
+        if: steps.branch.outputs.skip != 'true'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p "$OUT_DIR"
+          head="$(git rev-parse HEAD)"
+          mode=full
+          base=''
+          reason="$EVENT_NAME runs the full graph"
+          if [[ "$EVENT_NAME" == 'push' ]]; then
+            reason='no earlier successful push run'
+            if candidate="$(gh api -X GET "repos/$REPOSITORY/actions/workflows/continuous-validation.yml/runs" \
+                -f branch="$RELEASE_BRANCH" -f event=push -f status=success -f per_page=1 \
+                --jq '.workflow_runs[0].head_sha // ""')"; then
+              if [[ ! "$candidate" =~ ^[0-9a-f]{40}$ ]]; then
+                :
+              elif [[ "$candidate" == "$head" ]]; then
+                reason='this commit already passed; repeating it in full'
+              elif git merge-base --is-ancestor "$candidate" "$head" 2>/dev/null; then
+                mode=affected
+                base="$candidate"
+                reason='last successful push run'
+              else
+                reason="last successful push run ${candidate:0:8} is not an ancestor"
+              fi
+            else
+              reason='GitHub API unavailable'
+            fi
+          fi
+          repeat=1
+          if [[ "$EVENT_NAME" != push ]]; then repeat=2; fi
+          environment="linux-${ImageOS:-unknown}-${ImageVersion:-unknown}-${RUNNER_ARCH}-node$(node --version)"
+          {
+            echo "mode=$mode"
+            echo "base=$base"
+            echo "head=$head"
+            echo "repeat=$repeat"
+            echo "environment=$environment"
+            echo "reason=$reason"
+          } | tee -a "$GITHUB_OUTPUT"
+
+      - name: Validate
+        id: validate
+        if: steps.branch.outputs.skip != 'true'
+        env:
+          PR_MOBILE: ${{ steps.performance.outputs.covered }}
+          MODE: ${{ steps.scope.outputs.mode }}
+          BASE: ${{ steps.scope.outputs.base }}
+          REPEAT: ${{ steps.scope.outputs.repeat }}
+          ENVIRONMENT: ${{ steps.scope.outputs.environment }}
+        run: |
+          selector=(--full)
+          if [[ "$MODE" == 'affected' ]]; then selector=(--base "$BASE"); fi
+          # Avoid duplicating an existing PR measurement. Always repeat full runs.
+          config=quality-validation.json
+          if [[ "$GITHUB_EVENT_NAME" == push && "$PR_MOBILE" == true ]]; then
+            # Quality only reads impact configuration inside the project root, so the reduced graph
+            # lives in the ignored .cache/ folder of this checkout and is removed when the step ends.
+            mkdir -p .cache
+            config_dir="$(mktemp -d .cache/continuous-validation.XXXXXX)"
+            trap 'rm -rf "$config_dir"' EXIT
+            config="$config_dir/quality-validation.json"
+            jq 'del(.nodes["docs-build"], .nodes["docs-performance"], .nodes["dots-build"], .nodes["dots-performance"])' \
+              quality-validation.json > "$config"
+          fi
+          quality release validate "${selector[@]}" \
+            --repeat "$REPEAT" \
+            --history "$OUT_DIR/history.json" \
+            --environment "$ENVIRONMENT" \
+            --config "$config" \
+            --format json > "$OUT_DIR/validate.json"
+
+      - name: Analyze flaky results
+        id: flaky
+        if: always() && steps.branch.outputs.skip != 'true'
+        run: |
+          if [[ ! -s "$OUT_DIR/history.json" ]]; then
+            echo '::warning::No validation history was written; skipping flaky analysis.'
+            exit 0
+          fi
+          quality ci flaky --history "$OUT_DIR/history.json" --format json > "$OUT_DIR/flaky.json"
+
+      - name: Write summary
+        if: always() && steps.branch.outputs.skip != 'true'
+        env:
+          BRANCH: ${{ steps.branch.outputs.branch }}
+          PR_MOBILE: ${{ steps.performance.outputs.covered }}
+          MODE: ${{ steps.scope.outputs.mode }}
+          BASE: ${{ steps.scope.outputs.base }}
+          HEAD_SHA: ${{ steps.scope.outputs.head }}
+          REPEAT: ${{ steps.scope.outputs.repeat }}
+          ENVIRONMENT: ${{ steps.scope.outputs.environment }}
+          REASON: ${{ steps.scope.outputs.reason }}
+          VALIDATE_OUTCOME: ${{ steps.validate.outcome }}
+          FLAKY_OUTCOME: ${{ steps.flaky.outcome }}
+        run: |
+          commit_link() {
+            if [[ -n "$1" ]]; then
+              echo "[\`${1:0:8}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$1)"
+            else
+              echo "$2"
+            fi
+          }
+          section() {
+            local title="$1" file="$2"
+            [[ -s "$file" ]] || return 0
+            echo "<details><summary>$title</summary>"
+            echo
+            echo '```json'
+            head -c 30000 "$file"
+            echo
+            echo '```'
+            echo '</details>'
+            echo
+          }
+          {
+            echo '## Continuous validation'
+            echo
+            echo "| Field | Value |"
+            echo "| --- | --- |"
+            echo "| Branch | \`${BRANCH:-unknown}\` |"
+            echo "| Commit | $(commit_link "$HEAD_SHA" unknown) |"
+            echo "| Scope | ${MODE:-unknown} (${REASON:-scope not chosen}) |"
+            echo "| Base | $(commit_link "$BASE" none) |"
+            if [[ "$PR_MOBILE" == true ]]; then
+              echo '| Mobile performance | PR workflow for this revision |'
+            else
+              echo '| Mobile performance | Included in validation scope |'
+            fi
+            echo "| Attempts | ${REPEAT:-unknown} |"
+            echo "| Environment | \`${ENVIRONMENT:-unknown}\` |"
+            echo "| Validation | ${VALIDATE_OUTCOME:-not run} |"
+            echo "| Flaky analysis | ${FLAKY_OUTCOME:-not run} |"
+            echo
+            section 'Validation result' "$OUT_DIR/validate.json"
+            section 'Flaky analysis' "$OUT_DIR/flaky.json"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Collect Lighthouse reports
+        if: always() && steps.branch.outputs.skip != 'true'
+        run: |
+          # Both sites name their home report home.json, so each keeps its own folder.
+          for site in docs dots; do
+            if [[ -d "apps/$site/.astro/lighthouse" ]]; then
+              mkdir -p "$OUT_DIR/lighthouse/$site"
+              find "apps/$site/.astro/lighthouse" -maxdepth 1 -name '*.json' -exec cp {} "$OUT_DIR/lighthouse/$site/" \;
+            fi
+          done
+
+      - name: Upload validation records
+        if: always() && steps.branch.outputs.skip != 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: continuous-validation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/continuous-validation/
+          if-no-files-found: ignore
+          retention-days: 30

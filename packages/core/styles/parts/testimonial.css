@@ -142,14 +142,7 @@
 }
 
 @layer lumen.components {
-  .ui-testimonial[data-featured="true"] {
-    gap: var(--ui-space-lg, 1.5rem);
-    padding: var(--ui-space-xl, 2rem);
-    background: hsl(var(--surface-muted));
-  }
-}
-
-@layer lumen.components {
+  .ui-testimonial[data-featured="true"],
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child {
     gap: var(--ui-space-lg, 1.5rem);
     padding: var(--ui-space-xl, 2rem);
@@ -158,13 +151,7 @@
 }
 
 @layer lumen.components {
-  .ui-testimonial[data-featured="true"] .ui-testimonial__mark {
-    height: 2.5rem;
-    font-size: 4.25rem;
-  }
-}
-
-@layer lumen.components {
+  .ui-testimonial[data-featured="true"] .ui-testimonial__mark,
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child .ui-testimonial__mark {
     height: 2.5rem;
     font-size: 4.25rem;
@@ -172,14 +159,7 @@
 }
 
 @layer lumen.components {
-  .ui-testimonial[data-featured="true"] .ui-testimonial__quote {
-    font-size: var(--ui-text-title);
-    line-height: 1.5;
-    letter-spacing: -0.022em;
-  }
-}
-
-@layer lumen.components {
+  .ui-testimonial[data-featured="true"] .ui-testimonial__quote,
   .ui-testimonial-group[data-layout="spotlight"] > .ui-testimonial:first-child .ui-testimonial__quote {
     font-size: var(--ui-text-title);
     line-height: 1.5;

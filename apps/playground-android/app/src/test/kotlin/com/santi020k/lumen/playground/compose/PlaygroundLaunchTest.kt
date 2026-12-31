@@ -10,6 +10,13 @@ class PlaygroundLaunchTest {
         assertEquals(PlaygroundDestination.Examples, PlaygroundDestination.fromLaunchValue("EXAMPLES"))
         assertEquals(PlaygroundDestination.Components, PlaygroundDestination.fromLaunchValue(" components "))
         assertEquals(PlaygroundDestination.Settings, PlaygroundDestination.fromLaunchValue("Settings"))
+        assertEquals(PlaygroundDestination.Create, PlaygroundDestination.fromLaunchValue("create"))
+    }
+
+    @Test
+    fun acceptsTheVisibleExploreAndLibraryLabels() {
+        assertEquals(PlaygroundDestination.Examples, PlaygroundDestination.fromLaunchValue(" Explore "))
+        assertEquals(PlaygroundDestination.Components, PlaygroundDestination.fromLaunchValue("LIBRARY"))
     }
 
     @Test
@@ -21,7 +28,7 @@ class PlaygroundLaunchTest {
     @Test
     fun keepsTheDestinationAndExampleContract() {
         assertEquals(
-            listOf("Home", "Examples", "Components", "Settings"),
+            listOf("Home", "Examples", "Create", "Components", "Settings"),
             PlaygroundDestination.entries.map { it.name }
         )
         assertEquals(

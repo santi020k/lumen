@@ -193,48 +193,101 @@ private struct LumenRowButtonBody: View {
 }
 
 /// A compact checkbox mark for rows that carry multi-selection: an 18-point box with a 4-point
-/// radius, a line border when clear and a solid brand fill with a check when checked.
+/// radius, a muted-ink border when clear and enabled (the line when disabled), and a solid brand fill
+/// with a check when checked. `appearance` picks the tinted, outlined or compact mark.
 /// `tint` replaces the brand-solid fill; selection cards pass the brand, as the web card's accent color.
 struct LumenCheckIndicator: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
+    @ScaledMetric(relativeTo: .callout) private var compactSize: CGFloat = LumenCheckIndicatorPalette.compactSize
     let checked: Bool
     var indeterminate = false
     var tint: Color?
+    /// Nil keeps the default mark; selection cards and lists leave it unset.
+    var appearance: LumenCheckboxAppearance? = nil
+    /// The mark's outline; `square` keeps the default box.
+    var shape: LumenCheckboxMarkShape = .square
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 4, style: .continuous)
-        let fill = tint ?? theme.colors.brandSolid
+        let side = appearance == .compact ? compactSize : size
+        let outline = self.shape
+        let shape = RoundedRectangle(
+            cornerRadius: LumenCheckIndicatorPalette.cornerRadius(outline, side: side, compact: appearance == .compact),
+            style: outline == .circular ? .circular : .continuous
+        )
+        let palette = LumenCheckIndicatorPalette.resolve(theme: theme, appearance: appearance, tint: tint,
+                                                         marked: checked || indeterminate, enabled: isEnabled)
         ZStack {
-            shape.fill(checked || indeterminate ? fill : theme.colors.surface)
-            shape.strokeBorder(checked || indeterminate ? fill : theme.colors.line, lineWidth: theme.controlBorderWidth)
+            shape.fill(palette.fill)
+            shape.strokeBorder(palette.border, lineWidth: theme.controlBorderWidth)
             if checked || indeterminate {
-                LumenGlyph(indeterminate ? .minus : .check, size: 12, relativeTo: .callout, color: theme.colors.onBrand)
+                LumenGlyph(indeterminate ? .minus : .check, size: appearance == .compact ? 10 : 12,
+                           relativeTo: .callout, color: palette.glyph)
             }
         }
-        .frame(width: size, height: size)
+        .frame(width: side, height: side)
         .accessibilityHidden(true)
     }
 }
 
+/// Enabled empty boxes use muted ink so their outline stands apart from divider lines.
+struct LumenCheckIndicatorPalette: Equatable {
+    static let compactSize: CGFloat = 16
+
+    /// The mark's corner radius: 4 points (3 compact) for `square`, a third of the side for
+    /// `rounded`, and half the side for `circular`.
+    static func cornerRadius(_ shape: LumenCheckboxMarkShape, side: CGFloat, compact: Bool) -> CGFloat {
+        switch shape {
+        case .square: compact ? 3 : 4
+        case .rounded: side / 3
+        case .circular: side / 2
+        }
+    }
+
+    let fill: Color
+    let border: Color
+    let glyph: Color
+
+    static func resolve(theme: LumenTheme, appearance: LumenCheckboxAppearance?, tint: Color? = nil,
+                        marked: Bool, enabled: Bool) -> Self {
+        let colors = theme.colors
+        let solid = tint ?? colors.brandSolid
+        guard marked else {
+            return Self(fill: colors.surface, border: enabled ? colors.inkMuted : colors.line, glyph: .clear)
+        }
+        switch appearance {
+        case .tinted:
+            let brand = tint ?? colors.brand
+            return Self(fill: colors.brandSoft, border: brand, glyph: brand)
+        case .outlined:
+            return Self(fill: colors.surface, border: solid, glyph: solid)
+        case nil, .solid, .compact:
+            return Self(fill: solid, border: solid, glyph: colors.onBrand)
+        }
+    }
+}
+
 /// A radio mark from `.ui-radio-group input[type="radio"]`: a round well with a muted border when
-/// clear, and a brand-solid ring around an on-brand dot when selected. It shares the check
+/// clear, and a contrasting center dot when selected. It shares the check
 /// indicator's size so checkbox and radio rows line up. `tint` replaces the brand-solid ring;
 /// selection cards pass the brand, as the web card's checked radio does.
 struct LumenRadioIndicator: View {
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.lumenTheme) private var theme
     @ScaledMetric(relativeTo: .callout) private var size: CGFloat = 18
     let selected: Bool
     var tint: Color?
+    var solid = true
 
     var body: some View {
         let ring = tint ?? theme.colors.brandSolid
         ZStack {
-            Circle().fill(selected ? ring : theme.colors.surface)
-            Circle().strokeBorder(selected ? ring : LumenRadioIndicatorStyle.border(theme),
+            Circle().fill(selected && solid ? ring : theme.colors.surface)
+            Circle().strokeBorder(selected ? ring : LumenRadioIndicatorStyle.emptyBorder(theme, enabled: isEnabled),
                                   lineWidth: theme.controlBorderWidth)
             if selected {
-                Circle().fill(theme.colors.onBrand)
+                Circle().fill(solid ? theme.colors.onBrand : ring)
                     .frame(width: size * LumenRadioIndicatorStyle.dotRatio, height: size * LumenRadioIndicatorStyle.dotRatio)
             }
         }
@@ -251,6 +304,12 @@ enum LumenRadioIndicatorStyle {
 
     static func border(_ theme: LumenTheme) -> Color {
         lumenColorMix(theme.colors.inkMuted, borderWeight, theme.colors.line)
+    }
+
+    /// The empty radio ring. Enabled rings take the full muted ink, as empty checkboxes do, so an
+    /// unselected option stands apart from divider lines; disabled rings fall back to the line.
+    static func emptyBorder(_ theme: LumenTheme, enabled: Bool) -> Color {
+        enabled ? theme.colors.inkMuted : theme.colors.line
     }
 }
 

@@ -5,6 +5,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { renderToString } from 'react-dom/server'
 
 import { afterEach, expect, test, vi } from 'vitest'
+import { Field, Form, Input } from './components.js'
 import {
   isLumenFormControl,
   type LumenFormWorkflow,
@@ -42,6 +43,7 @@ afterEach(async () => {
     })
   for (const container of containers.splice(0)) container.remove()
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const control = (container: HTMLElement, selector: string): HTMLInputElement => {
@@ -58,7 +60,8 @@ const input = async (element: HTMLInputElement, value: string) => {
   })
 }
 
-test('validates an unnamed required control on its first blur', async () => {
+test('validates an unnamed required control on its first blur without randomUUID', async () => {
+  vi.stubGlobal('crypto', {})
   let current: LumenFormWorkflow | undefined
   const { container } = await mount(() => {
     current = useLumenFormWorkflow()
@@ -90,6 +93,63 @@ test('validates an unnamed required control on its first blur', async () => {
 
   await input(field, 'valid')
   expect(current.errors).toEqual([])
+})
+
+test('field props expose the name and first visible error after blur and clear it on correction', async () => {
+  let current: LumenFormWorkflow | undefined
+  const { container } = await mount(() => {
+    current = useLumenFormWorkflow({
+      validateControl: field => (field.value.includes('@') ? '' : 'Enter an email address.')
+    })
+
+    return createElement(
+      Form,
+      current.formProps,
+      createElement(
+        Field,
+        { label: 'Email', ...current.getFieldProps('email') },
+        createElement(Input, { id: 'email-control' })
+      ),
+      createElement(Field, { label: 'Other', ...current.getFieldProps('other') }, createElement(Input))
+    )
+  })
+  const get = () => {
+    if (!current) throw new Error('Missing workflow')
+
+    return current
+  }
+  const field = control(container, '#email-control')
+  const error = container.querySelector<HTMLParagraphElement>('#email-control-error')
+
+  expect(field.name).toBe('email')
+  expect(field.labels?.[0]?.textContent).toBe('Email')
+  expect(error?.hidden).toBe(true)
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email' })
+
+  await act(async () => {
+    field.focus()
+
+    field.blur()
+
+    await Promise.resolve()
+  })
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email', error: 'Enter an email address.' })
+  expect(get().getFieldProps('other')).toEqual({ name: 'other' })
+  expect(get().getFieldProps('email')).not.toHaveProperty('id')
+  expect(field.id).toBe('email-control')
+  expect(field.getAttribute('aria-invalid')).toBe('true')
+  expect(field.getAttribute('aria-describedby')).toBe(error?.id)
+  expect(error?.hidden).toBe(false)
+  expect(error?.textContent).toBe('Enter an email address.')
+
+  await input(field, 'ada@example.com')
+
+  expect(field.hasAttribute('aria-invalid')).toBe(false)
+  expect(error?.hidden).toBe(true)
+
+  expect(get().getFieldProps('email')).toEqual({ name: 'email' })
 })
 
 test('tracks saved values, revalidates dependent fields and drops removed or disabled errors', async () => {
@@ -233,7 +293,8 @@ test('includes externally associated controls and keeps server field feedback ty
   expect(document.activeElement).toBe(control(container, '#external'))
 })
 
-test('repeatable rows retain identity and compose batched updates', async () => {
+test('repeatable rows retain identity and compose batched updates without randomUUID', async () => {
+  vi.stubGlobal('crypto', {})
   let rows: ReturnType<typeof useLumenFieldArray<string>> | undefined
   await mount(() => {
     rows = useLumenFieldArray(['one', 'two'])
@@ -262,6 +323,12 @@ test('repeatable rows retain identity and compose batched updates', async () => 
     get().move('missing', 1)
   })
   expect(get().items.map(item => item.id)).toEqual([two.id, added])
+  await act(async () => {
+    await Promise.resolve()
+    get().append('four')
+    get().append('five')
+  })
+  expect(new Set([one.id, ...get().items.map(item => item.id)]).size).toBe(5)
 })
 
 test('async checks ignore superseded success, canceled errors and completion after unmount', async () => {

@@ -24,20 +24,23 @@ jobs:
     name: Verify lumen-gpui
     # gpui builds on macOS without extra system libraries.
     runs-on: xcode-27
-    # Generous: the job may wait for lumen-gpui-theme to reach crates.io before it compiles.
+    # Generous: the job may wait for lumen-gpui-theme to reach crates.io before packaging.
     timeout-minutes: 90
     # No OIDC permission here: build scripts and tests run before any registry credential exists.
     permissions:
       contents: read
-    env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
+
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
 
       - name: Resolve and validate version
         id: version
@@ -75,6 +78,21 @@ jobs:
 
       - name: Validate documented versions
         run: node scripts/sync-gpui-version.mjs --check
+
+      - name: Install the stable Rust toolchain
+        run: |
+          # Pinned to the toolchain that validated this release: a newer stable can add lints that
+          # would fail a rerun from the immutable release tag.
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.101.0
+
+      - name: Check, lint, and test the crate
+        working-directory: packages/gpui
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features --locked -- -D warnings
+          cargo clippy --lib --no-default-features --locked -- -D warnings
+          cargo test --all-features --locked
 
       # cargo package replaces the lumen-gpui-theme path dependency with its crates.io release, so
       # the theme version this commit pins must be on crates.io first. The Release workflow
@@ -119,21 +137,9 @@ jobs:
             sleep 30
           done
 
-      - name: Install the stable Rust toolchain
-        run: |
-          # Pinned to the toolchain that validated this release: a newer stable can add lints that
-          # would fail a rerun from the immutable release tag.
-          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
-          rustup default 1.100.0
-
-      - name: Check, lint, test, and package the crate
+      - name: Package the crate against published dependencies
         working-directory: packages/gpui
-        run: |
-          cargo fmt --check
-          cargo clippy --all-targets --all-features --locked -- -D warnings
-          cargo clippy --lib --no-default-features --locked -- -D warnings
-          cargo test --all-features --locked
-          cargo package --locked
+        run: cargo package --locked
 
   publish:
     name: Publish lumen-gpui
@@ -147,14 +153,15 @@ jobs:
     env:
       LUMEN_GPUI_VERSION: ${{ needs.verify.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Check for an existing crates.io release
         id: registry
@@ -200,13 +207,21 @@ jobs:
     permissions:
       contents: read
     env:
-      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
       LUMEN_GPUI_VERSION: ${{ needs.verify.outputs.version }}
     steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts/apple-toolchain.mjs
+          sparse-checkout-cone-mode: false
+      - name: Select the newest stable Xcode
+        run: node scripts/apple-toolchain.mjs github-env >> "$GITHUB_ENV"
+
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Smoke-test the published crate
         run: |

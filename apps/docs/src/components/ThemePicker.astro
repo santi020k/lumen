@@ -11,6 +11,7 @@ import {
   Label,
   SearchField
 } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
 
 import { defaultThemeFamily, siteThemeFamilies } from '../data/site-themes'
 
@@ -64,7 +65,7 @@ const descriptionId = `${id}-description`
         <DialogTitle id={titleId}>Choose your theme</DialogTitle>
         <p id={descriptionId}>Explore a different palette and personality. Your color mode stays the same.</p>
       </div>
-      <DialogClose variant="ghost" size="icon" aria-label="Close theme picker">
+      <DialogClose {...buttons.icon} aria-label="Close theme picker">
         <Icon decorative name="x" size="sm" />
       </DialogClose>
     </div>

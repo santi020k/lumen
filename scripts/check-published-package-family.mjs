@@ -24,6 +24,8 @@ const auditPackagesMode = process.argv.includes('--audit-packages')
 const lockfileArgument = readArgument('--lockfile')
 
 const publishedPackagesSource = readArgument('--published-packages') ?? process.env.PUBLISHED_PACKAGES
+// The release manifest from the first parent on main; ordinary releases then audit its new or changed packages.
+const previousReleaseManifestArgument = readArgument('--previous-release-manifest')
 
 const readPublishedPackages = source => {
   const entries = JSON.parse(source)
@@ -44,8 +46,9 @@ const readPublishedPackages = source => {
 // Every package shares the umbrella's major (see "Shared major versions" in CONTRIBUTING.md), so each
 // initial major release from 2.0.0 onward publishes the whole npm family at exactly `X.0.0`.
 const initialMajorRelease = /^([1-9]\d*)\.0\.0$/u.exec(version)
+const coordinatedMajorRelease = initialMajorRelease !== null && Number(initialMajorRelease[1]) >= 2
 
-if (!initialMajorRelease || Number(initialMajorRelease[1]) < 2) {
+if (!coordinatedMajorRelease && !previousReleaseManifestArgument) {
   if (auditPackagesMode) {
     process.stdout.write(`${JSON.stringify(readPublishedPackages(publishedPackagesSource || '[]'))}\n`)
 
@@ -76,8 +79,17 @@ let expectedPackages = Object.entries(releaseManifest.release?.npm?.packages ?? 
 
 assert.ok(expectedPackages.length > 0, 'The release manifest must list the coordinated npm package family')
 
-// The workflow verifies that the major tag strictly precedes this companion release.
-if (process.argv.includes('--after-major-release')) {
+if (!coordinatedMajorRelease) {
+  const previousReleaseManifest = JSON.parse(
+    await readFile(resolve(repositoryRoot, previousReleaseManifestArgument), 'utf8')
+  )
+
+  const previousPackages = previousReleaseManifest?.release?.npm?.packages ?? {}
+
+  // First publications are absent from the previous manifest; retries compare against the same parent.
+  expectedPackages = expectedPackages.filter(entry => previousPackages[entry.name]?.version !== entry.version)
+} else if (process.argv.includes('--after-major-release')) {
+  // The workflow verifies that the major tag strictly precedes this companion release.
   assert.ok(
     expectedPackages.some(entry => entry.version !== version),
     'A major release needs the full family audit'
@@ -114,7 +126,9 @@ if (lockfileArgument) {
 } else {
   assert.ok(
     publishedPackagesSource,
-    `Initial Lumen ${version.split('.')[0]} publication requires the Changesets published-packages output`
+    coordinatedMajorRelease
+      ? `Initial Lumen ${version.split('.')[0]} publication requires the Changesets published-packages output`
+      : `Lumen ${version} verification requires --lockfile or the published-packages output`
   )
 
   actualPackages = readPublishedPackages(publishedPackagesSource)
@@ -123,7 +137,13 @@ if (lockfileArgument) {
 assert.deepEqual(
   actualPackages,
   expectedPackages,
-  `Initial Lumen ${version.split('.')[0]} publication must publish the complete coordinated npm package family`
+  coordinatedMajorRelease
+    ? `Initial Lumen ${version.split('.')[0]} publication must publish the complete coordinated npm package family`
+    : `Lumen ${version} must publish every new or version-changed npm package`
 )
 
-process.stdout.write(`Verified all ${expectedPackages.length} coordinated npm packages at ${version}.\n`)
+process.stdout.write(
+  coordinatedMajorRelease
+    ? `Verified all ${expectedPackages.length} coordinated npm packages at ${version}.\n`
+    : `Verified ${expectedPackages.length} new or version-changed npm packages for ${version}.\n`
+)

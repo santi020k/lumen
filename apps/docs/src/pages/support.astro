@@ -1,5 +1,6 @@
 ---
 import { Badge, ButtonLink, Card, Grid, Icon, Link, Stack } from '@santi020k/lumen-astro'
+import { lumenButtonLinkPresets as linkPresets } from '@santi020k/lumen-core'
 
 import { communityLinks } from '../data/community'
 import BaseLayout from '../layouts/BaseLayout.astro'
@@ -87,7 +88,7 @@ const stages = [
               </Stack>
               <small>{path.destination}</small>
               <div>
-                <ButtonLink href={path.href} newTab={path.href.startsWith('https:')} showArrow variant="secondary">
+                <ButtonLink {...linkPresets.related} href={path.href} newTab={path.href.startsWith('https:')}>
                   {path.title}
                 </ButtonLink>
               </div>

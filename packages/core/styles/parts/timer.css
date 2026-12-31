@@ -13,6 +13,7 @@
     align-items: baseline;
     color: hsl(var(--ink));
     font-variant-numeric: tabular-nums;
+    font-weight: 600;
     white-space: nowrap;
   }
 }

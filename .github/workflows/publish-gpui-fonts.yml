@@ -29,9 +29,11 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
 
       - name: Resolve and validate version
@@ -76,8 +78,8 @@ jobs:
         run: |
           # Pinned to the toolchain that validated this release: a newer stable can add lints that
           # would fail a rerun from the immutable release tag.
-          rustup toolchain install 1.100.0 --profile minimal --component rustfmt,clippy
-          rustup default 1.100.0
+          rustup toolchain install 1.101.0 --profile minimal --component rustfmt,clippy
+          rustup default 1.101.0
 
       - name: Check, lint, test, and package the crate
         working-directory: packages/gpui-fonts
@@ -98,14 +100,15 @@ jobs:
     env:
       LUMEN_GPUI_FONTS_VERSION: ${{ needs.verify.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Check for an existing crates.io release
         id: registry
@@ -156,7 +159,7 @@ jobs:
       - name: Install the stable Rust toolchain
         run: |
           rustup toolchain install stable --profile minimal
-          rustup default stable
+          echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
 
       - name: Smoke-test the published crate
         run: |

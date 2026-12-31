@@ -1,0 +1,263 @@
+---
+import { type LumenChartLabels, resolveLumenChartLabels } from '@santi020k/lumen-core'
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+
+import {
+  createLumenSlopeModel,
+  getLumenSummaryToneColor,
+  type LumenSlopeDatum,
+  type LumenSlopeDomain
+} from '@santi020k/lumen-core/summary-charts'
+import { createLumenAstroRenderId } from '../internal/render-id.js'
+import DataLegend from './DataLegend.astro'
+
+interface Props extends Omit<HTMLAttributes<'figure'>, 'aria-label' | 'aria-labelledby'> {
+  /** Visible chart title and accessible name of the figure. */
+  label: string
+  /**
+   * One row per category with its before and after values. Both columns share one domain so their
+   * slopes compare honestly. Use null for a missing value; non-finite numbers make the data invalid.
+   */
+  data: readonly LumenSlopeDatum[]
+  /** Fixed shared domain. Omitted bounds come from the data; a domain that clips a value is invalid. */
+  domain?: Partial<LumenSlopeDomain>
+  className?: string
+  /** Optional text shown under the title and linked as the figure description. */
+  description?: string
+  /** Visible heading of the first column. */
+  beforeLabel?: string
+  /** Visible heading of the second column. */
+  afterLabel?: string
+  formatValue?: (value: number) => string
+  /** Shows the legend with visible labels and before and after values. Defaults to true. */
+  showLegend?: boolean
+  labels?: Partial<LumenChartLabels>
+}
+
+const {
+  label,
+  data,
+  domain,
+  description,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+  formatValue = String,
+  showLegend = true,
+  labels,
+  id,
+  class: classProp,
+  className,
+  ...props
+} = Astro.props
+const text = resolveLumenChartLabels(labels)
+const model = createLumenSlopeModel(data, domain === undefined ? {} : { domain })
+const baseId = id || createLumenAstroRenderId(Astro.request, 'ui-slope-chart')
+const titleId = `${baseId}-title`
+const descriptionId = `${baseId}-description`
+const format = (value: number | null): string => (value === null ? text.notAvailable : formatValue(value))
+const legend = model.rows.map(row => ({
+  label: row.label,
+  value: `${format(row.before)} → ${format(row.after)}`,
+  tone: row.tone
+}))
+const summary = model.rows
+  .map(row => `${row.label}: ${beforeLabel} ${format(row.before)}, ${afterLabel} ${format(row.after)}`)
+  .join('; ')
+const percent = (position: number): string => `${position * 100}%`
+---
+<figure
+{...props}
+id={baseId}
+class:list={['ui-slope-chart', classProp, className]}
+aria-labelledby={titleId}
+aria-describedby={description ? descriptionId : undefined}
+>
+  <figcaption class="ui-slope-chart__header">
+    <span class="ui-slope-chart__title" id={titleId}>{label}</span>
+    {description && <span class="ui-slope-chart__description" id={descriptionId}>{description}</span>}
+  </figcaption>
+  {!model.valid || model.empty ?
+<p class="ui-slope-chart__empty" role="status">{model.valid ? text.empty : text.invalidData}</p> :
+(
+<div class="ui-slope-chart__body">
+    <div class="ui-slope-chart__frame">
+      <div class="ui-slope-chart__columns" aria-hidden="true">
+        <span>{beforeLabel}</span>
+        <span>{afterLabel}</span>
+      </div>
+      <div class="ui-slope-chart__area">
+        <div class="ui-slope-chart__ticks" aria-hidden="true">
+          <span>{formatValue(model.domain.max)}</span>
+          <span>{formatValue(model.domain.min)}</span>
+        </div>
+        <div class="ui-slope-chart__plot" role="img" aria-label={`${label}. ${summary}`}>
+          <svg class="ui-slope-chart__lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <line class="ui-slope-chart__axis" x1="0" y1="0" x2="0" y2="100" />
+            <line class="ui-slope-chart__axis" x1="100" y1="0" x2="100" y2="100" />
+            {model.rows.map((row, index) => row.beforePosition !== null && row.afterPosition !== null && (
+<line
+class="ui-slope-chart__line"
+x1="0"
+y1={row.beforePosition * 100}
+x2="100"
+y2={row.afterPosition * 100}
+style={{ '--ui-slope-color': getLumenSummaryToneColor(row.tone, index) }}
+/>
+))}
+          </svg>
+          {model.rows.map((row, index) => (
+<span class="ui-slope-chart__series" style={{ '--ui-slope-color': getLumenSummaryToneColor(row.tone, index) }} aria-hidden="true">
+            {row.beforePosition !== null && <span class="ui-slope-chart__dot" style={{ left: '0%', top: percent(row.beforePosition) }} />}
+            {row.afterPosition !== null && <span class="ui-slope-chart__dot" style={{ left: '100%', top: percent(row.afterPosition) }} />}
+          </span>
+))}
+        </div>
+      </div>
+    </div>
+    {showLegend && <DataLegend class="ui-slope-chart__legend" label={`${label}: ${text.chartLegend}`} data={legend} labels={text} />}
+  </div>
+)}
+</figure>
+
+<style>
+  .ui-slope-chart {
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0;
+    color: hsl(var(--ink));
+    container-type: inline-size;
+  }
+
+  .ui-slope-chart__header {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  .ui-slope-chart__title {
+    font-weight: 600;
+  }
+
+  .ui-slope-chart__description {
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+  }
+
+  .ui-slope-chart__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @container (min-width: 32rem) {
+    .ui-slope-chart__body {
+      grid-template-columns: minmax(12rem, 20rem) minmax(0, 1fr);
+    }
+  }
+
+  .ui-slope-chart__frame {
+    --ui-slope-gutter: 3rem;
+    --ui-slope-inset: 0.5rem;
+
+    display: grid;
+    gap: 0.5rem;
+    width: 100%;
+    max-width: 20rem;
+  }
+
+  .ui-slope-chart__columns {
+    display: flex;
+    justify-content: space-between;
+    padding-inline-start: var(--ui-slope-gutter);
+    color: hsl(var(--ink-soft));
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .ui-slope-chart__area {
+    display: grid;
+    grid-template-columns: var(--ui-slope-gutter) minmax(0, 1fr);
+    height: clamp(10rem, 45cqi, 16rem);
+  }
+
+  .ui-slope-chart__ticks {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: calc(var(--ui-slope-inset) - 0.5lh);
+    padding-inline-end: 0.5rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
+  .ui-slope-chart__plot {
+    position: relative;
+    margin: var(--ui-slope-inset);
+  }
+
+  .ui-slope-chart__lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .ui-slope-chart__axis {
+    stroke: hsl(var(--line));
+    stroke-width: 1px;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ui-slope-chart__line {
+    stroke: var(--ui-slope-color, hsl(var(--chart-series-1)));
+    stroke-width: 2px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .ui-slope-chart__series {
+    display: contents;
+  }
+
+  .ui-slope-chart__dot {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid hsl(var(--surface));
+    border-radius: 50%;
+    background: var(--ui-slope-color, hsl(var(--chart-series-1)));
+    box-shadow: 0 0 0 1px var(--ui-slope-color, hsl(var(--chart-series-1)));
+    box-sizing: border-box;
+    transform: translate(-50%, -50%);
+  }
+
+  .ui-slope-chart__empty {
+    margin: 0;
+    padding: 1rem;
+    border: 1px dashed hsl(var(--line));
+    border-radius: 0.5rem;
+    color: hsl(var(--ink-muted));
+    font-size: 0.875rem;
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    .ui-slope-chart__line,
+    .ui-slope-chart__axis {
+      stroke: CanvasText;
+    }
+
+    .ui-slope-chart__dot {
+      background: CanvasText;
+      box-shadow: none;
+    }
+  }
+</style>

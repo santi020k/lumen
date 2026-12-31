@@ -228,7 +228,7 @@ for (const width of [390, 1280]) {
         await section.getByRole('button', { name: stage, exact: true }).click()
         await expect(section.getByText(`Previewing ${stage.toLowerCase()}.`, { exact: true })).toBeVisible()
       }
-      const workspace = section.getByLabel('Workspace name', { exact: true })
+      const workspace = section.getByRole('textbox', { name: 'Workspace name', exact: true })
 
       await workspace.fill('   ')
       await expect(section.getByRole('button', { name: 'Continue' })).toBeDisabled()

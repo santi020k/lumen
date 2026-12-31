@@ -73,10 +73,17 @@ options={[
             { value: 'blank', label: 'Essential screen' },
 { value: 'analytics-dashboard', label: 'Analytics dashboard · web' },
             { value: 'saas-admin', label: 'SaaS admin · web' },
-{ value: 'auth-onboarding', label: 'Authentication and onboarding · web' }
+{ value: 'auth-onboarding', label: 'Authentication and onboarding · web' },
+            { value: 'saas', label: 'Team and billing · React' },
+            { value: 'finance', label: 'Personal finance · React' },
+            { value: 'commerce', label: 'Store and checkout · React' },
+            { value: 'productivity', label: 'Board and schedule · React' },
+            { value: 'ai', label: 'AI workspace · React' },
+            { value: 'desktop', label: 'Desktop notebook · React and Tauri' },
+            { value: 'settings', label: 'Profile and settings · native' }
           ]}
                                                                        /></Field>
-          <p class="create-help">Native starters use the essential screen and named themes. Custom hue exports and dashboard templates target web apps.</p>
+          <p class="create-help">Choose React for the six sample apps. Native starters include an essential screen or editable settings and use named themes.</p>
           <Stack align="start" gap="related">
             <CopyButton label="Copy configuration link" copiedLabel="Configuration link copied" errorLabel="Could not copy configuration link" recoveryLabel="Copy configuration link manually" disabled data-create-share>
               <Icon name="link" decorative /> Copy configuration link
@@ -98,7 +105,7 @@ options={[
               <div class="create-metrics" data-create-metrics hidden><Stat label="Active projects" value="12" /><Stat label="Completed" value="86%" /></div>
               <Field><Label for="create-preview-name">Workspace name</Label><Input id="create-preview-name" value="Example studio" /></Field>
               <label class="create-check"><Checkbox />Keep me updated</label>
-              <Stack direction="horizontal" gap="related" wrap><Button type="button" data-create-preview-action>Continue</Button><Button type="button" variant="outline">Explore</Button></Stack>
+              <Stack direction="horizontal" gap="related" wrap><Button data-create-preview-action>Continue</Button><Button variant="outline">Explore</Button></Stack>
               <p role="status" data-create-preview-status></p>
             </Stack>
           </Card>
@@ -120,7 +127,7 @@ options={[
               <Fragment slot="error"><Icon name="x" decorative /> Could not copy preview command</Fragment>
             </CopyButton>
           </Stack>
-          <Button type="button" variant="outline" data-create-download>Download configuration</Button>
+          <Button variant="outline" data-create-download>Download configuration</Button>
           <ButtonLink href="/docs/theme-playground" variant="inline" data-create-theme-link>Refine your colors</ButtonLink>
         </Stack>
         <p class="create-help">Run the preview in your terminal. Remove <code>--dry-run</code> to write files into <code>my-lumen-app</code>. Existing files cause a conflict before writing; dependencies are installed separately.</p>

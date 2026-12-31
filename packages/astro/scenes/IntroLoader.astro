@@ -1,0 +1,19 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+import '../styles/foundation.css'
+import '@santi020k/lumen-core/styles/scenes.css'
+
+import { type LumenSceneOptions, lumenSceneAttributes } from '@santi020k/lumen-core/scenes'
+
+type Props = HTMLAttributes<'div'> & Pick<LumenSceneOptions, 'storageKey' | 'delay'>
+
+const { storageKey, delay, ...rest } = Astro.props
+---
+<lumen-intro-loader {...rest} {...lumenSceneAttributes({ storageKey, delay })} aria-hidden="true" inert><slot /></lumen-intro-loader>
+
+<script>
+  import { defineLumenScenes } from '@santi020k/lumen-core/scenes'
+
+  defineLumenScenes(['IntroLoader'])
+</script>

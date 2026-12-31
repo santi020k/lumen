@@ -110,7 +110,19 @@ const bindScrollCue = (root: HTMLElement): ScrollCueBinding | undefined => {
 
       updateDescription(viewport, id, false)
     },
-    measure: () => root.isConnected && hasOverflow(viewport),
+    measure: () => {
+      if (!root.isConnected) return false
+      // Even checkVisibility() without the option can force layout in a skipped subtree.
+      // ResizeObserver reports the viewport once it renders.
+      if (
+        observer &&
+        typeof viewport.checkVisibility === 'function' &&
+        !viewport.checkVisibility({ contentVisibilityAuto: true })
+      )
+        return previousVisibility ?? false
+
+      return hasOverflow(viewport)
+    },
     render: visible => {
       if (!active || !root.isConnected || previousVisibility === visible || !root.matches(scrollCueScope.selector))
         return

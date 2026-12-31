@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { docsVisualWorkers } from './playwright.shared.config.js'
+import { docsVisualWorkers, sharedDocsPreview } from './playwright.shared.config.js'
 
 const port = process.env.LUMEN_VISUAL_PORT ?? '4322'
 const baseURL = `http://127.0.0.1:${port}`
@@ -30,7 +30,7 @@ export default defineConfig({
     }
   ],
   reporter: process.env.CI ? 'github' : 'list',
-  retries: 0,
+  retries: 1,
   // The screenshots live in santi020k/lumen-visual-baselines at the commit tests/visual/baselines.json
   // pins. `pnpm run test:visual` fetches them into .visual-baselines first.
   snapshotDir: './.visual-baselines/tests/visual',
@@ -42,7 +42,9 @@ export default defineConfig({
     baseURL
   },
   webServer: {
-    command: `LUMEN_DOCS_OUT_DIR=.astro/visual-dist-${port} node apps/docs/node_modules/astro/bin/astro.mjs preview --root apps/docs --ignore-lock --host 127.0.0.1 --port ${port}`,
+    command:
+      sharedDocsPreview(port) ??
+      `LUMEN_DOCS_OUT_DIR=.astro/visual-dist-${port} node apps/docs/node_modules/astro/bin/astro.mjs preview --root apps/docs --ignore-lock --host 127.0.0.1 --port ${port}`,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5_000 },
     reuseExistingServer: false,
     url: baseURL

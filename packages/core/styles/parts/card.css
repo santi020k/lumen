@@ -137,13 +137,7 @@
 }
 
 @layer lumen.components {
-  .ui-card > :where(*) {
-    min-width: 0;
-    margin: 0;
-  }
-}
-
-@layer lumen.components {
+  .ui-card > :where(*),
   .ui-card__header > :where(*) {
     min-width: 0;
     margin: 0;
@@ -163,12 +157,7 @@
 }
 
 @layer lumen.components {
-  .ui-card > :where([hidden]:not([hidden="until-found"])) {
-    display: none;
-  }
-}
-
-@layer lumen.components {
+  .ui-card > :where([hidden]:not([hidden="until-found"])),
   .ui-card > :where(.ui-card__header, .ui-card__content, .ui-card__footer):empty {
     display: none;
   }

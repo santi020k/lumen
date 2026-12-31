@@ -1,5 +1,6 @@
 //! [`Heatmap`]: a grid of values colored on a sequential or diverging scale.
 
+use crate::charts::frame::ChartDisclosure;
 use dioxus::prelude::*;
 
 use super::activation::{ChartDatumActivation, DatumAction};
@@ -239,7 +240,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
             class: "ui-chart__plot",
             role: "region",
             tabindex: "0",
-            hidden: !has_cells,
+            hidden: (!has_cells).then_some(true),
             svg {
                 "aria-hidden": "true",
                 "style": "{svg_style}",
@@ -310,8 +311,7 @@ pub fn Heatmap(props: HeatmapProps) -> Element {
             }
         }
         if props.show_table {
-            details { class: "ui-chart__data",
-                summary { "{labels.view_data}" }
+            ChartDisclosure { label: labels.view_data.clone(),
                 div { aria_label: "{labels.chart_data}", role: "group", tabindex: "0",
                     table {
                         thead {

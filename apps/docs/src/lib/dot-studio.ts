@@ -8,38 +8,66 @@ import {
   type DotComposition,
   type DotProject,
   type DotProperty,
+  dotDensityLimit,
   dotFrameRanges,
   dotPlaybackPosition,
   dotProjectDuration,
   dotProperties,
-  normalizeDotComposition
+  normalizeDotComposition,
+  pictureCount
 } from '@santi020k/lumen-core/dot-studio'
-import {
-  decodePresetQuery,
-  decodeScenes,
-  encodeScenes,
-  maxStudioScenes,
-  modes,
-  type StudioScene,
-  sceneTitle
-} from './dot-studio-scenes.js'
+import { maxStudioScenes, modes, type StudioScene, sceneTitle } from './dot-studio-scenes.js'
 import { createCatalogSvg, filterIconEntries, type IconEntry, parseIconEntries } from './icon-catalog.js'
 import { studioCode, textAttribute } from './studio-code.js'
-import { importMark, sampleAudio, samplePicture } from './studio-input.js'
-import { initialScene, motionScenes, presets, projectFor, sceneFromArt, studioArt } from './studio-presets.js'
+import {
+  initialProject,
+  maxProjectBytes,
+  openStudioProject,
+  readStudioFile,
+  type StudioHost,
+  type StudioState,
+  saveStudioFile,
+  studioLinks
+} from './studio-document.js'
+import { importMark, sampleAudio, samplePhoto, samplePicture } from './studio-input.js'
+import { bindStudioLayers } from './studio-layers.js'
+import {
+  imagePalette,
+  matchImagePalette,
+  photoControls,
+  photoControlText,
+  readImagePalette
+} from './studio-photo-controls.js'
+import {
+  photoImport,
+  readImageStyle,
+  readUploadIntent,
+  storedImageStyle,
+  withoutUploadIntent
+} from './studio-photo-import.js'
+import {
+  initialScene,
+  presetProject,
+  presets,
+  projectFor,
+  type StudioLayer,
+  type StudioProject,
+  sceneFromArt,
+  studioArt
+} from './studio-presets.js'
 
 export { studioCode } from './studio-code.js'
 
-const compositionCode = (project: DotProject, target: string, link: string) => {
+export const compositionCode = (project: DotProject, target: string, link: string) => {
   if (target === 'embed')
-    return `<iframe title="Dot artwork" src="${textAttribute(link.replace('/dots#', '/dots/embed#'))}" width="100%" height="400" loading="lazy"></iframe>`
+    return `<iframe title="Dot artwork" src="${textAttribute(link)}" width="100%" height="400" loading="lazy"></iframe>`
   const json = JSON.stringify(project)
   const name = project.scenes.length > 1 ? 'Sequence' : 'Scene'
   if (target === 'elements') {
     const tag = `lumen-dot-${name.toLowerCase()}`
     return `<${tag} config="${textAttribute(json)}"></${tag}>`
   }
-  return `<Dot${name} config={${JSON.stringify(json).replaceAll('<', '\\u003c')}} />`
+  return `<Dot${name} config={${json.replaceAll('<', '\\u003c')}} />`
 }
 
 export const initDotStudio = () => {
@@ -95,6 +123,13 @@ export const initDotStudio = () => {
     find(`output[for="${id}"]`).textContent = text
   }
   let scenes: StudioScene[] = [initialScene()]
+  const host: StudioHost = {}
+  for (const option of ['studioUrl', 'embedUrl', 'initialScenes'] as const) {
+    const value = root.dataset[option]
+    if (value) host[option] = value
+  }
+  let layers: StudioLayer[] = []
+  let activeLayer = -1
   let selected = 0
   let playing = 0
   let syncing = false
@@ -103,13 +138,32 @@ export const initDotStudio = () => {
   let localUrl = ''
   let localLevels = ''
   let pending = ''
+  let styleScene: StudioScene | undefined
   let iconList: IconEntry[] = []
   let visibleIcons: IconEntry[] = []
-  const undo: string[] = [],
-    redo: string[] = []
-  const current = () => scenes[selected] ?? initialScene()
+  const undo: StudioState[] = [],
+    redo: StudioState[] = []
+  const foreground = () => scenes[selected] ?? initialScene()
+  const current = () => layers[activeLayer]?.scene ?? foreground()
+  const setCurrent = (scene: StudioScene) => {
+    const active = layers[activeLayer]
+    if (active) active.scene = scene
+    else {
+      const playback = foreground().playback
+      scenes[selected] = playback ? { ...scene, playback } : scene
+    }
+  }
   const progress = () => Number(field('position').value) / 1000
-  const snapshot = () => `${selected}|${encodeScenes(scenes)}`
+  const snapshot = (): StudioState => structuredClone({ selected, activeLayer, scenes, layers })
+  const loadProject = (project: StudioProject, scene = 0, layer = -1) => {
+    scenes = project.scenes
+    layers = project.layers
+    selected = scene
+    activeLayer = layer
+    animate = true
+    pending = ''
+    if (current().mode === 'icon') void fetchIcons()
+  }
   const previous = (id = '') => {
     if (!id || pending !== id) {
       undo.push(snapshot())
@@ -122,13 +176,10 @@ export const initDotStudio = () => {
     button('[data-undo]').disabled = !undo.length
     button('[data-redo]').disabled = !redo.length
   }
-  const restore = (value: string) => {
-    const mark = value.indexOf('|')
-    scenes = decodeScenes(value.slice(mark + 1))
-    selected = Math.min(scenes.length - 1, Number(value.slice(0, mark)) || 0)
-    animate = true
-    pending = ''
+  const restore = (value: StudioState) => {
+    loadProject(value, value.selected, value.activeLayer)
     refresh()
+    syncLayerDialog()
   }
   const travel = (back: boolean) => {
     const value = (back ? undo : redo).pop()
@@ -150,17 +201,19 @@ export const initDotStudio = () => {
     for (const node of all('[data-tab]')) node.hidden = node.dataset.tab !== setting('inspector')
     find('.inspector-scroll').scrollTop = 0
   }
-  const paintThumb = (canvas: HTMLCanvasElement, art: DotComposition) => {
-    createDotRenderer({ scenes: [art], layers: [], playback: 'loop' }, 360)(canvas, 0)
+  const paintThumb = (canvas: HTMLCanvasElement, project: DotProject, limit = 360) => {
+    createDotRenderer(project, limit)(canvas, 0)
   }
   const keys = () => {
     const art = studioArt(current())
     const prop = dotProperties.find(name => name === field('key-property').value) ?? 'size'
     const slider = control('#key-value', HTMLInputElement)
     const [lo, hi] = dotFrameRanges[prop]
-    slider.min = String(lo)
-    slider.max = String(hi)
-    slider.step = prop === 'density' ? '10' : '.05'
+    const count = prop === 'density' ? pictureCount(art.pixels) : 0
+    slider.min = String(count ? Math.min(lo, count) : lo)
+    slider.max = String(prop === 'density' ? dotDensityLimit(art.pattern, art.pixels) : hi)
+    const densityStep = count ? '1' : '10'
+    slider.step = prop === 'density' ? densityStep : '.05'
     slider.value = String(art[prop])
     output('key-value', slider.value)
     const holder = find('[data-keys]')
@@ -204,16 +257,16 @@ export const initDotStudio = () => {
     clock(head, dotProjectDuration(project))
   }
   const updateCode = () => {
-    const project = projectFor(scenes)
-    const url = new URL(`/dots${encodeScenes(scenes)}`, location.origin).href
-    find('#studio-link').textContent = url
+    const project = projectFor(scenes, layers)
+    const urls = studioLinks(host, location.origin, { scenes, layers })
+    find('#studio-link').textContent = urls.studio
     const target = setting('target')
-    const scene = current()
+    const scene = foreground()
     const example =
       scenes.length === 1 && (scene.mode === 'draw' || scene.mode === 'svg') && scene.cells && target !== 'embed'
         ? studioCode({ ...scene, target, config: JSON.stringify(project) })
         : ''
-    find('#studio-code code').textContent = example || compositionCode(project, target, url)
+    find('#studio-code code').textContent = example || compositionCode(project, target, urls.embed)
   }
   const iconResults = () => {
     visibleIcons = filterIconEntries(iconList, field('studio-icon').value).slice(0, 16)
@@ -252,12 +305,53 @@ export const initDotStudio = () => {
     const scene = current(),
       art = studioArt(scene),
       mode = scene.mode,
-      project = projectFor(scenes)
+      project = projectFor(scenes, layers)
+    const active = layers[activeLayer]
+    // Use the foreground when inspecting a background layer so the preview
+    // and export keep the same canvas color while the artist edits.
+    const photo = Boolean(pictureCount(project.scenes[selected]?.pixels ?? ''))
+    if (photo !== stage.hasAttribute('data-photo-stage')) {
+      stage.toggleAttribute('data-photo-stage', photo)
+      if (setting('background') !== 'transparent') pick('background', photo ? 'black' : 'midnight')
+    }
+    find('[data-layer-count]').textContent = String(1 + layers.length)
+    find('[data-editing-layer]').hidden = !active
+    find('[data-layer-name]').textContent = active?.name ?? ''
+    find('[data-time-label]').textContent = active ? 'Layer cycle' : 'Scene length'
     pick('source', mode)
     pick('tone', scene.tone)
     pick('align', art.align)
     pick('effect', scene.effect)
     for (const section of all('[data-options]')) section.hidden = section.dataset.options !== mode
+    const detail = mode === 'image' ? pictureCount(art.pixels) : 0
+    find('[data-photo-grading]').hidden = !detail
+    find('[data-photo-tip]').hidden = Boolean(detail)
+    // Show the stored style when another image comes into view (scene, layer, undo or preset),
+    // but keep a pending choice while the same scene is edited.
+    if (scene !== styleScene) {
+      styleScene = scene
+      pick('import-style', storedImageStyle(art))
+    }
+    // Image › Detail mirrors Style › Density with the same picture-specific range.
+    for (const id of ['art-density', 'image-density']) {
+      const density = control(`#${id}`, HTMLInputElement)
+      density.min = String(detail ? Math.min(detail, 80) : 80)
+      density.max = String(dotDensityLimit(art.pattern, art.pixels))
+      density.step = detail ? '1' : '10'
+    }
+    control('#art-scale', HTMLInputElement).step = detail ? '0.01' : '0.05'
+    if (detail) {
+      for (const item of photoControls) {
+        const value = art[item.key] ?? item.initial
+        set(`studio-${item.key}`, value)
+        output(`studio-${item.key}`, photoControlText(item, value))
+      }
+      set('studio-palette', matchImagePalette(art))
+      for (const key of ['density', 'glow'] as const) {
+        set(`image-${key}`, art[key])
+        output(`image-${key}`, String(art[key]))
+      }
+    }
     const colorInputs = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]'))
     colorInputs.forEach((input, index) => {
       input.value = art.colors[index] ?? art.colors.at(-1) ?? '#ffffff'
@@ -274,17 +368,22 @@ export const initDotStudio = () => {
     let slot = 'scene'
     if (mark) slot = 'mark'
     if (mode === 'text' || mode === 'signature') slot = mode
+    const signing = mode === 'signature' && (!animate || !layers.length)
+    button('[data-toggle-signature]').hidden = !layers.length
+    button('[data-toggle-signature]').textContent = signing ? 'Preview layers' : 'Edit signature'
+    if (active || (mode === 'signature' && !signing)) slot = 'scene'
+    if (signing) slot = 'signature'
     if (padVisible) slot = 'draw'
     showArt(slot)
     const node = find(`[data-art="${slot}"] > [data-slot]`)
-    if (!padVisible) configure(node, art)
+    if (!padVisible) configure(node, signing ? art : projectFor([foreground()], layers))
     if (mark)
       control('[data-slot=dot-morph] path', SVGPathElement).setAttribute(
         'd',
         createLumenDotDrawingPath(scene.cells) || 'M0 0'
       )
     if (mode === 'text') find('[data-slot=dot-text-value]').textContent = scene.word
-    const incomplete = scenes.some(
+    const incomplete = [...scenes, ...layers.filter(item => !item.hidden).map(item => item.scene)].some(
       item =>
         ((item.mode === 'svg' || item.mode === 'draw') && !item.cells) ||
         ((item.mode === 'icon' || item.mode === 'image') && !item.design?.pixels) ||
@@ -297,7 +396,7 @@ export const initDotStudio = () => {
     find('[data-studio-hint]').textContent = hint
       ? 'Choose a source'
       : `${new Intl.NumberFormat('en').format(art.density)} dots`
-    find('[data-scene-name]').textContent = sceneTitle(scene)
+    find('[data-scene-name]').textContent = active?.name ?? sceneTitle(scene)
     button('[data-preview-drawing]').textContent = padVisible ? 'Animate drawing' : 'Keep drawing'
     button('[data-preview-drawing]').disabled = !scene.cells
     button('[data-copy-target="#studio-link"]').disabled = incomplete
@@ -305,7 +404,7 @@ export const initDotStudio = () => {
     button('[data-add-scene]').disabled = incomplete || scenes.length === maxStudioScenes
     button('[data-play-scenes]').disabled = incomplete || (still() && scenes.length === 1)
     audio.hidden = mode !== 'audio' || !localUrl || localLevels !== JSON.stringify(art.levels)
-    const multiple = scenes.length > 1
+    const multiple = scenes.length > 1 && !active
     for (const el of all('[data-multi]')) el.hidden = !multiple
     find('[data-transition-options]').hidden = !multiple || scene.effect !== 'morph'
     find('[data-scene-count]').textContent = `${scenes.length} / ${maxStudioScenes}`
@@ -318,9 +417,9 @@ export const initDotStudio = () => {
         thumb = item.querySelector('canvas')
       if (label) label.textContent = sceneTitle(entry)
       if (thumb) {
-        const fingerprint = JSON.stringify(entry)
+        const fingerprint = JSON.stringify([entry, project.layers])
         if (thumb.dataset.artwork !== fingerprint) {
-          paintThumb(thumb, studioArt(entry))
+          paintThumb(thumb, projectFor([entry], layers))
           thumb.dataset.artwork = fingerprint
         }
       }
@@ -372,12 +471,13 @@ export const initDotStudio = () => {
     if (stage.getBoundingClientRect().bottom < 100)
       stage.scrollIntoView({ block: 'center', behavior: still() ? 'instant' : 'smooth' })
     if (still()) {
+      activeLayer = -1
       selected = (selected + 1) % scenes.length
       animate = true
       refresh()
       return
     }
-    const project = projectFor(scenes)
+    const project = projectFor(scenes, layers)
     if (transition && scenes.length > 1) {
       const before = project.scenes[(selected + scenes.length - 1) % scenes.length]
       const after = project.scenes[selected]
@@ -410,6 +510,7 @@ export const initDotStudio = () => {
   const activate = (index: number) => {
     if (index < 0 || index >= scenes.length) return
     selected = index
+    activeLayer = -1
     animate = true
     pending = ''
     refresh()
@@ -427,12 +528,53 @@ export const initDotStudio = () => {
       cells: '',
       text: 'Lumen'
     })
-    scenes[selected] = { ...before, mode, design, cells: '', word: 'Lumen' }
+    setCurrent({ ...before, mode, design, cells: '', word: 'Lumen' })
     animate = false
     pick('inspector', 'source')
     tab()
     if (mode === 'icon') void fetchIcons()
   }
+  const previewSource = (position: number) => {
+    const project = projectFor([foreground()], layers)
+    // Scrub one full cycle of the selected layer, keeping the other sources visible.
+    const base = project.scenes[0]
+    if (base && activeLayer >= 0) base.seconds = studioArt(current()).seconds
+    preview(project, position)
+  }
+  const editLayer = (index: number) => {
+    activeLayer = index
+    pending = ''
+    animate = true
+    pick('inspector', 'source')
+    tab()
+    if (current().mode === 'icon') void fetchIcons()
+    refresh()
+    button('[data-layers]').focus({ preventScroll: true })
+  }
+  const syncLayerDialog = bindStudioLayers(
+    root,
+    {
+      backgrounds: () => layers,
+      active: () => activeLayer,
+      foreground,
+      record: () => {
+        previous()
+      },
+      edit: editLayer,
+      refresh: index => {
+        activeLayer = index
+        refresh()
+      }
+    },
+    signal
+  )
+  click('[data-return-foreground]', () => {
+    editLayer(-1)
+  })
+  click('[data-toggle-signature]', () => {
+    animate = !animate
+    refresh()
+  })
   const update = (event: Event) => {
     const el = event.target
     if (
@@ -447,6 +589,7 @@ export const initDotStudio = () => {
       tab()
       return
     }
+    if (name === 'import-style') return
     if (name === 'target') {
       updateCode()
       return
@@ -461,7 +604,7 @@ export const initDotStudio = () => {
     }
     if (id === 'position') {
       stop()
-      preview(projectFor(scenes), progress())
+      preview(projectFor(scenes, layers), progress())
       return
     }
     if (id === 'key-property') {
@@ -472,7 +615,7 @@ export const initDotStudio = () => {
       output(id, value + (id === 'key-position' ? '%' : ''))
       if (id === 'key-position') {
         stop()
-        preview(projectFor([current()]), Number(value) / 100)
+        previewSource(Number(value) / 100)
       }
       return
     }
@@ -488,6 +631,14 @@ export const initDotStudio = () => {
       return
     }
     previous(el.type === 'range' || id === 'studio-text' || id === 'studio-signature' ? id : '')
+    // Color edits should be visible even when starting from Original or Monochrome.
+    if (
+      (name === 'tone' || el.hasAttribute('data-color')) &&
+      art.pattern === 'image' &&
+      pictureCount(art.pixels) &&
+      !art.tint
+    )
+      Object.assign(art, imagePalette(art, 'custom'))
     const property = dotProperties.find(item => item === el.dataset.property)
     if (property) art[property] = Number(value)
     else if (name === 'tone') {
@@ -503,6 +654,7 @@ export const initDotStudio = () => {
     } else if (name === 'align') art.align = normalizeDotComposition({ align: value }).align
     else if (el.hasAttribute('data-color'))
       art.colors = Array.from(root.querySelectorAll<HTMLInputElement>('[data-color]')).map(item => item.value)
+    else if (id === 'studio-palette') Object.assign(art, imagePalette(art, readImagePalette(value)))
     else if (id === 'studio-text' || id === 'studio-signature') {
       scene.word = value
       art.text = value
@@ -552,19 +704,14 @@ export const initDotStudio = () => {
     },
     { signal }
   )
-  const initial = root.dataset.initialScenes
-  const startingScenes = () =>
-    initial ? decodeScenes(initial) : (decodePresetQuery(location.pathname, location.search) ?? [initialScene()])
   const readHash = () => {
-    if (initial && !location.hash.startsWith('#mode=') && root.dataset.initialized) return
+    if (host.initialScenes && !location.hash.startsWith('#mode=') && root.dataset.initialized) return
     root.dataset.initialized = 'true'
-    scenes = location.hash.startsWith('#mode=') ? decodeScenes(location.hash) : startingScenes()
-    selected = 0
-    animate = true
+    loadProject(openStudioProject(host, new URL(location.href)))
     undo.length = 0
     redo.length = 0
-    if (current().mode === 'icon') void fetchIcons()
     refresh()
+    syncLayerDialog()
   }
   const importSource = async (work: () => Promise<Partial<DotComposition>>, file?: File) => {
     const generation = ++request
@@ -601,14 +748,18 @@ export const initDotStudio = () => {
       { signal }
     )
   }
-  upload('image', async file => ({ pixels: await samplePicture(file), density: 2304 }))
+  upload('image', async file => {
+    // The choice applies to this import only. Selecting it alone never edits the scene.
+    const style = readImageStyle(setting('import-style'))
+    const data = await samplePhoto(file, style)
+    return photoImport(studioArt(current()), data, style)
+  })
   upload('file', async file => ({ cells: await importMark(file) }))
   upload('audio', sampleAudio)
   audio.addEventListener(
     'timeupdate',
     () => {
-      if (!audio.hidden && !still() && audio.duration)
-        preview(projectFor([current()]), audio.currentTime / audio.duration)
+      if (!audio.hidden && !still() && audio.duration) previewSource(audio.currentTime / audio.duration)
     },
     { signal }
   )
@@ -671,9 +822,7 @@ export const initDotStudio = () => {
   })
   click('[data-reset]', () => {
     previous()
-    scenes = startingScenes()
-    selected = 0
-    animate = true
+    loadProject(initialProject(host, new URL(location.href)))
     pick('inspector', 'source')
     tab()
     refresh()
@@ -681,13 +830,13 @@ export const initDotStudio = () => {
   click('[data-add-scene]', () => {
     if (scenes.length >= maxStudioScenes) return
     previous()
-    scenes.splice(selected + 1, 0, structuredClone(current()))
+    scenes.splice(selected + 1, 0, structuredClone(foreground()))
     activate(selected + 1)
   })
   click('[data-remove-scene]', () => {
     if (scenes.length < 2) return
     previous()
-    const playback = projectFor(scenes).playback
+    const playback = projectFor(scenes, layers).playback
     scenes.splice(selected, 1)
     if (scenes[0]) scenes[0].playback = playback
     activate(Math.min(selected, scenes.length - 1))
@@ -719,7 +868,7 @@ export const initDotStudio = () => {
       const { from, to } = detail
       if (!scenes[from] || !scenes[to] || from === to) return
       previous()
-      const playback = projectFor(scenes).playback
+      const playback = projectFor(scenes, layers).playback
       const item = scenes.splice(from, 1)[0]
       if (item) scenes.splice(to, 0, item)
       if (scenes[0]) scenes[0].playback = playback
@@ -762,7 +911,10 @@ export const initDotStudio = () => {
     dialog('presets').showModal()
     Array.from(root.querySelectorAll<HTMLCanvasElement>('[data-preset] canvas')).forEach((canvas, index) => {
       const item = presets[index]
-      if (item) paintThumb(canvas, normalizeDotComposition(item.art))
+      if (item) {
+        const project = presetProject(item)
+        paintThumb(canvas, projectFor(project.scenes, project.layers), 880)
+      }
     })
   })
   for (const [index, node] of all('[data-preset]').entries()) {
@@ -772,16 +924,14 @@ export const initDotStudio = () => {
         const preset = presets[index]
         if (!preset) return
         previous()
-        if (index === presets.length - 1) {
-          scenes = motionScenes()
-          selected = 0
-        } else scenes[selected] = sceneFromArt(preset.art)
+        if (preset.sequence || preset.layers) loadProject(presetProject(preset))
+        else setCurrent(sceneFromArt(preset.art))
         animate = true
         dialog('presets').close()
         pick('inspector', 'source')
         tab()
         refresh()
-        if (index === presets.length - 1 && !still()) play()
+        if (preset.sequence && !still()) play()
       },
       { signal }
     )
@@ -802,7 +952,7 @@ export const initDotStudio = () => {
     )
   }
   click('[data-save]', () => {
-    const file = JSON.stringify({ version: 1, scenes: encodeScenes(scenes), selected })
+    const file = saveStudioFile({ scenes, layers, selected, activeLayer })
     const anchor = document.createElement('a')
     const url = URL.createObjectURL(new Blob([file], { type: 'application/json' }))
     anchor.href = url
@@ -822,32 +972,22 @@ export const initDotStudio = () => {
       const fail = () => {
         find('[data-project-status]').textContent = 'Choose a valid Dot Studio project.'
       }
-      if (file.size > 650000) {
+      if (file.size > maxProjectBytes) {
         fail()
         return
       }
       file
         .text()
         .then(text => {
-          const value: unknown = JSON.parse(text)
           if (signal.aborted) return false
-          if (
-            !value ||
-            typeof value !== 'object' ||
-            !('version' in value) ||
-            value.version !== 1 ||
-            !('scenes' in value) ||
-            typeof value.scenes !== 'string' ||
-            !value.scenes.startsWith('#mode=')
-          ) {
+          const project = readStudioFile(text)
+          if (!project) {
             fail()
             return false
           }
           previous()
-          scenes = decodeScenes(value.scenes)
-          const index = 'selected' in value && typeof value.selected === 'number' ? value.selected : 0
-          activate(scenes[index] ? index : 0)
-          if (current().mode === 'icon') void fetchIcons()
+          restore(project)
+          find('[data-project-status]').textContent = ''
           dialog('project').close()
           return true
         })
@@ -936,13 +1076,13 @@ export const initDotStudio = () => {
       const canvas = document.createElement('canvas')
       canvas.width = 1200
       canvas.height = 630
-      createDotRenderer(projectFor([current()]))(canvas, 0)
+      createDotRenderer(projectFor([foreground()], layers))(canvas, 0)
       const svg = new DOMParser().parseFromString(
         '<svg viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg"><text opacity="0"></text><rect width="1200" height="630" fill="#0b0d1c"/><image width="1200" height="630"/></svg>',
         'image/svg+xml'
       )
       const text = svg.querySelector('text')
-      if (text) text.textContent = sceneTitle(current())
+      if (text) text.textContent = sceneTitle(foreground())
       svg.querySelector('image')?.setAttribute('href', canvas.toDataURL())
       print.replaceChildren(document.importNode(svg.documentElement, true))
       print.hidden = false
@@ -963,19 +1103,13 @@ export const initDotStudio = () => {
   })
   const exportArt = async (format: string) => {
     const result = find('[data-export-status]')
-    const project = projectFor(scenes)
+    const project = projectFor(scenes, layers)
     result.textContent = `Preparing ${format}…`
     try {
       const { downloadArt } = await import('./studio-export.js')
-      await downloadArt(
-        project,
-        selected,
-        format,
-        field('export-size').value,
-        setting('background') === 'transparent',
-        signal
-      )
+      await downloadArt(project, selected, format, field('export-size').value, setting('background'), signal)
       result.textContent = 'Download ready.'
+      root.dispatchEvent(new CustomEvent('dots:export-ready', { bubbles: true, detail: format }))
     } catch (reason) {
       result.textContent = reason instanceof Error ? reason.message : 'Unable to export.'
     }
@@ -992,4 +1126,21 @@ export const initDotStudio = () => {
     void exportArt('Social')
   })
   readHash()
+  // `?upload=1` brings the image picker into view and focuses it once. It never opens the
+  // system picker or a dialog; the preset's settings and layers stay as loaded.
+  if (!host.initialScenes && readUploadIntent(new URL(location.href))) {
+    history.replaceState(history.state, '', withoutUploadIntent(new URL(location.href)))
+    if (current().mode === 'image') {
+      pick('inspector', 'source')
+      tab()
+      const picker = control('#studio-image', HTMLInputElement)
+      requestAnimationFrame(() => {
+        ;(picker.closest('label') ?? picker).scrollIntoView({
+          block: 'center',
+          behavior: still() ? 'instant' : 'smooth'
+        })
+        picker.focus({ preventScroll: true })
+      })
+    }
+  }
 }

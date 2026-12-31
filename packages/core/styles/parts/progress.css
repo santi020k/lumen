@@ -24,7 +24,14 @@
     border-radius: inherit;
     background-color: hsl(var(--brand-solid));
     background-image: var(--_ui-brand-fill-off, var(--ui-brand-fill, none));
-    transition: width 260ms ease;
+  }
+}
+
+@layer lumen.components {
+  @media (prefers-reduced-motion: no-preference) {
+    .ui-progress:not([data-ui-liquid], [data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar {
+      transition: width var(--ui-duration-slow) var(--ui-ease);
+    }
   }
 }
 
@@ -53,21 +60,18 @@
 }
 
 @layer lumen.components {
-  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value) {
-    position: relative;
-    width: min(100%, var(--ui-liquid-size, 7rem));
-    min-width: 0;
-    height: auto;
-    flex: 0 1 var(--ui-liquid-size, 7rem);
-    aspect-ratio: 1;
-    container-type: inline-size;
-    border-radius: 50%;
-    background: hsl(var(--brand-soft));
-    box-shadow: inset 0 0 0 1px hsl(var(--line));
+  .ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid], .ui-progress--with-value)),
+  .ui-progress[data-ui-segmented="true"]:where(:not([data-ui-liquid])) > .ui-progress__track {
+    --_ui-progress-cells: clamp(1, var(--ui-progress-segments, 8), 24);
+    --_ui-progress-gap: min(2px, 100% / (2 * var(--_ui-progress-cells) - 1));
+    mask-image: linear-gradient(to right, black max(50%, 100% - 2px), transparent 0);
+    mask-size: calc((100% + var(--_ui-progress-gap)) / var(--_ui-progress-cells)) 100%;
+    mask-repeat: repeat-x;
   }
 }
 
 @layer lumen.components {
+  .ui-progress[data-ui-liquid]:not(.ui-progress--with-value),
   .ui-progress[data-ui-liquid] > .ui-progress__track {
     position: relative;
     width: min(100%, var(--ui-liquid-size, 7rem));
@@ -103,21 +107,7 @@
 }
 
 @layer lumen.components {
-  .ui-progress[data-ui-liquid] .ui-progress__bar::before {
-    position: absolute;
-    top: 0;
-    right: 0;
-    width: clamp(0px, min(90%, 100cqi - 100%), var(--_liquid-wave, 0.85rem));
-    height: 100%;
-    background: hsl(var(--brand-soft));
-    mask:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 100' preserveAspectRatio='none'%3E%3Cpath d='M5 0Q-4 25 5 50T5 100H10V0Z'/%3E%3C/svg%3E")
-      0 0 / 100% 50% repeat-y;
-    content: "";
-  }
-}
-
-@layer lumen.components {
+  .ui-progress[data-ui-liquid] .ui-progress__bar::before,
   .ui-progress[data-ui-liquid] .ui-progress__bar::after {
     position: absolute;
     top: 0;
@@ -158,14 +148,7 @@
 
 @layer lumen.components {
   @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before {
-      animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::before,
     .ui-progress[data-ui-liquid]:not([data-ui-motion="reduce"], [data-ui-motion="reduce"] *) .ui-progress__bar::after {
       animation: ui-liquid-level calc(4 * var(--ui-duration-slow)) linear 3;
     }

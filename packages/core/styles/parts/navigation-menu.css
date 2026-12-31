@@ -48,20 +48,8 @@
 }
 
 @layer lumen.components {
-  .ui-navigation-menu :where(a, button):hover {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
-  .ui-navigation-menu :where(a, button)[aria-expanded="true"] {
-    background: hsl(var(--surface-muted));
-    color: hsl(var(--ink));
-  }
-}
-
-@layer lumen.components {
+  .ui-navigation-menu :where(a, button):hover,
+  .ui-navigation-menu :where(a, button)[aria-expanded="true"],
   .ui-navigation-menu :where(a, button)[aria-current="page"] {
     background: hsl(var(--surface-muted));
     color: hsl(var(--ink));
@@ -89,12 +77,7 @@
 }
 
 @layer lumen.components {
-  .ui-navigation-menu--unstyled :where(a, button):hover {
-    all: revert-layer;
-  }
-}
-
-@layer lumen.components {
+  .ui-navigation-menu--unstyled :where(a, button):hover,
   .ui-navigation-menu--unstyled :where(a, button)[aria-current="page"] {
     all: revert-layer;
   }

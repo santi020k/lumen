@@ -1,17 +1,12 @@
 import { createLumenDotDrawingPath as studioPath } from '@santi020k/lumen-core'
+import { readDotProject } from '@santi020k/lumen-core/dot-studio'
 import { expect, test } from 'vitest'
-import { studioCode } from './dot-studio.js'
-import {
-  decodePresetQuery,
-  decodeScenes,
-  encodeScenes,
-  maxStudioScenes,
-  presetHref,
-  readScene,
-  sceneSnapshot
-} from './dot-studio-scenes.js'
+import { compositionCode, studioCode } from './dot-studio.js'
+import { decodeScenes, encodeScenes, maxStudioScenes, readScene, sceneSnapshot } from './dot-studio-scenes.js'
 
-import { motionScenes, projectFor, sceneFromArt } from './studio-presets.js'
+import { dotsSiteLinks } from './dots-site.js'
+import { initialProject } from './studio-document.js'
+import { initialScene, motionScenes, projectFor, sceneFromArt } from './studio-presets.js'
 
 const state = {
   mode: 'text',
@@ -82,20 +77,19 @@ test('the six-scene preset, keys, text and sampled sources survive a project rou
 })
 
 test('curated preset links use the query string and load only on the studio route', () => {
-  expect(presetHref('#mode=field&pattern=knot')).toBe('/dots?mode=field&pattern=knot')
+  const { studioHref } = dotsSiteLinks()
+  const load = (href: string) => initialProject({}, new URL(href, 'https://lumen.test')).scenes
+  expect(studioHref('#mode=field&pattern=knot')).toBe('/dots?mode=field&pattern=knot')
   const sequence = encodeScenes(motionScenes())
-  const href = presetHref(sequence)
+  const href = studioHref(sequence)
   expect(href).not.toContain('#')
-  const url = new URL(href, 'https://lumen.test')
-  expect(decodePresetQuery(url.pathname, url.search)).toEqual(decodeScenes(sequence))
-  expect(decodePresetQuery('/dots/', '?mode=text&word=hola')?.[0]?.word).toBe('hola')
-  expect(decodePresetQuery('/dots', '?utm_source=docs')).toBeUndefined()
-  expect(decodePresetQuery('/dots', '')).toBeUndefined()
-  expect(decodePresetQuery('/playground', '?mode=text')).toBeUndefined()
-  expect(decodePresetQuery('/dots/embed', '?mode=text')).toBeUndefined()
-  expect(decodePresetQuery('/dots', `?mode=draw&duration=Infinity${'&next=mode%3Dtext'.repeat(100000)}`)).toHaveLength(
-    maxStudioScenes
-  )
+  expect(load(href)).toEqual(decodeScenes(sequence))
+  expect(load('/dots/?mode=text&word=hola')[0]?.word).toBe('hola')
+  for (const route of ['/dots?utm_source=docs', '/dots', '/playground?mode=text', '/dots/embed?mode=text']) {
+    expect(load(route)).toEqual([initialScene()])
+  }
+  const oversized = `/dots?mode=draw&duration=Infinity${'&next=mode%3Dtext'.repeat(100000)}`
+  expect(load(oversized)).toEqual([initialScene()])
 })
 
 test('untrusted designs cannot smuggle inactive media or markup into a preset', () => {
@@ -108,4 +102,14 @@ test('untrusted designs cannot smuggle inactive media or markup into a preset', 
   expect(decodeScenes(`#mode=shape&design=${'a'.repeat(650000)}`)[0]?.design).toBeUndefined()
   const code = studioCode({ ...state, mode: 'draw', config: '<script>"' })
   expect(code).toContain('data-config="&lt;script&gt;&quot;"')
+})
+
+test('copies a project object for Astro and React and escaped JSON for Elements', () => {
+  const project = readDotProject({ scenes: [{ pattern: 'text', text: '</script>' }, { pattern: 'sphere' }] })
+  for (const target of ['astro', 'react']) {
+    const code = compositionCode(project, target, '')
+    expect(code).toContain('<DotSequence config={{"scenes":')
+    expect(code).not.toContain('</script>')
+  }
+  expect(compositionCode(project, 'elements', '')).toContain('<lumen-dot-sequence config="{&quot;scenes&quot;:')
 })

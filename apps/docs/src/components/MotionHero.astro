@@ -1,0 +1,108 @@
+---
+import { ViewProgress } from '@santi020k/lumen-astro'
+
+interface Props {
+  title?: string
+  images?: string[]
+}
+
+const { title = 'Selected work', images = [] } = Astro.props
+---
+
+<ViewProgress range="contain" class="hero-track">
+  <div class="hero-window">
+    <div class="mosaic" aria-hidden="true">
+      {[0, 1, 2, 3].map(column => (
+        <div>
+          {[0, 1, 2].map(row => {
+            const image = images.length ? images[(column + row) % images.length] : undefined
+            return <span style={image ? { backgroundImage: `url(${JSON.stringify(image)})` } : undefined} />
+          })}
+        </div>
+      ))}
+    </div>
+    <div class="hero-card"><p>{title}</p></div>
+  </div>
+</ViewProgress>
+
+<style>
+  .hero-track {
+    background: hsl(var(--surface-muted));
+    container-type: inline-size;
+  }
+
+  .hero-window {
+    position: relative;
+    block-size: var(--hero-height, 100svh);
+    display: grid;
+    isolation: isolate;
+  }
+
+  .hero-card {
+    display: grid;
+    place-items: center;
+    background: hsl(var(--surface-muted));
+    color: hsl(var(--ink));
+    padding: 1.5rem;
+    text-align: center;
+  }
+
+  .hero-card p {
+    margin: 0;
+    font-size: clamp(2rem, 10cqi, 8rem);
+    line-height: 1;
+    font-weight: 700;
+    letter-spacing: -0.055em;
+  }
+
+  .mosaic { display: none; }
+
+  /* A preview can opt out independently of the page's motion preference. */
+  @supports (animation-timeline: view()) {
+    @media screen and (min-width: 64rem) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .hero-track:not(:global([data-ui-motion="reduce"] *), :global([data-hero="still"] *)) {
+        block-size: calc(2 * var(--hero-height, 100svh));
+      }
+
+      .hero-window {
+        position: sticky;
+        inset-block-start: 0;
+        overflow: clip;
+        --ui-view-progress: inherit;
+      }
+
+      .hero-track:not(:global([data-ui-motion="reduce"] *), :global([data-hero="still"] *)) .hero-card {
+        --ui-view-progress: inherit;
+        scale: calc(1 - 0.38 * var(--ui-view-progress));
+        border-radius: calc(1.75rem * var(--ui-view-progress));
+      }
+
+      .hero-track:not(:global([data-ui-motion="reduce"] *), :global([data-hero="still"] *)) .mosaic {
+        --ui-view-progress: inherit;
+        position: absolute;
+        inset: -30% 0;
+        z-index: -1;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.6rem;
+        background: hsl(var(--ink));
+      }
+
+      .mosaic div {
+        --ui-view-progress: inherit;
+        display: grid;
+        gap: 0.6rem;
+        translate: 0 calc(14% - 28% * var(--ui-view-progress));
+      }
+
+      .mosaic div:nth-child(even) {
+        translate: 0 calc(-14% + 28% * var(--ui-view-progress));
+      }
+
+      .mosaic span {
+        background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-soft))) center / cover;
+        border-radius: 0.75rem;
+      }
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 {
   "name": "@santi020k/lumen-core",
-  "version": "7.1.0",
+  "version": "7.2.0",
   "description": "Shared tokens, metadata, and behavior helpers for Lumen UI packages.",
   "keywords": [
     "accessible-ui",
@@ -166,6 +166,10 @@
       "import": "./dist/dot-model.js",
       "react-native": "./dist/dot-model.js"
     },
+    "./dot-effects": {
+      "types": "./dist/dot-effect-runtime.d.ts",
+      "import": "./dist/dot-effect-runtime.js"
+    },
     "./dot-studio": {
       "types": "./dist/dot-studio.d.ts",
       "import": "./dist/dot-studio.js"
@@ -295,7 +299,17 @@
     "./component-delivery": {
       "types": "./dist/component-delivery.d.ts",
       "import": "./dist/component-delivery.js"
-    }
+    },
+    "./summary-charts": {
+      "types": "./dist/summary-charts.d.ts",
+      "import": "./dist/summary-charts.js"
+    },
+    "./scenes": {
+      "types": "./dist/scenes.d.ts",
+      "import": "./dist/scenes.js"
+    },
+    "./styles/summary-charts.css": "./styles/summary-charts.css",
+    "./styles/scenes.css": "./styles/scenes.css"
   },
   "main": "./dist/index.js",
   "module": "./dist/index.js",

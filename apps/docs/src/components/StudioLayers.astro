@@ -1,0 +1,46 @@
+---
+import { Button, Dialog, Icon, Input, Label, ReorderableList } from '@santi020k/lumen-astro'
+import { lumenButtonPresets as buttons } from '@santi020k/lumen-core'
+---
+<Dialog id="studio-layers" layout="responsive" aria-labelledby="studio-layers-title" aria-describedby="layer-help">
+  <div class="studio-row">
+    <h2 id="studio-layers-title">Layers</h2>
+    <Button {...buttons.icon} data-close aria-label="Close layers"><Icon name="x" decorative /></Button>
+  </div>
+  <p id="layer-help">The foreground changes with each scene. Background layers play across the whole sequence.</p>
+  <Button variant="outline" data-layer-foreground aria-pressed="true">
+    <canvas width="144" height="80" aria-hidden="true"></canvas>
+    <span class="layer-name"><strong>Foreground</strong><span data-foreground-name></span></span>
+    <Icon name="layers" decorative size="sm"/>
+  </Button>
+  <div class="studio-row">
+    <h3>Backgrounds <span data-background-count></span></h3>
+    <Button {...buttons.compact} data-layer-add><Icon name="plus" decorative size="sm" />Add layer</Button>
+  </div>
+  <p data-layer-empty>Add a background or open a layered preset to get started.</p>
+  <ReorderableList label="Background layers, front to back" moveButtons data-layer-list />
+  <template data-layer-template>
+    <li data-slot="reorderable-list-item" class="studio-layer-row">
+      <div data-slot="reorderable-list-content">
+        <Button variant="ghost" data-layer-select>
+          <canvas width="144" height="80" aria-hidden="true"></canvas>
+          <span class="layer-name"><strong></strong><span data-layer-meta></span></span>
+        </Button>
+      </div>
+    </li>
+  </template>
+  <div class="layer-details" data-layer-details hidden>
+    <div class="setting">
+      <Label for="layer-name">Layer name</Label>
+      <Input id="layer-name" maxlength="40" autocomplete="off" />
+    </div>
+    <div class="layer-actions">
+      <Button {...buttons.compact} data-layer-toggle><Icon name="eye" decorative size="sm"/><span data-visibility-label>Hide</span></Button>
+      <Button {...buttons.compact} data-layer-lock><Icon name="lock" decorative size="sm"/><span data-lock-label>Lock</span></Button>
+      <Button {...buttons.compact} data-layer-duplicate><Icon name="copy" decorative size="sm"/>Duplicate</Button>
+      <Button {...buttons.compact} data-layer-remove><Icon name="trash" decorative size="sm"/>Remove</Button>
+    </div>
+  </div>
+  <p role="status" data-layer-status></p>
+  <Button data-layer-apply>Edit foreground</Button>
+</Dialog>

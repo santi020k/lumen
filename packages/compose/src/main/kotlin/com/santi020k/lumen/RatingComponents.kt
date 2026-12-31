@@ -1,5 +1,7 @@
 package com.santi020k.lumen
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,7 +10,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
@@ -24,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 @Immutable
 data class LumenRatingModel(val maximum: Int = 5) {
@@ -63,6 +68,39 @@ internal val LumenSolidStar: ImageVector by lazy {
 internal fun lumenRatingStarColor(colors: LumenColorPalette, active: Boolean): Color =
     if (active) colors.warning else colors.line
 
+/** The numbered chip: 32 dp, centered in its 48 dp hit slot. */
+internal val LumenRatingNumberSize: Dp = 32.dp
+
+/** A solid heart drawn for Lumen: two rounded lobes meeting in a point. */
+private const val LumenHeartPathData: String =
+    "M12 20.5C11.6 20.5 3 15.2 3 9.1A4.6 4.6 0 0 1 12 6.9A4.6 4.6 0 0 1 21 9.1C21 15.2 12.4 20.5 12 20.5Z"
+
+/** A solid heart built once; like [LumenSolidStar], the icon tint colors both fill and stroke. */
+internal val LumenSolidHeart: ImageVector by lazy {
+    ImageVector.Builder(
+        name = "LumenSolidHeart",
+        defaultWidth = LumenRatingStarSize,
+        defaultHeight = LumenRatingStarSize,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = addPathNodes(LumenHeartPathData),
+        fill = SolidColor(Color.Black),
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ).build()
+}
+
+/** Stars keep the warning hue, hearts take danger and numbers brand solid; inactive marks stay line-colored. */
+internal fun lumenRatingMarkColor(colors: LumenColorPalette, appearance: LumenRatingAppearance, active: Boolean): Color =
+    when (appearance) {
+        LumenRatingAppearance.Stars -> lumenRatingStarColor(colors, active)
+        LumenRatingAppearance.Hearts -> if (active) colors.danger else colors.line
+        LumenRatingAppearance.Numbers -> if (active) colors.brandSolid else colors.line
+    }
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun LumenRating(
@@ -73,6 +111,7 @@ fun LumenRating(
     maximum: Int = 5,
     enabled: Boolean = true,
     readOnly: Boolean = false,
+    appearance: LumenRatingAppearance = LumenRatingAppearance.Stars,
     formatOption: (Int, Int) -> String = { rating, total -> "$rating / $total" }
 ) {
     val model = LumenRatingModel(maximum)
@@ -93,12 +132,31 @@ fun LumenRating(
                         .semantics { contentDescription = formatOption(option, model.resolvedMaximum) },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = LumenSolidStar,
-                        contentDescription = null,
-                        modifier = Modifier.size(LumenRatingStarSize),
-                        tint = lumenRatingStarColor(colors, option <= score)
-                    )
+                    val active = lumenRatingIsActive(appearance, option, score)
+                    val mark = lumenRatingMarkColor(colors, appearance, active)
+                    if (appearance == LumenRatingAppearance.Numbers) {
+                        Box(
+                            modifier = Modifier
+                                .size(LumenRatingNumberSize)
+                                .background(if (active) mark else colors.surface, CircleShape)
+                                .border(1.dp, mark, CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = option.toString(),
+                                color = if (active) colors.onBrand else colors.ink,
+                                style = lumenTextStyle(14.sp, LumenTypography.SemiboldWeight, 20.sp)
+                                    .copy(fontFeatureSettings = "tnum")
+                            )
+                        }
+                    } else {
+                        Icon(
+                            imageVector = if (appearance == LumenRatingAppearance.Hearts) LumenSolidHeart else LumenSolidStar,
+                            contentDescription = null,
+                            modifier = Modifier.size(LumenRatingStarSize),
+                            tint = mark
+                        )
+                    }
                 }
             }
         }

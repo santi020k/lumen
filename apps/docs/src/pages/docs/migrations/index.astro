@@ -13,6 +13,7 @@ import {
   Timeline,
   TimelineItem
 } from '@santi020k/lumen-astro'
+import { lumenActionGroups as groups } from '@santi020k/lumen-core'
 
 import DocsPageHero from '../../../components/DocsPageHero.astro'
 import { lumen7 } from '../../../data/release-state'
@@ -95,10 +96,10 @@ const previousGuides = [
         <p>
           {lumen7.notice} Use these commands with the v7 CLI in a trial checkout.
         </p>
-        <div class="docs-upgrade-feature__actions">
-          <ButtonLink href="/docs/migrations/v6-to-v7" showArrow>Read the v6 → v7 guide</ButtonLink>
-          <ButtonLink href="/docs/whats-new/v7" variant="secondary">Read release notes</ButtonLink>
-        </div>
+        <Stack {...groups.hero.layout} class="docs-upgrade-feature__actions">
+          <ButtonLink href="/docs/migrations/v6-to-v7" {...groups.hero.primary}>Read the v6 → v7 guide</ButtonLink>
+          <ButtonLink href="/docs/whats-new/v7" {...groups.hero.secondary}>Read release notes</ButtonLink>
+        </Stack>
         <Code
           class="docs-upgrade-feature__command"
           code={'pnpm exec lumen doctor --json\npnpm exec lumen audit-consumer . --version 7.0.0 --json'}
@@ -182,10 +183,7 @@ const previousGuides = [
     color: hsl(var(--ink-soft));
   }
 
-  .docs-upgrade-feature__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
+  :global(.docs-upgrade-feature__actions) {
     margin-top: 1.5rem;
   }
 

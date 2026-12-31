@@ -109,6 +109,27 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.2 application workflows
+
+The [workflow review](archive/lumen-72-workflows.md) records the implementation and local
+browser observations. The [consumer comparison](archive/lumen-7-consumer-survey.md#browser-comparison-for-72)
+covers synthetic form, currency and search fixtures. Keep the following acceptance work on 7.2.
+
+- **Consumer installs.** At the release check, install the packaged CLI and adapters in clean
+  projects. Exercise setup, inspection, dashboard installation, theme import, repair, bundle
+  reporting and visual upgrade previews. Confirm the MCP recipes match the installed exports.
+  Repeat the records edits, invalid URL recovery and keyboard resize paths with packaged styles.
+- **Application starters.** Run the six React starters from their generated manifests. Exercise
+  the Tauri notebook in a desktop window and the settings forms on React Native, SwiftUI and
+  Compose devices. Confirm edits survive layout changes and each demo can recover from errors.
+- **Interaction and accessibility.** Finish the [playback review](#lumen-72-component-and-motion-review)
+  for interruptions, focus and pending feedback. Check responsive type, spacing and numeric
+  alignment with large text. Add screen reader observations and device timings to the quality
+  dashboard only for the component, platform and revision actually reviewed.
+- **Agent results.** The [saved comparison](archive/lumen-72-workflows.md#saved-agent-comparison-reviewed-for-72)
+  covers earlier versions. Compare a matching 7.2 run for time, tokens, errors and blind visual
+  scores using the [benchmark protocol](ai-efficiency.md). New authenticated runs are opt-in.
+
 ### Lumen 7.1 dots
 
 Lumen 7.1 adds `DotTypography`, `DotScramble`, `DotTicker`, `DotCounter`, `DotMagnet`, `DotReveal`,
@@ -137,14 +158,15 @@ See [dots](visual-interactions.md#dots), [seat maps](form-controls.md#seat-maps)
   `DotVeil` reads nothing under the dots until its button opens it. Check that `DotProgress` reads its
   `valueLabel` and that the `DotWave` position reads as time.
 - **P1: Check `SeatMap` on devices.** Choose, refuse and reset seats with VoiceOver, NVDA and
-  TalkBack, in Firefox, on a phone, and in the Dioxus desktop and Native galleries. So far it was
-  tested in Chromium and WebKit, and the Dioxus port only in headless tests.
+  TalkBack, on a phone and in the Dioxus desktop and Native galleries. The local
+  [keyboard review](archive/lumen-72-workflows.md) covers Chromium, Firefox and WebKit.
+  The Dioxus port has only had headless tests.
 - **P2: Migrate the first consumers.** Two sibling sites stretch `Particles` behind a hero with
   classes, and one draws its own dot canvas. Move them to `DotField backdrop`.
 - **P2: Figma designs.** Add the dot components, `MotionToggle`, `SeatMap` and the 13 new Studio components
   to the Lumen UI Library. Record their keys in the [plugin catalog](../apps/figma-plugin/src/library-catalog.ts)
   and mark the Particles asset as deprecated.
-- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose, ArkUI and GPUI, with covered
+- **P2: Native `DotVeil`.** Port it to SwiftUI, Compose and GPUI, with covered
   content out of reach of the platform's screen reader.
 - **P3: Native dot drawings.** Port `DotImage`, `DotProgress`, `DotGlobe`, `DotFlow`, `DotChart` and
   `DotWave` to the native packages once an app needs one. Share the models in `packages/core/src`.
@@ -188,6 +210,11 @@ form inherits its preset unless it sets a field look. See [form looks](form-cont
 
 ### Lumen 7.2 motion and typography
 
+The [section and heading examples](visual-interactions.md#curved-sections-and-headings) and
+Motion Studio are implemented. The [browser review](archive/component-motion-7.2.md#curved-section-and-heading-playback-at-8fcf2c785)
+covers CSS reversal and reduced motion. Verify the full sequence on the consumer site and measure
+phone frame times before closing this section.
+
 Use [santi020k.com](https://santi020k.com/) as the first consumer. Build on Lumen’s existing
 [motion controls](visual-interactions.md#motion-intensity) and [dots](visual-interactions.md#dots).
 Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) for new APIs.
@@ -217,8 +244,12 @@ Follow the [recipe or component rule](../CONTRIBUTING.md#recipe-or-component) fo
 
 Review every component and animation in each adapter that ships it. Start with the
 [December source inventory](archive/component-motion-2026-12.md) and refresh it for 7.2.
-Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose, ArkUI and both GPUI
+Cover Astro, React, Elements, Dioxus, React Native, SwiftUI, Compose and both GPUI
 editions. Include standalone effects and the new 7.2 work above.
+
+The [first implementation pass](archive/component-motion-7.2.md) records component coverage and
+browser playback for nested disclosures. Native device playback and the remaining interaction
+checks are still open.
 
 - **P1. Check both directions.** Start with the nested “How to play” and “Trip rules” example.
   Watch the body, indicator and surrounding rows together. Reverse the action mid-transition,
@@ -247,9 +278,7 @@ for captured browser/native evidence and its limits.
 - **P1: Complete native host coverage.** SwiftUI and Compose have current-source simulator
   captures for tone/hierarchy, light/dark, disabled/loading, and enlarged text from before the
   new default palette/font. Refresh that matrix against the new foundation. React Native's
-  current source compiles, but the available Expo Go host remains blocked at its opening prompt;
-  ArkUI has an SDK 24 compile probe and a repository consumer harness, but no phone runtime
-  evidence. Complete those captures on accessible hosts, and verify icon-only
+  current source compiles, but the available Expo Go host remains blocked at its opening prompt. Complete those captures on accessible hosts, and verify icon-only
   labels with platform assistive technology. Screenshot inspection is not screen-reader acceptance.
 - **P2: Broaden native visual themes.** The initial native tone matrix uses Lumen's light/dark
   palette. Extend it to Paper, Voltage, Signal, Studio, Aura and consumer overrides before claiming visual
@@ -273,19 +302,11 @@ composition when needed. Toast can disable its own announcement for a host-owned
 
 ### ArkUI graduation
 
-The ArkUI pilot has source coverage for all 129 phone/tablet components, the shared icon
-catalog, six bundled font families, paired named palettes, and generated examples shared by documentation and the
-[native consumer harness](../apps/playground-arkui/README.md). The
-[6.0.0 pilot](../packages/arkui/README.md#install) is available on ohpm. Keep pilot maturity until the
-[HarmonyOS graduation requirements](harmonyos.md#native-arkui-adapter-pilot) are met:
-
-- **P1: Verify the final integrated revision natively and on a phone.** Retain HAR/HAP build evidence,
-  then record rendering, interaction, screen-reader, font-scale and light/dark results. The official
-  phone-image installer is region-blocked on the current machine; no runtime pass is claimed.
-- **P1: Provision ArkUI delivery.** On December 20, the public 6.0.0 HAR matched the registry
-  digest. Configure the licensed SDK and publisher runners and protected environments for the
-  [manual workflow](../apps/playground-arkui/README.md#release-a-pilot-har), then verify the first
-  approved release and its clean install.
+**Paused.** The [experimental HarmonyOS policy](harmonyos.md) covers the ArkUI adapter and both
+playgrounds. Keep the [ohpm pilot](../packages/arkui/README.md#install) and
+[native playground](../apps/playground-arkui/README.md) available. Revisit testing and distribution
+outside mainland China every three months. Device verification, new component ports and delivery
+infrastructure are deferred until development resumes. They do not gate Lumen releases.
 
 ### Docs site content
 
@@ -323,11 +344,9 @@ Renderer-independent number localization is included in the
 
 ### Native components
 
-- **P2: Bring the QR code designs to the native adapters.** The web and Dioxus `QRCode` components
-  share module shapes, position markers, colors, gradients and a logo from
-  `packages/core/src/qr-code.ts`. React Native now uses the shared drawing model. SwiftUI, Compose and ArkUI still draw plain squares.
-  Port the drawing in its integer units, compare each port with the TypeScript output byte for byte,
-  and scan rendered samples on a device before documenting it.
+- **P2: Qualify styled QR codes on devices.** [Native QR designs](native-parity/qrcode.md)
+  now share web path fixtures. Scan the six shapes with custom markers, gradients and local
+  logos on physical Apple and Android devices at the smallest supported display sizes.
 
 Carried from the [native consumer backlog](archive/native-consumer-backlog-v4.md). Items marked
 Recipe need examples and interaction tests, not a new primitive.
@@ -390,12 +409,10 @@ component.
   implementations; see [platform gap reductions](releases/v6.0.0.md#platform-gap-reductions).
 - **P2: Check adoption of the components promoted from recipes.** On 2026-12-04 a survey of the
   local santi020k consumer projects found five that hand-build a site header with a modal mobile
-  menu, which `SiteHeader collapse="sheet"` now covers. `SearchDialog` (no consumer outside Lumen's
-  docs), `DialogForm` (one) and `InlineEdit` (none) were promoted on a maintainer
-  decision before reaching the three-consumer bar in the
-  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component). Move those consumers to the
-  components and recount before the next minor release.
-  The 7.0.0 draft maps SearchDialog, DialogForm and InlineEdit to SwiftUI, Compose and React Native.
+  menu, which `SiteHeader collapse="sheet"` now covers. The
+  [7.2 survey](archive/lumen-7-consumer-survey.md#72-follow-up) found three direct consumers
+  of `SearchDialog`. Recheck indirect use of `DialogForm` and `InlineEdit` against the
+  [recipe-or-component rule](../CONTRIBUTING.md#recipe-or-component).
   The docs site's inline and global search now share the Astro SearchDialog controller. Include
   the listbox, slash commands, clearing, query hints and keyboard toggle in web acceptance.
 
@@ -473,23 +490,20 @@ SearchableSelect in the [published consumer checks](migrating-v6-to-v7.md#publis
 
 Remaining adoption work:
 
-- **P1: Consumer compatibility.** The auth integration declares `^6.1.0`, the fenix UI package
-  pins `6.1.0` and site declares `>=6.0.0 <7`. Exercise their published package installs before
-  updating the dependency ranges. Fenix uses [the phone entry](migrating-v6-to-v7.md#core-phone-helpers)
-  shared by 6.1.0 and 7. When upgrading, remove the 6.1.0 React patch for
-  `styles/workspace-panel.css`. Lumen 7 exports that stylesheet. Review the rail layout at
-  narrow widths because Lumen sizes it against its container.
+- **P1: Consumer compatibility.** The local auth and site packages now accept v7 and Fenix
+  pins 7.0.0. Verify published installs independently. Review the Fenix rail layout at narrow
+  widths because Lumen sizes it against its container.
 - **P1: SiteHeader and SiteFooter adoption.** Migrate the sibling sites as they adopt Lumen 7.
   The survey counted 24 custom headers and 25 custom footers. Add `Banner` and
   `SiteFooterGroup` assets to the Lumen UI Library for the Figma plugin.
-- **P2: Workspace panels.** Capture the SwiftUI, Compose, React Native and ArkUI versions on devices
+- **P2: Workspace panels.** Capture the SwiftUI, Compose and React Native versions on devices
   before native catalog registration. Verify the [three new library assets](../apps/figma-plugin/library-v7/README.md)
   in Figma and record their observed keys. Trial the component in Fenix before migrating its 59 panels.
 - **P2: Page recipes.**
   - The 7.0.0 draft adds `ErrorState kind="not-found"` in Astro, React and Dioxus, with
     default copy, an icon and a `homeHref` link. Elements adds styling for the same kind.
     Move the 14 hand-built 404 pages to it. Add the
-    kind to SwiftUI, Compose, React Native and ArkUI when an app needs it, and decide whether
+    kind to SwiftUI, Compose and React Native when an app needs it, and decide whether
     `lumen-error-state` should generate the default copy as well as the styling.
 - **P2: Verify help and feedback.** Try the [feedback recipe](form-recipes.md#support-feedback)
   against an application endpoint. Reject the first POST, edit the preserved draft and retry.
@@ -613,7 +627,7 @@ spacing steps. The [styling contract](styling-contract.md#type-and-rhythm) docum
 and the sizing constraints for controls, glyphs and headings.
 
 - **P2: Verify heading and body pairing on native.** Capture headings with a custom family, missing
-  font fallback and large text in SwiftUI, Compose, React Native and ArkUI.
+  font fallback and large text in SwiftUI, Compose and React Native.
 
 ## Component appearance improvements
 

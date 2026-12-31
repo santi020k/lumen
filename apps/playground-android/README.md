@@ -29,18 +29,45 @@ A polished Jetpack Compose reference application for `lumen-compose` with the ic
 artifacts, plus a local Wear application that compiles the separate `lumen-compose-wear` artifact.
 Both draw the system font; neither depends on `lumen-compose-fonts`. Only the phone application
 is published; the Wear OS application stays available for local testing and captures. The phone
-experience has four adaptive destinations: Home, complete Examples, the searchable Components
-catalog, and Settings.
+experience is called **Lumen Studio**. It has five adaptive destinations, Home, Explore, Create,
+Library and Settings. Explore and Library keep the examples and components launch ids.
 Install the phone gallery from
 [Google Play](https://play.google.com/store/apps/details?id=com.santi020k.lumen.playground.compose),
 or build it locally using the instructions below.
-Home opens with a small interactive project card: edit its name, toggle readiness, and watch the
-progress and status update. Theme swatches, category shortcuts, and example links follow the preview.
-Examples includes
+Home previews the latest experiment. Tap the preview to open **Create**, or choose **Remix in Create**
+from Dots, Motion, Photos or Data to use the current controls as starting values.
+Choose an effect, drag its center and scrub the timeline. Compare shows linear timing alongside
+your curve. Save keeps a local preset. Compose code copies a call to the app's StudioCreator.
+
+A search field finds studios and components, and favorite and recent shortcuts appear once
+you use them. **Studios** opens five pages, each with its own back button: Dots (field density,
+tone, status patterns and states, surfaces and shapes), Motion (replayable entrances and an animated
+gauge that respect reduced motion), Photos (an interactive full-bleed comparison with precision
+sliders and undo), Data (gauge sizes, segments and loading beside a live synthetic chart) and
+Appearance (themes, schemes, light and dark previews, text size, narrow width and language).
+**New in 7.2** links to the studios that show the release's comparison, precision slider and gauge
+APIs. The interactive project card, theme swatches, category shortcuts, and example links follow.
+App copy for Home, the studios, the Library gallery and Health switches between English and
+Spanish; Spanish devices start in Spanish, and **Settings → Runtime localization** or the
+Appearance studio changes it. Component names stay in English, as in the API. One reduce
+motion setting, shared by Settings and the studios, also follows Android's Remove animations setting.
+Explore includes
 interactive release-readiness, catalog-health, and profile patterns with representative product
 states. The Motion pattern demonstrates expandable content, simulated save feedback, and a native
 sheet. Its local reduction toggle disables demo effects; native sheet motion follows Android's
-animation scale. Normal Components launches add category discovery, while Settings demonstrates
+animation scale. In **Library**, choose **Gallery** to try the controls on each card and open
+the full demo. Cards with styles have a **Style** picker that shows the position, such as
+"Style 2 of 8", and each card keeps its style and example state while you scroll or open a demo.
+**Reset** returns one card to its first style and fresh state. **Expand** gives a card the full
+width with three views: **Live**, **Compare** for every style side by side, and **States** for
+default, selected and disabled renderings. Comparisons stack on phones and sit two or three
+across on wider windows. Search returns matching names across the full catalog. In
+**Explore → Health**, select a category to compare it with the catalog: categories rank largest
+first, equal counts share a place, shares and the average gap show one decimal, and the accent
+badge names the selected category. The workspace keeps record filters and preview options in
+**Demo controls**.
+
+Settings demonstrates
 Lumen, Classic, Glass, Paper, Luminous, Voltage, Signal, Studio, Aura, Dots and santi020k. Choose System,
 Light or Dark independently. Dots fades brand halftone dots over the top of standard cards and draws
 dotted skeletons; a raised Android contrast level or High contrast text removes the halftone.

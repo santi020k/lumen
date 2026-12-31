@@ -1,0 +1,236 @@
+[
+  {
+    "schema_version": 1,
+    "workflow": {
+      "name": "CI",
+      "path": ".github/workflows/ci.yml",
+      "event": "pull_request"
+    },
+    "max_evidence_age_hours": 4,
+    "jobs": [
+      {
+        "name": "Plan",
+        "hosted_only": true
+      },
+      {
+        "name": "Fast repository checks / pnpm CI",
+        "rerun": ["pnpm", "run", "ci:preflight"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Build workspace (22.x)",
+        "rerun": ["pnpm", "run", "validate"],
+        "needs": ["Plan", "Fast repository checks / pnpm CI"]
+      },
+      {
+        "name": "Build and validate (22.x)",
+        "rerun": ["quality", "ci", "local"],
+        "needs": ["Plan", "Build workspace (22.x)"]
+      }
+    ],
+    "tools": [
+      {
+        "name": "node",
+        "version": "22",
+        "compare": "major"
+      },
+      {
+        "name": "pnpm",
+        "version": "12.30.1",
+        "compare": "exact"
+      },
+      {
+        "name": "java",
+        "version": "21",
+        "compare": "major"
+      }
+    ],
+    "environment": []
+  },
+  {
+    "schema_version": 1,
+    "workflow": {
+      "name": "Apple native checks",
+      "path": ".github/workflows/apple-native.yml",
+      "event": "pull_request"
+    },
+    "max_evidence_age_hours": 4,
+    "jobs": [
+      {
+        "name": "Plan",
+        "hosted_only": true
+      },
+      {
+        "name": "Apple react-native",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "consumers"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Apple visual",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "visual"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Apple framework-visual",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "visual"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Run Apple swift-package",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "swift-package"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Run Apple watch",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "watch"],
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Apple swift",
+        "hosted_only": true,
+        "needs": ["Plan", "Run Apple swift-package", "Run Apple watch"]
+      },
+      {
+        "name": "Build native capture products",
+        "hosted_only": true,
+        "needs": ["Plan"]
+      },
+      {
+        "name": "Apple capture group 0",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "0"],
+        "needs": ["Build native capture products"]
+      },
+      {
+        "name": "Apple capture group 1",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "1"],
+        "needs": ["Build native capture products"]
+      },
+      {
+        "name": "Apple capture group 2",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "2"],
+        "needs": ["Build native capture products"]
+      },
+      {
+        "name": "Apple capture group 3",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "capture-group", "3"],
+        "needs": ["Build native capture products"]
+      },
+      {
+        "name": "Apple captures",
+        "rerun": ["bash", "scripts/pre-push-apple.sh", "captures"],
+        "needs": [
+          "Plan",
+          "Build native capture products",
+          "Apple capture group 0",
+          "Apple capture group 1",
+          "Apple capture group 2",
+          "Apple capture group 3"
+        ]
+      },
+      {
+        "name": "Apple full qualification",
+        "hosted_only": true,
+        "needs": [
+          "Plan",
+          "Apple react-native",
+          "Apple visual",
+          "Apple framework-visual",
+          "Apple swift",
+          "Apple captures"
+        ]
+      }
+    ],
+    "tools": [
+      {
+        "name": "node",
+        "version": "22",
+        "compare": "major"
+      },
+      {
+        "name": "pnpm",
+        "version": "12.30.1",
+        "compare": "exact"
+      },
+      {
+        "name": "xcode",
+        "version": "27.3",
+        "compare": "exact"
+      }
+    ],
+    "environment": []
+  },
+  {
+    "schema_version": 1,
+    "workflow": {
+      "name": "Docs Performance",
+      "path": ".github/workflows/docs-performance.yml",
+      "event": "pull_request"
+    },
+    "max_evidence_age_hours": 4,
+    "jobs": [
+      {
+        "name": "Mobile budgets (docs)",
+        "rerun": ["sh", "-ec", "pnpm run docs:build && pnpm run check:docs-performance"]
+      },
+      {
+        "name": "Mobile budgets (dots)",
+        "rerun": [
+          "sh",
+          "-ec",
+          "pnpm exec turbo run build --filter=@santi020k/lumen-dots-site && pnpm run check:dots-performance"
+        ]
+      },
+      {
+        "name": "lighthouse",
+        "hosted_only": true,
+        "needs": ["Mobile budgets (docs)", "Mobile budgets (dots)"]
+      }
+    ],
+    "tools": [
+      {
+        "name": "node",
+        "version": "22",
+        "compare": "major"
+      },
+      {
+        "name": "pnpm",
+        "version": "12.30.1",
+        "compare": "exact"
+      }
+    ],
+    "environment": []
+  },
+  {
+    "schema_version": 1,
+    "workflow": {
+      "name": "Release candidate canaries",
+      "path": ".github/workflows/release-canary.yml",
+      "event": "pull_request"
+    },
+    "max_evidence_age_hours": 4,
+    "jobs": [
+      {
+        "name": "Plan",
+        "hosted_only": true
+      },
+      {
+        "name": "Release contract preflight",
+        "rerun": ["pnpm", "run", "validate:repo"],
+        "needs": ["Plan"]
+      }
+    ],
+    "tools": [
+      {
+        "name": "node",
+        "version": "22",
+        "compare": "major"
+      },
+      {
+        "name": "pnpm",
+        "version": "12.30.1",
+        "compare": "exact"
+      }
+    ],
+    "environment": []
+  }
+]

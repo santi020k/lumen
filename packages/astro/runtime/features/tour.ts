@@ -55,9 +55,16 @@ const bindTours = (root: HTMLElement): void => {
     if (target) {
       const rect = target.getBoundingClientRect()
 
-      popover.style.top = `${rect.bottom + 8}px`
+      const gap = 8
+      // Measure at the leading edge before absolute positioning can shrink the popover.
+      popover.style.left = `${gap}px`
+      const height = popover.offsetHeight
+      const below = rect.bottom + gap
+      const top = below + height + gap <= window.innerHeight ? below : rect.top - height - gap
+      const clamp = (value: number, limit: number) => Math.max(gap, Math.min(value, limit - gap))
 
-      popover.style.left = `${rect.left}px`
+      popover.style.top = `${clamp(top, window.innerHeight - height)}px`
+      popover.style.left = `${clamp(rect.left, window.innerWidth - popover.offsetWidth)}px`
     }
   }
 

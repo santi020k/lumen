@@ -1,5 +1,6 @@
 ---
-import { Field, Form, Grid, Input, Label, NativeSelect } from '@santi020k/lumen-astro'
+import { Field, Form, Grid, Label, NativeSelect } from '@santi020k/lumen-astro'
+import { TextField } from '@santi020k/lumen-astro/form-controls'
 
 const variants = [
   { fieldVariant: 'outline', name: 'Outline' },
@@ -14,10 +15,7 @@ const variants = [
 <Grid columns="auto" gap="xl" minItemWidth="13rem">
   {variants.map(({ fieldVariant, name }) => (
     <Form aria-label={`${name} fields`} fieldVariant={fieldVariant}>
-      <Field>
-        <Label for={`look-${fieldVariant}-name`}>{name} name</Label>
-        <Input id={`look-${fieldVariant}-name`} name="name" value="Ada Lovelace" />
-      </Field>
+      <TextField label={`${name} name`} name="name" value="Ada Lovelace" />
       <Field>
         <Label for={`look-${fieldVariant}-role`}>{name} role</Label>
         <NativeSelect id={`look-${fieldVariant}-role`} name="role" options={['Editor', 'Viewer', 'Owner']} />

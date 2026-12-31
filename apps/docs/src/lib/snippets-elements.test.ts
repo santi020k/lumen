@@ -8,6 +8,7 @@ import { lumenElementDefinitions } from '@santi020k/lumen-elements'
 import * as chartElements from '@santi020k/lumen-elements/charts'
 import { LumenPhoneInputElement } from '@santi020k/lumen-elements/phone'
 import * as reactAdapter from '@santi020k/lumen-react'
+import * as reactFormControls from '@santi020k/lumen-react/form-controls'
 import { isValidElement, useId } from 'react'
 import * as reactJsxRuntime from 'react/jsx-runtime'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -118,6 +119,8 @@ const runExampleModule = (source: string): Record<string, unknown> => {
       if (specifier === '@santi020k/lumen-elements/charts') return chartElements
 
       if (specifier === '@santi020k/lumen-react') return reactAdapter
+
+      if (specifier === '@santi020k/lumen-react/form-controls') return reactFormControls
 
       if (specifier === 'react') return { useId }
       if (specifier === 'react/jsx-runtime') return reactJsxRuntime

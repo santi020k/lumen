@@ -537,6 +537,32 @@ For quantities, give `NumberField` localized button names with
 `stepper={{ decrement: 'Remove a seat', increment: 'Add a seat' }}`. Mount `UIPrimitives` to
 reveal the buttons. Without JavaScript or with `step="any"`, the native input stays usable.
 
+Choose a coordinated `preset` on `Form` or `DialogForm` and set `density` once for the whole form.
+Import the labelled controls from `@santi020k/lumen-astro/form-controls`. They pass native attributes
+to the underlying control and connect its label, hint and error through `Field`.
+
+```astro
+---
+import { Button, Form, FormActions } from '@santi020k/lumen-astro'
+import { FieldRow, SelectField, TextField, TextareaField } from '@santi020k/lumen-astro/form-controls'
+---
+
+<Form preset="soft" density="comfortable" method="post">
+  <FieldRow columns={2}>
+    <TextField label="Name" name="name" required />
+    <SelectField label="Role" name="role" options={['Writer', 'Editor']} />
+  </FieldRow>
+  <TextareaField label="Bio" name="bio" hint="Shown on your profile." />
+  <FormActions>
+    <Button type="reset" variant="secondary">Discard</Button>
+    <Button type="submit">Save</Button>
+  </FormActions>
+</Form>
+```
+
+`FieldRow` wraps one to three separate fields, defaulting to two columns. Use `FieldGroup` for a joined frame.
+[Compare presets and copy complete recipes](https://lumen.santi020k.com/docs/forms#form-presets).
+
 Give a form its own look with `fieldVariant` (`outline`, `filled`, `underline`, `quiet`, `soft` or
 `inset`) and `labelPlacement` (`top`, `inside` or `start`). Another container takes
 `data-ui-field-variant` and `data-ui-label-placement`. Without a look, fields use the preset’s default.
@@ -817,6 +843,11 @@ Use `CodeTabs` for related install commands, language variants, or configuration
 item supplies a stable value, visible label, code string, and optional language. A shared
 `storageKey` keeps matching instances synchronized and remembers the reader's selection.
 
+For long examples, set `highlightInactive={false}` to send initially hidden panels as plain
+text. The first panel selected on the server still has syntax highlighting. Other panels
+keep their copy buttons and expose `code[data-code-plain]` inside the block with
+`data-language`. The docs use these markers to highlight a panel when it opens.
+
 ```astro
 ---
 import { CodeTabs } from '@santi020k/lumen-astro'
@@ -974,7 +1005,7 @@ Theme the indicator with public custom properties instead of overriding internal
 `--ui-disclosure-indicator-background`, `--ui-disclosure-indicator-background-open`,
 `--ui-disclosure-indicator-border-width`, `--ui-disclosure-indicator-border-color`,
 `--ui-disclosure-indicator-border-color-open`, and `--ui-disclosure-padding-block` (hairline only).
-The plus morph and the optional motion stylesheet's open and close animation respect reduced motion.
+The plus morph and the built-in open and close transitions respect reduced motion.
 
 ## Threads
 
@@ -1047,7 +1078,7 @@ JavaScript and with reduced motion.
 <p><SplitText by="line" duration="entrance" text="A long statement that rises one line at a time." trigger="visible" /></p>
 ```
 
-With the optional motion stylesheet, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
+By default, native `Collapsible` and `Accordion` content smoothly expands and collapses in browsers supporting
 `::details-content` and `interpolate-size`. Other browsers retain the immediate native toggle.
 Dialogs, drawers, sheets, menus, and toasts retain their existing shared-token transitions.
 
@@ -1079,7 +1110,10 @@ for moving text. Wrap a preview in `DotReveal` or `DotDissolve`. Give each `DotP
 [dotted lettering and artwork](../../docs/visual-interactions.md#dotted-lettering-and-artwork).
 
 Try [Dot Studio](https://lumen.santi020k.com/dots) to copy a live example.
-For a layered canvas or particle sequence, pass a JSON `config` to `DotScene` or `DotSequence`.
+For a layered canvas or particle sequence, pass a project object or JSON string as `config` to
+`DotScene` or `DotSequence`.
+Use `paused` to freeze the frame or set `position` from 0 to 1 to scrub scenes and layers together.
+Remove `position` to resume playback from that point.
 The [Dot Studio guide](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md#dot-studio-and-particle-animations)
 covers geometry, audio levels, signatures, gestures, timelines and keyframes.
 Set `data-composition` with `data-config` on `DotText` or `DotMorph` to draw sampled lettering or
@@ -1186,6 +1220,27 @@ motion, so make 1 the intended static appearance.
   border-start-end-radius: calc((1 - var(--ui-view-progress)) * 4rem);
 }
 ```
+
+For a full-width curved edge, set `data-curve="top"`, `"bottom"` or `"both"`. Edges reserve
+space for their deepest point, follow scrolling independently and stay curved when motion is off.
+Use [Motion Studio](https://lumen.santi020k.com/docs/motion-playground#motion-studio) to tune the
+shape and preview `SplitText` effects. Choose `trigger="visible"` for a single entrance or combine
+`trigger="none"` and `data-scrub="true"` to follow the scroll in both directions.
+
+```astro
+<ViewProgress as="section" data-curve="top" data-surface="surface" style="--ui-curve-depth: 6rem; --ui-curve-range: 80vh">
+  <SplitText as="h2" text="Selected work" by="char" data-effect="wave" trigger="visible" />
+</ViewProgress>
+```
+
+To round an element you already have, import `@santi020k/lumen-core/styles/motion.css` and add
+`data-ui-curve` for the top edge or `data-ui-curve-end` for the bottom edge. They change only the
+border radius, never the padding. Set the depth range with `--ui-curve-flat` and `--ui-curve-deep`,
+and the scroll distance with `--ui-curve-range`. The bottom edge reads `--ui-curve-end-flat`,
+`--ui-curve-end-deep` and a full animation range in `--ui-curve-end-range`. A revealed link can keep its own hover color with
+`transition: color 150ms, var(--ui-reveal-transition, opacity 0s)`. In a section with a `DotField`
+backdrop, mark a button with `data-ui-dot-ripple`. Each activation sends one ripple from
+its center, even with `interactive={false}`. Other clicks still don't ripple a non-interactive field.
 
 ## Route motion
 
@@ -1891,6 +1946,57 @@ Translate `labels.clear`, `listbox`, `commands`, `commandResults` and `emptyComm
 decorative icons. Use `description` for supporting text and `empty` for artwork beside the empty
 message.
 
+## Summary charts
+
+Use the `@santi020k/lumen-astro/summary-charts` entry point for static dashboards.
+These components include their styles and need no runtime. The
+[chart gallery](https://lumen.santi020k.com/docs/web/data-visualization/gallery) shows all nine.
+
+```astro
+---
+import {
+  ColorScale, DataLegend, GaugeChart, MetricComparisonCard, ProgressRing,
+  RadarChart, SlopeChart, Treemap, WaffleChart
+} from '@santi020k/lumen-astro/summary-charts'
+
+const channels = [
+  { label: 'Search', value: 48 },
+  { label: 'Direct', value: 32 },
+  { label: 'Referral', value: 20 }
+]
+---
+
+<WaffleChart label="Visits per 100" data={channels} />
+<Treemap label="Traffic sources" data={channels} />
+<DataLegend label="Visits" data={channels} orientation="horizontal" />
+<SlopeChart label="Weekly visits" data={[
+  { label: 'Search', before: 38, after: 48 },
+  { label: 'Direct', before: 42, after: 32 }
+]} />
+<RadarChart label="Review scores" max={5} data={[
+  { label: 'Speed', value: 4 },
+  { label: 'Quality', value: 5 },
+  { label: 'Cost', value: 3 }
+]} />
+<ColorScale label="Load" stops={[
+  { label: 'Low', color: 'hsl(var(--success))' },
+  { label: 'High', color: 'hsl(var(--danger))' }
+]} />
+<GaugeChart label="Storage used" value={64} />
+<ProgressRing label="Completed" value={18} max={24} />
+<MetricComparisonCard label="Reviews" value={18} previous={14} previousLabel="Last week" better="higher" />
+```
+
+- WaffleChart assigns 100 cells by share. Set `total` above the sum for an unfilled remainder.
+  Treemap sizes rectangles by positive value. Both accept nonnegative amounts.
+- SlopeChart uses a shared domain. Pass `null` for an unavailable endpoint. RadarChart needs
+  three or more axes and clamps the plot to the range from zero to `max` (default 100).
+- DataLegend accepts numbers, strings and missing values. ColorScale evenly spaces two or more stops.
+- GaugeChart and ProgressRing default to 0–100. They clamp values and display the percentage
+  of the range. Pass `formatValue` to show a short reading in the original units.
+- MetricComparisonCard displays the signed difference from `previous`. Set `better` to
+  `higher` or `lower` to color the difference. The default is neutral.
+
 ## Chart datum actions
 
 Set `drilldown` on BarChart, LineChart, PieChart, ScatterChart, ComboChart, Heatmap, or RangeChart
@@ -1951,10 +2057,9 @@ selection underline, a rising water level or a flowing reveal. Mount `UIPrimitiv
 
 See [visual interactions](https://github.com/santi020k/lumen/blob/main/docs/visual-interactions.md) for keyed motion, semantic effects,
 chart continuity, AI surfaces, optional SDK integrations, and the four installable product recipes.
-Import `@santi020k/lumen/styles/motion.css` alongside the base stylesheet to opt into native
-disclosure height transitions and the CSS reduction scope. This small optional stylesheet works
-with Astro, React, and Elements and keeps those effects out of the default stylesheet. The presence
-helper's system and local reduced-motion checks work without this CSS import.
+Disclosure height transitions ship with the component styles. Import
+`@santi020k/lumen/styles/motion.css` for a broader CSS reduction scope across Astro, React and
+Elements. The presence helper's system and local reduced-motion checks work without this import.
 
 ## Device demonstrations
 
@@ -2136,6 +2241,12 @@ empty, settled table shows one full-width row with `emptyLabel` (default “No r
 Inside rows, `Avatar` accepts `size="sm" | "md" | "lg"`, and `Badge` adds the soft brand
 `variant="info"` and `dot` for a leading status dot.
 
+For a rounded-square portrait use `<Avatar fallback="LU" data-ui-rounded="true" />`.
+Split a linear bar into eight cells with `<Progress value={62.5} data-ui-segmented="true" />`.
+Set the CSS property `--ui-progress-segments` to a whole number from 1 to 24 to customize the count.
+The mask leaves the value label intact. Liquid progress keeps its circular shape.
+These attributes also work on the React, Elements and Dioxus web components.
+
 ## Editorial prose
 
 Use `appearance="editorial"` on `Prose` (or `<lumen-prose>`) for long-form reading with
@@ -2181,6 +2292,55 @@ Keep links, buttons and other controls outside the card label. New selection car
 link to the Figma library overview; exact component design nodes are not yet published.
 
 ## Button prominence and tone
+
+Use `variant="soft"` for a tinted action, `dashed` to invite additions, or `raised` for a solid
+button whose lower edge flattens on press. Add `shape="pill"` for rounded ends.
+
+On hover or keyboard focus, `wave` fills an outline and `iris` reveals the surface underneath.
+Three more variants play once per interaction when motion is enabled.
+
+- `orbit` moves a gradient around the border.
+- `shine` sweeps a diagonal highlight across a solid fill.
+- `launch` slides the final Lumen Icon out and back in. Place the icon after the label.
+
+To mix these effects with any variant, set the `orbit`, `shine` and `launch` boolean props. Each
+one is off by default and adds only its `ui-button--effect-*` class, so they combine with each
+other, `tone`, `shape` and `liquid`. For a rolling label, put a `TextRoll` inside the button.
+
+```astro
+<Button launch orbit shine variant="outline">
+  <TextRoll text="Get started" />
+  <Icon decorative name="arrow-right" />
+</Button>
+```
+
+Tune each effect with CSS custom properties on the button or an ancestor. Durations take a CSS
+time, directions take `normal` or `reverse`, and colors take any CSS color.
+
+| Effect   | Properties                                                                                | Defaults                             |
+| -------- | ----------------------------------------------------------------------------------------- | ------------------------------------ |
+| Orbit    | `--ui-button-orbit-duration`, `--ui-button-orbit-direction`, `--ui-button-orbit-color`    | `1.25s`, `normal`, the tone accent   |
+| Shine    | `--ui-button-shine-duration`, `--ui-button-shine-direction`, `--ui-button-shine-color`    | `850ms`, `normal`, text color at 26% |
+| Launch   | `--ui-button-launch-duration`, `--ui-button-launch-direction`, `--ui-button-launch-color` | `620ms`, `normal`, the icon color    |
+| TextRoll | `--ui-text-roll-duration`, `--ui-text-roll-distance`, `--ui-text-roll-color`              | `480ms`, `1.25em`, the label color   |
+
+The shine color is painted as given, so include transparency, for example
+`color-mix(in srgb, white 30%, transparent)`. `--ui-text-roll-distance` is signed: set `-1.25em`
+to roll the label down. The color applies to the incoming copy.
+
+```astro
+<Button
+  orbit
+  shine
+  style="--ui-button-orbit-duration: 2s; --ui-button-orbit-direction: reverse; --ui-text-roll-distance: -1.25em"
+>
+  <TextRoll text="Get started" />
+</Button>
+```
+
+Add `data-ui-button-preview` to the `.ui-button` element to play the hover state without a
+pointer, for example to replay a demo. Remove the attribute and add it again on a later frame to
+replay. Disabled, busy and loading buttons ignore it, and reduced motion still turns the effects off.
 
 Button accepts optional `tone="danger"` or `tone="success"` independently of `variant`.
 Use `variant="ghost"` for a quiet action, `outline` or `secondary` for supporting actions,
@@ -2299,3 +2459,49 @@ Give adjacent fences distinct `tab="Label"` metadata or set `dataTab` on their c
 CodeTabs. The optional `packageManagers` setting also groups adjacent npm, pnpm, yarn and bun
 commands. Use `copy: false` to omit copy controls. Localize `codeLabel`, `tabsLabel`, `tableLabel`,
 `copyLabel`, `copiedLabel` and `errorLabel` as needed.
+
+## Motion scenes
+
+Import these web effects from the opt-in scenes entry point. Astro includes their styles
+and registers their elements automatically. Keep a visible `MotionToggle` near continuous motion.
+
+```astro
+---
+import { ScrollScene, ScrollShrink, HorizontalScroll } from '@santi020k/lumen-astro/scenes'
+---
+
+<ScrollScene sticky duration="200vh">
+  <ScrollShrink from={1} to={0.65}><h2>Selected work</h2></ScrollShrink>
+</ScrollScene>
+<HorizontalScroll progress snap>
+  <article>Research</article>
+  <article>Prototypes</article>
+  <article>Release</article>
+</HorizontalScroll>
+```
+
+- `ScrollScene` exposes `--ui-scene-progress` from 0 to 1. Wrap the entire stage in one child
+  for sticky positioning. Travel defaults to 100vh and accepts 10–1000vh in whole viewport units.
+- `ScrollShrink` scales its content from 1 to 0.65 by default. `CurvedSection` flattens its lower
+  corners as you scroll. Set a background and bottom padding to accommodate `--ui-curve-depth`.
+  Both can follow a parent scene or the viewport.
+- `HorizontalScroll` moves equal-width panels. Set `--ui-panel-width` and `--ui-rail-gap` to
+  adjust spacing. Touch, narrow screens and keyboard focus keep native scrolling.
+- `ScrollTimeline` gives each child an equal share of the scene, marks the active child with
+  `data-current` and fills its underline with `--ui-step-progress`. Wrap it in a sticky scene
+  for a pinned replay.
+- `HoverPreview` takes a focusable link and a decorative sibling with `slot="preview"`.
+  Hover or focus shows the preview. Escape dismisses it.
+- `ImageMosaic` accepts `images={[{ src: '/lake.webp', alt: 'Lake' }]}`. Add `velocity` for a
+  scroll boost. Set `--ui-mosaic-height`, `--ui-mosaic-tile` and `--ui-mosaic-period` to tune it.
+- `IntroLoader` cycles through child spans once per browser session and lifts away after
+  `delay` milliseconds (300–4000, default 1200). Use `storageKey` for independent greetings.
+  Input dismisses the greeting. Keep all essential content outside it.
+- `MediaTransition` takes a direct trigger link or button followed by a labeled `Dialog`.
+  Use a link to the media for a no-script fallback. Include a close button in a
+  `<form method="dialog">` inside the dialog. Closing pauses audio and video.
+- `Guidelines` renders two decorative pointer-responsive guides. Place it outside transformed
+  containers so the guides follow the viewport.
+
+Reduced motion and the page motion toggle disable pinning and decorative animation.
+The preview and media controls stay available.

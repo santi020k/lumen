@@ -1,4 +1,5 @@
 import { componentOutline } from './component-outline.js'
+import { showDeferredDots } from './deferred-dots.js'
 
 const paused = () =>
   matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.uiMotion === 'reduce'
@@ -58,7 +59,7 @@ const restyle = () => {
       const first = options.shift()
       if (first) {
         for (const next of options) first.append('next', next.toString())
-        link.hash = first.toString()
+        link.search = first.toString()
       }
     }
   }
@@ -66,10 +67,25 @@ const restyle = () => {
 
 export const watchSearchArt = (root: HTMLElement) => {
   const list = root.querySelector('[data-slot=search-dialog-results]')
-  const art = root.querySelector<HTMLElement>('[data-search-preview]')
-  const path = art?.querySelector('path')
-  if (!list || !art || !path) return
-  list.before(art)
+  const template = root.querySelector<HTMLTemplateElement>('template[data-search-art]')
+  if (!list || !template) return
+
+  // The preview lives beside the results, outside the empty-state slot. A closed search
+  // dialog should not download the animation engine on every documentation page.
+  const mount = () => {
+    list.before(template)
+    showDeferredDots(template)
+    const art = root.querySelector<HTMLElement>('[data-search-preview]')
+    const path = art?.querySelector('path')
+    if (!art || !path) return
+    observeSearchResults(list, art, path)
+  }
+
+  if (root.contains(root.ownerDocument.activeElement)) mount()
+  else root.addEventListener('focusin', mount, { once: true })
+}
+
+const observeSearchResults = (list: Element, art: HTMLElement, path: SVGPathElement) => {
   const update = () => {
     const choice = list.querySelector('[aria-selected=true]') ?? list.querySelector('a')
     const label = choice?.querySelector('.ui-search-dialog__result-title')?.textContent ?? ''
@@ -176,61 +192,10 @@ export const initSiteArt = () => {
     },
     { signal }
   )
-  const preview = document.querySelector<HTMLElement>('.component-doc-page [data-playground-preview]')
-  const shape = document.querySelector<HTMLElement>('.component-silhouette')
-  const play = () => {
-    if (!preview || !shape || paused() || preview.matches(':focus-within')) return
-    const box = preview.getBoundingClientRect()
-    if (!box.width || !box.height) return
-    const from = shape.getBoundingClientRect()
-    const clone = shape.querySelector('canvas')
-    if (!clone?.width) return
-    const overlay = document.createElement('canvas')
-    overlay.width = clone.width
-    overlay.height = clone.height
-    overlay.getContext('2d')?.drawImage(clone, 0, 0)
-    overlay.setAttribute('aria-hidden', 'true')
-    overlay.style.cssText = `position:fixed;pointer-events:none;z-index:12;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;object-fit:contain`
-    document.body.append(overlay)
-    const duration = 720
-    // Focus can cancel the entrance between pointerdown and pointerup. Keep controls in place.
-    const entrance = preview.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 380,
-      delay: 280,
-      fill: 'backwards'
-    })
-    const reveal = overlay.animate(
-      [
-        { opacity: 0.85, transform: 'scale(.5)' },
-        { opacity: 0.9, transform: 'scale(.8)', offset: 0.5 },
-        { opacity: 0, transform: 'scale(1.02)' }
-      ],
-      { duration }
-    )
-    const remove = () => {
-      overlay.remove()
-      entrance.cancel()
-    }
-    signal.addEventListener('abort', remove, { once: true })
-    reveal.addEventListener('finish', remove, { once: true })
-    preview.addEventListener('focusin', remove, { once: true, signal })
-    if (from.width && from.bottom > 0) flight(from.x + from.width / 2, from.y + from.height / 2, preview)
-  }
-  const onView = new IntersectionObserver(
-    entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        onView.disconnect()
-        play()
-      }
-    },
-    { threshold: 0.24 }
-  )
-  if (preview && shape) onView.observe(preview)
-  session.signal.addEventListener(
+  signal.addEventListener(
     'abort',
     () => {
       observer.disconnect()
-      onView.disconnect()
     },
     { once: true }
   )

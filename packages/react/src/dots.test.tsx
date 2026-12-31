@@ -5,7 +5,17 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, test as it, test, vi } from 'vitest'
 
 import { DotCursor, DotMorph, DotText } from './dot-art.js'
-import { DotBurst, DotCounter, DotDrawing, DotPageTransition, DotReveal, DotScroll, DotTrail } from './dot-effects.js'
+import {
+  DotBurst,
+  DotCounter,
+  DotDrawing,
+  DotPageTransition,
+  DotReveal,
+  DotScene,
+  DotScroll,
+  DotSequence,
+  DotTrail
+} from './dot-effects.js'
 import { DotField, DotShape, DotStatus, DotSurface, DotVeil } from './dots.js'
 import { MotionToggle } from './motion-toggle.js'
 import { SecretValue } from './secret-value.js'
@@ -14,7 +24,6 @@ import { WorldMap } from './world-map.js'
 
 const binders = vi.hoisted(() => ({
   bindLumenDotCursor: vi.fn(),
-  bindLumenDotEffect: vi.fn(),
   bindLumenDotField: vi.fn(),
   bindLumenDotShape: vi.fn(),
   bindLumenDotSurface: vi.fn(),
@@ -23,7 +32,13 @@ const binders = vi.hoisted(() => ({
   bindLumenWorldMapDots: vi.fn()
 }))
 
+const effects = vi.hoisted(() => ({
+  bindLumenDotEffect: vi.fn()
+}))
+
 vi.mock('@santi020k/lumen-core/dots', () => binders)
+
+vi.mock('@santi020k/lumen-core/dot-effects', () => effects)
 
 Reflect.set(globalThis, 'IS_REACT_ACT_ENVIRONMENT', true)
 
@@ -49,7 +64,9 @@ const element = (selector: string): HTMLElement => {
 }
 
 beforeEach(() => {
-  for (const binder of Object.values(binders)) binder.mockReset().mockReturnValue(release)
+  for (const binder of [...Object.values(binders), ...Object.values(effects)]) {
+    binder.mockReset().mockReturnValue(release)
+  }
 
   release.mockReset()
 
@@ -86,7 +103,7 @@ test('renders dot effect content before hydration and preserves the drawing root
   expect(html).toContain('>Submit</button>')
   expect(html).toContain('data-progress="0.25"')
   expect(html).toContain('data-path="M0 0H100"')
-  expect(binders.bindLumenDotEffect).not.toHaveBeenCalled()
+  expect(effects.bindLumenDotEffect).not.toHaveBeenCalled()
 
   await render(<DotDrawing label="Sketch" value="11" />)
   const pad = element('[data-slot="dot-drawing"]')
@@ -99,8 +116,33 @@ test('renders dot effect content before hydration and preserves the drawing root
   expect(changed).toHaveBeenCalledExactlyOnceWith(detail)
   expect(pad.dataset.value).toBe('22')
   expect(pad.tabIndex).toBe(0)
-  expect(binders.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(pad)
+  expect(effects.bindLumenDotEffect).toHaveBeenCalledExactlyOnceWith(pad)
+  // Effects load their own module and never touch the `/dots` entry.
+  for (const binder of Object.values(binders)) expect(binder).not.toHaveBeenCalled()
   await render(null)
+  expect(release).toHaveBeenCalledOnce()
+})
+
+test('drops the effect module for other dot components and binds nothing when the effect module fails', async () => {
+  await render(<DotField>Trips</DotField>)
+
+  expect(binders.bindLumenDotField).toHaveBeenCalledExactlyOnceWith(element('.ui-dot-field'))
+  expect(effects.bindLumenDotEffect).not.toHaveBeenCalled()
+
+  await render(null)
+
+  effects.bindLumenDotEffect.mockImplementation(() => {
+    throw new Error('Canvas unavailable')
+  })
+
+  await render(<DotReveal phase="ready">Content</DotReveal>)
+
+  expect(element('[data-slot="dot-reveal"]').textContent).toBe('Content')
+  expect(effects.bindLumenDotEffect).toHaveBeenCalledOnce()
+
+  await render(null)
+
+  // Only the field released; the failed effect left nothing to clean up.
   expect(release).toHaveBeenCalledOnce()
 })
 
@@ -237,7 +279,7 @@ describe('dot components', () => {
     expect(element('.ui-dot-status [role="status"]').textContent).toBe('Saved')
     expect(host.querySelectorAll('path[data-success]').length).toBeGreaterThan(0)
 
-    for (const binder of Object.values(binders)) expect(binder).not.toHaveBeenCalled()
+    for (const binder of [...Object.values(binders), ...Object.values(effects)]) expect(binder).not.toHaveBeenCalled()
   })
 
   it('names a shape as an image only when it has a label', () => {
@@ -403,4 +445,17 @@ describe('MotionToggle', () => {
     expect(element('button').getAttribute('aria-pressed')).toBe('true')
     expect(element('output').textContent).toBe('true')
   })
+})
+
+test.each([DotScene, DotSequence])('updates project controls without remounting the renderer', async Component => {
+  await render(<Component config={{ scenes: [{ pattern: 'wave' }] }} paused position={0} />)
+  const node = element('[data-config]')
+  expect(node.dataset.config).toBe('{"scenes":[{"pattern":"wave"}]}')
+  expect(node.dataset.position).toBe('0')
+  expect(node.hasAttribute('data-paused')).toBe(true)
+  await render(<Component config='{"pattern":"sphere"}' />)
+  expect(node.dataset.config).toBe('{"pattern":"sphere"}')
+  expect(node.hasAttribute('data-paused')).toBe(false)
+  expect(node.hasAttribute('data-position')).toBe(false)
+  expect(effects.bindLumenDotEffect).toHaveBeenCalledTimes(1)
 })

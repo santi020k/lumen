@@ -71,6 +71,93 @@ test('splitting grouped selectors keeps each component cascade in canonical orde
   assert(button.indexOf('color:red') < button.indexOf('color:blue'))
 })
 
+test('selectors from one rule share a list per owner without merging distinct rules', () => {
+  const { parts } = partitionComponentCss([
+    `@layer lumen.components {
+    .ui-button, .ui-calendar, .ui-button__icon { color: red; }
+    .ui-button { color: red; }
+    .ui-button__icon { color: blue; }
+  }`
+  ])
+  const button = styleRules(parts.get('button'))
+
+  // The duplicated body is written once per owner, so it doesn't repeat per selector.
+  assert.deepEqual(
+    button.map(rule => rule.selectors),
+    [['.ui-button', '.ui-button__icon'], ['.ui-button'], ['.ui-button__icon']]
+  )
+
+  assert.match(parts.get('button'), /^@layer lumen\.components \{/u)
+
+  assert.deepEqual(
+    styleRules(parts.get('calendar')).map(rule => rule.selectors),
+    [['.ui-calendar']]
+  )
+})
+
+test('selector lists follow owners merged by later rules', () => {
+  const { parts } = partitionComponentCss(['.ui-alpha, .ui-beta { color: red; } .ui-alpha.ui-beta { color: blue; }'])
+
+  assert.equal(parts.has('beta'), false)
+
+  assert.deepEqual(
+    styleRules(parts.get('alpha')).map(rule => rule.selectors),
+    [['.ui-alpha', '.ui-beta'], ['.ui-alpha.ui-beta']]
+  )
+})
+
+test('compatibility-sensitive selectors keep their own rule so a browser cannot drop the list', () => {
+  const isolated = [
+    '.ui-range::-webkit-slider-thumb',
+    '.ui-range::-moz-range-thumb',
+    '.ui-range:has(> input:disabled)',
+    '.ui-range__track:not(:has(> span))',
+    '.ui-range:user-invalid',
+    '.ui-range__mark:nth-child(1 of .ui-range__mark--major)',
+    'lumen-range::part(thumb)'
+  ]
+  const grouped = [
+    '.ui-range',
+    '.ui-range:hover:not(:disabled)',
+    '.ui-range__track:focus-visible::before',
+    '.ui-range__mark:nth-child(2n + 1)',
+    '.ui-range[data-label="a:has(b), c::-moz-x"]',
+    '.ui-range.md\\:wide'
+  ]
+  const selectors = [grouped[0], isolated[0], ...grouped.slice(1, 3), ...isolated.slice(1), ...grouped.slice(3)]
+  const { parts } = partitionComponentCss([`${selectors.join(',\n')} { color: red; }`])
+
+  // The shared list takes the first safe selector's place; isolated selectors keep their source order.
+  assert.deepEqual(
+    styleRules(parts.get('range')).map(rule => rule.selectors),
+    [grouped, ...isolated.map(selector => [selector])]
+  )
+})
+
+test('foundation selectors from one rule share a list and keep risky selectors apart', () => {
+  const { foundation } = partitionComponentCss([
+    '@media print { .demo, html::-webkit-scrollbar, .other > p { color: red; } } .demo { color: red; }'
+  ])
+
+  assert.deepEqual(
+    styleRules(foundation).map(rule => rule.selectors),
+    [['.demo', '.other > p'], ['html::-webkit-scrollbar'], ['.demo']]
+  )
+
+  assert.equal(readCssNodes(foundation).filter(node => node.header === '@media print').length, 2)
+})
+
+test('selector grouping scans adversarial selectors in linear time', () => {
+  const long = `.ui-button${':hover'.repeat(50_000)}`
+  const nested = `.ui-button${':not('.repeat(5_000)}.x${')'.repeat(5_000)}`
+  const { parts } = partitionComponentCss([`${long}, ${nested}, .ui-button:-moz-focusring { color: red; }`])
+
+  assert.deepEqual(
+    styleRules(parts.get('button')).map(rule => rule.selectors.length),
+    [2, 1]
+  )
+})
+
 test('appearance scopes keep their lower boundary without absorbing neutral scopes', () => {
   const start = '[data-theme="santi020k-light"]'
 
@@ -441,6 +528,42 @@ test('scroll-linked keyframes and the progress registration travel with their co
   assert.doesNotMatch(foundation, /ui-parallax|ui-view-progress/u)
 })
 
+test('section curves and split text effects stay in their component parts', () => {
+  const result = partitionComponentCss([
+    `@layer lumen.components {
+    @property --_ui-view-progress-curve-top { syntax: "<number>"; inherits: false; initial-value: 0.5; }
+    .ui-view-progress[data-curve]::before { content: ""; }
+    :is([data-ui-motion="reduce"] .ui-view-progress, [data-ui-motion="reduce"].ui-view-progress)[data-curve]::before { animation: none; }
+    @keyframes ui-view-progress-curve-bottom { to { --_ui-view-progress-curve-bottom: 1; } }
+    .ui-split-text[data-effect="wave"] { --_ui-split-effect: ui-split-text-wave; }
+    @media screen and (prefers-reduced-motion: no-preference) {
+      [data-ui-scroll-reveal-bound="true"].is-revealed .ui-split-text[data-effect]:not(:where([data-ui-motion="reduce"])) .ui-split-text__item { animation: none; }
+    }
+    @keyframes ui-split-text-scatter { to { opacity: 1; } }
+  }`
+  ])
+
+  assert.equal(result.foundation, '')
+
+  const curve = result.parts.get('view-progress')
+
+  for (const rule of [
+    '@property --_ui-view-progress-curve-top',
+    '@keyframes ui-view-progress-curve-bottom',
+    '[data-curve]::before'
+  ])
+    assert(curve.includes(rule), rule)
+
+  const split = result.parts.get('split-text')
+
+  for (const rule of [
+    '@keyframes ui-split-text-scatter',
+    '[data-effect="wave"]',
+    '.is-revealed .ui-split-text[data-effect]'
+  ])
+    assert(split.includes(rule), rule)
+})
+
 test('component keyframes and property registrations stay out of the shared foundation', async () => {
   const shared = partitionComponentCss([
     await read('packages/lumen/styles/world-map.css'),
@@ -464,11 +587,34 @@ test('component keyframes and property registrations stay out of the shared foun
       '[data-slot="copy-error"]:not([hidden]):not(:where([data-ui-motion="reduce"], [data-ui-motion="reduce"] *))'
     ],
     'date-picker': ['@keyframes ui-date-picker-enter'],
-    dialog: ['@keyframes ui-dialog-edge-end'],
+    dialog: [
+      '@keyframes ui-dialog-edge-end',
+      '@keyframes ui-dialog-wash-in',
+      '@keyframes ui-dialog-icon-in',
+      '@keyframes ui-dialog-icon-ring'
+    ],
+    'dialog-body': [
+      '@property --_ui-dialog-fade-start',
+      '@property --_ui-dialog-fade-end',
+      '@keyframes ui-dialog-fade-start',
+      '@keyframes ui-dialog-fade-end'
+    ],
     'dialog-header': ['@keyframes ui-dialog-edge-start'],
     'install-command': ['@property --_ui-install-command-fade-start', '@keyframes ui-install-command-fade-end'],
     'message-scroller': ['@property --_ui-message-scroller-fade-end', '@keyframes ui-message-scroller-fade-start'],
+    'split-text': [
+      '@keyframes ui-split-text-fade',
+      ...['wave', 'ripple', 'cascade', 'blur', 'roll', 'scatter', 'dots'].map(
+        name => `@keyframes ui-split-text-${name}`
+      )
+    ],
     table: ['@keyframes ui-table-pinned-edge'],
+    'view-progress': [
+      '@property --_ui-view-progress-curve-top',
+      '@property --_ui-view-progress-curve-bottom',
+      '@keyframes ui-view-progress-curve-top',
+      '@keyframes ui-view-progress-curve-bottom'
+    ],
     'visual-effect': ['@keyframes ui-aurora', '@keyframes ui-path-draw', '@keyframes ui-effect-depth']
   }
 
@@ -1126,7 +1272,7 @@ test('compound dialogs reset child spacing without a page-wide :has() subject', 
 
     assert.doesNotMatch(css, /:has\(> \[data-slot="dialog-body"\]\) > \* \+ \*/u)
 
-    // The part generator splits selector lists into one rule per selector.
+    // The part generator may keep a selector list together when one owner takes every selector.
     assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\][,\s{]/u)
 
     assert.match(css, /\.ui-dialog > \[data-slot="dialog-body"\] ~ \* \{/u)
@@ -1371,6 +1517,25 @@ const assertFieldFocusRing = body => {
   assert.ok(compact.includes(`box-shadow: var(--ui-field-focus-shadow, var(--_ui-field-focus-shadow, ${shadow}));`))
 }
 
+// The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
+const collapseHeader = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
+
+// Form presets share the looks of the named variants: each look's scope lists every root that selects it.
+const fieldLookRoots = {
+  filled: ['[data-ui-field-variant="filled"]'],
+  underline: ['[data-ui-field-variant="underline"]', '[data-ui-form-preset="minimal"]:not([data-ui-field-variant])'],
+  quiet: ['[data-ui-field-variant="quiet"]'],
+  soft: [
+    '[data-ui-field-variant="soft"]',
+    '[data-ui-form-preset="soft"]:not([data-ui-field-variant])',
+    '[data-ui-form-preset="rounded"]:not([data-ui-field-variant])'
+  ],
+  inset: ['[data-ui-field-variant="inset"]', '[data-ui-form-preset="elevated"]:not([data-ui-field-variant])'],
+  reset: ['[data-ui-field-variant]', '[data-ui-form-preset]']
+}
+const fieldLookScope = name => `@scope (${fieldLookRoots[name].join(', ')}) to ([data-ui-field-variant])`
+const inFieldLook = (rule, name) => rule.ancestors.map(collapseHeader).includes(fieldLookScope(name))
+
 test('open pickers keep the field focus ring', async () => {
   for (const [path, pickers] of [
     ['packages/lumen/styles.css', ['select', 'date-picker']],
@@ -1468,14 +1633,11 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       )
       assert.ok(hover.body.includes('border-color: var(--_ui-field-frame, var(--_ui-field-edge));'))
 
-      const variant = name => {
-        const scope = `@scope ([data-ui-field-variant="${name}"]) to ([data-ui-field-variant])`
-
-        return rules
-          .filter(rule => rule.selectors.includes(field) && rule.ancestors.includes(scope))
+      const variant = name =>
+        rules
+          .filter(rule => rule.selectors.includes(field) && inFieldLook(rule, name))
           .map(rule => rule.body)
           .join('\n')
-      }
       const filled = variant('filled')
       const underline = variant('underline')
       const quiet = variant('quiet')
@@ -1504,13 +1666,8 @@ test('fields draw an attached focus ring and keep hover neutral', async () => {
       assert.ok(!inset.includes('--_ui-field-frame: transparent;'), `${path}: inset ${field} keeps its frame`)
 
       // Any explicit look first clears the values a theme preset sets as its default look.
-      const resetScope = '@scope ([data-ui-field-variant]) to ([data-ui-field-variant])'
-      const reset = rules.find(rule => rule.selectors.includes(field) && rule.ancestors.includes(resetScope))
-      const firstLook = rules.find(
-        rule =>
-          rule.selectors.includes(field) &&
-          rule.ancestors.includes('@scope ([data-ui-field-variant="filled"]) to ([data-ui-field-variant])')
-      )
+      const reset = rules.find(rule => rule.selectors.includes(field) && inFieldLook(rule, 'reset'))
+      const firstLook = rules.find(rule => rule.selectors.includes(field) && inFieldLook(rule, 'filled'))
 
       assert.ok(reset && rules.indexOf(reset) < rules.indexOf(firstLook), `${path}: explicit looks reset ${field}`)
 
@@ -1558,8 +1715,6 @@ test('theme presets give unnamed fields their own look and yield to any explicit
   }
 
   // The formatter may wrap a long scope header, so compare headers with their whitespace collapsed.
-  const normalize = header => header.replaceAll(/\s+/gu, ' ').replaceAll('( ', '(').replaceAll(' )', ')')
-
   for (const [preset, expected] of Object.entries(looks)) {
     for (const path of [`packages/lumen/styles/themes/${preset}.css`, `packages/core/styles/themes/${preset}.css`]) {
       const rules = rulesWithAncestors(await read(path))
@@ -1568,7 +1723,7 @@ test('theme presets give unnamed fields their own look and yield to any explicit
       const defaults = rules.filter(
         rule =>
           rule.ancestors[0] === '@layer lumen.components.field-defaults' &&
-          rule.ancestors.map(normalize).includes(scope) &&
+          rule.ancestors.map(collapseHeader).includes(scope) &&
           rule.selectors.includes('.ui-input')
       )
       const body = defaults.map(rule => rule.body.replaceAll(/\s+/gu, ' ')).join('\n')
@@ -1585,16 +1740,24 @@ test('theme presets give unnamed fields their own look and yield to any explicit
   const css = await read('packages/lumen/styles.css')
 
   // Frameless looks bring their frame back when more contrast is requested or colors are forced.
-  assert.match(
-    css,
-    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="soft"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
-  )
-
-  // Filled and Quiet draw no frame at rest, so forced colors bring it back as well.
-  assert.match(
-    css,
-    /@media \(prefers-contrast: more\), \(forced-colors: active\) \{\s*@scope \(\[data-ui-field-variant="filled"\], \[data-ui-field-variant="quiet"\]\) to \(\[data-ui-field-variant\]\) \{[^}]*--_ui-field-frame: initial;/u
-  )
+  const contrast = '@media (prefers-contrast: more), (forced-colors: active)'
+  const contrastRules = rulesWithAncestors(css).filter(rule => rule.ancestors.includes(contrast))
+  for (const scope of [
+    fieldLookScope('soft'),
+    '@scope ([data-ui-field-variant="filled"], [data-ui-field-variant="quiet"]) to ([data-ui-field-variant])'
+  ]) {
+    for (const field of ['.ui-input', '.ui-textarea', '.ui-select', '.ui-input-otp', '.ui-input-group']) {
+      assert.ok(
+        contrastRules.some(
+          rule =>
+            rule.selectors.includes(field) &&
+            rule.ancestors.map(collapseHeader).includes(scope) &&
+            rule.body.includes('--_ui-field-frame: initial;')
+        ),
+        `${scope}: restore the ${field} frame`
+      )
+    }
+  }
 })
 
 test('fields keep their look with autofill, under forced colors and with enlarged text', async () => {
@@ -1763,9 +1926,7 @@ test('pickers, search, dates and passwords show their action cues', async () => 
 
   // A line can't follow a pill, so underline squares the search field.
   const underline = rulesWithAncestors(css).find(
-    rule =>
-      rule.selectors.includes('.ui-search-field') &&
-      rule.ancestors.includes('@scope ([data-ui-field-variant="underline"]) to ([data-ui-field-variant])')
+    rule => rule.selectors.includes('.ui-search-field') && inFieldLook(rule, 'underline')
   )
 
   assert.ok(underline?.body.includes('--_ui-search-radius: 0px;'))

@@ -17,6 +17,7 @@ import { useState } from 'react'
 import { OperationalRecordsRecipe } from '../../../../packages/lumen/templates/react/operational-records/src/lumen/operational-records'
 import { ValidatedFormRecipe } from '../../../../packages/lumen/templates/react/validated-form/src/lumen/validated-form'
 
+import { ConsumerCompatibilityDemo } from './consumer-compatibility'
 import { ConsumerThemeAuditDemo } from './consumer-theme-audit-demo'
 import { FormRecipesDemo } from './form-recipes-demo'
 import { OperationalWorkflowsDemo } from './operational-workflows-demo'
@@ -213,6 +214,7 @@ export const ConsumerWorkflowsDemo = () => {
           <Button data-ui-message-jump>Jump to latest</Button>
         </MessageScroller>
       </Card>
+      <ConsumerCompatibilityDemo />
     </Stack>
   )
 }

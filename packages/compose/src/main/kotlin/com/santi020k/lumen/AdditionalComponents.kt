@@ -16,6 +16,9 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,7 +37,13 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -46,6 +55,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
@@ -487,6 +497,10 @@ fun <T> LumenPicker(
  * [tone] colors the active track and thumb. Include its meaning in [valueLabel].
  * Use [showsLabel] to hide the heading when the host draws it. The adjustable control keeps
  * its accessible label and value. Step ticks show for ten or fewer intervals.
+ *
+ * [appearance] changes only how the slider is drawn. [LumenSliderAppearance.Stepped] marks each of
+ * [steps] with a larger dot, for up to twenty intervals; [LumenSliderAppearance.Labeled] shows
+ * [valueLabel] in a bubble above the thumb instead of beside the heading.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -500,10 +514,165 @@ fun LumenSlider(
     valueLabel: String = value.toString(),
     enabled: Boolean = true,
     tone: LumenMetricTone = LumenMetricTone.Brand,
-    showsLabel: Boolean = true
+    showsLabel: Boolean = true,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
 ) {
+    LumenSlider(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel, null, appearance)
+}
+
+/** [activeColor] overrides [tone] on the enabled track and thumb. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LumenSlider(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    valueLabel: String = value.toString(),
+    enabled: Boolean = true,
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    showsLabel: Boolean = true,
+    activeColor: Color?,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
+) {
+    LumenSliderControl(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel,
+        activeColor, precision = null, onEditingCompleted = null, appearance = appearance)
+}
+
+/**
+ * Opt-in precision behavior for [LumenSlider], for photo and audio adjustments.
+ *
+ * [neutralValue] marks the track and fills the active segment from it. [resettable] adds a double tap
+ * and an accessibility action named [resetLabel] that return the value to [resetValue], else
+ * [neutralValue], else the range start. [hapticDetents] plays a segment tick when a drag reaches or
+ * crosses a detent, and continuous sliders settle on a detent within one percent of the range; an
+ * empty list uses [neutralValue]; null turns detents off.
+ */
+@Immutable
+data class LumenSliderPrecision(
+    val neutralValue: Float? = null,
+    val resettable: Boolean = false,
+    val resetValue: Float? = null,
+    val resetLabel: String? = null,
+    val hapticDetents: List<Float>? = null
+)
+
+/**
+ * A precision slider: [precision] adds a neutral marker, reset and haptic detents.
+ * [onEditingCompleted] runs once per drag, tap, key press, reset or assistive adjustment that changed
+ * the value, with the value before it began and the final value; register one undo entry there.
+ * Resettable tracks reserve taps for double-tap reset. Drags finish immediately.
+ */
+@Composable
+fun LumenSlider(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    precision: LumenSliderPrecision,
+    modifier: Modifier = Modifier,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
+    steps: Int = 0,
+    valueLabel: String = value.toString(),
+    enabled: Boolean = true,
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    showsLabel: Boolean = true,
+    activeColor: Color? = null,
+    onEditingCompleted: ((before: Float, after: Float) -> Unit)? = null,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
+) {
+    LumenSliderControl(label, value, onValueChange, modifier, valueRange, steps, valueLabel, enabled, tone, showsLabel,
+        activeColor, precision, onEditingCompleted, appearance)
+}
+
+/** Groups slider changes into single edits, applies detents and resets. Updated on every composition. */
+internal class LumenSliderEditing {
+    val session = LumenSliderEditSession()
+    var value: Float = 0f
+    var range: ClosedFloatingPointRange<Float> = 0f..1f
+    var steps: Int = 0
+    var enabled: Boolean = true
+    var precision: LumenSliderPrecision? = null
+    var onValueChange: (Float) -> Unit = {}
+    var onEditingCompleted: ((Float, Float) -> Unit)? = null
+    var onDetent: () -> Unit = {}
+
+    val detents: List<Float>
+        get() {
+            val values = precision?.hapticDetents ?: return emptyList()
+            return lumenSliderDetents(values.ifEmpty { listOfNotNull(precision?.neutralValue) }, range)
+        }
+
+    fun change(raw: Float) {
+        val previous = session.latest ?: value
+        var next = raw
+        val detents = detents
+        if (detents.isNotEmpty()) {
+            next = lumenSliderSnapped(next, detents, range, steps)
+            if (lumenSliderCrossedDetent(previous, next, detents) != null) onDetent()
+        }
+        session.change(value, next)
+        onValueChange(next)
+    }
+
+    fun finish() {
+        session.finish()?.let { (start, end) -> onEditingCompleted?.invoke(start, end) }
+    }
+
+    fun reset() {
+        val options = precision ?: return
+        if (!enabled || !options.resettable) return
+        val target = lumenSliderResetValue(options.resetValue, options.neutralValue, range)
+        if (target != (session.latest ?: value)) {
+            session.change(value, target)
+            onValueChange(target)
+        }
+        finish()
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun LumenSliderControl(
+    label: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    modifier: Modifier,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
+    valueLabel: String,
+    enabled: Boolean,
+    tone: LumenMetricTone,
+    showsLabel: Boolean,
+    activeColor: Color?,
+    precision: LumenSliderPrecision?,
+    onEditingCompleted: ((Float, Float) -> Unit)?,
+    appearance: LumenSliderAppearance = LumenSliderAppearance.Continuous
+) {
+    val labeled = appearance == LumenSliderAppearance.Labeled
+    val bubbleColors = LocalLumenTheme.current.colors
+    val bubbleMeasurer = rememberTextMeasurer()
+    val bubbleStyle = lumenTextStyle(12.sp, LumenTypography.SemiboldWeight, 16.sp)
+        .copy(color = bubbleColors.canvas, fontFeatureSettings = "tnum")
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val interaction = remember { MutableInteractionSource() }
     val stepCount = steps.coerceAtLeast(0)
+    val tracking = precision != null || onEditingCompleted != null
+    val haptics = LocalHapticFeedback.current
+    val editing = remember(stepCount, valueRange) { LumenSliderEditing() }
+    editing.value = value
+    editing.range = valueRange
+    editing.steps = stepCount
+    editing.enabled = enabled
+    editing.precision = precision
+    editing.onValueChange = onValueChange
+    editing.onEditingCompleted = onEditingCompleted
+    editing.onDetent = { haptics.performHapticFeedback(HapticFeedbackType.SegmentTick) }
+    DisposableEffect(editing) { onDispose { editing.finish() } }
+    val resettable = precision?.resettable == true && enabled
+    val resetLabel = precision?.resetLabel ?: androidx.compose.ui.res.stringResource(R.string.lumen_reset)
+    val neutral = lumenSliderNeutralFraction(precision?.neutralValue, valueRange)
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(LumenSpacing.Xs)) {
         if (showsLabel) {
             Row(
@@ -512,27 +681,56 @@ fun LumenSlider(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 LumenFieldLabel(label, modifier = Modifier.weight(1f, fill = false))
-                Text(
-                    valueLabel,
-                    color = LocalLumenTheme.current.colors.inkMuted,
-                    style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
-                )
+                if (!labeled) {
+                    Text(
+                        valueLabel,
+                        color = LocalLumenTheme.current.colors.inkMuted,
+                        style = lumenTextStyle(14.sp, lineHeight = 19.6.sp).copy(fontFeatureSettings = "tnum")
+                    )
+                }
             }
         }
         val slider = remember(stepCount, valueRange) { SliderState(value, stepCount, valueRange) }
         slider.value = value.coerceIn(valueRange.start, valueRange.endInclusive)
+        // A stepped slider reports the stop the thumb shows, so the caller's value label never lags it.
+        val report: (Float) -> Unit = if (tracking) editing::change else onValueChange
+        val reportStop: (Float) -> Unit = { raw -> report(lumenSliderStepValue(raw, valueRange, stepCount)) }
         Slider(
             state = slider,
-            onValueChange = onValueChange,
+            onValueChange = if (stepCount > 0) reportStop else report,
+            onValueChangeFinished = if (tracking) editing::finish else null,
             enabled = enabled,
             interactionSource = interaction,
-            modifier = Modifier.semantics {
-                contentDescription = label
-                stateDescription = valueLabel
-            },
-            thumb = { LumenSliderThumb(enabled, tone = tone) },
+            modifier = Modifier
+                .then(
+                    if (labeled) {
+                        Modifier
+                            .lumenSliderValueBubble(
+                                valueLabel,
+                                lumenSliderFraction(slider.value, valueRange),
+                                rtl,
+                                bubbleMeasurer,
+                                bubbleStyle,
+                                bubbleColors.ink
+                            )
+                            .padding(top = LumenSliderBubbleReserve)
+                    } else {
+                        Modifier
+                    }
+                )
+                .lumenDoubleTapObserver(resettable, editing)
+                .semantics {
+                    contentDescription = label
+                    stateDescription = valueLabel
+                    if (resettable) {
+                        customActions = listOf(CustomAccessibilityAction(resetLabel) { editing.reset(); true })
+                    }
+                },
+            thumb = { LumenSliderThumb(enabled, tone = tone, activeColor = activeColor) },
             track = { state ->
-                LumenSliderTrack(0f, lumenSliderFraction(state.value, state.trackRange), stepCount, enabled, tone)
+                val active = lumenSliderActiveSpan(lumenSliderFraction(state.value, state.trackRange), neutral)
+                LumenSliderTrack(active.start, active.endInclusive, stepCount, enabled, tone, activeColor, neutral,
+                    stepped = appearance == LumenSliderAppearance.Stepped)
             }
         )
     }
@@ -576,29 +774,54 @@ fun LumenGauge(
     segments: Int? = null,
     center: (@Composable () -> Unit)? = null
 ) {
+    LumenGauge(label, value, LumenGaugeSize.Standard, modifier = modifier, max = max,
+        valueLabel = valueLabel, tone = tone, segments = segments, center = center)
+}
+
+@Composable
+fun LumenGauge(
+    label: String,
+    value: Float,
+    size: LumenGaugeSize,
+    modifier: Modifier = Modifier,
+    loadingLabel: String? = null,
+    animated: Boolean = false,
+    max: Float = 100f,
+    valueLabel: String = value.toString(),
+    tone: LumenMetricTone = LumenMetricTone.Brand,
+    segments: Int? = null,
+    center: (@Composable () -> Unit)? = null
+) {
     val progress = LumenProgressValue.resolve(value, max)
     val colors = LocalLumenTheme.current.colors
     val arcColor = lumenMetricColor(colors, tone)
-    val arcs = lumenGaugeArcs(progress.fraction, segments)
+    val fraction = if (animated && !lumenReducedMotion()) {
+        androidx.compose.animation.core.animateFloatAsState(
+            progress.fraction, lumenTween(LumenMotion.StandardDurationMillis), label = "Gauge"
+        ).value
+    } else progress.fraction
+    val arcs = lumenGaugeArcs(if (loadingLabel == null) fraction else 0f, segments)
+    val diameter = size.diameter.dp
+    val scale = diameter / LumenGaugeMetrics.Size
 
     Column(
         modifier = modifier.semantics {
             contentDescription = label
-            progressBarRangeInfo = ProgressBarRangeInfo(
+            progressBarRangeInfo = if (loadingLabel != null) ProgressBarRangeInfo.Indeterminate else ProgressBarRangeInfo(
                 current = progress.value,
                 range = 0f..progress.max,
                 steps = 0
             )
-            stateDescription = valueLabel
+            stateDescription = loadingLabel ?: valueLabel
         },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(LumenSpacing.Sm)
     ) {
-        Box(Modifier.size(LumenGaugeMetrics.Size), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
             Canvas(Modifier.matchParentSize()) {
-                val stroke = LumenGaugeMetrics.StrokeWidth.toPx()
-                val inset = lumenGaugeArcInset().toPx()
-                val oval = Size(size.width - inset * 2, size.height - inset * 2)
+                val stroke = LumenGaugeMetrics.StrokeWidth.toPx() * scale
+                val inset = lumenGaugeArcInset().toPx() * scale
+                val oval = Size(this.size.width - inset * 2, this.size.height - inset * 2)
                 for (arc in arcs) {
                     drawArc(
                         color = colors.surfaceStrong,
@@ -618,7 +841,9 @@ fun LumenGauge(
                     }
                 }
             }
-            if (center != null) {
+            if (loadingLabel != null) {
+                LumenSpinner(modifier = Modifier.clearAndSetSemantics {}, label = loadingLabel, tint = arcColor)
+            } else if (center != null) {
                 center()
             } else {
                 Text(

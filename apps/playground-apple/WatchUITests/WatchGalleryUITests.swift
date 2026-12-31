@@ -206,6 +206,19 @@ final class WatchGalleryUITests: XCTestCase {
     }
 
     @MainActor
+    func testGlanceReadsAsOneSampleSummaryAboveTheCatalog() {
+        let app = XCUIApplication()
+        app.launch()
+        let glance = app.descendants(matching: .any)["watch-glance"].firstMatch
+        XCTAssertTrue(glance.waitForExistence(timeout: 5))
+        XCTAssertTrue(glance.label.contains("sample data"), "The glance must say its figures are samples: \(glance.label)")
+        XCTAssertTrue(glance.label.contains("35 of 60 minutes"))
+        let session = app.buttons["Focus session"]
+        XCTAssertTrue(session.exists)
+        XCTAssertLessThan(glance.frame.minY, session.frame.minY)
+    }
+
+    @MainActor
     private func open(_ title: String, in app: XCUIApplication) {
         XCTAssertTrue(app.buttons["Focus session"].waitForExistence(timeout: 5))
         let entry = app.buttons[title]
@@ -214,19 +227,58 @@ final class WatchGalleryUITests: XCTestCase {
     }
 
     /// On watchOS 27 `swipeUp()` and `swipeDown()` fling a short scroll view from one end to the
-    /// other, so rows in the middle never come into view. Drag toward the element in short steps
-    /// and hold before lifting, which leaves no momentum to carry the content past it.
+    /// other, so rows in the middle never come into view. Drag the element toward the middle of the
+    /// visible content and hold before lifting, which leaves no momentum to carry the content past it.
+    ///
+    /// `isHittable` alone is not enough: an element pulled back toward the top of a scroll view can
+    /// report hittable while it still sits under the navigation title, and a tap sent while the
+    /// content is still bouncing back from an edge only stops the scroll. Wait for the frame to
+    /// settle and require the whole element below the navigation bar before tapping.
     @MainActor
     private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
         XCTAssertTrue(element.waitForExistence(timeout: 5))
-        let window = app.windows.firstMatch.frame
-        for _ in 0..<12 where !element.isHittable {
-            let contentMovesUp = element.frame.midY > window.midY
-            let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: contentMovesUp ? 0.7 : 0.3))
-            let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: contentMovesUp ? 0.3 : 0.7))
+        let windowElement = app.windows.firstMatch
+        let window = windowElement.frame
+        var top = window.minY + window.height * 0.15
+        let back = app.buttons["BackButton"]
+        if back.exists { top = max(top, back.frame.maxY + 4) }
+        let visible = CGRect(x: window.minX, y: top, width: window.width, height: window.maxY - top)
+
+        var frame = settledFrame(of: element)
+        for _ in 0..<12 {
+            let fits = frame.height <= visible.height
+                ? frame.minY >= visible.minY && frame.maxY <= visible.maxY
+                : abs(frame.midY - visible.midY) < 8
+            if fits { break }
+            // Positive moves the content down. Aim for the middle so a short overshoot still fits.
+            let offset = visible.midY - frame.midY
+            let distance = min(max(abs(offset), 24), window.height * 0.6)
+            let direction: CGFloat = offset > 0 ? 1 : -1
+            let startY = window.height / 2 - direction * distance / 2
+            let origin = windowElement.coordinate(withNormalizedOffset: .zero)
+            let start = origin.withOffset(CGVector(dx: window.width / 2, dy: startY))
+            let end = origin.withOffset(CGVector(dx: window.width / 2, dy: startY + direction * distance))
             start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
+            let moved = settledFrame(of: element)
+            // The content is already at its edge; the element is as visible as the layout allows.
+            if moved == frame { break }
+            frame = moved
         }
-        XCTAssertTrue(element.isHittable)
+        XCTAssertTrue(element.isHittable, "\(element) at \(frame) is not hittable in \(visible)")
+    }
+
+    /// Reads the element frame until two reads a quarter second apart agree, so an edge bounce or
+    /// scroll animation has finished before the caller measures or taps.
+    @MainActor
+    private func settledFrame(of element: XCUIElement) -> CGRect {
+        var frame = element.frame
+        for _ in 0..<8 {
+            Thread.sleep(forTimeInterval: 0.25)
+            let next = element.frame
+            if next == frame { return next }
+            frame = next
+        }
+        return frame
     }
 
     @MainActor

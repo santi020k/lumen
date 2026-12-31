@@ -3,7 +3,6 @@ package com.santi020k.lumen
 
 import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -590,7 +589,8 @@ fun LumenFilterBar(
                 }
             }
         )
-        if (open) LumenFilterControls(content)
+        // The controls bring their own top gap, so the collapsed body leaves no space.
+        LumenExpandableBody(open, label = "filter bar controls") { LumenFilterControls(content) }
         if (uniqueFilters.isNotEmpty() || showReset || actions != null) {
             FlowRow(
                 Modifier.padding(top = LumenSpacing.Sm),
@@ -652,10 +652,9 @@ private fun LumenFilterBarSummary(label: String, open: Boolean, expandedLabel: S
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val focused by interaction.collectIsFocusedAsState()
-    val reducedMotion = lumenReducedMotion()
     val rotation by animateFloatAsState(
         if (open) 180f else 0f,
-        if (reducedMotion) snap() else lumenTween(LumenMotion.FastDurationMillis),
+        lumenChevronSpec(lumenReducedMotion()),
         label = "filter bar chevron"
     )
     val radius = LumenSurfaceRadius.Sm.scoped(LocalLumenTheme.current.appearance.radiusScale)

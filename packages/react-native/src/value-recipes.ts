@@ -32,6 +32,27 @@ export const resolveLumenSliderValue = (value: number, min: number, max: number,
 export const lumenSliderMaxTickSteps = 10
 
 /**
+ * How a slider draws its track. `continuous` (default) keeps today's track, with ticks only for a coarse explicit
+ * `step`; `stepped` always snaps to steps and marks them, using `step` or ten equal steps when none is given;
+ * `labeled` adds the minimum and maximum values under the track.
+ */
+export type LumenSliderAppearance = 'continuous' | 'labeled' | 'stepped'
+
+/** The step a slider snaps to: `stepped` falls back to ten equal steps when no usable step is given. */
+export const resolveLumenSliderAppearanceStep = (
+  appearance: LumenSliderAppearance,
+  min: number,
+  max: number,
+  step: number | undefined
+): number | undefined => {
+  if (appearance !== 'stepped' || (Number.isFinite(step) && (step ?? 0) > 0)) return step
+
+  const range = Number.isFinite(max) && Number.isFinite(min) ? max - min : 0
+
+  return range > 0 ? range / lumenSliderMaxTickSteps : undefined
+}
+
+/**
  * Interior tick positions, as percentages of the track, for an explicit step grid of at most ten
  * steps. Finer or continuous scales return no ticks, so the track never becomes a dotted row.
  */

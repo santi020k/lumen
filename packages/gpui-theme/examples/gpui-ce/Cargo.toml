@@ -15,7 +15,3 @@ lumen-gpui-theme = { path = "../..", features = ["fonts", "icons"] }
 [[test]]
 name = "headless_app"
 harness = false
-
-[patch.crates-io]
-# RUSTSEC-2026-0724. Remove when the Linux backend uses a fixed zbus.
-zbus = { path = "../../../../vendor/zbus/zbus-5.19.0" }

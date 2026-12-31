@@ -222,6 +222,8 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
   const { css } = await buildDioxusCss()
 
   assert.doesNotMatch(css, /@import/u)
+  assert.ok(css.includes('details:not([open]) > :not(summary:first-of-type)'))
+  assert.ok(css.includes('transition: display var(--ui-duration) allow-discrete'))
 
   assert.match(css, /button\.ui-checkbox,\nbutton\.ui-switch \{\n {2}padding: 0;/u)
 
@@ -234,6 +236,8 @@ test('the bundled stylesheet is self-contained and carries the button resets', a
     assert.ok(css.includes(`.ui-form[data-ui-dioxus-native][data-ui-label-placement="${placement}"]`))
   }
   assert.ok(css.includes('button[data-ui-dioxus-native]:focus'))
+  assert.ok(css.includes('.ui-chart[data-ui-dioxus-native]'))
+  assert.ok(css.includes('.ui-tabs[data-ui-dioxus-native]'))
   assert.ok(css.includes('.ui-tabs [role="tablist"][data-ui-dioxus-native]'))
 })
 
@@ -254,8 +258,9 @@ test('Native SVG presentation attributes preserve canonical paints without selec
       [['crosshair', 'stroke', 'chart-selection', '']]
     )
     assert.ok(record.colorRoles.some(([part, key, role]) => part === 'pie' && key === 'stroke' && role === 'surface'))
-    assert.ok(record.colorRoles.some(([, , role, alpha]) => role === 'chart-grid' && alpha === '0.5'))
+    assert.ok(record.colorRoles.some(([, , role, alpha]) => role === 'chart-grid' && alpha === '0.32'))
     const part = name => Object.fromEntries(record.parts.find(([key]) => key === name)?.[1] ?? [])
+    assert.match(part('summary-track').stroke, /^rgb\(/u)
     assert.deepEqual(part('sparkline-line'), {
       'vector-effect': 'non-scaling-stroke',
       'stroke-linecap': 'round',
@@ -264,9 +269,13 @@ test('Native SVG presentation attributes preserve canonical paints without selec
       stroke: 'currentColor',
       'stroke-width': '2.5'
     })
-    assert.deepEqual(part('sparkline-area'), { fill: 'currentColor', 'fill-opacity': '0.2', stroke: 'none' })
+    assert.deepEqual(part('sparkline-area'), { fill: 'currentColor', 'fill-opacity': '0.24', stroke: 'none' })
     assert.deepEqual(part('datum-hit'), { fill: 'transparent', stroke: 'none' })
     assert.equal(part('bar').fill, 'currentColor')
+    assert.equal(part('bar').rx, '5px')
+    assert.equal(part('grid-line')['stroke-dasharray'], undefined)
+    assert.equal(part('line-point')['stroke-width'], '2.5')
+    assert.equal(part('heatmap-cell').stroke, part('pie').stroke)
     assert.equal(part('pie').fill, 'currentColor')
     assert.match(part('pie').stroke, /^rgb\(/u)
     assert.equal(part('grid-label')['font-size'], '11')

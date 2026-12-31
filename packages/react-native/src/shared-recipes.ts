@@ -75,6 +75,54 @@ export const resolveLumenAvatarSize = (size: LumenAvatarSize): number => {
   return 40
 }
 
+/**
+ * A round avatar uses half its side. A rounded square takes the theme's medium radius, capped so a
+ * large theme radius can't turn it back into a circle.
+ */
+export const resolveLumenAvatarRadius = (dimension: number, rounded: boolean, themeRadius: number): number => {
+  const half = dimension / 2
+
+  if (!rounded) return half
+
+  const cap = half / 2
+  return Number.isFinite(themeRadius) ? Math.min(cap, Math.max(0, themeRadius)) : cap
+}
+
+const lumenProgressMaxSegments = 24
+const lumenProgressSegmentGap = 3
+
+/** One cell draws the plain track. Requests are whole cells from 1 through 24; nonfinite input is 1. */
+export const resolveLumenProgressSegments = (segments: number): number => {
+  if (!Number.isFinite(segments)) return 1
+
+  return Math.min(lumenProgressMaxSegments, Math.max(1, Math.floor(segments)))
+}
+
+/**
+ * The gap narrows on small tracks so every cell stays at least as wide as a gap. Before the track
+ * is measured, the cells share the space with the preferred gap.
+ */
+export const resolveLumenProgressSegmentGap = (width: number, segments: number): number => {
+  const cells = resolveLumenProgressSegments(segments)
+
+  if (cells === 1) return 0
+
+  if (!Number.isFinite(width) || width <= 0) return lumenProgressSegmentGap
+
+  return Math.min(lumenProgressSegmentGap, width / (2 * cells - 1))
+}
+
+/**
+ * The percentages at which cell `index` starts and finishes filling. A continuous fill covers the
+ * cell linearly between them, so cells fill in turn and a value can end partway through one.
+ */
+export const resolveLumenProgressCellRange = (index: number, segments: number): [number, number] => {
+  const cells = resolveLumenProgressSegments(segments)
+  const safeIndex = Number.isFinite(index) ? Math.min(cells - 1, Math.max(0, Math.floor(index))) : 0
+
+  return [(safeIndex * 100) / cells, ((safeIndex + 1) * 100) / cells]
+}
+
 export interface LumenCardColors {
   backgroundColor: string
   borderColor: string

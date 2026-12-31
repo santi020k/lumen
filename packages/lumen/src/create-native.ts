@@ -1,4 +1,7 @@
 import type { LumenCreateConfig } from './create.js'
+import { createSettingsComposeFiles } from './create-native-settings-compose.js'
+import { createSettingsExpoSources } from './create-native-settings-expo.js'
+import { createSettingsSwiftSources } from './create-native-settings-swift.js'
 import type { LumenRegistryFile } from './registry-types.js'
 
 export interface LumenStarterRelease {
@@ -15,7 +18,8 @@ export const lumenStarterToolchains = {
   reactNative: '0.88.2',
   svg: '15.16.0',
   safeArea: '~5.11.1',
-  typescript: '~6.0.3',
+  expoTypescript: '~6.0.3',
+  typescript7: 'npm:typescript@~7.1.2',
   react: '19.3.1',
   reactTypes: '19.3.4',
   reactDomTypes: '19.3.0',
@@ -40,49 +44,9 @@ const nativeTheme = (config: LumenCreateConfig): { imports: string; props: strin
   return { imports: '', props: `scheme="${scheme}"${preset}` }
 }
 
-const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
-  const theme = nativeTheme(config)
-
-  return [
-    {
-      path: 'package.json',
-      source: json({
-        name: 'my-lumen-app',
-        version: '0.0.0',
-        private: true,
-        main: 'index.ts',
-        scripts: { dev: 'expo start', ios: 'expo run:ios', android: 'expo run:android', typecheck: 'tsc --noEmit' },
-        dependencies: {
-          '@santi020k/lumen-react-native': release.npm['@santi020k/lumen-react-native'],
-          expo: lumenStarterToolchains.expo,
-          react: lumenStarterToolchains.expoReact,
-          'react-native': lumenStarterToolchains.reactNative,
-          'react-native-svg': lumenStarterToolchains.svg,
-          'react-native-safe-area-context': lumenStarterToolchains.safeArea
-        },
-        devDependencies: {
-          '@types/react': lumenStarterToolchains.reactTypes,
-          typescript: lumenStarterToolchains.typescript
-        }
-      })
-    },
-    {
-      path: 'app.json',
-      source: json({
-        expo: { name: 'My Lumen App', slug: 'my-lumen-app', version: '1.0.0', userInterfaceStyle: 'automatic' }
-      })
-    },
-    {
-      path: 'tsconfig.json',
-      source: json({ extends: 'expo/tsconfig.base', compilerOptions: { strict: true, noEmit: true } })
-    },
-    {
-      path: 'index.ts',
-      source: "import { registerRootComponent } from 'expo'\nimport App from './App'\n\nregisterRootComponent(App)\n"
-    },
-    {
-      path: 'App.tsx',
-      source: `import { useState } from 'react'
+const blankExpoApp = (theme: { imports: string; props: string }): LumenRegistryFile => ({
+  path: 'App.tsx',
+  source: `import { useState } from 'react'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { LumenButton, LumenProvider, LumenSurface, LumenText } from '@santi020k/lumen-react-native'
 ${theme.imports}
@@ -104,7 +68,57 @@ export default function App() {
   )
 }
 `
-    }
+})
+
+const expoFiles = (config: LumenCreateConfig, release: LumenStarterRelease): LumenRegistryFile[] => {
+  const theme = nativeTheme(config)
+  const app = config.template === 'settings' ? createSettingsExpoSources(theme) : [blankExpoApp(theme)]
+
+  return [
+    {
+      path: 'package.json',
+      source: json({
+        name: 'my-lumen-app',
+        version: '0.0.0',
+        private: true,
+        main: 'index.ts',
+        scripts: {
+          dev: 'expo start',
+          ios: 'expo run:ios',
+          android: 'expo run:android',
+          // Both packages ship a `tsc` bin, so call TypeScript 7 by path.
+          typecheck: 'node node_modules/typescript-7/bin/tsc --noEmit'
+        },
+        dependencies: {
+          '@santi020k/lumen-react-native': release.npm['@santi020k/lumen-react-native'],
+          expo: lumenStarterToolchains.expo,
+          react: lumenStarterToolchains.expoReact,
+          'react-native': lumenStarterToolchains.reactNative,
+          'react-native-svg': lumenStarterToolchains.svg,
+          'react-native-safe-area-context': lumenStarterToolchains.safeArea
+        },
+        devDependencies: {
+          '@types/react': lumenStarterToolchains.reactTypes,
+          typescript: lumenStarterToolchains.expoTypescript,
+          'typescript-7': lumenStarterToolchains.typescript7
+        }
+      })
+    },
+    {
+      path: 'app.json',
+      source: json({
+        expo: { name: 'My Lumen App', slug: 'my-lumen-app', version: '1.0.0', userInterfaceStyle: 'automatic' }
+      })
+    },
+    {
+      path: 'tsconfig.json',
+      source: json({ extends: 'expo/tsconfig.base', compilerOptions: { strict: true, noEmit: true } })
+    },
+    {
+      path: 'index.ts',
+      source: "import { registerRootComponent } from 'expo'\nimport App from './App'\n\nregisterRootComponent(App)\n"
+    },
+    ...app
   ]
 }
 
@@ -117,10 +131,9 @@ const swiftFiles = (config: LumenCreateConfig, release: LumenStarterRelease): Lu
       ? `.lumenThemeScope(.${theme}, scheme: .${scheme})`
       : `.lumenTheme(LumenTheme(preset: .${preset}, scheme: .${scheme}))`
 
-  return [
-    {
-      path: 'Package.swift',
-      source: `// swift-tools-version: 6.0
+  const packageFile: LumenRegistryFile = {
+    path: 'Package.swift',
+    source: `// swift-tools-version: 6.0
 import PackageDescription
 
 let package = Package(
@@ -131,7 +144,12 @@ let package = Package(
     targets: [.target(name: "LumenStarter", dependencies: [.product(name: "LumenUI", package: "lumen-swift")])]
 )
 `
-    },
+  }
+
+  if (config.template === 'settings') return [packageFile, ...createSettingsSwiftSources(modifier)]
+
+  return [
+    packageFile,
     {
       path: 'Sources/LumenStarter/StarterView.swift',
       source: `import SwiftUI
@@ -171,6 +189,14 @@ const composeFiles = (config: LumenCreateConfig, release: LumenStarterRelease): 
     ? `LumenThemeScope(LumenNamedThemes.${named}, darkTheme = ${scheme === 'dark'})`
     : `LumenTheme(darkTheme = ${scheme === 'dark'}, preset = LumenThemePreset.${preset})`
 
+  const themeImports = named
+    ? 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenThemeScope'
+    : 'import com.santi020k.lumen.LumenTheme\nimport com.santi020k.lumen.LumenThemePreset'
+
+  if (config.template === 'settings') {
+    return createSettingsComposeFiles({ imports: themeImports, wrapper }, release.composeVersion)
+  }
+
   return [
     {
       path: 'LumenStarter.kt',
@@ -190,7 +216,7 @@ import com.santi020k.lumen.LumenButton
 import com.santi020k.lumen.LumenSurface
 import com.santi020k.lumen.LumenText
 import com.santi020k.lumen.LumenTextVariant
-${named ? 'import com.santi020k.lumen.LumenNamedThemes\nimport com.santi020k.lumen.LumenThemeScope' : 'import com.santi020k.lumen.LumenTheme\nimport com.santi020k.lumen.LumenThemePreset'}
+${themeImports}
 
 @Composable
 fun LumenStarter() {

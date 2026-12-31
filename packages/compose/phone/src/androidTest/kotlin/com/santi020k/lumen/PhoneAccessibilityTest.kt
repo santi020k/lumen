@@ -1,9 +1,15 @@
+// cspell:words Contacto Ingresa número teléfono completo Código país Seleccionar
 package com.santi020k.lumen
 
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -13,12 +19,37 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import java.util.Locale
 import org.junit.Rule
 import org.junit.Test
 
 class PhoneAccessibilityTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
+
+    @Test
+    fun spanishResourcesSupplyTheDefaultErrorAndPickerLabels() {
+        val country = LumenPhoneCountry("CO", "+57", "Colombia")
+        val language = Locale.forLanguageTag("es")
+        composeRule.setContent {
+            val context = LocalContext.current
+            val config = Configuration(LocalConfiguration.current).apply { setLocale(language) }
+            CompositionLocalProvider(LocalResources provides context.createConfigurationContext(config).resources) {
+                LumenTheme {
+                    LumenPhoneInput(
+                        value = LumenPhoneNumber(country, "3", null, false), onValueChange = {},
+                        label = "Contacto", countries = listOf(country), locale = language
+                    )
+                }
+            }
+        }
+        composeRule.onNode(
+            SemanticsMatcher.expectValue(SemanticsProperties.Error, "Ingresa un número de teléfono completo.") and
+                SemanticsMatcher.keyIsDefined(SemanticsProperties.EditableText)
+        ).assertExists()
+        composeRule.onNodeWithContentDescription("Código de país, Colombia, +57").performClick()
+        composeRule.onNodeWithText("Seleccionar país").assertExists()
+    }
 
     @Test
     fun unsupportedCountryFlagsHonorDecorativeAndCustomDescriptions() {

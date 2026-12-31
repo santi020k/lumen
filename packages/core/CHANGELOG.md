@@ -1,5 +1,117 @@
 # @santi020k/lumen-core
 
+## 7.2.0
+
+### Minor Changes
+
+- Share ButtonLink presets and common action groups across Astro and React. React ButtonLink now supports showArrow and newTab.
+
+- Share action, compact and icon button presets across Astro and React.
+
+- Customize Button motion timing, direction and colors with CSS variables and preview combinations in the docs mixer.
+
+- Combine rotating borders, shine and moving icons on any Button variant, with TextRoll for an animated label.
+
+- Add WaffleChart, SlopeChart, DataLegend, RadarChart, Treemap, ColorScale, GaugeChart, ProgressRing and MetricComparisonCard with shared summary chart models.
+
+- Coordinate fields and actions with five form presets and shared density settings. Compose responsive rows and labelled fields with the Astro and React form-controls entry points.
+
+- Add Orbit, Shine and Launch button variants with a traveling border, a diagonal highlight and a moving icon on hover or keyboard focus.
+
+- Add wave and iris Button fills for pointer hover and keyboard focus, with a static color change for reduced motion.
+
+- Add soft, dashed and raised Button variants and an optional pill shape across Astro, React, Web Components and Dioxus.
+
+- Add exact currency editing, nested filters, grid paste with undo and an async button controller with retry support.
+
+- Add scroll-driven section curves to ViewProgress and seven heading effects to SplitText. Show one-time reveals immediately after fast scrolling and anchor jumps.
+
+- Add segmented progress and rounded avatars across native and web components, animate native step changes with reduced motion support, and add a status dot to GPUI CE badges.
+
+- Add ten opt-in motion scenes for scrolling, previews, media, introductions and decorative effects.
+
+- Animate expanding panels, interrupted list moves and control feedback across adapters. Web disclosures now resize by default in supporting browsers. Motion preferences apply during active transitions.
+
+- Animate image dots with adjustable flow and direction and keep the Afterglow palette editable in Dot Studio.
+
+- Build particle scenes on load and scroll with bindDotScroll and shape up to 20,000 dots into a flowing ribbon.
+
+- Expose the dot effect runtime through a dedicated import for pages that only need effects.
+
+- Move particles between live scenes on scroll and limit the number of dots in mobile previews.
+
+- Pause and seek DotScene and DotSequence across scenes and layers. Astro and React also accept typed Studio projects directly.
+
+- Prepare a mounted dot scene offscreen with primeDotFrame so its first paint does not interrupt a scroll transition.
+
+- Preserve fine light patterns in Dot Studio image imports and add editable bright centers and bloom to web portraits.
+
+- Preserve the colored edges of sampled lights and let image scenes adjust saturation and bloom tint.
+
+- Render up to 20,000 dots per image in Dot Studio projects. Fade a plain background, disperse the dots and adjust exposure, contrast, shadows, palette tint and glow while keeping the sampled colors editable.
+
+- Round existing section edges without changing spacing, combine link transitions with reveals, let presses pass through SplitText masks and trigger a DotField ripple from a button.
+
+- Turn ordinary portraits into flowing Afterglow dots and preserve glow and bloom in Studio SVG exports.
+
+### Patch Changes
+
+- Reduce repeated declarations in shared stylesheets by grouping compatible selectors within each component.
+
+- Reuse number formatting settings when pasting currency and decimal values into a grid.
+
+- Honor reduced motion on a scene or its parents and omit filters that cannot be restored from a link.
+
+- Honor late button cancellations, group selection controls efficiently during form submission, and preserve decimal waffle totals and fixed slope chart limits.
+
+- Improve visual hierarchy across trees, lists, schedules and review panels. Clarify ratings, meters and filters, and give maps more space on small screens.
+
+- Make table headers, totals, sorted columns, and selected rows easier to scan. Align expanded details and loading placeholders, and give narrow tables more room for values.
+
+- Refresh web chart headings, legends, value panels and data disclosures, and give stat cards and sparkline endpoints clearer emphasis.
+
+- Keep row labels visible when scrolling wide chart and heatmap tables. Tap to inspect line charts without selecting points during a swipe, and use Left Arrow to start at the last point.
+
+- Respect reduced motion on portraits and cover images, improve feedback on form controls and keep dashboard figures aligned on narrow screens.
+
+- Ignore unfinished nested filters and preserve saved filters that exceed the URL length limit.
+
+- Ignore stale field errors after edits, keep voice notes when a reset is cancelled, and stop drawing completed one-shot animations. Preserve network lines in SVG exports and limit signature events to the drawing pointer.
+
+- Improve step marker contrast and motion, mirror navigation and counts in right-to-left layouts, and respect menu density in Cascader, Mentions and TreeSelect. GPUI trees now mirror keyboard navigation. ArkUI steps wrap long labels.
+
+- Keep background layers in sync with the dot timeline when scrubbing, reversing and exporting keyframes.
+
+- Keep controls inside a pending or failed DotSurface out of the keyboard focus order until its content is ready.
+
+- Keep dashboard search drafts and keyboard focus when resizing between the phone sheet, rail and full sidebar.
+
+- Keep dot canvases visible through same-size layout refreshes and reuse latitude calculations when creating globe dots.
+
+- Keep keyboard focus on the sidebar link or its menu trigger as the viewport changes.
+
+- Keep particle transitions in sync with scrolling when mobile browsers deliver scroll events in batches.
+
+- Move dense dot animations and photo sampling off the main thread and share drawing time across active layers.
+
+- Polish modal transitions, glass lighting and title icons. Fade scroll edges in dialogs with persistent actions.
+
+- Reduce frame time for Dot Studio transitions, ribbons, detailed pictures and adaptive Dot Field patterns.
+
+- Reduce per-frame work in Dot Studio animations and adaptive Dot Field patterns while preserving dot density and drawing order.
+
+- Refine dialog surfaces and backdrops, make actions easier to reach on phones and support optional title icons for prompts.
+
+- Settle AnimatedNumber counts at the formatted value when motion is paused or the system switches to reduced motion.
+
+- Shape Afterglow portrait highlights around facial contours and draw flowing sparks from shadows in the photo.
+
+- Keep missing cells untouched when repeating a paste across rows of different lengths.
+
+- Validate pasted cells against the proposed row, skip ambiguous grid rows, validate cleared cells, and preserve empty cells when copying and pasting.
+
+- Skip particle calculations while all dots are invisible at the start of scroll animations.
+
 ## 7.1.0
 
 ### Minor Changes

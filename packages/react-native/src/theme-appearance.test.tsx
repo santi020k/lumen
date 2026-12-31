@@ -1,7 +1,7 @@
 import { act, type ReactElement } from 'react'
 
 import { createRoot, type Root, type TestInstance } from 'test-renderer'
-import { afterEach, describe, expect, test as it, vi } from 'vitest'
+import { afterEach, describe, expect, test as it, test, vi } from 'vitest'
 import { LumenBadge, LumenButton, LumenText, LumenTextField } from './foundation-primitives.js'
 import { LumenStaticIconButton } from './icon-primitives.js'
 import { LumenProvider, LumenThemeScope } from './provider.js'
@@ -21,8 +21,10 @@ Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
 
 const nativePlatform = vi.hoisted(() => ({ OS: 'ios' }))
 
+const stopFill = vi.hoisted(() => vi.fn())
 const motion = vi.hoisted(() => ({
   reduced: false,
+  timing: vi.fn((_value: unknown, _config: unknown) => ({ start: vi.fn(), stop: stopFill })),
   spring: vi.fn((value: { setValue: (next: number) => void }, config: { toValue: number }) => ({
     start: () => {
       value.setValue(config.toValue)
@@ -66,6 +68,8 @@ vi.mock('react-native', async () => {
     Animated: {
       createAnimatedComponent: (component: unknown) => component,
       spring: motion.spring,
+      timing: motion.timing,
+      View: host('View'),
       Value: class {
         value: number
 
@@ -73,11 +77,16 @@ vi.mock('react-native', async () => {
           this.value = initial
         }
 
+        interpolate(): string {
+          return `${this.value}%`
+        }
+
         setValue(next: number): void {
           this.value = next
         }
       }
     },
+    Easing: { bezier: () => (progress: number) => progress },
     Image: host('Image'),
     Platform: nativePlatform,
     Pressable: host('Pressable'),
@@ -117,6 +126,8 @@ afterEach(() => {
   nativePlatform.OS = 'ios'
   motion.reduced = false
   motion.spring.mockClear()
+  motion.timing.mockClear()
+  stopFill.mockClear()
   contrast.enabled = false
   contrast.listeners.length = 0
 })
@@ -758,7 +769,37 @@ describe('aura brand gradient fills', () => {
   })
 })
 
-describe('interactive card motion', () => {
+test('retargets the progress fill without delaying accessible values and stops on reduced motion', () => {
+  const root = render(lightTheme, <LumenProgress value={10} />)
+  const update = (value: number): void => {
+    act(() => {
+      root.render(
+        <LumenProvider theme={lightTheme}>
+          <LumenProgress value={value} />
+        </LumenProvider>
+      )
+    })
+  }
+
+  expect(motion.timing).not.toHaveBeenCalled()
+  update(60)
+  expect(motion.timing).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ duration: lightTheme.durations.standard, toValue: 60, useNativeDriver: false })
+  )
+  expect(first(root, 'View').props).toMatchObject({ 'aria-valuenow': 60 })
+
+  update(40)
+  expect(stopFill).toHaveBeenCalledTimes(1)
+  motion.reduced = true
+  update(40)
+  expect(stopFill).toHaveBeenCalledTimes(2)
+  update(80)
+  expect(motion.timing).toHaveBeenCalledTimes(2)
+  expect(first(root, 'View').props).toMatchObject({ 'aria-valuenow': 80 })
+})
+
+describe('interactive card and action motion', () => {
   const trigger = (root: Root, name: 'onFocus' | 'onHoverIn' | 'onPressIn' | 'onPressOut'): void => {
     const handler = (first(root, 'Pressable').props as Record<string, unknown>)[name]
 
@@ -768,6 +809,42 @@ describe('interactive card motion', () => {
       Reflect.apply(handler, undefined, ['event'])
     })
   }
+
+  it('adds the full control spring to a translated button and settles on release', () => {
+    const root = render(
+      lightTheme,
+      <LumenButton pressMotion="spring" style={({ pressed }) => pressed && { transform: [{ translateY: 3 }] }}>
+        Next round
+      </LumenButton>
+    )
+
+    trigger(root, 'onPressIn')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ translateY: 3 }, { scale: { value: 0.975 } }])
+    trigger(root, 'onPressOut')
+    expect(styleOf(first(root, 'Pressable')).transform).toEqual([{ scale: { value: 1 } }])
+  })
+
+  it('uses the expressive press scale for icon buttons', () => {
+    const root = render(auraTheme, <LumenStaticIconButton icon={Glyph} label="Add" pressMotion="spring" />)
+
+    trigger(root, 'onPressIn')
+    expect(motion.spring).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ stiffness: lumenSprings.bouncy.stiffness, toValue: 0.95 })
+    )
+  })
+
+  it('leaves ordinary buttons still and respects reduced motion on opted-in actions', () => {
+    const ordinary = render(lightTheme, <LumenButton>Save</LumenButton>)
+
+    trigger(ordinary, 'onPressIn')
+    motion.reduced = true
+    const reduced = render(lightTheme, <LumenButton pressMotion="spring">Save</LumenButton>)
+
+    trigger(reduced, 'onPressIn')
+    expect(styleOf(first(reduced, 'Pressable')).transform).toBeUndefined()
+    expect(motion.spring).not.toHaveBeenCalled()
+  })
 
   it('uses the theme spring, preserves pressed translations and forwards both press events', () => {
     const onPressIn = vi.fn()

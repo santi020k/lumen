@@ -125,7 +125,18 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
       const id = (link.getAttribute('href') ?? '').slice(1)
       const target = document.getElementById(id)
 
-      return target ? [{ id, link, target }] : []
+      if (!target) return []
+
+      // Read only as far as the active section. Measuring every heading forces layout in
+      // offscreen examples and reference sections that the browser would otherwise skip.
+      return [{
+        id,
+        link,
+        target,
+        get top() {
+          return target.getBoundingClientRect().top
+        }
+      }]
     })
 
     const events = new AbortController()
@@ -143,13 +154,11 @@ const sections = normalizePageNavigation(items === false ? [] : (items ?? []))
     }
 
     const getActiveId = (): string | undefined => {
-      const positions = sections.map(section => ({ id: section.id, top: section.target.getBoundingClientRect().top }))
       const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2
-    // Short final sections can never reach the reading line, so the page end selects the last
-      // section that is on screen.
-      const lastVisible = atPageEnd ? positions.findLast(position => position.top < window.innerHeight)?.id : undefined
+      // Short final sections can never reach the reading line. Start from the last one at page end.
+      const lastVisible = atPageEnd ? sections.findLast(section => section.top < window.innerHeight)?.id : undefined
 
-      return lastVisible ?? getActivePageSection(positions, getReadingLine())
+      return lastVisible ?? getActivePageSection(sections, getReadingLine())
     }
 
     const applyCurrent = (activeId: string | undefined): void => {

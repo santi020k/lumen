@@ -6,6 +6,9 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
+import { lintScopes } from './lint-workspace.mjs'
+import { sourceChecks } from './validation-source-checks.mjs'
+
 const scriptPath = fileURLToPath(new URL('./check-affected-files.mjs', import.meta.url))
 
 const run = (command, args, cwd, env = process.env) => {
@@ -16,11 +19,17 @@ const run = (command, args, cwd, env = process.env) => {
   return result.stdout
 }
 
+test('only splits lint passes when no affected paths were supplied', () => {
+  assert.deepEqual(lintScopes([]), [['--scope', 'root'], ['apps'], ['packages']])
+  const files = ['scripts/check-pawl.mjs', 'packages/core', 'apps/docs']
+  assert.deepEqual(lintScopes(files), [files])
+})
+
 test('lints through the lint script, which carries the heap a whole-repository check needs', () => {
   const source = readFileSync(scriptPath, 'utf8')
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 
-  assert.match(scripts.lint, /--max-old-space-size=\d+ pawl check$/u)
+  assert.match(scripts.lint, /--max-old-space-size=\d+ node scripts\/lint-workspace\.mjs check$/u)
   assert.match(source, /run\('pnpm', \['run', 'lint'\]\)/u)
   assert.match(source, /run\('pnpm', \['run', 'lint', \.\.\.repositoryFiles, \.\.\.workspaces\]\)/u)
   assert.doesNotMatch(source, /'exec', 'pawl'/u)
@@ -98,8 +107,12 @@ test('runs Astro Doctor through the docs script when docs templates or its setti
   const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
   const docs = JSON.parse(readFileSync(new URL('../apps/docs/package.json', import.meta.url), 'utf8'))
 
-  assert.equal(scripts['lint:astro'], 'pnpm --filter @santi020k/lumen-docs run doctor')
+  assert.equal(
+    scripts['lint:astro'],
+    'pnpm --filter @santi020k/lumen-docs --filter @santi020k/lumen-dots-site run doctor'
+  )
   assert.match(docs.scripts.doctor, /--fail-on warning --baseline \.astro-doctor-baseline\.json$/u)
   assert.match(source, /run\('pnpm', \['run', 'lint:astro'\]\)/u)
-  assert.match(scripts['validate:repo'], /pnpm run lint:astro/u)
+  assert.ok(sourceChecks.includes('lint:astro'))
+  assert.ok(scripts['validate:repo'].split(' && ').includes('node scripts/validation-source-checks.mjs'))
 })

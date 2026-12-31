@@ -104,60 +104,35 @@
 }
 
 @layer lumen.components {
-  .ui-swipe-card__cue {
-    --ui-swipe-card-tone: hsl(var(--brand));
-  }
-}
-
-@layer lumen.components {
+  .ui-swipe-card__cue,
   .ui-swipe-card__action {
     --ui-swipe-card-tone: hsl(var(--brand));
   }
 }
 
 @layer lumen.components {
-  .ui-swipe-card__cue[data-tone="neutral"] {
-    --ui-swipe-card-tone: hsl(var(--ink-muted));
-  }
-}
-
-@layer lumen.components {
+  .ui-swipe-card__cue[data-tone="neutral"],
   .ui-swipe-card__action[data-tone="neutral"] {
     --ui-swipe-card-tone: hsl(var(--ink-muted));
   }
 }
 
 @layer lumen.components {
-  .ui-swipe-card__cue[data-tone="success"] {
-    --ui-swipe-card-tone: hsl(var(--success));
-  }
-}
-
-@layer lumen.components {
+  .ui-swipe-card__cue[data-tone="success"],
   .ui-swipe-card__action[data-tone="success"] {
     --ui-swipe-card-tone: hsl(var(--success));
   }
 }
 
 @layer lumen.components {
-  .ui-swipe-card__cue[data-tone="warning"] {
-    --ui-swipe-card-tone: hsl(var(--warning));
-  }
-}
-
-@layer lumen.components {
+  .ui-swipe-card__cue[data-tone="warning"],
   .ui-swipe-card__action[data-tone="warning"] {
     --ui-swipe-card-tone: hsl(var(--warning));
   }
 }
 
 @layer lumen.components {
-  .ui-swipe-card__cue[data-tone="danger"] {
-    --ui-swipe-card-tone: hsl(var(--danger));
-  }
-}
-
-@layer lumen.components {
+  .ui-swipe-card__cue[data-tone="danger"],
   .ui-swipe-card__action[data-tone="danger"] {
     --ui-swipe-card-tone: hsl(var(--danger));
   }
@@ -233,14 +208,7 @@
 
 @layer lumen.components {
   @media (forced-colors: active) {
-    .ui-swipe-card__card {
-      border-color: CanvasText;
-    }
-  }
-}
-
-@layer lumen.components {
-  @media (forced-colors: active) {
+    .ui-swipe-card__card,
     .ui-swipe-card__cue {
       border-color: CanvasText;
     }

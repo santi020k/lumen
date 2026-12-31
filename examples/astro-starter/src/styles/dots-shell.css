@@ -1,0 +1,98 @@
+/*
+ * Starter Dots colors: the default Lumen foundation in place of the preset's orange. Dots keeps its
+ * type, radii, halftone effects and motion. The values come from the foundation's scheme-following
+ * `--_ld-*` sources, in the order of its `[data-lumen-preset="default"]` mapping, so they track
+ * light and dark without copies. Only the Dots color sources change; other families are untouched.
+ */
+:where([data-lumen-preset="dots"]) {
+  --_dots-canvas: var(--_ld-c0);
+  --_dots-surface: var(--_ld-c1);
+  --_dots-surface-muted: var(--_ld-c2);
+  --_dots-surface-strong: var(--_ld-c3);
+  --_dots-line: var(--_ld-c4);
+  --_dots-ink: var(--_ld-c5);
+  --_dots-ink-soft: var(--_ld-c6);
+  --_dots-ink-muted: var(--_ld-c7);
+  --brand: var(--_ld-c8);
+  --_dots-brand-solid: var(--_ld-c9);
+  --_dots-brand-soft: var(--_ld-c10);
+  --_dots-on-brand: var(--_ld-c11);
+  --_dots-accent: var(--_ld-c12);
+  --_dots-success: var(--_ld-c13);
+  --_dots-warning: var(--_ld-c14);
+  --_dots-danger: var(--_ld-c15);
+  --_dots-on-danger: var(--_ld-c16);
+  --_dots-halftone: hsl(var(--brand) / var(--_dots-halftone-alpha));
+}
+
+/* Lumen dark uses the canvas as the foreground on destructive actions. */
+:where([data-lumen-preset="dots"][data-theme$="-dark"]) {
+  --_dots-on-danger: var(--canvas);
+}
+
+/* Decorative and pointer-transparent; the page heading and title still name the destination. */
+.starter-dot-route {
+  position: fixed;
+  z-index: 60;
+  inset-inline: 0;
+  inset-block-start: 38%;
+  display: flex;
+  justify-content: center;
+  padding-inline: 1rem;
+  pointer-events: none;
+  color: hsl(var(--ink));
+  animation: starter-dot-route 1.6s linear both;
+}
+
+.starter-dot-route > .ui-dot-page-transition {
+  --ui-dot-type-size: clamp(2.5rem, 10vw, 6.5rem);
+
+  padding: 0.15em 0.35em;
+  border-radius: var(--ui-radius-lg);
+  background: radial-gradient(closest-side, hsl(var(--canvas) / 0.9), hsl(var(--canvas) / 0));
+}
+
+/* Only the Dots theme with motion allowed shows it, including after a mid-visit theme or pause change. */
+:root:not([data-lumen-preset="dots"]) .starter-dot-route,
+:root[data-ui-motion="reduce"] .starter-dot-route {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .starter-dot-route {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the live word above the moving page snapshot during the cross-document transition. */
+  .starter-dot-route {
+    view-transition-name: starter-dot-route;
+  }
+
+  ::view-transition-group(starter-dot-route) {
+    z-index: 5;
+    animation: none;
+  }
+
+  ::view-transition-old(starter-dot-route) {
+    display: none;
+  }
+
+  ::view-transition-new(starter-dot-route) {
+    animation: none;
+  }
+}
+
+/* Holds while the dots assemble, then fades: the CSS fallback if the route script never runs. */
+@keyframes starter-dot-route {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}

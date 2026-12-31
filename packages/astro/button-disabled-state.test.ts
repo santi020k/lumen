@@ -81,7 +81,22 @@ describe('Button disabled state', () => {
   })
 
   it('drops every disabled hook when a script enables a button rendered disabled', async () => {
-    for (const variant of ['default', 'secondary', 'outline', 'ghost', 'link', 'destructive']) {
+    for (const variant of [
+      'default',
+      'secondary',
+      'outline',
+      'ghost',
+      'link',
+      'destructive',
+      'soft',
+      'dashed',
+      'raised',
+      'wave',
+      'iris',
+      'orbit',
+      'shine',
+      'launch'
+    ]) {
       const disabled = await startTag({ disabled: true, variant })
 
       expect(withoutDisabled(disabled)).toBe(await startTag({ variant }))
@@ -122,11 +137,82 @@ describe('Button disabled state', () => {
     expect(tag).toContain('aria-disabled="true"')
   })
 
+  it('keeps the default variant and radius when variant and shape are omitted', async () => {
+    const tag = await startTag({})
+
+    expect(tag).toContain('class="ui-button ui-button--default ui-button--default-size"')
+    expect(tag).not.toContain('ui-button--pill')
+  })
+
+  it.each(['soft', 'dashed', 'raised', 'wave', 'iris', 'orbit', 'shine', 'launch'])(
+    'maps the %s variant to its class',
+    async variant => {
+      const tag = await startTag({ variant })
+
+      expect(tag).toContain(`ui-button--${variant}`)
+      expect(tag).not.toContain('ui-button--default ')
+    }
+  )
+
+  it('adds the pill shape after the size without leaking the prop', async () => {
+    const tag = await startTag({ shape: 'pill', size: 'sm', variant: 'raised' })
+
+    expect(tag).toContain('class="ui-button ui-button--raised ui-button--sm ui-button--pill"')
+    expect(tag).not.toContain(' shape=')
+  })
+
   it('drops every loading hook when the button is not loading', async () => {
     const tag = await startTag({ loading: false })
 
     expect(tag).not.toContain('aria-busy')
     expect(tag).not.toContain('aria-disabled')
     expect(tag).not.toContain('ui-button--loading')
+  })
+})
+
+describe('Button effects', () => {
+  const effects = ['orbit', 'shine', 'launch'] as const
+
+  it('adds no effect class or attribute by default or when every flag is false', async () => {
+    for (const props of [{}, { launch: false, orbit: false, shine: false }]) {
+      const tag = await startTag(props)
+
+      expect(tag).toContain('class="ui-button ui-button--default ui-button--default-size"')
+      expect(tag).not.toContain('ui-button--effect-')
+
+      for (const effect of effects) expect(tag).not.toContain(` ${effect}`)
+    }
+  })
+
+  it.each(effects)('maps %s to its effect class without leaking the prop', async effect => {
+    const tag = await startTag({ [effect]: true })
+
+    expect(tag).toContain(`class="ui-button ui-button--default ui-button--default-size ui-button--effect-${effect}"`)
+    expect(tag).not.toContain(` ${effect}=`)
+  })
+
+  it('combines every effect with a variant, size, shape, tone and liquid', async () => {
+    const tag = await startTag({
+      launch: true,
+      liquid: true,
+      orbit: true,
+      shape: 'pill',
+      shine: true,
+      size: 'sm',
+      tone: 'success',
+      variant: 'outline'
+    })
+
+    expect(tag).toContain(
+      'class="ui-button ui-button--tone-success ui-button--outline ui-button--sm ui-button--pill ui-button--effect-orbit ui-button--effect-shine ui-button--effect-launch"'
+    )
+    expect(tag).toContain('data-ui-liquid="true"')
+  })
+
+  it('keeps a matching variant independent of its effect', async () => {
+    const tag = await startTag({ variant: 'shine' })
+
+    expect(tag).toContain('ui-button--shine')
+    expect(tag).not.toContain('ui-button--effect-')
   })
 })

@@ -1,24 +1,80 @@
 #!/usr/bin/env bash
-# Run after cargo audit refreshes its RustSec checkout. RustSec only compares
-# registry packages, so also require a review on ANY change to zbus advisories.
+# Run after cargo audit refreshes its RustSec checkout. Require a review on ANY
+# change to the zbus or zvariant advisories, then confirm every tracked lockfile
+# resolves only the reviewed D-Bus releases.
 set -euo pipefail
 
 database="${CARGO_HOME:-$HOME/.cargo}/advisory-db"
-reviewed=b31c4c8ba83bdbfd5f9c1ef18df4a198a8f3d3e3
-current=$(git --git-dir="$database/.git" rev-parse --verify HEAD:crates/zbus)
-if [[ $current != "$reviewed" ]]; then
-  echo "RustSec changed its zbus advisories. Review both backports in vendor/zbus before releasing." >&2
+for entry in \
+  zbus=c2bd6768ad005972731623b594a833429d00432b \
+  zvariant=8c9d1f1bb987d3d4398e5e607b0f77682209907f; do
+  crate=${entry%%=*}
+  reviewed=${entry#*=}
+  if ! current=$(git --git-dir="$database/.git" rev-parse --verify --quiet "HEAD:crates/$crate"); then
+    echo "RustSec has no crates/$crate tree. Review the D-Bus dependencies before releasing." >&2
+    exit 1
+  fi
+  if [[ $current != "$reviewed" ]]; then
+    echo "RustSec changed its $crate advisories. Review the D-Bus dependencies before releasing." >&2
+    exit 1
+  fi
+done
+
+# Print "name version source" for each locked package.
+packages() {
+  awk -F '"' '
+    function flush() { if (in_package && name != "") print name, version, (source == "" ? "-" : source) }
+    /^\[/ { flush(); in_package = ($0 == "[[package]]"); name = version = source = ""; next }
+    in_package && /^name = / { name = $2 }
+    in_package && /^version = / { version = $2 }
+    in_package && /^source = / { source = $2 }
+    END { flush() }
+  ' "$1"
+}
+
+# Exact sorted list of locked versions for one crate, space separated.
+versions() {
+  packages "$1" | awk -v crate="$2" '$1 == crate { print $2 }' | sort -u | paste -sd ' ' -
+}
+
+fail() {
+  echo "$1" >&2
   exit 1
-fi
+}
 
 # Cargo only warns if a resolver update leaves a patch unused.
+accesskit_rev=9dfad9796f71563a78bc6a7d5f01b111d80e63e6
+accesskit_source="git+https://github.com/AccessKit/accesskit?rev=$accesskit_rev#$accesskit_rev"
 for crate in dioxus gpui gpui-ce gpui-theme/examples/gpui-ce gpui-theme/examples/showcase; do
   lock="packages/$crate/Cargo.lock"
-  version=5.19.0+lumen.1
-  if [[ $crate == dioxus ]]; then version=4.4.0+lumen.1; fi
-  if grep -Fqx '[[patch.unused]]' "$lock" || ! grep -Fqx "version = \"$version\"" "$lock"; then
-    echo "Check the zbus patch in $lock. Expected $version and no unused patches." >&2
-    exit 1
+  zbus="5.19.2 6.10.0"
+  if [[ $crate == dioxus ]]; then zbus=5.19.2; fi
+
+  if grep -Fqx '[[patch.unused]]' "$lock"; then
+    fail "$lock has an unused patch. Remove it or restore the dependency it replaces."
+  fi
+  found=$(versions "$lock" zbus)
+  if [[ $found != "$zbus" ]]; then
+    fail "$lock resolves zbus ${found:-none}. Expected exactly $zbus."
+  fi
+  found=$(versions "$lock" zvariant)
+  if [[ $found != 5.15.2 ]]; then
+    fail "$lock resolves zvariant ${found:-none}. Expected exactly 5.15.2."
+  fi
+
+  # The Dioxus gallery takes its AccessKit platform adapters from one reviewed commit, so the
+  # shared types match every platform adapter.
+  if [[ $crate == dioxus ]]; then
+    for name in accesskit accesskit_atspi_common accesskit_consumer accesskit_macos \
+      accesskit_unix accesskit_windows; do
+      found=$(packages "$lock" | awk -v crate="$name" '$1 == crate { print $3 }' | sort -u | paste -sd ' ' -)
+      if [[ $found != "$accesskit_source" ]]; then
+        fail "$lock resolves $name from ${found:-nothing}. Expected AccessKit commit $accesskit_rev."
+      fi
+    done
+    if [[ $(versions "$lock" accesskit_winit) != 0.23.1 ]]; then
+      fail "$lock needs the published accesskit_winit 0.23.1 API for Blitz."
+    fi
   fi
 done
 
