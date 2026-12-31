@@ -198,6 +198,9 @@ catalogs:
     '@astrojs/ts-plugin':
       specifier: ^1.11.1
       version: 1.11.1
+    '@babel/parser':
+      specifier: 7.29.21
+      version: 7.29.21
     '@biomejs/biome':
       specifier: 2.6.12
       version: 2.6.12
@@ -1409,6 +1412,9 @@ importers:
       '@astrojs/compiler':
         specifier: 'catalog:'
         version: 4.0.0
+      '@babel/parser':
+        specifier: 'catalog:'
+        version: 7.29.21
       postcss:
         specifier: 8.5.35
         version: 8.5.35

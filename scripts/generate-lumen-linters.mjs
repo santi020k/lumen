@@ -12,7 +12,6 @@ import {
   directAstroModules,
   namedExportModules
 } from '../packages/eslint-plugin-lumen/src/deprecations.js'
-import plugin from '../packages/eslint-plugin-lumen/src/index.js'
 import { internalSegments } from '../packages/eslint-plugin-lumen/src/package-exports.js'
 import { duplicateMessage, patterns, stylesheet } from '../packages/eslint-plugin-lumen/src/patterns.js'
 import {
@@ -26,6 +25,7 @@ import {
   spaceProperties,
   spaceTokens
 } from '../packages/eslint-plugin-lumen/src/preferences.js'
+import { levelsFor, presets } from '../packages/eslint-plugin-lumen/src/registry.js'
 import { formatGenerated } from './format-generated.mjs'
 
 export const biomePluginPath = fileURLToPath(new URL('../packages/lumen-biome/recommended.grit', import.meta.url))
@@ -207,7 +207,7 @@ const tokenBranches = () => {
 }
 
 const markupBranches = preset => {
-  const levels = plugin.configs[preset].rules
+  const levels = levelsFor(preset)
   const branches = []
   for (const [name, { pattern, message }] of Object.entries(patterns)) {
     const level = levels[`lumen/${name}`]
@@ -247,7 +247,7 @@ const markupBranches = preset => {
 
 export const renderBiomePlugin = (preset = 'recommended') => {
   const branches = [
-    internalBranch(plugin.configs[preset].rules['lumen/no-internal-imports']),
+    internalBranch(levelsFor(preset)['lumen/no-internal-imports']),
     ...markupBranches(preset),
     ...primitiveBranches(),
     ...tokenBranches(),
@@ -267,7 +267,7 @@ export const renderBiomePlugin = (preset = 'recommended') => {
 const isMain = process.argv[1] !== undefined && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 
 if (isMain) {
-  for (const preset of Object.keys(plugin.configs)) {
+  for (const preset of presets) {
     const expected = renderBiomePlugin(preset)
     const path = biomePluginPath.replace('recommended.grit', `${preset}.grit`)
     if (process.argv.includes('--check')) {

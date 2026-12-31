@@ -14,6 +14,11 @@ const motion = String.raw`(?:[1-9][0-9]*(?:\.[0-9]+)?|0?\.[1-9][0-9]*)(?:ms|s)|e
 const attr = String.raw`(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*${quote}[^\x22'\x60]*${quote})*`
 
 export const patterns = {
+  'prefer-responsive-tokens': {
+    pattern: classes(String.raw`(?:min|max)-\[(?:(?:640|768|1024|1280|1536)px|(?:40|48|64|80|96)rem)\]:[\w-]+`),
+    message:
+      'Prefer a named responsive variant when your Tailwind theme uses the default scale, for example md: for min-[768px]:.'
+  },
   'prefer-token-classes': {
     pattern: classes(
       String.raw`(?:${color}-\[#(?:[a-fA-F0-9]{3,4}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})\]|(?:[pm](?:x|y|t|r|b|l)?|gap(?:-[xy])?|rounded(?:-(?:t|r|b|l))?)-\[(?:[1-9][0-9]*(?:\.[0-9]+)?|0?\.[1-9][0-9]*)(?:px|rem)\])`

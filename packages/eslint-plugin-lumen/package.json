@@ -30,6 +30,7 @@
       "types": "./index.d.ts",
       "import": "./src/index.js"
     },
+    "./registry": "./src/registry.js",
     "./package.json": "./package.json",
     "./css": {
       "types": "./src/styles.d.ts",
@@ -42,6 +43,7 @@
     "src",
     "!src/**/*.test.mjs",
     "README.md",
+    "RULES.md",
     "LICENSE"
   ],
   "scripts": {

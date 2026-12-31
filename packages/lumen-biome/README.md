@@ -3,6 +3,27 @@
 A [Biome](https://biomejs.dev) plugin that checks Lumen imports and suggests primitives and
 design tokens in JSX. Choose one of three GritQL files for Biome 2.
 
+See the [complete rule reference](./RULES.md) for preset levels, supported sources and examples.
+The same data is available as the named export `registry` from `@santi020k/lumen-biome/registry`.
+
+## Component contracts
+
+Use positive numeric `imageWidth` and `imageHeight` for a URL passed to Astro's `CoverImage`.
+Imported image metadata supplies its own dimensions. For Astro's `SecretValue`, passing a value
+writes it into the HTML. Use `ui:secret-value-request` to supply sensitive data on demand.
+Reserve `embedValue` for content you intend to make public. React accepts a supplied value and
+supports `loadValue` for deferred loading.
+
+Give each tab trigger a matching panel within the same `Tabs`. Match the initial selection
+to a trigger using `initialValue` in Astro or `defaultValue` in React. Static analysis cannot
+validate arbitrary computed children. The accessibility checks cover common dialog, field,
+tooltip and nested control mistakes. Check the accessible names and keyboard behavior in the
+rendered page too.
+
+Strict mode adds suggestions for loading states, layouts, typography, shadows, responsive
+variants and logical properties. Verify the writing direction and theme scale before replacing
+a physical offset or breakpoint. Pixel examples assume a 16px root.
+
 ## Quick start
 
 1. Install the plugin next to Biome.
@@ -32,7 +53,7 @@ resolve package paths.
 ## Presets and template checks
 
 Choose one preset. `recommended` includes import, primitive and inline token checks. It also reports
-three errors.
+errors such as these.
 
 - `lumen/require-accessible-name` checks simple icon-only `Button` and `button` elements. Give the
   control visible text, `aria-label` or `aria-labelledby`. Spreads, nested content and custom icon
@@ -41,7 +62,7 @@ three errors.
 - `lumen/no-internal-selectors` flags direct DOM queries such as
   `document.querySelector('.ui-button__icon')`. Use your own class or a documented data slot.
 
-`strict` adds four warnings. `migration` enables the same rules with every diagnostic at warning level.
+`strict` adds design warnings. `migration` enables the same rules with every diagnostic at warning level.
 
 | Rule                           | Example                         | Guidance                                                            |
 | ------------------------------ | ------------------------------- | ------------------------------------------------------------------- |
@@ -54,20 +75,22 @@ Class checks cover static `class`, `className` and `class:list` values, includin
 arrays. Computed classes stay untouched. The Button check uses the tag name and a single utility.
 The inline motion check targets a single declaration. Choose colors by meaning in your theme.
 
-### Astro and CSS
+### Checking templates and CSS
 
 Use `strict.grit` or `migration.grit` in place of `recommended.grit` to change the preset.
-The JavaScript matcher sees JSX and TSX. For Astro templates and standalone CSS, run the companion
-command included with this package. Pass file paths explicitly. It uses the installed Biome CLI
+Run Biome as usual with one Grit preset. Also pass JSX and TSX files to the companion command for
+component contracts and inline style checks that need the full syntax tree. It runs just those extra
+checks on JSX and TSX, so the two commands can be used together. For Astro and CSS, run the companion
+command directly. Pass file paths explicitly. It uses the installed Biome CLI
 and requires no Pawl or ESLint installation.
 
 ```sh
-pnpm exec lumen-biome --preset strict src/pages/index.astro src/app.css
+pnpm exec lumen-biome --preset strict src/pages/index.astro src/Button.tsx src/app.css
 ```
 
 The command converts Astro frontmatter and markup to temporary TSX, runs the same Grit checks and
 maps findings to original lines. It checks plain CSS style blocks and CSS files for private
-selectors, repeated imports, colors, spacing, radii and motion. Embedded scripts and preprocessors
+selectors, repeated imports and design tokens. Embedded scripts and preprocessors
 are outside its scope. The command exits with 1 for rule errors and 2 for setup or parsing failures.
 Warnings alone exit with 0. The default preset is `recommended`.
 

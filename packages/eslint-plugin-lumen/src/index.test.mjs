@@ -3,42 +3,28 @@ import { createRequire } from 'node:module'
 import { describe, it } from 'node:test'
 
 import { Linter } from 'eslint'
-
+import { registry as biomeRegistry } from '../../lumen-biome/css/registry.js'
 import plugin from './index.js'
+import { registry } from './registry.js'
 
 const manifest = createRequire(import.meta.url)('../package.json')
 
 describe('eslint-plugin-lumen', () => {
   it('names itself after the package and registers the lumen namespace', () => {
     assert.deepEqual(plugin.meta, { name: manifest.name, namespace: 'lumen', version: manifest.version })
-    assert.deepEqual(Object.keys(plugin.rules).sort(), [
-      'no-deprecated-imports',
-      'no-duplicate-styles',
-      'no-internal-imports',
-      'no-internal-selectors',
-      'prefer-design-tokens',
-      'prefer-motion-tokens',
-      'prefer-primitives',
-      'prefer-semantic-colors',
-      'prefer-token-classes',
-      'prefer-variants',
-      'require-accessible-name'
-    ])
+    assert.deepEqual(Object.keys(plugin.rules).sort(), Object.keys(registry).sort())
+    assert.deepEqual(biomeRegistry, registry)
   })
 
-  it('ships a self-contained flat recommended config', () => {
-    const { recommended } = plugin.configs
-
-    assert.equal(recommended.plugins?.lumen, plugin)
-    assert.deepEqual(recommended.rules, {
-      'lumen/no-deprecated-imports': 'warn',
-      'lumen/no-internal-imports': 'error',
-      'lumen/no-internal-selectors': 'error',
-      'lumen/no-duplicate-styles': 'error',
-      'lumen/require-accessible-name': 'error',
-      'lumen/prefer-design-tokens': 'warn',
-      'lumen/prefer-primitives': 'warn'
-    })
+  it('ships self-contained presets for every registered rule', () => {
+    const { recommended, strict, migration } = plugin.configs
+    assert.equal(recommended.plugins.lumen, plugin)
+    assert.equal(recommended.rules['lumen/no-implicit-secret-embedding'], 'error')
+    assert.equal(recommended.rules['lumen/prefer-typography-tokens'], undefined)
+    for (const name of Object.keys(registry)) {
+      assert.ok(['warn', 'error'].includes(strict.rules[`lumen/${name}`]))
+      assert.equal(migration.rules[`lumen/${name}`], 'warn')
+    }
   })
 
   it('warns about hand-rolled controls and hardcoded styles in JSX', () => {

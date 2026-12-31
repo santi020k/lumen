@@ -29,6 +29,7 @@
     "./strict.grit": "./strict.grit",
     "./migration.grit": "./migration.grit",
     "./recommended.grit": "./recommended.grit",
+    "./registry": "./css/registry.js",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -39,6 +40,7 @@
     "strict.grit",
     "migration.grit",
     "README.md",
+    "RULES.md",
     "LICENSE",
     "bin.mjs",
     "coverage.mjs",
@@ -49,6 +51,7 @@
   },
   "dependencies": {
     "@astrojs/compiler": "catalog:",
+    "@babel/parser": "catalog:",
     "postcss": "catalog:",
     "postcss-selector-parser": "catalog:"
   },

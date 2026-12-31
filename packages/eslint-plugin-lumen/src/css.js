@@ -1,23 +1,26 @@
 import postcss from 'postcss'
 import selectorParser from 'postcss-selector-parser'
 
+import { design } from './design.js'
 import { inspect } from './inspect.js'
+import { severity } from './registry.js'
 import { publicSlots } from './slots.js'
 
 const slots = new Set(publicSlots)
 
 export function cssFindings(source, preset) {
   const results = []
-  const report = (node, rule, message, error = false) => {
+  const report = (node, rule, message) => {
     const { line, column } = node.source.start
-    results.push({ line, column, message, ruleId: `lumen/${rule}`, severity: error && preset !== 'migration' ? 2 : 1 })
+    const level = severity(rule, preset)
+    if (level) results.push({ line, column, message, ruleId: `lumen/${rule}`, severity: level })
   }
   const root = postcss.parse(source, { from: undefined })
   const imports = new Set()
   root.walkAtRules('import', node => {
     const match = /^["'](@santi020k\/lumen(?:-astro|-elements|-react|-core)?\/[^"']+\.css)["']$/u.exec(node.params)
     if (!match || node.parent !== root) return
-    if (imports.has(match[1])) report(node, 'no-duplicate-styles', `Import ${match[1]} only once.`, true)
+    if (imports.has(match[1])) report(node, 'no-duplicate-styles', `Import ${match[1]} only once.`)
     imports.add(match[1])
   })
   root.walkRules(node => {
@@ -27,8 +30,7 @@ export function cssFindings(source, preset) {
           report(
             node,
             'no-internal-selectors',
-            `Replace .${part.value} with your own class or a documented data-slot selector.`,
-            true
+            `Replace .${part.value} with your own class or a documented data-slot selector.`
           )
         }
       })
@@ -37,6 +39,7 @@ export function cssFindings(source, preset) {
   root.walkDecls(node => {
     const prop = node.prop.toLowerCase()
     const value = node.value
+    design(prop, value, (name, message) => report(node, name, message))
     const finding = inspect(prop, value)
     if (finding) {
       const token = finding.replacement ?? `var(${finding.token}) or another semantic color`

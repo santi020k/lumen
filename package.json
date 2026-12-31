@@ -122,7 +122,7 @@
     "generate:dot-globe": "node scripts/generate-dot-globe.mjs",
     "generate:gpui-icons": "node scripts/generate-gpui-icons.mjs",
     "generate:gpui-theme": "node scripts/generate-gpui-theme.mjs",
-    "generate:lumen-linters": "node scripts/generate-lumen-linters.mjs && node scripts/generate-lint-css.mjs",
+    "generate:lumen-linters": "node scripts/generate-lint-css.mjs && node scripts/generate-lumen-linters.mjs",
     "generate:native-playground-catalogs": "node scripts/generate-native-playground-catalogs.mjs",
     "generate:native-strings": "node scripts/generate-native-strings.mjs",
     "generate:phone-flags": "node scripts/generate-phone-flags.mjs",

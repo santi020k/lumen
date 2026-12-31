@@ -1,0 +1,139 @@
+import assert from 'node:assert/strict'
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+
+import * as astro from 'astro-eslint-parser'
+import { Linter } from 'eslint'
+
+import { checkFiles } from '../../lumen-biome/coverage.mjs'
+import plugin from './index.js'
+import { registry } from './registry.js'
+import * as styles from './styles.js'
+
+const css = [
+  '.title { font-size: 16px; line-height: 1.5; font-weight: 700; }',
+  '.chip { margin-left: 3px; height: var(--_ui-control-height); }',
+  '.raised { box-shadow: 0 1px 2px hsl(240 16% 12% / 0.05), 0 1px 3px -1px hsl(240 16% 12% / 0.06); }',
+  '.ok { margin-inline-start: 3px; font-size: var(--ui-text-body); box-shadow: var(--ui-shadow-sm); }'
+]
+
+const page = [
+  '---',
+  "import { SecretValue as Secret, CoverImage, Tabs, TabsList, TabsPanel, TabsTrigger } from '@santi020k/lumen-astro'",
+  '---',
+  '<CoverImage alt="Lake" image="/lake.jpg" imageWidth={640} />',
+  '<Secret label="Example" value="fixture" />',
+  '<Secret label="Example" embedValue value="public" />',
+  '<CoverImage image={metadata} alt="Hill" />',
+  '<CoverImage alt="Tree" image="/tree.jpg" imageWidth={640} imageHeight={480} />',
+  '<Tabs initialValue="unknown">',
+  '  <TabsList><TabsTrigger value="one" /><TabsTrigger value="one" /></TabsList>',
+  '  <TabsPanel value="one" />',
+  '</Tabs>',
+  '<TabsPanel value="outside" />',
+  '<div class="min-[768px]:grid" />',
+  '<div style={{fontSize: 14, marginRight: "3px"}} />',
+  '<div style="color: var(--_ui-internal)" />',
+  '<Tabs><TabsList><TabsTrigger value="x" /></TabsList><TabsPanel value="y" /></Tabs>',
+  '<Tabs><TabsList><TabsTrigger value={key} /></TabsList><TabsPanel value="y" /></Tabs>'
+]
+
+const react = [
+  "import { SecretValue, Button, Dialog, Input, Field, Spinner, Tooltip, TooltipContent, Tabs, TabsTrigger, TabsPanel, TabsList } from '@santi020k/lumen-react'",
+  'export const View = () => <>',
+  '<SecretValue value="public" label="Example" />',
+  '<Button><a href="/">Home</a></Button>',
+  '<Dialog>Content</Dialog>',
+  '<Dialog aria-label="Settings">Content</Dialog>',
+  '<Input />',
+  '<Field label="Email"><Input /></Field>',
+  '<Tooltip><Button><svg><path /></svg></Button><TooltipContent>Save</TooltipContent></Tooltip>',
+  '<Button><Spinner />Saving</Button>',
+  '<div className="flex flex-col gap-4"><span>A</span><span>B</span></div>',
+  '<Tabs defaultValue="missing"><TabsList><TabsTrigger value="x" /></TabsList><TabsPanel value="x" /></Tabs>',
+  '<Button asChild><a href="/">Home</a></Button>',
+  '<Tabs><TabsList><TabsTrigger value="a" /></TabsList><TabsPanel value="a"><Tabs><TabsTrigger value="a" /><TabsPanel value="a" /></Tabs></TabsPanel></Tabs>',
+  '</>'
+]
+
+function compare(t, file, lines, expected, preset = 'strict') {
+  const dir = mkdtempSync(join(tmpdir(), 'lumen-contracts-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const path = join(dir, file)
+  const source = lines.join('\n')
+  writeFileSync(path, source)
+  const languageOptions = file.endsWith('.astro')
+    ? { parser: astro }
+    : { parserOptions: { ecmaFeatures: { jsx: true } } }
+  const config = { ...plugin.configs[preset], files: ['**/*.astro', '**/*.jsx', '**/*.tsx'], languageOptions }
+  const configs = file.endsWith('.css') ? [styles.strict] : [config]
+  const eslint = new Linter().verify(source, configs, file)
+  const biome = checkFiles([path], preset)
+  for (const findings of [eslint, biome]) {
+    const actual = findings.map(({ line, ruleId, severity }) => [line, ruleId, severity]).sort()
+    const wanted = expected
+      .map(([line, id]) => [line, `lumen/${id}`, registry[id].levels[preset] === 'error' ? 2 : 1])
+      .sort()
+    assert.deepEqual(actual, wanted, JSON.stringify(findings))
+  }
+}
+
+test('Astro imports, tab groups, responsive variants and inline declarations', t => {
+  compare(t, 'Page.astro', page, [
+    [4, 'require-cover-image-dimensions'],
+    [5, 'no-implicit-secret-embedding'],
+    [9, 'valid-initial-value'],
+    [10, 'no-duplicate-tab-values'],
+    [13, 'valid-component-composition'],
+    [14, 'prefer-responsive-tokens'],
+    [15, 'prefer-typography-tokens'],
+    [15, 'prefer-logical-properties'],
+    [16, 'no-private-css-variables'],
+    [17, 'valid-tab-values'],
+    [17, 'valid-tab-values']
+  ])
+})
+
+test('JSX controls and React-specific props', t => {
+  compare(t, 'View.jsx', react, [
+    [4, 'no-nested-interactive'],
+    [5, 'require-dialog-name'],
+    [7, 'require-field-label'],
+    [9, 'no-tooltip-only-label'],
+    [10, 'prefer-loading-prop'],
+    [11, 'prefer-layout-primitives'],
+    [12, 'valid-initial-value']
+  ])
+})
+
+test('CSS typography, elevation, private properties and writing direction', t => {
+  compare(t, 'theme.css', css, [
+    [1, 'prefer-typography-tokens'],
+    [1, 'prefer-typography-tokens'],
+    [1, 'prefer-typography-tokens'],
+    [2, 'prefer-logical-properties'],
+    [2, 'no-private-css-variables'],
+    [3, 'prefer-shadow-tokens']
+  ])
+})
+
+test('migration keeps a typed React tab mismatch advisory and ignores unrelated imports', t => {
+  const dir = mkdtempSync(join(tmpdir(), 'lumen-typed-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const file = join(dir, 'View.tsx')
+  writeFileSync(
+    file,
+    [
+      "import * as UI from '@santi020k/lumen-react'",
+      "import { Input } from './custom'",
+      'const content: string = "Home"',
+      '<UI.Tabs defaultValue="away"><UI.TabsTrigger value="home" /><UI.TabsPanel value="home"><Input />{content}</UI.TabsPanel></UI.Tabs>'
+    ].join(';\n')
+  )
+  assert.deepEqual(
+    checkFiles([file], 'migration').map(item => [item.ruleId, item.line, item.severity]),
+    [['lumen/valid-initial-value', 4, 1]]
+  )
+})

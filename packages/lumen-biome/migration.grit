@@ -10,6 +10,10 @@ or {
     register_diagnostic(span=$source, message="[lumen/no-internal-imports] This Lumen path is not a public entry point, so it can break or disappear in any release. Import from the package root or a subpath listed in the exports field of its package.json.", severity="warn")
   },
   JsxAttribute() as $node where {
+    $node <: r"^class(?:Name|:list)?\s*=\s*(?:\{\s*)?(?:[\x22'\x60]\s*(?:[^\s\x22'\x60\x24{}]+\s+)*(?:[\w-]+:)*!?(?:min|max)-\[(?:(?:640|768|1024|1280|1536)px|(?:40|48|64|80|96)rem)\]:[\w-]+!?(?:\s+[^\s\x22'\x60\x24{}]+)*\s*[\x22'\x60]|\[\s*(?:[\x22'\x60][^\x22'\x60]*[\x22'\x60]\s*,\s*)*[\x22'\x60]\s*(?:[^\s\x22'\x60\x24{}]+\s+)*(?:[\w-]+:)*!?(?:min|max)-\[(?:(?:640|768|1024|1280|1536)px|(?:40|48|64|80|96)rem)\]:[\w-]+!?(?:\s+[^\s\x22'\x60\x24{}]+)*\s*[\x22'\x60](?:\s*,\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*,?\s*\])(?:\s*\})?$",
+    register_diagnostic(span=$node, message="[lumen/prefer-responsive-tokens] Prefer a named responsive variant when your Tailwind theme uses the default scale, for example md: for min-[768px]:.", severity="warn")
+  },
+  JsxAttribute() as $node where {
     $node <: r"^class(?:Name|:list)?\s*=\s*(?:\{\s*)?(?:[\x22'\x60]\s*(?:[^\s\x22'\x60\x24{}]+\s+)*(?:[\w-]+:)*!?(?:(?:bg|text|border|ring|outline|fill|stroke)-\[#(?:[a-fA-F0-9]{3,4}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})\]|(?:[pm](?:x|y|t|r|b|l)?|gap(?:-[xy])?|rounded(?:-(?:t|r|b|l))?)-\[(?:[1-9][0-9]*(?:\.[0-9]+)?|0?\.[1-9][0-9]*)(?:px|rem)\])!?(?:\s+[^\s\x22'\x60\x24{}]+)*\s*[\x22'\x60]|\[\s*(?:[\x22'\x60][^\x22'\x60]*[\x22'\x60]\s*,\s*)*[\x22'\x60]\s*(?:[^\s\x22'\x60\x24{}]+\s+)*(?:[\w-]+:)*!?(?:(?:bg|text|border|ring|outline|fill|stroke)-\[#(?:[a-fA-F0-9]{3,4}|[a-fA-F0-9]{6}|[a-fA-F0-9]{8})\]|(?:[pm](?:x|y|t|r|b|l)?|gap(?:-[xy])?|rounded(?:-(?:t|r|b|l))?)-\[(?:[1-9][0-9]*(?:\.[0-9]+)?|0?\.[1-9][0-9]*)(?:px|rem)\])!?(?:\s+[^\s\x22'\x60\x24{}]+)*\s*[\x22'\x60](?:\s*,\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*,?\s*\])(?:\s*\})?$",
     register_diagnostic(span=$node, message="[lumen/prefer-token-classes] Use a Lumen theme utility or a token such as p-[var(--ui-space-lg)] instead of an arbitrary literal.", severity="warn")
   },

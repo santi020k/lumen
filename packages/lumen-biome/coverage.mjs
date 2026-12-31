@@ -7,7 +7,34 @@ import { fileURLToPath } from 'node:url'
 
 import { convertToTSX } from '@astrojs/compiler/sync'
 
+import { parse } from '@babel/parser'
+import { contracts } from './css/contracts.js'
 import { cssFindings } from './css/css.js'
+import { presets, severity } from './css/registry.js'
+
+function checkTree(code, file, preset, findings, map) {
+  const { program } = parse(code, {
+    sourceType: 'module',
+    sourceFilename: file,
+    plugins: ['estree', 'jsx', 'typescript', 'decorators-legacy'],
+    allowAwaitOutsideFunction: true
+  })
+  const report = (node, name, message) => {
+    const level = severity(name, preset)
+    if (!level) return
+    const { line, column } = node.loc.start
+    const original = map?.findEntry(line - 1, column)
+    findings.push({
+      file,
+      message,
+      ruleId: `lumen/${name}`,
+      severity: level,
+      line: (original?.originalLine ?? line - 1) + 1,
+      column: (original?.originalColumn ?? column) + 1
+    })
+  }
+  contracts(program, report)
+}
 
 function analyze(directory, preset, pages) {
   const plugin = fileURLToPath(new URL(`./${preset}.grit`, import.meta.url))
@@ -62,7 +89,7 @@ function analyze(directory, preset, pages) {
 
 // Biome's JavaScript Grit matcher needs JSX. Keep generated files isolated from project config and indexes.
 export function checkFiles(files, preset = 'recommended') {
-  if (!['recommended', 'migration', 'strict'].includes(preset)) throw new Error(`Unknown preset ${preset}`)
+  if (!presets.includes(preset)) throw new Error(`Unknown preset ${preset}`)
   const directory = mkdtempSync(join(tmpdir(), 'lumen-templates-'))
   const pages = new Map()
   const findings = []
@@ -73,16 +100,20 @@ export function checkFiles(files, preset = 'recommended') {
         for (const finding of cssFindings(source, preset)) findings.push({ file, ...finding })
         continue
       }
-      if (!file.endsWith('.astro')) throw new Error(`Expected .astro or .css input, got ${file}`)
+      if (/\.[jt]sx$/u.test(file)) {
+        checkTree(source, file, preset, findings)
+        continue
+      }
+      if (!file.endsWith('.astro')) throw new Error(`Expected Astro, JSX, TSX or CSS input, got ${file}`)
       const result = convertToTSX(source, { filename: file, includeScripts: false, includeStyles: false })
       const error = result.diagnostics.find(diagnostic => diagnostic.severity === 1)
       if (error) throw new Error(`${file} — ${error.text}`)
       const name = `page${pages.size}.tsx`
-      pages.set(name, { file, map: new SourceMap(result.map) })
-      writeFileSync(
-        join(directory, name),
-        result.code.split('//# sourceMappingURL=data:application/json;charset=utf-8;base64,')[0]
-      )
+      const map = new SourceMap(result.map)
+      pages.set(name, { file, map })
+      const code = result.code.replace(/\n\/\/# sourceMappingURL=data:application\/json[^\n]*\s*$/u, '')
+      checkTree(code, file, preset, findings, map)
+      writeFileSync(join(directory, name), code)
       for (const style of result.metaRanges.styles ?? []) {
         if (style.type !== 'tag' || style.lang !== 'css') continue
         const lines = source.slice(0, style.position.start).split('\n')
