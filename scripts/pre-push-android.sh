@@ -31,10 +31,15 @@ case ${1:-} in
   *) exit 2 ;;
 esac
 
+# Only the local push schedule may rely on a recorded device-test pass.
+scheduled_hook() { [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 && -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} ]]; }
+proven=false
 if [[ $1 == device && ${2:-} == --cached ]]; then
   status=0
   bash scripts/verify-phone-captures.sh android --cached || status=$?
   if [[ $status != 79 ]]; then exit "$status"; fi
+  # A device-test hit: retake the screenshots live but keep the recorded instrumentation pass.
+  if scheduled_hook; then proven=true; fi
 fi
 
 # Keep Gradle and adb off any personal devices or unrelated emulators. The
@@ -102,7 +107,9 @@ fi
 "$adb" shell input keyevent 224
 "$adb" shell wm dismiss-keyguard
 
-if [[ $1 != captures* ]]; then
+if [[ $proven == true ]]; then
+  echo "Instrumentation tests already passed for these inputs."
+elif [[ $1 != captures* ]]; then
   # Gradle's test worker can contact the default adb server and report success with
   # zero tests. Run each test APK on the private emulator and require a JUnit result.
   "$gradle" --no-daemon -p packages/compose assembleDebugAndroidTest

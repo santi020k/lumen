@@ -47,6 +47,9 @@ create_device() {
   test -n "$device"
 }
 
+# Only the local push schedule may rely on a recorded device-test pass.
+scheduled_hook() { [[ ${QUALITY_HOOK:-} == pre-push && ${LUMEN_SCHEDULED_CAPTURES:-} == 1 && -z ${GITHUB_ACTIONS:-} && -z ${CI_XCODE_CLOUD:-} ]]; }
+
 open_components() {
   xcrun simctl bootstatus "$device" -b
   xcodebuild -xctestrun "$LUMEN_CAPTURE_PRODUCTS"/*.xctestrun \
@@ -84,10 +87,14 @@ case "${1:-}" in
     LUMEN_WATCH_SIMULATOR_UDID="$device" "$gate" watch
     ;;
   captures|capture-group)
+    proven=false
     if [[ $1 == captures && ${2:-} == --cached ]]; then
       status=0
       bash scripts/verify-phone-captures.sh apple --cached || status=$?
       if [[ $status != 79 ]]; then exit "$status"; fi
+      # A scheduled local push reached here on a device-test hit: retake the screenshots
+      # live, but keep the navigation and iPad passes recorded for these inputs.
+      if scheduled_hook; then proven=true; fi
     fi
     derived="$PWD/apps/playground-apple/.build/pre-push"
     xcodebuild -project apps/playground-apple/LumenApplePlayground.xcodeproj \
@@ -103,10 +110,14 @@ case "${1:-}" in
       # Local diagnosis only. The push hook always runs the complete catalog.
       LUMEN_SIMULATOR_UDID="$device" bash scripts/verify-phone-captures.sh apple "$2"
     fi
-    if [[ $1 == captures || $2 == 0 ]]; then open_components; fi
-    if [[ $1 == captures || $2 == 1 ]]; then
-      create_device iPad-Air-11-inch-M4 iOS
-      open_components
+    if [[ $proven == true ]]; then
+      echo "Navigation and iPad checks already passed for these inputs."
+    else
+      if [[ $1 == captures || $2 == 0 ]]; then open_components; fi
+      if [[ $1 == captures || $2 == 1 ]]; then
+        create_device iPad-Air-11-inch-M4 iOS
+        open_components
+      fi
     fi
     ;;
   *) echo "Unknown Apple pre-push check: ${1:-}" >&2; exit 2 ;;

@@ -170,6 +170,11 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     assert.equal(initial.size, 3)
     for (const path of [
       other,
+      'apps/docs/scripts/sync-native-component-captures.mjs',
+      'apps/playground-apple/Sources/LumenWatchPlayground/App.swift',
+      'apps/playground-apple/WatchUITests/Navigation.swift',
+      'packages/compose/src/test/kotlin/WidgetTest.kt',
+      'packages/compose/phone/src/test/kotlin/PhoneTest.kt',
       'tests/visual/components.spec.ts',
       'tests/frameworks/framework-visual-hosts.spec.ts',
       'tests/product-workflows/forms.spec.ts',
@@ -187,6 +192,20 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     for (const next of [
       keys(blob('tokens/lumen.tokens.json')),
       keys(blob('new-source')),
+      keys(
+        blob(
+          platform === 'apple'
+            ? 'apps/playground-apple/UITests/CatalogParityInteractionTests.swift'
+            : 'packages/compose/src/androidTest/Navigation.kt'
+        )
+      ),
+      keys(
+        blob(
+          platform === 'apple'
+            ? 'apps/playground-apple/Sources/LumenApplePlayground/App.swift'
+            : 'apps/playground-android/app/src/main/App.kt'
+        )
+      ),
       keys(blob('tests/fixtures/shared.json')),
       keys(blob('tests/visual-extra/check.mjs')),
       keys(blob('scripts/verify-phone-captures.sh')),
