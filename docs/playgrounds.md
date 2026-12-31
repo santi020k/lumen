@@ -451,6 +451,13 @@ and toolchain must match the previous live run for the same destination branch. 
 is missing, the device starts and captures only the missing views. A pixel mismatch starts
 the device for the usual live retake. Other comparison failures stop the check.
 
+A missing screenshot alone does not repeat verified iPhone and iPad navigation or Compose
+instrumentation. The hook still runs those tests whenever their inputs change. For example,
+an edit to the Android playground app requires a screenshot check but leaves the separate
+Compose test APKs unchanged. An edit to the comparator reruns the comparison against the
+current gallery. Watch-only changes and Compose JVM unit tests do not invalidate phone
+screenshots. The Watch and Compose package checks still cover their own changes.
+
 When more than 40 Apple or Android images need a live capture, the run takes them in groups of
 40 in catalog order. Each group except the last is compared on its own at the same tolerance and
 saved only if it passes and the inputs still match, so an interrupted push resumes after the last

@@ -381,12 +381,20 @@ test('device test evidence alone permits a gallery comparison before boot, never
   const update = await commit(gallery, 'two')
   assert.equal(await check(initial, update), 0)
   assert.deepEqual(calls, [false, true])
+  // A new comparator still checks the pixels. A playground edit needs fresh pixels,
+  // but neither change rebuilds or runs the separate Compose instrumentation APKs.
+  const comparator = await commit('apps/docs/scripts/sync-native-component-captures.mjs', 'new comparison')
+  assert.equal(await check(update, comparator), 0)
+  const playground = await commit('apps/playground-android/app/src/main/App.kt', 'new UI')
+  assert.equal(await check(comparator, playground), 0)
+  assert.deepEqual(calls, [false, true, true, true])
+  calls.length = 0
   const failed = await commit(gallery, 'three')
-  assert.equal(await check(update, failed, 1), 1)
-  assert.equal(await check(update, failed), 0)
+  assert.equal(await check(playground, failed, 1), 1)
+  assert.equal(await check(playground, failed), 0)
   const changed = await commit(source, 'two')
   assert.equal(await check(failed, changed), 0)
-  assert.deepEqual(calls, [false, true, true, false, false])
+  assert.deepEqual(calls, [true, false, false])
 })
 
 test('the push range is verified and live checks remain outside the retry cache', () => {
@@ -984,8 +992,55 @@ test('an Android lane captures one appearance and narrows only to known catalog 
   ]) {
     const source = read(path)
     assert.ok(source.includes('scripts/verify-phone-captures.sh'), path)
-    assert.doesNotMatch(source, /LUMEN_SCHEDULED_CAPTURES|env -i/u, path)
+    assert.doesNotMatch(source, /LUMEN_SCHEDULED_CAPTURES=|unset\b.*LUMEN_SCHEDULED_CAPTURES|env -i/u, path)
   }
+})
+
+test('a scheduled device-test hit retakes screenshots live without repeating proven device tests', () => {
+  const env = {
+    PATH: process.env.PATH,
+    QUALITY_HOOK: 'pre-push',
+    LUMEN_SCHEDULED_CAPTURES: '1',
+    GITHUB_ACTIONS: '',
+    CI_XCODE_CLOUD: ''
+  }
+  for (const path of ['scripts/pre-push-apple.sh', 'scripts/pre-push-android.sh']) {
+    const source = read(path)
+    const guard = source.split('\n').find(line => line.startsWith('scheduled_hook() {'))
+    assert.ok(guard, path)
+    const scheduled = overrides =>
+      spawnSync('bash', ['-c', `${guard}\nscheduled_hook`], { env: { ...env, ...overrides } }).status === 0
+    assert.equal(scheduled({}), true, path)
+    // Manual, unscheduled and hosted runs never skip a device test.
+    for (const overrides of [
+      { QUALITY_HOOK: '' },
+      { LUMEN_SCHEDULED_CAPTURES: '' },
+      { LUMEN_SCHEDULED_CAPTURES: 'yes' },
+      { GITHUB_ACTIONS: 'true' },
+      { CI_XCODE_CLOUD: 'TRUE' }
+    ])
+      assert.equal(scheduled(overrides), false, `${path} ${JSON.stringify(overrides)}`)
+    // Only exit 79 reaches the guard; every other comparison result still exits first.
+    const miss = source.indexOf('if [[ $status != 79 ]]; then exit "$status"; fi')
+    const proven = source.indexOf('if scheduled_hook; then proven=true; fi')
+    assert.ok(miss >= 0 && miss < proven, path)
+    assert.equal(source.match(/proven=true/gu)?.length, 1, path)
+  }
+
+  // Apple still builds and captures live, then skips only navigation and the iPad pass.
+  const apple = read('scripts/pre-push-apple.sh')
+  const skip = apple.indexOf('if [[ $proven == true ]]; then')
+  const live = apple.indexOf('LUMEN_SIMULATOR_UDID="$device" "$gate" captures')
+  assert.ok(live >= 0 && live < skip)
+  assert.ok(skip < apple.indexOf('open_components; fi') && skip < apple.indexOf('iPad-Air-11-inch-M4'))
+
+  // Android skips instrumentation but still installs the playground and captures live.
+  const android = read('scripts/pre-push-android.sh')
+  const skipped = android.indexOf('if [[ $proven == true ]]; then')
+  assert.ok(skipped >= 0 && skipped < android.indexOf('assembleDebugAndroidTest\n'))
+  assert.ok(android.indexOf('elif [[ $1 != captures* ]]; then') > skipped)
+  assert.ok(android.indexOf(':app:installDebug') > skipped)
+  assert.ok(android.lastIndexOf('bash scripts/verify-phone-captures.sh android ;;') > skipped)
 })
 
 test('only reviewed source checks can reuse passes across revisions', () => {
@@ -1023,7 +1078,12 @@ test('only reviewed source checks can reuse passes across revisions', () => {
       'apps/figma-plugin/src',
       'packages/react-native'
     ],
-    'scripts/pre-push-android.sh': ['packages/compose/src', 'packages/swift/Sources', 'apps/playground-android'],
+    'scripts/pre-push-android.sh': [
+      'packages/compose/src/main',
+      'packages/compose/src/androidTest',
+      'packages/swift/Sources',
+      'apps/playground-android'
+    ],
     'scripts/pre-push-react-native.sh': [
       'packages/react-native',
       'packages/swift/Sources',
@@ -1075,6 +1135,10 @@ test('only reviewed source checks can reuse passes across revisions', () => {
     assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode]), [
       'packages/swift/Tests',
       'packages/compose/src',
+      'apps/playground-apple/Sources',
+      'apps/playground-apple/UITests',
+      'apps/playground-apple/WatchUITests',
+      'apps/playground-android/app/src',
       'apps/dots/src/pages',
       'apps/dots/src/data',
       'apps/dots/public'
@@ -1104,7 +1168,12 @@ test('the native-only directories excluded by browser suites are never read by t
     'apps/figma-plugin/scripts/verify-web-consumers.mjs'
   ]
 
-  for (const path of sources) assert.doesNotMatch(read(path), /swift\/Tests|compose\/src\b/u, path)
+  for (const path of sources)
+    assert.doesNotMatch(
+      read(path),
+      /swift\/Tests|compose\/src\b|playground-apple\/(?:Sources|UITests|WatchUITests)|playground-android\/app\/src\b/u,
+      path
+    )
 
   // No JavaScript workspace or Turbo task depends on the native packages.
   assert.doesNotMatch(read('turbo.json'), /compose|swift/iu)
@@ -1288,6 +1357,22 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     assert.ok(omitted(args, 'tests/frameworks/framework-visual-hosts.spec.ts'))
     assert.ok(!omitted(args, 'tests/fixtures/shared.json'))
   }
+  const watch = 'apps/playground-apple/Sources/LumenWatchPlayground/App.swift'
+  const android = 'apps/playground-android/app/src/main/App.kt'
+  const unit = 'packages/compose/phone/src/test/kotlin/PhoneTest.kt'
+  assert.ok(!omitted(checks[0], watch))
+  assert.ok(omitted(checks[1], watch))
+  assert.ok(omitted(checks[1], android))
+  assert.ok(!omitted(checks[2], android))
+  for (const args of checks.slice(5)) {
+    assert.ok(omitted(args, android))
+    assert.ok(omitted(args, watch))
+    assert.ok(!omitted(args, 'apps/playground-apple/Store/example.png'))
+  }
+  assert.ok(omitted(checks[2], unit))
+  assert.ok(!omitted(['scripts/pre-push-android.sh', 'packages'], unit))
+  assert.ok(omitted(checks[2], 'apps/playground-apple/Sources/LumenApplePlayground/App.swift'))
+  assert.ok(!omitted(checks[2], 'apps/playground-apple/scripts/component-capture-catalog.generated.txt'))
   // Each check keeps its own platform keyed.
   for (const [args, path] of [
     [checks[0], 'packages/swift/Tests/LumenUITests/D.swift'],
@@ -1538,7 +1623,12 @@ test('native-only edits keep browser passes and every shared edit invalidates th
 
   let previous = keys(await commit('packages/swift/Tests/LumenUITests/A.swift', 'first'))
 
-  for (const path of ['packages/swift/Tests/LumenUITests/A.swift', 'packages/compose/src/main/B.kt']) {
+  for (const path of [
+    'packages/swift/Tests/LumenUITests/A.swift',
+    'packages/compose/src/main/B.kt',
+    'apps/playground-apple/Sources/LumenApplePlayground/Example.swift',
+    'apps/playground-android/app/src/main/Example.kt'
+  ]) {
     const next = keys(await commit(path, 'native only'))
 
     for (const [index, value] of next.entries()) {
@@ -1557,6 +1647,8 @@ test('native-only edits keep browser passes and every shared edit invalidates th
     'packages/compose/phone/src/main/D.kt',
     'packages/compose/build.gradle.kts',
     'packages/compose/src-extra/E.kt',
+    'apps/playground-apple/Store/example.png',
+    'apps/playground-android/scripts/component-capture-catalog.generated.txt',
     'tests/motion/docs-navigation.spec.ts',
     'scripts/shared.mjs'
   ]) {

@@ -6,7 +6,13 @@ import { release } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 
 import { selectXcode } from '../apple-toolchain.mjs'
-import { browserOnlySuites, captureOwners } from '../capture-references.mjs'
+import {
+  androidUnitTests,
+  browserOnlySuites,
+  captureOwners,
+  comparisonFiles,
+  watchOnly
+} from '../capture-references.mjs'
 import { portablePath } from './shared-cache.mjs'
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -38,6 +44,7 @@ const independent = [
   'packages/gpui/src/',
   'packages/gpui-ce/src/',
   'tests/motion/',
+  ...[...watchOnly, ...androidUnitTests].map(directory => `${directory}/`),
   ...browserOnlySuites.map(directory => `${directory}/`),
   '.github/workflows/',
   'scripts/quality/'
@@ -51,7 +58,7 @@ const independentFiles = new Set([
   'README.md',
   'SECURITY.md',
   'quality-readiness.json',
-  'apps/docs/src/data/native-component-captures.json',
+  ...comparisonFiles,
   '.github/scripts/figma-evidence.sh',
   'scripts/consumer-records-browser.mjs'
 ])

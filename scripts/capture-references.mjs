@@ -11,7 +11,22 @@ export const browserOnlySuites = [
   'tests/visual'
 ]
 
+// The comparator reads the gallery after capture. Changes here require a fresh
+// comparison, but neither the renderer nor the device interaction tests use them.
 const manifest = 'apps/docs/src/data/native-component-captures.json'
+export const comparisonFiles = [manifest, 'apps/docs/scripts/sync-native-component-captures.mjs']
+
+// Separate targets that cannot affect the phone app or its screenshot driver.
+// Keep the Apple catalog keyed for both comparators, including on Android.
+export const watchOnly = [
+  'apps/playground-apple/WatchUITests',
+  'apps/playground-apple/Sources/LumenWatchPlayground',
+  'apps/playground-apple/Supporting/WatchAssets.xcassets'
+]
+export const androidUnitTests = [
+  'packages/compose/src/test',
+  ...['fonts', 'icons', 'phone', 'qr', 'wear'].map(module => `packages/compose/${module}/src/test`)
+]
 
 export function referenceSlugs(paths, catalog, before, after, platform = 'apple') {
   const known = new Set(catalog.trim().toLowerCase().replaceAll(' ', '-').split(/\r?\n/u))

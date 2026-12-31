@@ -244,7 +244,10 @@ Edits confined to Playwright visual, framework, accessibility, editorial, produc
 rendered audit suites preserve matching Apple and Android device results and raw screenshots.
 Shared fixtures still invalidate those results. The Apple consumer builds also reuse passes
 after unrelated Rust, Compose, motion spec or site presentation changes. Their identity includes
-the CocoaPods version.
+the CocoaPods version. Conversely, changes limited to Apple playground sources or UI tests,
+or the Android playground app's source tree, preserve matching browser motion, interaction,
+framework, audit and mobile performance results. Changes to shared previews, store assets
+or catalogs still invalidate them.
 
 The four recipe and rendered audit suites use Turbo to restore matching package builds
 from the compatibility step. Node.js, pnpm, platform and architecture all contribute to the
