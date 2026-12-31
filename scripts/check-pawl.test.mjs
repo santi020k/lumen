@@ -247,12 +247,23 @@ test('canonical validation and Quality run the Pawl gate', async () => {
   const pawlTask = quality.split('  pawl:\n')[1]?.split('\n  repository-check:')[0]
   const repositoryTask = quality.split('  repository-check:\n')[1]?.split('\nhooks:')[0]
 
-  assert.equal(scripts['check:pawl'], 'node scripts/check-pawl.mjs')
+  // Local lint entry points share a Node bytecode cache for faster startup; it never stores lint results.
+  const compileCache = 'NODE_COMPILE_CACHE=node_modules/.cache/lumen-lint'
+
+  assert.equal(scripts['check:pawl'], `${compileCache} node scripts/check-pawl.mjs`)
+
+  assert.equal(scripts['pre-commit'], `${compileCache} lint-staged`)
 
   assert.equal(scripts['test:pawl'], 'node --test scripts/check-pawl.test.mjs')
 
-  assert.equal(scripts.lint, 'NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs check')
-  assert.equal(scripts['lint:fix'], 'NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs fix')
+  assert.equal(
+    scripts.lint,
+    `${compileCache} NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs check`
+  )
+  assert.equal(
+    scripts['lint:fix'],
+    `${compileCache} NODE_OPTIONS=--max-old-space-size=12288 node scripts/lint-workspace.mjs fix`
+  )
 
   // The stamp brackets every gate, so pushing a validated tree can reuse workspace validation. Formatting
   // needs no build, so it fails before the repository lint builds the core package. Only the run that

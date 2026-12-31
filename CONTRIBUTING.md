@@ -392,6 +392,10 @@ It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't exec
 The pre-commit hook runs `pawl fix` and Tilde on staged files. `pawl fix` fails on every finding
 it can't fix, with the same exit code as `pawl check`, so a second check would only repeat it.
 
+`lint`, `lint:fix`, `check:pawl` and the pre-commit hook set `NODE_COMPILE_CACHE` to
+`node_modules/.cache/lumen-lint`, so Node reuses compiled bytecode for the linters and starts faster.
+The cache holds only compiled code, never lint results, so each run still checks all selected files.
+
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.
 

@@ -2060,6 +2060,30 @@ test('Compose library gates and device checks run as independent jobs', async ()
     assert.ok(device.includes(command), command)
   }
 
+  assert.ok(
+    device.includes("if: matrix.suite != 'instrumentation'\n        uses: santi020k/quality/actions/setup-pnpm@")
+  )
+  // Both builds overlap boot. Neither suite may use the device until all readiness checks pass.
+  let previous = -1
+  for (const command of [
+    'emulator_pid=$!',
+    'if ! timeout 240 "$adb" wait-for-device',
+    'lumen-emulator-power.log',
+    'prepare_device &',
+    'ready_pid=$!',
+    'trap cleanup EXIT',
+    "run_phase 'Compose instrumentation build' ./gradlew assembleDebugAndroidTest",
+    "run_phase 'Android consumer build' ./gradlew -p ../../apps/playground-android :app:assembleDebug",
+    'wait "$ready_pid"',
+    "run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest",
+    "run_phase 'Android consumer install'",
+    'bash ../../scripts/verify-phone-captures.sh android'
+  ]) {
+    const index = device.indexOf(command)
+    assert.ok(index > previous, command)
+    previous = index
+  }
+
   // The component scope comes from the whole pull request diff, and release or full runs keep the catalog.
   assert.ok(ci.includes(`android-capture-components: \${{ steps.android-captures.outputs.components }}`))
   const scope = ci.slice(ci.indexOf('- name: Scope Android captures'), ci.indexOf('- name: Check earlier CI jobs'))
@@ -2105,7 +2129,7 @@ test('Compose library gates and device checks run as independent jobs', async ()
   }
 })
 
-test('Compose consumer install retries once only for a missing Compose compiler plugin', async () => {
+test('Compose consumer build and install share one retry for a missing Compose compiler plugin', async () => {
   const device = ci.slice(ci.indexOf('\n  native-android-device:\n'), ci.indexOf('\n  browser-contracts:\n'))
   const start = device.indexOf('          set -o pipefail\n')
   const end = device.indexOf('\n          }\n', device.indexOf('          run_phase() {\n'))
@@ -2132,10 +2156,27 @@ esac
   )
 
   try {
+    const build = 'Android consumer build'
     const install = 'Android consumer install'
     const captures = 'Android light component captures'
 
+    const sharedCount = join(directory, crypto.randomUUID())
+    const shared = spawnSync(
+      'bash',
+      ['-e', '-c', `${runPhase}\nrun_phase "${build}" "$STUB"\nrun_phase "${install}" "$STUB"`],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, STUB: stub, STUB_COUNT: sharedCount, STUB_OUTCOMES: 'miss,ok,miss,ok' }
+      }
+    )
+    assert.equal(shared.status, 1, shared.stderr)
+    assert.equal(Number(await readFile(sharedCount, 'utf8')), 3)
+
     for (const [label, outcomes, status, attempts] of [
+      [build, 'miss,ok', 0, 2],
+      [build, 'error', 3, 1],
+      [build, 'miss,error', 3, 2],
+      ['Compose instrumentation build', 'miss,ok', 1, 1],
       [install, 'ok', 0, 1],
       [install, 'error', 3, 1],
       [install, 'miss,ok', 0, 2],
@@ -2159,7 +2200,11 @@ esac
         assert.equal(result.status, status, `${scenario}: ${result.stderr}`)
         assert.equal(Number(await readFile(count, 'utf8')), attempts, scenario)
         assert.equal(result.stdout.includes('reached-end'), status === 0, scenario)
-        assert.equal(result.stdout.includes('retrying once'), label === install && attempts === 2, scenario)
+        assert.equal(
+          result.stdout.includes('retrying once'),
+          (label === install || label === build) && attempts === 2,
+          scenario
+        )
       }
     }
   } finally {
