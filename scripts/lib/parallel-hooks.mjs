@@ -445,6 +445,7 @@ export function cachedCheck(
 ) {
   if (typeof explain !== 'boolean') throw new Error('Invalid cached check explain')
   if (passTime !== undefined && typeof passTime !== 'function') throw new Error('Invalid cached check passTime')
+  if (onReuse !== undefined && typeof onReuse !== 'function') throw new Error('Invalid cached check onReuse')
   const file = join(directory, digest(args))
   const label = args.join(' ')
   let noted

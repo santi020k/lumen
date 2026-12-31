@@ -9,7 +9,7 @@ import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
-import { parallelChecks, pushKey, verifiedPushBranch } from './lib/parallel-hooks.mjs'
+import { cachedCheck, parallelChecks, pushKey, verifiedPushBranch } from './lib/parallel-hooks.mjs'
 import {
   captureInputs,
   deviceTestInputs,
@@ -1041,6 +1041,21 @@ test('a scheduled device-test hit retakes screenshots live without repeating pro
   assert.ok(android.indexOf('elif [[ $1 != captures* ]]; then') > skipped)
   assert.ok(android.indexOf(':app:installDebug') > skipped)
   assert.ok(android.lastIndexOf('bash scripts/verify-phone-captures.sh android ;;') > skipped)
+})
+
+test('a cached check rejects a reuse handler that is not a function before it runs', () => {
+  let ran = false
+
+  assert.throws(
+    () =>
+      cachedCheck({ directory: tmpdir(), args: ['check'], identity: {}, onReuse: true }, () => {
+        ran = true
+
+        return 0
+      }),
+    /Invalid cached check onReuse/
+  )
+  assert.equal(ran, false)
 })
 
 test('only reviewed source checks can reuse passes across revisions', () => {
