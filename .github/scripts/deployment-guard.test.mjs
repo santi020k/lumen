@@ -338,4 +338,10 @@ test('MCP checks staleness and live evidence before approval and keeps its relea
   assert.match(deployment, /wrangler deploy --config wrangler\.mcp\.jsonc/u)
 
   assert.ok(deployment.lastIndexOf('node scripts/check-hosted-mcp.mjs') > deployment.indexOf('wrangler deploy'))
+
+  // Only the check after the upload waits out edge propagation; pre-approval checks stay single-shot.
+  assert.ok(deployment.lastIndexOf('node scripts/check-hosted-mcp.mjs --retry') > deployment.indexOf('wrangler deploy'))
+
+  assert.ok(!publication.includes('--retry'))
+  assert.ok(deployment.indexOf('--retry') > deployment.indexOf('wrangler deploy'))
 })

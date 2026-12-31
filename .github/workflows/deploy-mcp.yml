@@ -211,5 +211,7 @@ jobs:
           }
           pnpm exec wrangler deploy --config wrangler.mcp.jsonc
 
+      # The edge can serve the previous Worker briefly after an upload. `--retry` rechecks up to five
+      # times, 15 seconds apart, and still fails when the catalog stays stale.
       - name: Verify hosted version, catalog, tools, and components
-        run: node scripts/check-hosted-mcp.mjs
+        run: node scripts/check-hosted-mcp.mjs --retry

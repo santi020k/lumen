@@ -2,7 +2,15 @@
 # Restore only fingerprints. The renderer still validates the tracked bytes and inputs of every card.
 set -euo pipefail
 index=apps/docs/.og-cache.json
-if [[ -s "$index" ]]; then exit 0; fi
+# Record where the fingerprints came from, so a run that redraws every card shows why.
+report() {
+  echo "$1"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then echo "Social card index: $1" >> "$GITHUB_STEP_SUMMARY"; fi
+}
+if [[ -s "$index" ]]; then
+  report "Reused the index restored from the Actions cache."
+  exit 0
+fi
 digest="${1:-$(node apps/docs/scripts/social-card-renderer-versions.mjs | sha256sum | cut -d ' ' -f1)}"
 [[ "$digest" =~ ^[a-f0-9]{64}$ ]]
 name="docs-card-index-$digest"
@@ -23,8 +31,8 @@ while read -r run; do
   file="$work/$run/.og-cache.json"
   if [[ -f "$file" && ! -L "$file" ]] && jq -e 'type == "object"' "$file" > /dev/null; then
     cp "$file" "$index"
-    echo "Restored the card index from docs deployment $run."
+    report "Restored the card index from docs deployment $run."
     exit 0
   fi
 done < "$work/runs"
-echo "No matching deployment index. Generating all cards."
+report "No matching deployment index. Generating all cards."
