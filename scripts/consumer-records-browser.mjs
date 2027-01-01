@@ -380,6 +380,13 @@ const checkAdaptiveOverlay = async (page, url) => {
     assert.ok(await isFocused(field), `The overlay draft lost focus at ${width} px`)
     await assertNoOverflow(page, width)
 
+    // The responsive dialog transitions its transform between the three placements.
+    // A pair of animation frames can still leave the modal at the old translation.
+    await page.waitForFunction(
+      element => element.getAnimations().every(animation => !animation.pending && animation.playState !== 'running'),
+      await dialog.elementHandle(),
+      { timeout: 5000 }
+    )
     const [box, button] = await Promise.all([
       dialog.evaluate(element => element.getBoundingClientRect().toJSON()),
       trigger.evaluate(element => element.getBoundingClientRect().toJSON())
