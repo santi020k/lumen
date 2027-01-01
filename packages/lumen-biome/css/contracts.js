@@ -174,18 +174,28 @@ function interactive(item) {
   return ['button', 'Button', 'Link', 'input', 'Input', 'Select', 'select', 'textarea', 'Textarea'].includes(item.tag)
 }
 
+// Submit and reset have browser labels when value is omitted. Dynamic names may be supplied at runtime.
+function needsFieldLabel({ tag, props, framework }) {
+  if (tag !== 'Input') return tag === 'Textarea' || tag === 'Select'
+  const rawType = props.get('type')
+  const type = typeof rawType === 'string' ? rawType.toLowerCase() : undefined
+  if (type === 'hidden') return false
+  if (!['submit', 'reset', 'button', 'image'].includes(type)) return true
+  let key = type === 'image' ? 'alt' : 'value'
+  if (key === 'value' && framework === 'react' && !props.has(key)) key = 'defaultValue'
+  if (!props.has(key)) return type === 'button' || type === 'image'
+  const value = props.get(key)
+  if (value === undefined || typeof value === 'number') return false
+  return typeof value !== 'string' || !value.trim()
+}
+
 function accessibility(item, labels, report) {
   const { node, tag, props } = item
   // Neither framework links DialogTitle to its dialog, so children never supply the accessible name.
   if (dialog(item) && !named(item)) {
     report(node, 'require-dialog-name', 'Name the dialog with aria-label or aria-labelledby pointing to its title.')
   }
-  if (
-    ['Input', 'Textarea', 'Select'].includes(tag) &&
-    !named(item) &&
-    !props.has('label') &&
-    props.get('type') !== 'hidden'
-  ) {
+  if (needsFieldLabel(item) && !named(item) && !props.has('label')) {
     const label = ancestor(
       item,
       parent => ['Label', 'label'].includes(parent.tag) || (parent.tag === 'Field' && parent.props.has('label'))

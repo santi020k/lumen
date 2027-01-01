@@ -106,6 +106,55 @@ const reactDialogs = [
   '</>'
 ]
 
+// Button-like inputs name themselves through value, the browser's submit or reset label, or image alt.
+const astroInputs = [
+  '---',
+  "import { Input } from '@santi020k/lumen-astro'",
+  '---',
+  '<Input type="submit" />',
+  '<Input type="SUBMIT" value="Send" />',
+  '<Input type="Reset" />',
+  '<Input type="button" value="Open" />',
+  '<Input type="image" alt="Search" />',
+  '<Input type="button" value={label} />',
+  '<Input type="image" alt={searchLabel} />',
+  '<Input type="submit" value="" />',
+  '<Input type="reset" value="  " />',
+  '<Input type="button" />',
+  '<Input type=" BUTTON " value="" />',
+  '<Input type="image" />',
+  '<Input type="image" alt="" value="Go" />',
+  '<Input type="image" alt />',
+  '<Input value="Ada" />',
+  '<Input type="text" value="Ada" />',
+  '<Input type="email" value={email} />'
+]
+
+const reactInputs = [
+  "import { Input } from '@santi020k/lumen-react'",
+  'export const View = () => <>',
+  '<Input type="submit" />',
+  '<Input type="Submit" value="Send" />',
+  '<Input type="RESET" />',
+  '<Input type="button" value="Open" />',
+  '<Input type="button" value={0} />',
+  '<Input type="image" alt="Search" />',
+  '<Input type="button" value={label} />',
+  '<Input type="image" alt={alt} />',
+  '<Input type="submit" value={undefined} />',
+  '<Input type="submit" value="" />',
+  '<Input type="reset" value={" "} />',
+  '<Input type="button" />',
+  '<Input type="button" value={null} />',
+  '<Input type="image" />',
+  '<Input type="image" alt="" value="Go" />',
+  '<Input value="Ada" />',
+  '<Input type="text" value="Ada" />',
+  '<Input type={kind} value="Go" />',
+  '<Input type="button" defaultValue="Show" />',
+  '</>'
+]
+
 function compare(t, file, lines, expected, preset = 'strict') {
   const dir = mkdtempSync(join(tmpdir(), 'lumen-contracts-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -184,6 +233,35 @@ test('React dialogs need their own name even with a DialogTitle or DialogHeader'
     [5, 'require-dialog-name'],
     [6, 'require-dialog-name'],
     [7, 'require-dialog-name']
+  ])
+})
+
+test('Astro button-like inputs can name themselves while other inputs still need a label', t => {
+  compare(t, 'Inputs.astro', astroInputs, [
+    [11, 'require-field-label'],
+    [12, 'require-field-label'],
+    [13, 'require-field-label'],
+    [14, 'require-field-label'],
+    [15, 'require-field-label'],
+    [16, 'require-field-label'],
+    [17, 'require-field-label'],
+    [18, 'require-field-label'],
+    [19, 'require-field-label'],
+    [20, 'require-field-label']
+  ])
+})
+
+test('React button-like inputs can name themselves while other inputs still need a label', t => {
+  compare(t, 'Inputs.jsx', reactInputs, [
+    [12, 'require-field-label'],
+    [13, 'require-field-label'],
+    [14, 'require-field-label'],
+    [15, 'require-field-label'],
+    [16, 'require-field-label'],
+    [17, 'require-field-label'],
+    [18, 'require-field-label'],
+    [19, 'require-field-label'],
+    [20, 'require-field-label']
   ])
 })
 
