@@ -56,7 +56,7 @@ export const classifyReleasePackages = packageNames => {
   }
 }
 
-const readPublicPackages = async () => {
+export const readPublicPackages = async () => {
   const packageRoot = resolve(repositoryRoot, 'packages')
   const directories = await readdir(packageRoot, { withFileTypes: true })
   const packages = []
@@ -77,7 +77,7 @@ const readPublicPackages = async () => {
 
     if (manifest.private || typeof manifest.name !== 'string' || typeof manifest.version !== 'string') continue
 
-    packages.push({ name: manifest.name, version: manifest.version })
+    packages.push({ name: manifest.name, version: manifest.version, directory: directory.name })
   }
 
   return packages.sort((left, right) => left.name.localeCompare(right.name))

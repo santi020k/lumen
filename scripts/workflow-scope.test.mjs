@@ -6,6 +6,7 @@ import { join, matchesGlob, resolve } from 'node:path'
 import test from 'node:test'
 
 import { readClaudeReleaseSnapshot } from './check-claude-plugin-release.mjs'
+import { readPublicPackages } from './release-scope.mjs'
 
 // cspell:words predev vnext
 
@@ -415,9 +416,16 @@ test('prepared package versions trigger publication without pending Changesets',
   const manifest = JSON.parse(await readRepositoryFile('registry/release-manifest.json'))
   const packages = Object.keys(manifest.release.npm.packages)
 
+  const packagePaths = new Map(
+    (await readPublicPackages()).map(({ name, directory }) => [name, `packages/${directory}/package.json`])
+  )
+
+  assert.ok(packages.length > 0, 'The release manifest must list npm packages')
+
   for (const name of packages) {
-    const directory = name === '@santi020k/lumen' ? 'lumen' : name.replace('@santi020k/lumen-', '')
-    const path = `packages/${directory}/package.json`
+    const path = packagePaths.get(name)
+
+    assert.ok(path, `${name} must match a public package manifest under packages/`)
 
     assert.ok(
       patterns.some(pattern => matchesGlob(path, pattern)),
