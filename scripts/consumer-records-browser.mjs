@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
 import { rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
@@ -29,17 +28,13 @@ const dashboardTitle = 'Übersicht der Projektportfolioverwaltung'
 
 // Use one clean consumer installation for every page, including the CLI's generated styles.
 const writeFixture = async (directory, root) => {
-  const cli = join(directory, 'node_modules/@santi020k/lumen/bin/lumen.mjs')
-  execFileSync(
-    process.execPath,
-    [cli, 'create', '--framework', 'react', '--template', 'finance', '--cwd', root, '--json'],
-    { cwd: directory }
-  )
-  execFileSync(
-    process.execPath,
-    [cli, 'add', 'operational-records', 'workspace-panels', '--target', 'react', '--json'],
-    { cwd: root }
-  )
+  for (const [template, destination] of [
+    ['finance', root],
+    ['desktop', join(directory, 'notebook-browser')]
+  ]) {
+    lumen(directory, directory, ['create', '--framework', 'react', '--template', template, '--cwd', destination])
+  }
+  lumen(directory, root, ['add', 'operational-records', 'workspace-panels', '--target', 'react'])
   // The layout recipes load only the stylesheets their add report lists, not the full adapter CSS.
   const layouts = lumen(directory, root, [
     'add',
@@ -57,6 +52,8 @@ const writeFixture = async (directory, root) => {
     main,
     `if (location.search === '?finance') {
   import('./finance-entry')
+} else if (location.search === '?notebook') {
+  import('../../notebook-browser/src/main')
 } else if (location.search === '?dashboard' || location.search === '?overlay') {
   import('./layout-entry')
 } else {
@@ -272,6 +269,54 @@ const checkRecords = async (page, url) => {
   assert.equal(await page.getByText('The filter link could not be read.').count(), 0)
 }
 
+// Both pages read the same initial version. The losing window must retain its draft.
+const checkNotebook = async (page, url) => {
+  const pages = [page, await page.context().newPage()]
+  const key = 'notebook.documents.v1'
+  const drafts = ['First draft', 'Second draft']
+  const body = view => view.locator('#note-body')
+  const save = view => view.getByRole('button', { name: 'Save all' }).click()
+  const status = view =>
+    view.getByRole('status').filter({ hasText: /Saved on this device|Saved notes changed|Another window is saving/u })
+  // A failed write must leave the original draft available for the competing saves.
+  await Promise.all(
+    pages.map(async (view, index) => {
+      await view.goto(`${url}?notebook`)
+      await body(view).fill(drafts[index])
+    })
+  )
+  await page.evaluate(name => {
+    const original = Storage.prototype.setItem
+    Storage.prototype.setItem = function setItem(item, value) {
+      if (item === name) {
+        Storage.prototype.setItem = original
+        throw new DOMException('Full', 'QuotaExceededError')
+      }
+      original.call(this, item, value)
+    }
+  }, key)
+  await save(page)
+  await page.getByText('Storage unavailable. Your edits are still here. Try saving again.').waitFor()
+  assert.equal(await body(page).inputValue(), drafts[0])
+  assert.equal(await page.evaluate(name => localStorage.getItem(name), key), null)
+  await Promise.all(pages.map(save))
+  const messages = await Promise.all(pages.map(view => status(view).textContent()))
+  assert.equal(messages.filter(value => value === 'Saved on this device.').length, 1)
+  const winner = messages.indexOf('Saved on this device.')
+  const loser = pages[1 - winner]
+  const read = () => page.evaluate(name => localStorage.getItem(name), key)
+  assert.equal(JSON.parse(await read())[0].body, drafts[winner])
+  assert.equal(await body(loser).inputValue(), drafts[1 - winner])
+
+  // Deleting the notebook elsewhere must not allow a stale save to recreate it.
+  await page.evaluate(name => localStorage.removeItem(name), key)
+  await body(pages[winner]).fill('Keep this draft')
+  await save(pages[winner])
+  await status(pages[winner]).filter({ hasText: 'Saved notes changed' }).waitFor()
+  assert.equal(await read(), null)
+  assert.equal(await body(pages[winner]).inputValue(), 'Keep this draft')
+}
+
 const checkFinance = async (page, url) => {
   await page.goto(`${url}?finance`)
   const description = page.getByRole('textbox', { name: 'Description' })
@@ -390,6 +435,7 @@ export const checkRecordsBrowser = async directory => {
     const runs = [
       [{ viewport: { width: 1600, height: 1000 } }, checkRecords],
       [{ viewport: { width: 1280, height: 800 } }, checkFinance],
+      [narrowOptions, checkNotebook],
       [narrowOptions, checkPackedRecords],
       [narrowOptions, checkPackedFinance],
       [narrowOptions, checkAdaptiveOverlay],

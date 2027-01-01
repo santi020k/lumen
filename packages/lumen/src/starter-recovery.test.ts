@@ -109,31 +109,29 @@ test('a stale window keeps its edits instead of overwriting a newer save', () =>
   }
 })
 
-test('a competing save while waiting for the notebook lock preserves both drafts', async () => {
-  const queue: (() => void)[] = []
-  const gate = new Promise<void>(resolve => {
-    queue.push(resolve)
-  })
-  const request = vi.fn(async (_name: string, write: () => void) => {
-    await gate
-    write()
+test('a busy notebook lock leaves the draft available for an explicit retry', async () => {
+  let busy = true
+  const request = vi.fn((_name: string, _options: LockOptions, write: (lock: object | null) => void) => {
+    write(busy ? null : { name: key })
+    return Promise.resolve()
   })
   vi.stubGlobal('navigator', { locks: { request } })
   const app = mount(Notebook)
+  const save = () =>
+    act(async () => {
+      app.click('Save all')
+      await Promise.resolve()
+    })
   try {
     typeBody('waiting draft')
-    app.click('Save all')
-    expect(request).toHaveBeenCalledWith(key, expect.any(Function))
+    await save()
+    expect(request).toHaveBeenCalledWith(key, { ifAvailable: true }, expect.any(Function))
     expect(localStorage.getItem(key)).toBeNull()
-    const winner = JSON.stringify([{ id: 1, title: 'Other window', body: 'first draft' }])
-    localStorage.setItem(key, winner)
-    await act(async () => {
-      for (const release of queue) release()
-      await gate
-    })
-    expect(localStorage.getItem(key)).toBe(winner)
-    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Saved notes changed/u)
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Another window is saving/u)
     expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('waiting draft')
+    busy = false
+    await save()
+    expect(localStorage.getItem(key)).toMatch(/"body":"waiting draft"/u)
   } finally {
     app.unmount()
   }

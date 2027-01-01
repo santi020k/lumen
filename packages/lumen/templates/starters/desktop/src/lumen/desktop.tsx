@@ -41,6 +41,49 @@ const readNotes = (raw: string | null): typeof initialNotes => {
   return ids.size === notes.length ? notes : notes.map((note, index) => ({ ...note, id: index + 1 }))
 }
 
+// WebViews may briefly disagree about localStorage even after releasing a Web Lock.
+// Keep only a revision counter in IndexedDB. Its read/write transactions serialize
+// competing windows without duplicating note contents or changing the storage format.
+const notebookRevision = (expected?: number, write?: () => boolean) =>
+  new Promise<number>((resolve, reject) => {
+    const open = indexedDB.open(storageKey, 1)
+    open.onupgradeneeded = () => {
+      open.result.createObjectStore('versions')
+    }
+    open.onerror = () => { reject(open.error ?? new Error('Cannot open notebook revisions')); }
+    open.onsuccess = () => {
+      const db = open.result
+      const transaction = db.transaction('versions', write ? 'readwrite' : 'readonly')
+      db.close()
+      const store = transaction.objectStore('versions')
+      const read = store.get(storageKey)
+      let revision = 0
+      transaction.onabort = () => { reject(transaction.error ?? new Error('Notebook save aborted')); }
+      transaction.oncomplete = () => { resolve(revision); }
+      read.onsuccess = () => {
+        const current: unknown = read.result
+        if (current !== undefined && (typeof current !== 'number' || current < 0 || !Number.isSafeInteger(current))) {
+          transaction.abort()
+          return
+        }
+        revision = current ?? 0
+        if (!write) return
+        if (expected !== revision) {
+          revision = -1
+          return
+        }
+        try {
+          if (write()) {
+            revision += 1
+            store.put(revision, storageKey)
+          }
+        } catch {
+          transaction.abort()
+        }
+      }
+    }
+  })
+
 export const StarterApp = () => {
   const [{ stored, unreadable, loadedRaw }] = useState(() => {
     let raw: string | null = null
@@ -62,6 +105,10 @@ export const StarterApp = () => {
   const [narrow] = useState(() => window.matchMedia('(max-width: 48rem)'))
   const [vertical, setVertical] = useState(narrow.matches)
   const [inspecting, setInspecting] = useState(true)
+  const revision = useRef<Promise<number | null> | null>(null)
+  useEffect(() => {
+    if ('indexedDB' in window) revision.current = notebookRevision().catch(() => null)
+  }, [])
   const titleRef = useRef<HTMLInputElement>(null)
   const note = notes.find(entry => entry.id === selected) ?? notes[0]
   const dirty = saved !== notes
@@ -96,14 +143,14 @@ export const StarterApp = () => {
   const write = () => {
     if (localStorage.getItem(storageKey) !== storedRaw) {
       setMessage('Saved notes changed. Copy your edits before reloading.')
-      return
+      return false
     }
     if (recovery && recovery.raw !== null) {
       const backup = `${storageKey}.unreadable`
       const original = localStorage.getItem(backup)
       if (original !== null && original !== recovery.raw) {
         setMessage('A different backup already exists. Copy your edits before clearing it.')
-        return
+        return false
       }
       localStorage.setItem(backup, recovery.raw)
     }
@@ -113,15 +160,32 @@ export const StarterApp = () => {
     setRecovery(null)
     setSaved(notes)
     setMessage('Saved on this device.')
+    return true
   }
 
-  // Serialize the version check and write together across windows sharing this origin.
   const save = async () => {
     if (saving) return
     try {
-      if (navigator.locks) {
+      if (revision.current) {
         setSaving(true)
-        await navigator.locks.request(storageKey, write)
+        const expected = await revision.current
+        if (expected === null) {
+          revision.current = notebookRevision().catch(() => null)
+          setMessage('Storage unavailable. Your edits are still here. Try saving again.')
+          return
+        }
+        const next = await notebookRevision(expected, write)
+        if (next < 0) setMessage('Saved notes changed. Copy your edits before reloading.')
+        else revision.current = Promise.resolve(next)
+      } else if (navigator.locks) {
+        setSaving(true)
+        await navigator.locks.request(storageKey, { ifAvailable: true }, lock => {
+          if (!lock) {
+            setMessage('Another window is saving. Your edits are still here. Try saving again.')
+            return
+          }
+          write()
+        })
       } else {
         write()
       }

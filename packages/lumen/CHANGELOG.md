@@ -4,7 +4,7 @@
 
 ### Minor Changes
 
-- The React desktop notebook starter coordinates saves across windows with Web Locks. A conflicting save keeps your draft available to copy, and a failed write can be retried without retyping.
+- The React desktop notebook starter coordinates saves across windows with an IndexedDB revision counter and falls back to Web Locks when IndexedDB is absent. A conflicting save keeps your draft available to copy, and a failed write can be retried without retyping.
 
 ### Patch Changes
 
