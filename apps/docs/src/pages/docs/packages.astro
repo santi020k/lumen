@@ -54,12 +54,12 @@ import DocsLayout from '../../layouts/DocsLayout.astro'
     <section aria-labelledby="lint-setup">
       <h2 id="lint-setup">Set up linting</h2>
       <p>
-        For ESLint 9 or later, import <code>lumen</code> from <code>@santi020k/eslint-plugin-lumen</code>
-        and add <code>lumen.configs.recommended</code> to the flat config array in <code>eslint.config.js</code>.
+        In <code>eslint.config.js</code>, import <code>lumen</code> from <code>@santi020k/eslint-plugin-lumen</code>.
+        Add <code>lumen.configs.recommended</code> to the flat config array for ESLint 9 or later.
       </p>
       <p>
-        For Biome 2, add <code>./node_modules/@santi020k/lumen-biome/recommended.grit</code>
-        to the <code>plugins</code> array in <code>biome.json</code>. The path is relative to the config file.
+        For Biome 2, add <code>./node_modules/@santi020k/lumen-biome/recommended.grit</code> to the <code>plugins</code> array
+        in <code>biome.json</code>. The path is relative to the config file.
       </p>
     </section>
   </DocsGuideContent>
