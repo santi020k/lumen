@@ -3,7 +3,11 @@
 import { Button, DatePicker, Field, FieldError, Label, Stack, Typography } from '@santi020k/lumen-react'
 import { useRef, useState } from 'react'
 
+import { useFixtureReady } from '../use-fixture-ready'
+
 export default function ConsumerDatePage() {
+  useFixtureReady()
+
   const [appointment, setAppointment] = useState('2026-09-10')
   const [requiredDate, setRequiredDate] = useState('')
   const [applicationError, setApplicationError] = useState<'grammar' | undefined>()
