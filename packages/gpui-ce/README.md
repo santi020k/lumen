@@ -37,8 +37,8 @@ the keyboard, and shows a focus ring during keyboard navigation.
 ## Install
 
 On Linux and FreeBSD, check the [D-Bus dependencies](https://github.com/santi020k/lumen/tree/main/vendor/zbus)
-in your application lockfile. Use zbus 5.19.2 or later in the 5.x series, or 6.10.0 or later,
-and zvariant 5.15.2 or later. Cargo resolves the backend in your workspace.
+in your application lockfile. Use zbus 5.19.3 or later in the 5.x series, or 6.12.0 or later,
+and zvariant 5.15.2 or later. If your backend also uses zgvariant, update it to 2.1.0 or later.
 
 In a `gpui-ce` 0.3 project with Rust 1.95 or newer,
 install the published crate from crates.io.

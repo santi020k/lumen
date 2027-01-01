@@ -29,8 +29,9 @@ so they also work where there is no JavaScript.
 
 On Linux and FreeBSD, check your application's desktop backend for
 [RUSTSEC-2026-0724](https://rustsec.org/advisories/RUSTSEC-2026-0724.html) and
-[GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv). Use zbus 5.19.2 or
-6.10.0 and zvariant 5.15.2 or later. If AccessKit still pulls in zbus 4, apply the
+[GHSA-v9rf-3vmw-55xv](https://github.com/advisories/GHSA-v9rf-3vmw-55xv). Use zbus 5.19.3 or
+later in the 5.x series, or 6.12.0 or later, and zvariant 5.15.2 or later.
+If present, update zgvariant to 2.1.0 or later. If AccessKit still pulls in zbus 4, apply the
 [AccessKit patch](https://github.com/santi020k/lumen/tree/main/vendor/zbus) in your workspace
 root. Cargo does not inherit patches from libraries, so the gallery's patch does not reach your
 app.
