@@ -323,7 +323,19 @@ test('package directory links every platform to its registry and setup guide', a
   await page.goto('/docs/packages')
   for (const name of ['Framework adapters', 'Shared foundations', 'Optional integrations'])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(11)
+  await expect(page.getByRole('link', { name: / on npm \(opens in a new tab\)$/u })).toHaveCount(13)
+  for (const slug of ['eslint-plugin-lumen', 'lumen-biome']) {
+    const plugin = page.locator(`#${slug}`)
+    await expect(plugin.getByRole('link', { name: / on npm /u })).toHaveAttribute(
+      'href',
+      `https://www.npmjs.com/package/@santi020k/${slug}`
+    )
+    await expect(plugin.getByRole('link', { name: /^Setup guide for /u })).toHaveAttribute(
+      'href',
+      '/docs/packages#lint-setup'
+    )
+  }
+  await expect(page.getByRole('heading', { name: 'Set up linting' })).toBeVisible()
   const crates = ['lumen-dioxus', 'lumen-gpui', 'lumen-gpui-ce', 'lumen-gpui-theme']
   if (lumen7.published) crates.push('lumen-gpui-fonts')
   const crateLink = { name: / on crates\.io \(opens in a new tab\)$/u }
@@ -350,7 +362,7 @@ test('package directory links every platform to its registry and setup guide', a
   await expect(page.getByRole('link', { name: / on Maven Central \(opens in a new tab\)$/u })).toHaveCount(6)
   await expect(page.getByRole('link', { name: / on Swift Package Manager /u })).toHaveCount(1)
   await expect(page.getByRole('link', { name: / on OHPM /u })).toHaveCount(1)
-  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(24)
+  await expect(page.getByRole('link', { name: /^Setup guide for /u })).toHaveCount(26)
   await page.getByRole('link', { name: 'Setup guide for Lumen Astro', exact: true }).click()
   await expect(page).toHaveURL(/\/docs\/frameworks\/astro$/u)
 })
