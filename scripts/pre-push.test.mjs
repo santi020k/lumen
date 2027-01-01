@@ -9,7 +9,7 @@ import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
-import { parallelChecks, pushKey, verifiedPushBranch } from './lib/parallel-hooks.mjs'
+import { cachedCheck, parallelChecks, pushKey, verifiedPush } from './lib/parallel-hooks.mjs'
 import {
   captureInputs,
   deviceTestInputs,
@@ -18,6 +18,7 @@ import {
   sourceInputs
 } from './lib/push-retry.mjs'
 import { platformChecks, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
+import { selectLocalCaptures } from './local-capture-scope.mjs'
 import {
   coverageStep,
   coveredByValidation,
@@ -223,9 +224,16 @@ test('linked worktrees share step passes only for the same installation, and a m
   assert.equal(run(cwd, 0), 0)
   assert.equal(run(other, 1), 0, 'the same inputs and installation in another worktree')
   const record = `refs/heads/other ${head} refs/heads/release ${base}\n`
-  assert.equal(verifiedPushBranch(other, env(other), record), 'refs/heads/release')
-  assert.equal(verifiedPushBranch(cwd, env(cwd), record), undefined)
-  assert.equal(verifiedPushBranch(other, env(other), record + record), undefined)
+  const expected = { head, target: 'refs/heads/release' }
+  assert.deepEqual(verifiedPush(other, env(other), record), expected)
+  const creation = `refs/heads/other ${head} refs/heads/release ${'0'.repeat(head.length)}\n`
+  const hook = { QUALITY_HOOK: 'pre-push' }
+  assert.deepEqual(verifiedPush(other, hook, creation), expected)
+  assert.equal(verifiedPush(other, env(other), creation), undefined)
+  assert.equal(verifiedPush(other, hook, creation + creation), undefined)
+  assert.equal(verifiedPush(other, {}, creation), undefined)
+  assert.equal(verifiedPush(cwd, env(cwd), record), undefined)
+  assert.equal(verifiedPush(other, env(other), record + record), undefined)
   // Another checkout's binaries on PATH are an external difference.
   assert.equal(run(other, 2, undefined, env(other, top(cwd))), 2)
   assert.equal(run(other, 0), 0)
@@ -300,6 +308,15 @@ test('a web edit reuses verified native results only for the same catalog and to
   assert.equal(calls, 2, 'same catalog and native inputs on the next verified push')
   assert.equal(attempt(full, page, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
   assert.equal(calls, 3)
+  assert.equal(attempt(full, page), 0)
+  assert.equal(calls, 3, 'a different runtime keeps the original verified pass')
+  const other = `refs/heads/topic ${page} refs/heads/other ${full}\n`
+  assert.equal(
+    runPushStep(cwd, member, environment(full, page), () => 1, other),
+    1
+  )
+  assert.equal(attempt(full, page), 0)
+  assert.equal(calls, 3, 'a failed push to another branch cannot erase this pass')
   await put('registry/native-components.json', '[]')
   const shared = commit('shared native catalog')
   assert.equal(attempt(page, shared, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
@@ -380,12 +397,20 @@ test('device test evidence alone permits a gallery comparison before boot, never
   const update = await commit(gallery, 'two')
   assert.equal(await check(initial, update), 0)
   assert.deepEqual(calls, [false, true])
+  // A new comparator still checks the pixels. A playground edit needs fresh pixels,
+  // but neither change rebuilds or runs the separate Compose instrumentation APKs.
+  const comparator = await commit('apps/docs/scripts/sync-native-component-captures.mjs', 'new comparison')
+  assert.equal(await check(update, comparator), 0)
+  const playground = await commit('apps/playground-android/app/src/main/App.kt', 'new UI')
+  assert.equal(await check(comparator, playground), 0)
+  assert.deepEqual(calls, [false, true, true, true])
+  calls.length = 0
   const failed = await commit(gallery, 'three')
-  assert.equal(await check(update, failed, 1), 1)
-  assert.equal(await check(update, failed), 0)
+  assert.equal(await check(playground, failed, 1), 1)
+  assert.equal(await check(playground, failed), 0)
   const changed = await commit(source, 'two')
   assert.equal(await check(failed, changed), 0)
-  assert.deepEqual(calls, [false, true, true, false, false])
+  assert.deepEqual(calls, [true, false, false])
 })
 
 test('the push range is verified and live checks remain outside the retry cache', () => {
@@ -983,8 +1008,70 @@ test('an Android lane captures one appearance and narrows only to known catalog 
   ]) {
     const source = read(path)
     assert.ok(source.includes('scripts/verify-phone-captures.sh'), path)
-    assert.doesNotMatch(source, /LUMEN_SCHEDULED_CAPTURES|env -i/u, path)
+    assert.doesNotMatch(source, /LUMEN_SCHEDULED_CAPTURES=|unset\b.*LUMEN_SCHEDULED_CAPTURES|env -i/u, path)
   }
+})
+
+test('a scheduled device-test hit retakes screenshots live without repeating proven device tests', () => {
+  const env = {
+    PATH: process.env.PATH,
+    QUALITY_HOOK: 'pre-push',
+    LUMEN_SCHEDULED_CAPTURES: '1',
+    GITHUB_ACTIONS: '',
+    CI_XCODE_CLOUD: ''
+  }
+  for (const path of ['scripts/pre-push-apple.sh', 'scripts/pre-push-android.sh']) {
+    const source = read(path)
+    const guard = source.split('\n').find(line => line.startsWith('scheduled_hook() {'))
+    assert.ok(guard, path)
+    const scheduled = overrides =>
+      spawnSync('bash', ['-c', `${guard}\nscheduled_hook`], { env: { ...env, ...overrides } }).status === 0
+    assert.equal(scheduled({}), true, path)
+    // Manual, unscheduled and hosted runs never skip a device test.
+    for (const overrides of [
+      { QUALITY_HOOK: '' },
+      { LUMEN_SCHEDULED_CAPTURES: '' },
+      { LUMEN_SCHEDULED_CAPTURES: 'yes' },
+      { GITHUB_ACTIONS: 'true' },
+      { CI_XCODE_CLOUD: 'TRUE' }
+    ])
+      assert.equal(scheduled(overrides), false, `${path} ${JSON.stringify(overrides)}`)
+    // Only exit 79 reaches the guard; every other comparison result still exits first.
+    const miss = source.indexOf('if [[ $status != 79 ]]; then exit "$status"; fi')
+    const proven = source.indexOf('if scheduled_hook; then proven=true; fi')
+    assert.ok(miss >= 0 && miss < proven, path)
+    assert.equal(source.match(/proven=true/gu)?.length, 1, path)
+  }
+
+  // Apple still builds and captures live, then skips only navigation and the iPad pass.
+  const apple = read('scripts/pre-push-apple.sh')
+  const skip = apple.indexOf('if [[ $proven == true ]]; then')
+  const live = apple.indexOf('LUMEN_SIMULATOR_UDID="$device" "$gate" captures')
+  assert.ok(live >= 0 && live < skip)
+  assert.ok(skip < apple.indexOf('open_components; fi') && skip < apple.indexOf('iPad-Air-11-inch-M4'))
+
+  // Android skips instrumentation but still installs the playground and captures live.
+  const android = read('scripts/pre-push-android.sh')
+  const skipped = android.indexOf('if [[ $proven == true ]]; then')
+  assert.ok(skipped >= 0 && skipped < android.indexOf('assembleDebugAndroidTest\n'))
+  assert.ok(android.indexOf('elif [[ $1 != captures* ]]; then') > skipped)
+  assert.ok(android.indexOf(':app:installDebug') > skipped)
+  assert.ok(android.lastIndexOf('bash scripts/verify-phone-captures.sh android ;;') > skipped)
+})
+
+test('a cached check rejects a reuse handler that is not a function before it runs', () => {
+  let ran = false
+
+  assert.throws(
+    () =>
+      cachedCheck({ directory: tmpdir(), args: ['check'], identity: {}, onReuse: true }, () => {
+        ran = true
+
+        return 0
+      }),
+    /Invalid cached check onReuse/
+  )
+  assert.equal(ran, false)
 })
 
 test('only reviewed source checks can reuse passes across revisions', () => {
@@ -1000,6 +1087,7 @@ test('only reviewed source checks can reuse passes across revisions', () => {
     ['scripts/pre-push-apple.sh', 'swift-package'],
     ['scripts/pre-push-apple.sh', 'watch'],
     ['scripts/pre-push-apple.sh', 'captures'],
+    ['scripts/pre-push-apple.sh', 'consumers'],
     ['scripts/pre-push-android.sh', 'packages'],
     ['scripts/pre-push-android.sh', 'device'],
     ['scripts/pre-push-react-native.sh'],
@@ -1016,9 +1104,17 @@ test('only reviewed source checks can reuse passes across revisions', () => {
     'scripts/pre-push-apple.sh': [
       'packages/swift/Sources',
       'packages/swift/Tests',
-      'apps/playground-apple/project.yml'
+      'apps/playground-apple/project.yml',
+      // The consumers check builds the Figma plugin export and the packed React Native package.
+      'apps/figma-plugin/src',
+      'packages/react-native'
     ],
-    'scripts/pre-push-android.sh': ['packages/compose/src', 'packages/swift/Sources', 'apps/playground-android'],
+    'scripts/pre-push-android.sh': [
+      'packages/compose/src/main',
+      'packages/compose/src/androidTest',
+      'packages/swift/Sources',
+      'apps/playground-android'
+    ],
     'scripts/pre-push-react-native.sh': [
       'packages/react-native',
       'packages/swift/Sources',
@@ -1035,6 +1131,7 @@ test('only reviewed source checks can reuse passes across revisions', () => {
   for (const [script, mode] of [
     ['scripts/pre-push-apple.sh', 'watch'],
     ['scripts/pre-push-apple.sh', 'captures'],
+    ['scripts/pre-push-apple.sh', 'consumers'],
     ['scripts/pre-push-android.sh', 'device'],
     ['scripts/pre-push-react-native.sh'],
     ['scripts/pre-push-performance.sh', 'docs'],
@@ -1054,7 +1151,6 @@ test('only reviewed source checks can reuse passes across revisions', () => {
   for (const gate of [
     ['scripts/pre-push-rust.sh', 'preflight'],
     ['scripts/pre-push-apple.sh', 'visual'],
-    ['scripts/pre-push-apple.sh', 'consumers'],
     ['scripts/pre-push-apple.sh', 'capture-group'],
     ['scripts/pre-push-android.sh', 'instrumentation'],
     ['scripts/pre-push-react-native.sh', 'extra'],
@@ -1070,6 +1166,10 @@ test('only reviewed source checks can reuse passes across revisions', () => {
     assert.deepEqual(independentDirectories(['scripts/pre-push-web.sh', mode]), [
       'packages/swift/Tests',
       'packages/compose/src',
+      'apps/playground-apple/Sources',
+      'apps/playground-apple/UITests',
+      'apps/playground-apple/WatchUITests',
+      'apps/playground-android/app/src',
       'apps/dots/src/pages',
       'apps/dots/src/data',
       'apps/dots/public'
@@ -1099,7 +1199,12 @@ test('the native-only directories excluded by browser suites are never read by t
     'apps/figma-plugin/scripts/verify-web-consumers.mjs'
   ]
 
-  for (const path of sources) assert.doesNotMatch(read(path), /swift\/Tests|compose\/src\b/u, path)
+  for (const path of sources)
+    assert.doesNotMatch(
+      read(path),
+      /swift\/Tests|compose\/src\b|playground-apple\/(?:Sources|UITests|WatchUITests)|playground-android\/app\/src\b/u,
+      path
+    )
 
   // No JavaScript workspace or Turbo task depends on the native packages.
   assert.doesNotMatch(read('turbo.json'), /compose|swift/iu)
@@ -1117,7 +1222,11 @@ test('the directories skipped by native captures, watchOS and performance audits
         'apps/playground-apple/scripts/test-watch-playground.sh',
         'apps/playground-apple/scripts/capture-component-screenshots.sh',
         '.github/scripts/apple-capture-products.mjs',
-        '.github/scripts/apple-capture-shard.mjs'
+        '.github/scripts/apple-capture-shard.mjs',
+        // The Apple consumers check.
+        'apps/playground-apple/ci_scripts/run-native-checks.sh',
+        'apps/figma-plugin/scripts/verify-native.mjs',
+        'Package.swift'
       ],
       [rust, compose, motion]
     ],
@@ -1182,6 +1291,7 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     ['scripts/pre-push-apple.sh', 'watch'],
     ['scripts/pre-push-apple.sh', 'captures'],
     ['scripts/pre-push-android.sh', 'device'],
+    ['scripts/pre-push-apple.sh', 'consumers'],
     ['scripts/pre-push-react-native.sh'],
     ['scripts/pre-push-performance.sh', 'docs'],
     ['scripts/pre-push-performance.sh', 'dots']
@@ -1199,12 +1309,23 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     )
   const omitted = (args, path) => independentDirectories(args).some(directory => path.startsWith(`${directory}/`))
 
-  // Reuse across revisions needs every advisory file as a tracked regular file.
+  // Reuse across revisions needs every omitted file as a tracked regular file.
   for (const path of sourceInputs(checks[0]).independentFiles) await commit(path, 'first')
 
   let previous = keys(await commit('tests/motion/first.spec.ts', 'first'))
 
   for (const value of previous) assert.ok(value)
+
+  // Only watch, captures and Android device in this fixture run independently of Turbo and CI preflight.
+  // The Apple consumers check runs pnpm workspace builds, so both stay keyed for it.
+  for (const file of ['turbo.json', 'scripts/check-release-workflows.test.mjs']) {
+    const next = keys(await commit(file, 'edit'))
+    assert.deepEqual(next.slice(0, 3), previous.slice(0, 3))
+    for (const index of [3, 4, 5, 6]) assert.notEqual(next[index], previous[index])
+    for (const args of checks.slice(1, 3)) assert.ok(deviceTestInputs(args).independentFiles.includes(file))
+    for (const platform of ['apple', 'android']) assert.equal(selectLocalCaptures(platform, [file]), '')
+    previous = next
+  }
 
   for (const path of [
     'packages/dioxus/src/a.rs',
@@ -1213,7 +1334,12 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     'packages/swift/Tests/LumenUITests/D.swift',
     'packages/compose/src/main/E.kt',
     'tests/motion/docs-navigation.spec.ts',
+    'tests/visual/components.spec.ts',
+    'tests/frameworks/framework-visual-hosts.spec.ts',
+    'tests/fixtures/shared.json',
     // Shared and look-alike paths stay keyed for every check.
+    'apps/docs/turbo.json',
+    'scripts/check-release-workflows.mjs',
     'packages/swift/Sources/LumenUI/F.swift',
     'packages/compose/phone/src/main/G.kt',
     'packages/dioxus/Cargo.toml',
@@ -1229,6 +1355,9 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     'apps/playground-apple/Sources/LumenApplePlayground/Home.swift',
     'apps/docs/src/K.astro',
     'apps/dots/src/L.astro',
+    'apps/figma-plugin/src/convert.ts',
+    'packages/react-native/src/M.tsx',
+    'Package.swift',
     'registry/lumen.registry.json',
     'scripts/shared.mjs'
   ]) {
@@ -1244,7 +1373,7 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     previous = next
   }
 
-  for (const args of checks.slice(0, 4)) {
+  for (const args of checks.slice(0, 5)) {
     assert.ok(omitted(args, 'apps/docs/src/components/FrameworkExample.astro'))
     for (const input of [
       'apps/docs/src/data/native-components.ts',
@@ -1253,11 +1382,34 @@ test('platform-only edits keep native captures, watchOS and performance passes, 
     ])
       assert.ok(!omitted(args, input))
   }
-  for (const args of checks.slice(4)) assert.ok(!omitted(args, 'apps/dots/src/lib/studio-links.ts'))
+  for (const args of checks.slice(5)) assert.ok(!omitted(args, 'apps/dots/src/lib/studio-links.ts'))
+  for (const args of checks.slice(0, 3)) {
+    assert.ok(omitted(args, 'tests/visual/components.spec.ts'))
+    assert.ok(omitted(args, 'tests/frameworks/framework-visual-hosts.spec.ts'))
+    assert.ok(!omitted(args, 'tests/fixtures/shared.json'))
+  }
+  const watch = 'apps/playground-apple/Sources/LumenWatchPlayground/App.swift'
+  const android = 'apps/playground-android/app/src/main/App.kt'
+  const unit = 'packages/compose/phone/src/test/kotlin/PhoneTest.kt'
+  assert.ok(!omitted(checks[0], watch))
+  assert.ok(omitted(checks[1], watch))
+  assert.ok(omitted(checks[1], android))
+  assert.ok(!omitted(checks[2], android))
+  for (const args of checks.slice(5)) {
+    assert.ok(omitted(args, android))
+    assert.ok(omitted(args, watch))
+    assert.ok(!omitted(args, 'apps/playground-apple/Store/example.png'))
+  }
+  assert.ok(omitted(checks[2], unit))
+  assert.ok(!omitted(['scripts/pre-push-android.sh', 'packages'], unit))
+  assert.ok(omitted(checks[2], 'apps/playground-apple/Sources/LumenApplePlayground/App.swift'))
+  assert.ok(!omitted(checks[2], 'apps/playground-apple/scripts/component-capture-catalog.generated.txt'))
   // Each check keeps its own platform keyed.
   for (const [args, path] of [
     [checks[0], 'packages/swift/Tests/LumenUITests/D.swift'],
-    [checks[2], 'packages/compose/src/main/E.kt']
+    [checks[2], 'packages/compose/src/main/E.kt'],
+    [checks[3], 'packages/swift/Tests/LumenUITests/D.swift'],
+    [checks[3], 'apps/playground-apple/WatchUITests/Watch.swift']
   ])
     assert.ok(!omitted(args, path), args.join(' '))
 })
@@ -1330,6 +1482,11 @@ for (const mode of ['--parallel', '--sequential'])
     assert.equal(retry.status, 1, retry.stderr)
     assert.deepEqual([runs('one'), runs('two')], [2, 1])
     assert.ok(retry.stdout.includes('Reusing passed two.sh'), retry.stdout)
+    const progress = readFileSync(resolve(cwd, '.git/lumen-pre-push.log'), 'utf8')
+    assert.match(progress, /started bash one\.sh/)
+    assert.match(progress, /failed bash one\.sh/)
+    assert.match(progress, /passed bash two\.sh/)
+    assert.match(progress, /reused bash two\.sh/)
 
     await rm(fail)
 
@@ -1423,7 +1580,7 @@ test('a change confined to the browser motion specs keeps only native source pas
 
   const base = await commit('scripts/shared.mjs', 'one')
   const spec = 'tests/motion/docs-navigation.spec.ts'
-  const reporting = sourceInputs(['scripts/pre-push-web.sh', 'motion']).independentFiles
+  const reporting = sourceInputs(['scripts/pre-push-apple.sh', 'swift-package']).independentFiles
   for (const path of reporting) await commit(path, 'first')
   const key = (args, head) =>
     pushKey({
@@ -1437,28 +1594,31 @@ test('a change confined to the browser motion specs keeps only native source pas
     ['scripts/pre-push-rust.sh', 'crates'],
     ['scripts/pre-push-apple.sh', 'swift-package'],
     ['scripts/pre-push-android.sh', 'packages'],
+    ['scripts/pre-push-apple.sh', 'consumers'],
     ['scripts/pre-push-web.sh', 'motion'],
     ['scripts/pre-push-web.sh', 'accessibility'],
-    ['scripts/pre-push-apple.sh', 'visual'],
-    ['scripts/pre-push-apple.sh', 'consumers']
+    ['scripts/pre-push-apple.sh', 'visual']
   ]
   const keys = head => checks.map(args => key(args, head))
 
   const first = keys(await commit(spec, 'first'))
   const motionOnly = keys(await commit(spec, 'second'))
   const advisory = keys(await commit('scripts/ci-retries.json', 'second'))
+  const turbo = keys(await commit('turbo.json', 'second'))
   const shared = keys(await commit('scripts/shared.mjs', 'two'))
 
   for (const value of [...first, ...motionOnly, ...shared]) assert.ok(value)
 
-  assert.deepEqual(motionOnly.slice(0, 3), first.slice(0, 3))
+  assert.deepEqual(motionOnly.slice(0, 4), first.slice(0, 4))
 
   for (const [index, args] of checks.entries()) {
-    if (index >= 3) assert.notEqual(motionOnly[index], first[index], args.join(' '))
+    if (index >= 4) assert.notEqual(motionOnly[index], first[index], args.join(' '))
 
-    if (index < 4) assert.equal(advisory[index], motionOnly[index], args.join(' '))
+    if (index < 5) assert.equal(advisory[index], motionOnly[index], args.join(' '))
     else assert.notEqual(advisory[index], motionOnly[index], args.join(' '))
-    assert.notEqual(shared[index], advisory[index], args.join(' '))
+    if (index === 1) assert.equal(turbo[index], advisory[index], args.join(' '))
+    else assert.notEqual(turbo[index], advisory[index], args.join(' '))
+    assert.notEqual(shared[index], turbo[index], args.join(' '))
   }
 })
 
@@ -1499,7 +1659,12 @@ test('native-only edits keep browser passes and every shared edit invalidates th
 
   let previous = keys(await commit('packages/swift/Tests/LumenUITests/A.swift', 'first'))
 
-  for (const path of ['packages/swift/Tests/LumenUITests/A.swift', 'packages/compose/src/main/B.kt']) {
+  for (const path of [
+    'packages/swift/Tests/LumenUITests/A.swift',
+    'packages/compose/src/main/B.kt',
+    'apps/playground-apple/Sources/LumenApplePlayground/Example.swift',
+    'apps/playground-android/app/src/main/Example.kt'
+  ]) {
     const next = keys(await commit(path, 'native only'))
 
     for (const [index, value] of next.entries()) {
@@ -1518,6 +1683,8 @@ test('native-only edits keep browser passes and every shared edit invalidates th
     'packages/compose/phone/src/main/D.kt',
     'packages/compose/build.gradle.kts',
     'packages/compose/src-extra/E.kt',
+    'apps/playground-apple/Store/example.png',
+    'apps/playground-android/scripts/component-capture-catalog.generated.txt',
     'tests/motion/docs-navigation.spec.ts',
     'scripts/shared.mjs'
   ]) {
@@ -1852,7 +2019,7 @@ esac
     '|--filter @santi020k/lumen-motion run test:browser',
     '|run test:motion',
     '|run check:route-delivery',
-    '|run measure:subscribe-form'
+    `${process.platform === 'darwin' ? 'firefox' : ''}|run measure:subscribe-form`
   ])
   assert.deepEqual(standalone.docs, ['scripts/shared-docs-build.mjs dir'])
   for (const mode of ['interactions', 'interactions-1', 'accessibility-1', ...auditSuites])
@@ -1880,7 +2047,7 @@ esac
     '|--filter @santi020k/lumen-motion run test:browser',
     ...projects.map(project => `|run test:motion --project=${project} --output=test-results/motion-${project}`),
     '|run check:route-delivery',
-    '|run measure:subscribe-form'
+    `${process.platform === 'darwin' ? 'firefox' : ''}|run measure:subscribe-form`
   ])
 
   // Together the members cover every motion project once; a new or renamed project fails here.
@@ -1914,7 +2081,9 @@ esac
 
   assert.deepEqual(
     firefox,
-    process.platform === 'darwin' ? ['run test:interactions', 'run test:framework-conformance'] : []
+    process.platform === 'darwin'
+      ? ['run measure:subscribe-form', 'run test:interactions', 'run test:framework-conformance']
+      : []
   )
 
   for (const args of [

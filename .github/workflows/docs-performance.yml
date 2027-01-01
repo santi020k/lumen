@@ -17,7 +17,6 @@ on:
       - "packages/astro/**"
       - "packages/core/**"
       - "scripts/incremental-performance.json"
-      - "scripts/quality/incremental-ci.mjs"
       - "scripts/classify-workflow-paths.mjs"
       - ".github/actions/setup-playwright/**"
       - ".quality-version"
@@ -84,11 +83,9 @@ jobs:
       - name: Check previous measurements
         id: plan
         if: steps.scope.outcome == 'success'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
-          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-performance.json
+        uses: santi020k/quality/actions/incremental-ci@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
+        with:
+          config: scripts/incremental-performance.json
 
   budgets:
     needs: plan
@@ -114,7 +111,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
         if: needs.plan.outputs[matrix.site] == 'true'
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x

@@ -4,6 +4,7 @@ import { readFileSync, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { selectXcode } from '../apple-toolchain.mjs'
+import { androidUnitTests, browserOnlySuites, comparisonFiles, watchOnly } from '../capture-references.mjs'
 import { changedPaths } from '../classify-workflow-paths.mjs'
 import { selectLocalCaptures } from '../local-capture-scope.mjs'
 import { cachedCheck, pushKey } from './parallel-hooks.mjs'
@@ -50,6 +51,8 @@ const runtime = (cwd, [script, mode], env, deviceTestsOnly = false) => {
       const platform = mode === 'watch' ? 'watchOS' : 'iOS'
       tools.push(version(process.execPath, ['scripts/apple-toolchain.mjs', 'runtime', platform], selected))
     }
+    // The packed iOS consumer installs its pods with the CocoaPods on PATH, which can update in place.
+    if (script === 'scripts/pre-push-apple.sh' && mode === 'consumers') tools.push(version('pod', ['--version']))
   }
 
   if (script === 'scripts/pre-push-android.sh') {
@@ -103,6 +106,14 @@ const sitePresentation = [
 ]
 // Docs embeds StudioRedirect, which imports lib/studio-links. Both remain inputs.
 const dotsOnly = ['apps/dots/src/pages', 'apps/dots/src/data', 'apps/dots/public']
+// Browser builds consume published previews, catalogs and store assets, not the
+// Swift or Kotlin playground implementations. Never omit the entire app directory.
+const playgroundSources = [
+  'apps/playground-apple/Sources',
+  'apps/playground-apple/UITests',
+  'apps/playground-apple/WatchUITests',
+  'apps/playground-android/app/src'
+]
 const rustSources = ['packages/dioxus/src', 'packages/gpui/src', 'packages/gpui-ce/src']
 const rustModes = ['lint', 'tests', 'crates']
 // These browser suites build the docs, React, Elements, Next.js smoke app and Figma plugin. None
@@ -149,7 +160,7 @@ export function independentDirectories([script, mode, ...rest]) {
       ...sitePresentation
     ]
   if (script === 'scripts/pre-push-web.sh' && nativeOnlyWebModes.includes(mode))
-    return ['packages/swift/Tests', 'packages/compose/src', ...dotsOnly]
+    return ['packages/swift/Tests', 'packages/compose/src', ...playgroundSources, ...dotsOnly]
   if (script === 'scripts/pre-push-performance.sh' && performanceModes.includes(mode)) {
     // Keep the shared docs components and the Studio redirect in both keys.
     const otherSite =
@@ -161,18 +172,39 @@ export function independentDirectories([script, mode, ...rest]) {
             'apps/docs/src/pages/guides',
             'apps/docs/src/pages/starters'
           ]
-    return ['packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...otherSite]
+    return ['packages/swift/Tests', 'packages/compose/src', browserMotionSpecs, ...playgroundSources, ...otherSite]
   }
   if (script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)) {
-    const independent = [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
+    const independent = [
+      ...rustSources,
+      'packages/compose/src',
+      browserMotionSpecs,
+      ...browserOnlySuites,
+      ...sitePresentation
+    ]
     if (mode === 'watch')
       independent.push('apps/playground-apple/Sources/LumenApplePlayground', 'apps/playground-apple/UITests')
-    if (mode === 'captures') independent.push('apps/playground-apple/WatchUITests')
+    if (mode !== 'swift-package') independent.push('apps/playground-android/app/src')
+    if (mode === 'captures') independent.push(...watchOnly)
     return independent
   }
+  // The Figma plugin's SwiftUI export builds a copy of the
+  // Apple playground against the root Package.swift, and the packed React Native package builds a
+  // clean iOS consumer. Neither reads the Rust crates, Compose library sources, motion specs or site
+  // presentation. The Swift sources and tests, the playground, the plugin, Turbo and the workflow
+  // test stay keyed, because these builds run pnpm workspace tasks.
+  if (script === 'scripts/pre-push-apple.sh' && mode === 'consumers')
+    return [...rustSources, 'packages/compose/src', browserMotionSpecs, ...sitePresentation]
   if (script === 'scripts/pre-push-android.sh' && androidModes.includes(mode)) {
     const independent = [...rustSources, 'packages/swift/Tests', browserMotionSpecs, ...sitePresentation]
-    if (mode === 'device') independent.push('apps/playground-apple/WatchUITests')
+    if (mode === 'device')
+      independent.push(
+        'apps/playground-apple/Sources',
+        'apps/playground-apple/UITests',
+        'apps/playground-apple/WatchUITests',
+        ...androidUnitTests,
+        ...browserOnlySuites
+      )
     return independent
   }
   // The packed React Native captures run the Expo web build of the packed packages. Nothing they
@@ -182,8 +214,15 @@ export function independentDirectories([script, mode, ...rest]) {
   return []
 }
 
-// Only the advisory readiness workflow reads these files. Keep their exact paths here
-// so edits to other workflows and policy files still invalidate every pass.
+// These native checks invoke Xcode, Gradle and the capture tools directly. They neither
+// run Turbo nor execute the release workflow test. captureInputs still keys the selection.
+function nativeIndependentFiles([script, mode, ...rest]) {
+  if (rest.length) return []
+  const apple = script === 'scripts/pre-push-apple.sh' && appleModes.includes(mode)
+  const android = script === 'scripts/pre-push-android.sh' && mode === 'device'
+  return apple || android ? ['turbo.json', 'scripts/check-release-workflows.test.mjs'] : []
+}
+
 export function sourceInputs(args) {
   const independent = independentDirectories(args)
   if (!independent.length) return {}
@@ -193,7 +232,8 @@ export function sourceInputs(args) {
       '.github/workflows/release-readiness.yml',
       'quality-readiness.json',
       'scripts/ci-retries.json',
-      'docs/release-readiness.md'
+      'docs/release-readiness.md',
+      ...nativeIndependentFiles(args)
     ]
   }
 }
@@ -217,14 +257,11 @@ export function deviceTestInputs(args) {
       ...independent,
       'apps/docs/public/native-components',
       'packages/astro/components',
-      'packages/react/src'
+      'packages/react/src',
+      // Compose instrumentation builds its own APKs before the playground is installed.
+      ...(script === 'scripts/pre-push-android.sh' ? ['apps/playground-android/app/src/main'] : [])
     ],
-    independentFiles: [
-      ...independentFiles,
-      'apps/docs/src/data/native-component-captures.json',
-      'CONTRIBUTING.md',
-      'docs/playgrounds.md'
-    ]
+    independentFiles: [...independentFiles, ...comparisonFiles, 'CONTRIBUTING.md', 'docs/playgrounds.md']
   }
 }
 

@@ -294,12 +294,37 @@ export const verifyHostedMcp = async (snapshot, request = fetch) => {
   }
 }
 
+// Cloudflare can serve the previous Worker for a short time after an upload. Retry a bounded number of
+// times, report each failed attempt, and rethrow the last failure so a stale catalog still fails.
+export const retryVerification = async (
+  verify,
+  { attempts = 1, delayMs = 15_000, log = message => process.stderr.write(`${message}\n`), wait } = {}
+) => {
+  const pause = wait ?? (ms => new Promise(resolve => setTimeout(resolve, ms)))
+  const total = Math.max(1, Math.trunc(attempts))
+
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await verify()
+    } catch (error) {
+      if (attempt >= total) throw error
+
+      log(`Hosted MCP check ${attempt} of ${total} failed: ${error.message}. Retrying in ${delayMs / 1000}s.`)
+
+      await pause(delayMs)
+    }
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const snapshot = JSON.parse(await readFile(new URL('../packages/mcp/data/lumen-data.json', import.meta.url), 'utf8'))
 
   await verifyPublishedMcp(snapshot.meta.serverVersion)
 
-  if (!process.argv.includes('--published-only')) await verifyHostedMcp(snapshot)
+  // `--retry` is for the check right after an upload. Pre-approval checks stay single-shot, so a
+  // stale catalog there means "deploy" without waiting.
+  if (!process.argv.includes('--published-only'))
+    await retryVerification(() => verifyHostedMcp(snapshot), { attempts: process.argv.includes('--retry') ? 5 : 1 })
 
   process.stdout.write(
     `MCP ${snapshot.meta.serverVersion}: ${process.argv.includes('--published-only') ? 'published package verified' : 'published package and hosted catalog verified'}\n`

@@ -54,6 +54,12 @@
           "peerDependencies": {},
           "version": "7.2.0"
         },
+        "@santi020k/eslint-plugin-lumen": {
+          "peerDependencies": {
+            "eslint": ">=9.0.0"
+          },
+          "version": "7.3.0"
+        },
         "@santi020k/lumen-icons-brand": {
           "peerDependencies": {},
           "version": "7.0.0"
@@ -64,7 +70,13 @@
             "typescript": "^5.9.0 || ^6.0.0",
             "vite": "*"
           },
-          "version": "7.2.0"
+          "version": "7.3.0"
+        },
+        "@santi020k/lumen-biome": {
+          "peerDependencies": {
+            "@biomejs/biome": ">=2.0.0"
+          },
+          "version": "7.3.0"
         },
         "@santi020k/lumen-mcp": {
           "peerDependencies": {},
@@ -105,7 +117,7 @@
       "revision": null,
       "tag": "v7.2.0"
     },
-    "version": "7.2.0"
+    "version": "7.3.0"
   },
   "migration": {
     "codemod": null,

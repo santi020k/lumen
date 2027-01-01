@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test'
 
 test('DatePicker calendar remains clickable beyond a scrolling dialog boundary', async ({ page }, testInfo) => {
   await page.goto('/visual/consumer-date')
+  await expect(page.locator('html')).toHaveAttribute('data-fixture-ready', 'true')
   await page
     .locator('[data-ui-date-picker]')
     .first()

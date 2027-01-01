@@ -50,6 +50,7 @@
         "*.{js,css}",
         "scripts/*.mjs",
         "scripts/lib/named-themes.mjs",
+        "scripts/lib/push-retry.mjs",
         "scripts/lib/santi020k-site-colors.mjs",
         "examples/astro-starter/src/**/*.{astro,css,ts}"
       ]

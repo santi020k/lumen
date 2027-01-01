@@ -31,11 +31,12 @@ export const packageGroups = [
   {
     id: 'integrations',
     title: 'Optional integrations',
-    description: 'Add form adapters or connect coding agents when you need them.'
+    description: 'Add form adapters, connect coding agents or check your code with a linter.'
   }
 ] as const
 
 interface PackageGuidance {
+  devDependency?: boolean
   peers?: string
   directory: string
   description: string
@@ -107,6 +108,22 @@ const packageGuidance: Record<string, PackageGuidance> = {
     group: 'integrations',
     href: '/docs/components/dot-scene#standalone'
   },
+  '@santi020k/eslint-plugin-lumen': {
+    directory: 'eslint-plugin-lumen',
+    description: 'Check public imports, component props and accessibility with ESLint flat config.',
+    peers: 'eslint',
+    devDependency: true,
+    group: 'integrations',
+    href: '/docs/packages#lint-setup'
+  },
+  '@santi020k/lumen-biome': {
+    directory: 'lumen-biome',
+    description: 'Check imports and suggest Lumen controls and design tokens in JSX with Biome.',
+    peers: '@biomejs/biome',
+    devDependency: true,
+    group: 'integrations',
+    href: '/docs/packages#lint-setup'
+  },
   '@santi020k/lumen-mcp': {
     directory: 'mcp',
     description: 'A Model Context Protocol server that gives coding agents real component contracts.',
@@ -135,7 +152,9 @@ export const packageGuides: PackageGuide[] = [
     .filter(pkg => pkg.packageName.startsWith('@'))
     .map(pkg => ({ name: pkg.name, packageName: pkg.packageName })),
   { name: 'Lumen Dots', packageName: '@santi020k/lumen-dots' },
-  { name: 'Lumen MCP', packageName: '@santi020k/lumen-mcp' }
+  { name: 'Lumen MCP', packageName: '@santi020k/lumen-mcp' },
+  { name: 'Lumen ESLint plugin', packageName: '@santi020k/eslint-plugin-lumen' },
+  { name: 'Lumen Biome plugin', packageName: '@santi020k/lumen-biome' }
 ].map((pkg): PackageGuide => {
   const guide = packageGuidance[pkg.packageName]
 

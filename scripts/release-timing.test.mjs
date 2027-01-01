@@ -530,6 +530,83 @@ test('local mode rejects every other source before any command runs', () => {
   assert.throws(() => parseArguments(['--push', 'run-17-2']), /At least one --ci run is required/)
 })
 
+const timedSteps = [
+  { duration_ms: 40_000, name: 'lint', status: 'passed' },
+  { duration_ms: 250_000, name: 'test', status: 'passed' },
+  { duration_ms: 90_000, name: 'build\nall', status: 'passed' },
+  // Overlaps the others; durations are shown per step and never summed.
+  { duration_ms: 120_000, name: 'typecheck', status: 'passed' },
+  { duration_ms: 999_000, status: 'passed' },
+  { name: 'docs', status: 'passed' }
+]
+
+test('every mode lists the three slowest named pre-push steps without summing them', () => {
+  const push = pushReport({ steps: timedSteps })
+  const slowest = [
+    { durationMs: 250_000, name: 'test', status: 'passed' },
+    { durationMs: 120_000, name: 'typecheck', status: 'passed' },
+    { durationMs: 90_000, name: 'build all', status: 'passed' }
+  ]
+  const runs = { 11: ciRun(11, 320, 600), 21: releaseRun(21, 700, 900) }
+  for (const argv of [
+    ['--local', '--push', 'run-17-2'],
+    ['--push', 'run-17-2', '--ci', '11', '--retry'],
+    ['--push', 'run-17-2', '--ci', '11', '--publish', '21']
+  ]) {
+    const result = report(argv, { push, runs })
+    assert.deepEqual(result.pushSteps, { failed: [], slowest }, argv.join(' '))
+    // Verdicts and phase durations are unchanged by the step details.
+    assert.equal(result.phases.find(item => item.name === 'pre-push').seconds, 300)
+    const text = main(argv, fixtures({ push, runs }).dependencies)
+    assert.match(
+      text,
+      /slowest pre-push steps:\n {4}test: 0h 04m 10s \(passed\)\n {4}typecheck: 0h 02m 00s \(passed\)\n {4}build all: 0h 01m 30s \(passed\)\n/
+    )
+    assert.doesNotMatch(text, /failed pre-push steps|lint:|docs:/)
+  }
+  assert.equal(report(['--local', '--push', 'run-17-2'], { push }).met, true)
+})
+
+test('failed pre-push steps are listed with optional fields left absent', () => {
+  const push = pushReport({
+    status: 'failed',
+    steps: [
+      { duration_ms: 5000, name: 'lint', status: 'failed' },
+      { name: 'test', status: 'skipped' },
+      { duration_ms: -1, status: 'failed' },
+      { duration_ms: 1000, name: 'format', status: 'passed' }
+    ]
+  })
+  for (const argv of [
+    ['--local', '--push', 'run-17-2'],
+    ['--push', 'run-17-2', '--ci', '11', '--retry']
+  ]) {
+    const setup = { push, runs: { 11: ciRun(11, 320, 600) } }
+    const result = report(argv, setup)
+    assert.equal(result.state, 'failed')
+    assert.equal(result.met, false)
+    assert.deepEqual(result.pushSteps.failed, [
+      { durationMs: 5000, name: 'lint', status: 'failed' },
+      { name: 'test', status: 'skipped' },
+      { status: 'failed' }
+    ])
+    assert.deepEqual(
+      result.pushSteps.slowest.map(step => step.name),
+      ['lint', 'format']
+    )
+    const text = main(argv, fixtures(setup).dependencies)
+    assert.match(
+      text,
+      /failed pre-push steps:\n {4}lint: 0h 00m 05s \(failed\)\n {4}test: no duration \(skipped\)\n {4}unnamed step: no duration \(failed\)\n/
+    )
+    assert.match(text, /not met \(failed\)/)
+  }
+  // Reports without step names or durations still read, and say so.
+  const bare = main(['--local', '--push', 'run-17-2'], fixtures().dependencies)
+  assert.match(bare, /slowest pre-push steps: none recorded/)
+  assert.deepEqual(report(['--local', '--push', 'run-17-2'], {}).pushSteps, { failed: [], slowest: [] })
+})
+
 test('the report reads retained local files and the explicit run IDs only', () => {
   const { calls, dependencies } = fixtures({ runs: { 11: ciRun(11, 320, 600) } })
   main(['--push', 'run-17-2', '--ci', '11', '--retry'], dependencies)

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Run after cargo audit refreshes its RustSec checkout. Require a review on ANY
-# change to the zbus or zvariant advisories, then confirm every tracked lockfile
+# change to the zbus, zgvariant or zvariant advisories, then confirm every tracked lockfile
 # resolves only the reviewed D-Bus releases.
 set -euo pipefail
 
 database="${CARGO_HOME:-$HOME/.cargo}/advisory-db"
 for entry in \
-  zbus=c2bd6768ad005972731623b594a833429d00432b \
+  zbus=20be6f259f73572a76f158440a681a3703d5abc3 \
+  zgvariant=efb413111613bb97b7be8c5ece60d140a84e1e7a \
   zvariant=8c9d1f1bb987d3d4398e5e607b0f77682209907f; do
   crate=${entry%%=*}
   reviewed=${entry#*=}
@@ -47,8 +48,8 @@ accesskit_rev=9dfad9796f71563a78bc6a7d5f01b111d80e63e6
 accesskit_source="git+https://github.com/AccessKit/accesskit?rev=$accesskit_rev#$accesskit_rev"
 for crate in dioxus gpui gpui-ce gpui-theme/examples/gpui-ce gpui-theme/examples/showcase; do
   lock="packages/$crate/Cargo.lock"
-  zbus="5.19.2 6.10.0"
-  if [[ $crate == dioxus ]]; then zbus=5.19.2; fi
+  zbus="5.19.3 6.12.0"
+  if [[ $crate == dioxus ]]; then zbus=5.19.3; fi
 
   if grep -Fqx '[[patch.unused]]' "$lock"; then
     fail "$lock has an unused patch. Remove it or restore the dependency it replaces."
@@ -60,6 +61,15 @@ for crate in dioxus gpui gpui-ce gpui-theme/examples/gpui-ce gpui-theme/examples
   found=$(versions "$lock" zvariant)
   if [[ $found != 5.15.2 ]]; then
     fail "$lock resolves zvariant ${found:-none}. Expected exactly 5.15.2."
+  fi
+
+  found=$(versions "$lock" zgvariant)
+  if [[ $crate == gpui || $crate == gpui-theme/examples/showcase ]]; then
+    if [[ $found != 2.1.0 ]]; then
+      fail "$lock resolves zgvariant ${found:-none}. Expected exactly 2.1.0."
+    fi
+  elif [[ -n $found ]]; then
+    fail "$lock unexpectedly resolves zgvariant $found. Review the new dependency."
   fi
 
   # The Dioxus gallery takes its AccessKit platform adapters from one reviewed commit, so the

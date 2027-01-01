@@ -27,6 +27,12 @@ for (const key of [
 const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', env: gitEnvironment }).trim()
 const selected = plan => plan.selected.map(node => node.id)
 
+test('visual checks require both built sites on retries', () => {
+  const { docs, visual } = JSON.parse(config).nodes
+  assert.ok(visual.depends_on.includes('docs'))
+  assert.deepEqual(docs.outputs, ['apps/docs/dist/index.html', 'apps/dots/dist/index.html'])
+})
+
 const fixture = async callback => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-impact-'))
 

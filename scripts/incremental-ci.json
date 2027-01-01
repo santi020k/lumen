@@ -1,7 +1,7 @@
 {
   "workflow": "ci.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     ".github/actions/**",
@@ -54,7 +54,7 @@
     "CONTRIBUTING.md",
     "docs/import-and-icon-performance.md",
     "docs/playgrounds.md",
-    "scripts/consumer-records-browser.mjs"
+    "scripts/consumer-linters.mjs"
   ],
   "jobs": {
     "native-android": {
@@ -139,7 +139,12 @@
         },
         "motion": {
           "name": "Browser interaction contracts (motion)",
-          "paths": ["tests/motion/**", "playwright.motion.config.ts"]
+          "paths": [
+            "tests/motion/**",
+            "playwright.motion.config.ts",
+            "scripts/consumer-records-browser.mjs",
+            "scripts/consumer-focus-browser.mjs"
+          ]
         },
         "motion-webkit": {
           "name": "Browser interaction contracts (motion-webkit)",

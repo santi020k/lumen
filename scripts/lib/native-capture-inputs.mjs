@@ -6,7 +6,13 @@ import { release } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 
 import { selectXcode } from '../apple-toolchain.mjs'
-import { captureOwners } from '../capture-references.mjs'
+import {
+  androidUnitTests,
+  browserOnlySuites,
+  captureOwners,
+  comparisonFiles,
+  watchOnly
+} from '../capture-references.mjs'
 import { portablePath } from './shared-cache.mjs'
 
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -38,9 +44,9 @@ const independent = [
   'packages/gpui/src/',
   'packages/gpui-ce/src/',
   'tests/motion/',
-  'tests/a11y/',
-  '.github/workflows/',
-  'scripts/quality/'
+  ...[...watchOnly, ...androidUnitTests].map(directory => `${directory}/`),
+  ...browserOnlySuites.map(directory => `${directory}/`),
+  '.github/workflows/'
 ]
 
 // Hosted workflow plans, web consumer fixtures and release prose cannot change the
@@ -51,8 +57,10 @@ const independentFiles = new Set([
   'README.md',
   'SECURITY.md',
   'quality-readiness.json',
-  'apps/docs/src/data/native-component-captures.json',
+  ...comparisonFiles,
   '.github/scripts/figma-evidence.sh',
+  'scripts/consumer-focus-browser.mjs',
+  'scripts/consumer-linters.mjs',
   'scripts/consumer-records-browser.mjs'
 ])
 
@@ -254,11 +262,13 @@ export function beforeBootRuntime(platform, cwd, env, tools = host) {
   return [...image.base, image.fingerprint, androidSize, androidDensity]
 }
 
-// The UDID is random on each run and the product folder is set only after the build.
+// The UDID changes on each boot. The creation head verifies the checkout, while the tree supplies render inputs.
 function captureSettings(platform, cwd, env, beforeBoot) {
   const values = new Map(
     Object.keys(env)
-      .filter(name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID')
+      .filter(
+        name => name.startsWith('LUMEN_') && name !== 'LUMEN_SIMULATOR_UDID' && name !== 'LUMEN_CAPTURE_CREATE_HEAD'
+      )
       .map(name => [name, env[name]])
   )
   if (platform === 'apple') {
@@ -272,7 +282,7 @@ function captureSettings(platform, cwd, env, beforeBoot) {
 }
 
 // Called before restoration and after a successful comparison. Only a verified, clean
-// fast-forward in the scheduled local hook can provide or consume captures.
+// branch creation or fast-forward in the scheduled local hook can provide or consume captures.
 export function captureInputs(
   platform,
   appearance,
@@ -309,13 +319,16 @@ function keyedInputs(platform, appearance, { cwd, env, runtime, beforeBoot }) {
     env.XCODE_XCCONFIG_FILE
   )
     return
-  const head = env.QUALITY_PUSH_HEAD
   const base = env.QUALITY_PUSH_BASE
-  if (!head || !base || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(base) || head.length !== base.length) return
+  const creation = !base && !env.QUALITY_PUSH_HEAD && env.LUMEN_CAPTURE_TARGET?.startsWith('refs/heads/')
+  const head = creation ? env.LUMEN_CAPTURE_CREATE_HEAD : env.QUALITY_PUSH_HEAD
+  if (!head || (!creation && (!base || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/u.test(base) || head.length !== base.length)))
+    return
   const git = (...args) => command('git', ['--no-optional-locks', ...args], cwd, env)
   try {
     if (git('rev-parse', 'HEAD').trim() !== head) return
-    git('merge-base', '--is-ancestor', base, head)
+    if (creation) git('check-ref-format', env.LUMEN_CAPTURE_TARGET)
+    else git('merge-base', '--is-ancestor', base, head)
     const branch = git('symbolic-ref', 'HEAD').trim()
     if (!branch.startsWith('refs/heads/')) return
     if (git('status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none')) return

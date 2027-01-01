@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { execFile, spawnSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -130,7 +129,7 @@ const jobs = async (
     writeFileSync(eventPath, JSON.stringify(event))
     server.listen(0, '127.0.0.1')
     await once(server, 'listening')
-    await execute(process.execPath, ['scripts/quality/incremental-ci.mjs', 'plan', '--config', config.path], {
+    await execute('quality', ['ci', 'incremental', 'plan', '--config', config.path], {
       env: {
         PATH: process.env.PATH,
         HOME: process.env.HOME,
@@ -299,18 +298,41 @@ test('no reuse for an uncertain comparison, different base or PR, invalid time o
   assert.deepEqual(await jobs(Array(300).fill('packages/mcp/index.ts')), all)
 })
 
-test('reviewed PR checks reuse weeks-old successes only with matching inputs and evidence', async () => {
-  const prior = { created_at: new Date(Date.now() - 21 * 24 * 3600_000).toISOString() }
+test('PR checks reuse successes for up to seven days with matching inputs and evidence', async () => {
+  const hoursAgo = hours => ({ created_at: new Date(Date.now() - hours * 3600_000).toISOString() })
+  const fresh = hoursAgo(167)
   const ref = 'feat/unchanged'
+  const selection = result => ({ jobs: result.jobs, steps: result.steps, matrix: result.matrix })
   for (const config of [ci, apple, performancePolicy, gpui, dioxus, figma, canary]) {
-    assert.equal(config.maxAgeHours, null, config.path)
-    const result = await jobs([], ref, '', { config, prior, details: true })
-    assert.equal(Object.values(result.jobs).some(Boolean), false, config.path)
+    // 168 hours is the longest window Quality 6 accepts.
+    assert.equal(config.maxAgeHours, 168, config.path)
+    const reused = await jobs([], ref, '', { config, prior: fresh, details: true })
+    assert.equal(Object.values(reused.jobs).some(Boolean), false, config.path)
+    const everything = selection(await jobs([], ref, '', { config, prior: fresh, labels: ['ci:full'], details: true }))
+    assert.ok(Object.values(everything.jobs).every(Boolean), config.path)
+    for (const options of [
+      // An expired success reruns every selected job, lane and step.
+      { prior: hoursAgo(168) },
+      // Fresh results still require the same base, readable history and unchanged policy inputs.
+      { prior: fresh, planBase: previous },
+      { prior: fresh, unavailable: true }
+    ])
+      assert.deepEqual(
+        selection(await jobs([], ref, '', { config, details: true, ...options })),
+        everything,
+        config.path
+      )
+    assert.deepEqual(
+      selection(await jobs([config.path], ref, '', { config, prior: fresh, details: true })),
+      everything,
+      config.path
+    )
   }
-  assert.deepEqual(await jobs(['pnpm-lock.yaml'], ref, '', { prior }), all)
-  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior }), ['native-android-device'])
-  assert.deepEqual(await jobs([], ref, '', { prior, planBase: previous }), all)
-  assert.deepEqual(await jobs([], ref, '', { prior, labels: ['ci:full'] }), all)
+  assert.deepEqual(await jobs(['pnpm-lock.yaml'], ref, '', { prior: fresh }), all)
+  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior: fresh }), [
+    'native-android-device'
+  ])
+  assert.deepEqual(await jobs([], ref, 'Compose device checks (captures-dark)', { prior: hoursAgo(168) }), all)
 })
 
 test('Apple requires both Swift lanes and the complete capture pipeline, including comparison', async () => {
@@ -424,10 +446,6 @@ test('standalone workflows only reuse on PRs with a successful plan and matching
   for (const config of [figma, gpui, dioxus]) {
     const ids = Object.keys(config.jobs).sort()
     const workflow = readFileSync(new URL(`../.github/workflows/${config.workflow}`, import.meta.url), 'utf8')
-    assert.ok(
-      workflow.includes(`node scripts/quality/incremental-ci.mjs plan --config ${config.path}`),
-      config.workflow
-    )
     if (config === figma) {
       assert.ok(workflow.includes('needs: [plan, apple-exports, mobile-exports, web]'))
       assert.ok(workflow.includes('command: gate'))
@@ -469,10 +487,6 @@ test('live PR links cannot replace the event base or the job head', async () => 
   ])
     assert.deepEqual(await jobs([], 'feat/example', '', { ...options, olderSuccess: true }), all)
   assert.deepEqual(await jobs([], 'feat/example', '', { prior: { pull_requests: [] } }), all)
-  const planner = 'scripts/quality/incremental-ci.mjs'
-  const digest = createHash('sha256')
-    .update(readFileSync(new URL(`../${planner}`, import.meta.url)))
-    .digest('hex')
   for (const config of [ci, apple, dioxus, gpui, figma, performancePolicy, canary]) {
     assert.equal(config.baseFromPlanStep, true)
     assert.equal(config.baseFromRunName, undefined)
@@ -483,8 +497,8 @@ test('live PR links cannot replace the event base or the job head', async () => 
     // The plan job records the event base in its first step.
     const job = source.split('\n    name: Plan\n')[1]
     assert.ok(job, config.workflow)
-    assert.ok(job.includes(`${digest}  ${planner}" | sha256sum --check`), config.workflow)
-    assert.ok(job.includes(`node ${planner} plan --config ${config.path}`), config.workflow)
+    assert.ok(job.includes('uses: santi020k/quality/actions/incremental-ci@'), config.workflow)
+    assert.ok(job.includes(`config: ${config.path}`), config.workflow)
     const [first] = job
       .split('\n    steps:\n')[1]
       .split('\n')
@@ -629,6 +643,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   const paths = [
     ...sources,
     ...unitTests,
+    'scripts/consumer-focus-browser.mjs',
+    'scripts/consumer-linters.mjs',
     'scripts/consumer-records-browser.mjs',
     'apps/dots/src/lib/scene-flight.ts',
     'packages/lumen/templates/react/operational-records/src/lumen/records-workspace.tsx',
@@ -645,7 +661,8 @@ test('a records follow-up reruns web, MCP and React Native consumers but keeps G
   assert.deepEqual(await jobs(paths, ref), consumers)
   // React Native imports the core root entry, so Metro bundles both modules into the captured app.
   for (const path of sources) assert.deepEqual(await jobs([path], ref), consumers, path)
-  assert.deepEqual(await jobs(['scripts/consumer-records-browser.mjs'], ref), [])
+  for (const path of ['scripts/consumer-records-browser.mjs', 'scripts/consumer-focus-browser.mjs'])
+    assert.deepEqual(await jobs([path], ref), ['browser-contracts'], path)
   assert.deepEqual(await jobs(unitTests, ref), ['browser-contracts'])
   for (const path of docs) assert.deepEqual(await jobs([path], ref), ['accessibility', 'browser-contracts'], path)
   assert.deepEqual(await jobs(paths, ref, '', { config: gpui }), [])

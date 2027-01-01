@@ -264,13 +264,17 @@ const recipe = syncing
       .update(JSON.stringify(sharp.versions))
       .digest('hex')
   : ''
-const encode = async (sourcePath, outputPath) => {
+const readCapture = async sourcePath => {
   const bytes = await readFile(sourcePath)
   const image = sharp(bytes)
   const metadata = await image.metadata()
   if (!metadata.width || !metadata.height) throw new Error(`Missing capture dimensions: ${sourcePath}`)
   const width = Math.min(metadata.width, 900)
   const height = Math.round(metadata.height * (width / metadata.width))
+  return { bytes, image, width, height }
+}
+
+const encode = async ({ bytes, image, width, height }, outputPath) => {
   const key = relative(publicRoot, outputPath)
   const source = createHash('sha256').update(recipe).update(bytes).digest('hex')
   const cached = encodingCache.get(key)
@@ -295,7 +299,7 @@ const renderDarkCapture = async (platform, slug, sourcePath) => {
   if (!(await exists(darkSource))) return
 
   const outputPath = join(publicRoot, platform, `${slug}-dark.webp`)
-  const { width, height, digest } = await encode(darkSource, outputPath)
+  const { width, height, digest } = await encode(await readCapture(darkSource), outputPath)
   return { src: `/native-components/${platform}/${slug}-dark.webp`, sha256: digest, width, height }
 }
 
@@ -304,28 +308,36 @@ let comparedCaptures = new Map()
 // Pixel differences beyond the tolerance. Every other comparison failure stops at once.
 const mismatches = []
 
-const normalizedVisualDifference = async (leftPath, rightPath) => {
-  const normalize = path =>
-    sharp(path).resize(360, 800, { background: '#ffffff', fit: 'contain' }).ensureAlpha().raw().toBuffer()
+const normalizedVisualDifference = async (source, baseline) => {
+  const normalize = bytes =>
+    sharp(bytes).resize(360, 800, { background: '#ffffff', fit: 'contain' }).ensureAlpha().raw().toBuffer()
 
-  const [left, right] = await Promise.all([normalize(leftPath), normalize(rightPath)])
-  const delta = Buffer.alloc(left.length)
-  const tiles = new Uint32Array(9 * 20)
+  const [left, right] = await Promise.all([normalize(source), normalize(baseline)])
   let difference = 0
-
-  for (let index = 0; index < left.length; index += 1) {
-    const channel = Math.abs(left[index] - right[index])
-    difference += channel
-    const pixel = Math.floor(index / 4)
-    const tile = Math.floor(pixel / (360 * 40)) * 9 + Math.floor((pixel % 360) / 40)
-    tiles[tile] += channel
-    delta[index] = index % 4 === 3 ? 255 : Math.min(255, channel * 4)
+  let peak = 0
+  // Accumulate one 40 x 40 RGBA tile at a time, without dividing for each channel.
+  for (let top = 0; top < 800; top += 40) {
+    for (let x = 0; x < 360; x += 40) {
+      let tile = 0
+      for (let y = top; y < top + 40; y++) {
+        const start = (y * 360 + x) * 4
+        for (let index = start; index < start + 40 * 4; index++) {
+          tile += Math.abs(left[index] - right[index])
+        }
+      }
+      difference += tile
+      peak = Math.max(peak, tile)
+    }
   }
 
-  return { difference: difference / (left.length * 255), peak: Math.max(...tiles) / (40 * 40 * 4 * 255), delta }
+  // Only a mismatch needs a diagnostic image.
+  const delta = () =>
+    left.map((value, index) => (index % 4 === 3 ? 255 : Math.min(255, Math.abs(value - right[index]) * 4)))
+  return { difference: difference / (left.length * 255), peak: peak / (40 * 40 * 4 * 255), delta }
 }
 
-const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePath, width }) => {
+const compareCapture = async ({ capture, platform, slug, sourcePath, outputPath }) => {
+  const { width, height: renderedHeight } = capture
   const entry = comparedCaptures.get(`${platform}:${slug}`)
   const expected = compareDark ? entry?.dark : entry
 
@@ -335,26 +347,33 @@ const compareCapture = async ({ digest, platform, renderedHeight, slug, sourcePa
   const baseline = await readFile(committedPath)
   if (createHash('sha256').update(baseline).digest('hex') !== expected.sha256)
     throw new Error(`Stale baseline digest: ${expected.src}`)
-  const changed = expected.sha256 !== digest || expected.width !== width || expected.height !== renderedHeight
-
-  if (!changed) return
+  const exactMatch = async () =>
+    expected.width === width &&
+    expected.height === renderedHeight &&
+    expected.sha256 === (await encode(capture, outputPath)).digest
 
   if (visualTolerance === undefined) {
+    if (await exactMatch()) return
     throw new Error(`Native capture changed: ${platform}:${slug}`)
   }
 
-  const { difference, peak, delta } = await normalizedVisualDifference(sourcePath, committedPath)
-  // Observe localized changes before enforcing a threshold across different renderers.
+  const { difference, peak, delta } = await normalizedVisualDifference(capture.bytes, baseline)
   const aspect = (width * expected.height) / (renderedHeight * expected.width)
-  if (peak > 0.2 || Math.abs(aspect - 1) > 0.01)
+  const review = peak > 0.2 || Math.abs(aspect - 1) > 0.01
+  const mismatch = difference > visualTolerance || !Number.isFinite(aspect)
+  // Encoding a full WebP cannot change a clean pixel verdict. Preserve the exact-match
+  // exemption before reporting differences introduced by lossy encoding or resizing.
+  if (!review && !mismatch) return
+  if (await exactMatch()) return
+  if (review)
     process.stdout.write(
       `Review ${expected.src} (peak tile ${peak.toFixed(4)}, aspect ratio factor ${aspect.toFixed(4)})\n`
     )
-  if (difference > visualTolerance || !Number.isFinite(aspect)) {
+  if (mismatch) {
     const directory = join(dirname(sourcePath), 'differences')
     await mkdir(directory, { recursive: true })
     await writeFile(join(directory, `${slug}-expected.webp`), baseline)
-    await sharp(delta, { raw: { width: 360, height: 800, channels: 4 } })
+    await sharp(delta(), { raw: { width: 360, height: 800, channels: 4 } })
       .png()
       .toFile(join(directory, `${slug}-diff.png`))
     mismatches.push({
@@ -542,23 +561,14 @@ if (!checkOnly)
         continue
       }
 
-      const { width, height: renderedHeight, digest } = await encode(source.path, outputPath)
-
+      const capture = await readCapture(source.path)
       if (compareOnly) {
-        await compareCapture({
-          digest,
-          platform,
-          renderedHeight,
-          slug: component.slug,
-          sourcePath: source.path,
-          width
-        })
-
+        await compareCapture({ capture, platform, slug: component.slug, sourcePath: source.path, outputPath })
         comparedCount += 1
-
         continue
       }
 
+      const { width, height: renderedHeight, digest } = await encode(capture, outputPath)
       // Source PNGs are ignored; a fresh worktree can refresh light captures without having
       // the original dark inputs. Keep the committed companion until a new dark capture exists.
       const dark =

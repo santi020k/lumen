@@ -1,7 +1,7 @@
 {
   "workflow": "figma-plugin.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     ".quality-version",

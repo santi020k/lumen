@@ -4,22 +4,51 @@
 # A canonical repository script replaces analyzer checks when one is detected,
 # while the analyzers remain available to `quality format` and `quality fix`.
 version: 1
+profile: recommended
 extends: "@santi020k/way@1"
 tools:
   cargo-clippy:
     depends_on: [desktop-assets]
-  android-lint: reported
-  astro-check: reported
-  eslint: reported
-  knip: reported
+  # Quality 6 needs a reason beside every exception. The `reported` shorthand cannot carry one.
+  android-lint:
+    enabled: true
+    required: true
+    check: false
+    reason: The pre-push Android packages step and CI run `gradlew test lint` with the Android SDK.
+  astro-check:
+    enabled: true
+    required: true
+    check: false
+    reason: Repository validation runs `astro check` through the workspace typecheck source check.
+  eslint:
+    enabled: true
+    required: true
+    check: false
+    reason: The required Pawl task runs ESLint with typed rules after the workspace build.
+  knip:
+    enabled: true
+    required: true
+    check: false
+    reason: Repository validation runs `lint:knip` as a source check after the workspace build.
   santi-og:
     enabled: true
     working_directory: apps/docs
     depends_on: [repository-check]
     requires_files: [apps/docs/.og-cache.json, apps/docs/dist/index.html]
     required: true
-  tilde: { check: false }
+  tilde:
+    check: false
+    reason: Repository validation runs `lint:spell`, and lint-staged checks staged files.
 tasks:
+  auto-typecheck:
+    enabled: false
+    reason: validate:repo runs typecheck after building workspace declarations.
+  auto-test:
+    enabled: false
+    reason: validate:repo runs the workspace suites through test:validate with web coverage.
+  auto-lint:
+    enabled: false
+    reason: validate:repo runs lint after the build required by typed rules.
   # Clippy expands the Tauri macro before the starter has a Vite project.
   desktop-assets:
     working_directory: packages/lumen/templates/starters/desktop

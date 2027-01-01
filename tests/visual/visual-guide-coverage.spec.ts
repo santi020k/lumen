@@ -73,6 +73,11 @@ for (const width of [390, 1440]) {
 
       await page.clock.resume()
       await visit('/docs/foundations')
+      await checkOverflow()
+      await expect(page.getByRole('heading', { name: 'A role, not a fixed color' })).toBeVisible()
+      await expect(page.getByLabel('Semantic color roles').getByText('Primary actions')).toBeVisible()
+      await page.getByLabel('Workspace name').fill('Example workspace')
+      await expect(page.getByLabel('Workspace name')).toHaveValue('Example workspace')
       await expect(page.getByRole('heading', { name: 'Space, type, and surface' })).toBeVisible()
       await page.getByRole('button', { name: 'Replay motion' }).click()
       await expect(page.locator('[data-motion-status]')).toContainText('Reduced motion is enabled')

@@ -54,7 +54,7 @@ has a package-lock.json from npm, keep using npm. Update only the chosen lockfil
 | Format and apply safe fixes                       | `npm run format`           | `pnpm run format`           |
 
 Review the diff after formatting. Run full validation and build before handoff.
-Quality 5 treats warnings as failures. Keep `.quality-version` aligned with the exact
+Quality 6 treats warnings as failures. Keep `.quality-version` aligned with the exact
 `@santi020k/quality` dependency. `quality.yml` lists the checks `validate` runs. Keep each check in one place,
 and run the `quality:doctor` script after changing that file. Don't add or
 install Git hooks unless the owner asks. Check changed pages on a phone and desktop in light and dark modes.

@@ -108,7 +108,6 @@ on:
       - "scripts/smoke-swift-package-candidate.mjs"
       - "scripts/canary-browser-matrix.mjs"
       - "scripts/incremental-release-canary.json"
-      - "scripts/quality/incremental-ci.mjs"
       - "scripts/classify-workflow-paths.mjs"
       - "scripts/classify-workflow-paths.test.mjs"
       - "scripts/release-scope.mjs"
@@ -189,11 +188,9 @@ jobs:
       - name: Check earlier consumer results on this pull request
         id: plan
         if: github.event_name == 'pull_request'
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
-          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-release-canary.json
+        uses: santi020k/quality/actions/incremental-ci@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
+        with:
+          config: scripts/incremental-release-canary.json
 
       - name: Select the browser shards for this pull request
         id: shards
@@ -217,13 +214,13 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
       # The release workflow tests plan versions with quality release status.
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
       - name: Check repository and dependency security before builds
         # CI runs the same preflight for every pull request that targets main.
         if: needs.classify.outputs.ci-preflight != 'true'
@@ -276,7 +273,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -319,7 +316,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -358,7 +355,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -414,7 +411,7 @@ jobs:
           # History is needed for merge-base comparisons, not for old file contents.
           filter: blob:none
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -434,7 +431,7 @@ jobs:
         if: needs.classify.outputs.browser == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          browsers: chromium webkit
+          browsers: chromium firefox webkit
       - name: Verify release-candidate accessibility
         # CI shards the same suite for every pull request except a release.
         if: needs.classify.outputs.browser == 'true' && needs.classify.outputs.ci-accessibility != 'true'

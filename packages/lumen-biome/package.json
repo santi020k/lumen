@@ -1,0 +1,70 @@
+{
+  "name": "@santi020k/lumen-biome",
+  "version": "7.3.0",
+  "description": "Biome rules for Lumen UI imports, primitives and design tokens.",
+  "keywords": [
+    "biome",
+    "biome-plugin",
+    "gritql",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://github.com/santi020k/lumen/tree/main/packages/lumen-biome#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/lumen-biome"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    "./strict.grit": "./strict.grit",
+    "./migration.grit": "./migration.grit",
+    "./recommended.grit": "./recommended.grit",
+    "./registry": "./css/registry.js",
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "lumen-biome": "./bin.mjs"
+  },
+  "files": [
+    "recommended.grit",
+    "strict.grit",
+    "migration.grit",
+    "README.md",
+    "RULES.md",
+    "LICENSE",
+    "bin.mjs",
+    "coverage.mjs",
+    "css"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@astrojs/compiler": "catalog:",
+    "@babel/parser": "catalog:",
+    "postcss": "catalog:",
+    "postcss-selector-parser": "catalog:"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "catalog:"
+  },
+  "peerDependencies": {
+    "@biomejs/biome": ">=2.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

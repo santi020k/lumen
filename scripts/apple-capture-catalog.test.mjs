@@ -291,7 +291,7 @@ fi
   }
 })
 
-test('a stalled screenshot reboots only the GitHub Actions workflow simulator, once', async () => {
+test('a stalled screenshot reboots only the GitHub Actions workflow simulator, once per component', async () => {
   const directory = await mkdtemp(join(tmpdir(), 'lumen-apple-capture-stall-'))
   const bin = join(directory, 'bin')
   const log = join(directory, 'events.log')
@@ -419,14 +419,32 @@ exec "$LUMEN_CAPTURE_TEST_NODE" "$@"
 
     assert.equal(stalledAgain.events.filter(event => event === 'shutdown').length, 1)
 
-    // Only one reboot per run, even when a later component stalls.
-    const laterStall = await capture(['Card', 'Badge'], '75 0 75')
+    // A later, distinct component that stalls gets its own reboot.
+    const laterStall = await capture(['Card', 'Badge'], '75 0 75 0')
 
-    assert.equal(laterStall.status, 75)
+    assert.equal(laterStall.status, 0, laterStall.stderr)
 
-    assert.equal(laterStall.events.filter(event => event === 'shutdown').length, 1)
+    assert.equal(laterStall.events.filter(event => event === 'shutdown').length, 2)
 
-    assert.equal(laterStall.events.at(-2), 'capture badge.png 75')
+    assert.equal(await readFile(join(output, 'badge.png'), 'utf8'), 'frame')
+
+    // A later component that stalls again after its own reboot still fails.
+    const laterStalledAgain = await capture(['Card', 'Badge'], '75 0 75 75')
+
+    assert.equal(laterStalledAgain.status, 75)
+
+    assert.equal(laterStalledAgain.events.filter(event => event === 'shutdown').length, 2)
+
+    assert.equal(laterStalledAgain.events.at(-2), 'capture badge.png 75')
+
+    // The run stops rebooting after three stalls.
+    const exhausted = await capture(['Card', 'Badge', 'Stat', 'Sheet'], '75 0 75 0 75 0 75')
+
+    assert.equal(exhausted.status, 75)
+
+    assert.equal(exhausted.events.filter(event => event === 'shutdown').length, 3)
+
+    assert.equal(exhausted.events.at(-2), 'capture sheet.png 75')
 
     // Unstable frames and other failures never trigger a reboot.
     const unstable = await capture(['Card'], '1')

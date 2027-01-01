@@ -170,6 +170,14 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     assert.equal(initial.size, 3)
     for (const path of [
       other,
+      'apps/docs/scripts/sync-native-component-captures.mjs',
+      'apps/playground-apple/Sources/LumenWatchPlayground/App.swift',
+      'apps/playground-apple/WatchUITests/Navigation.swift',
+      'packages/compose/src/test/kotlin/WidgetTest.kt',
+      'packages/compose/phone/src/test/kotlin/PhoneTest.kt',
+      'tests/visual/components.spec.ts',
+      'tests/frameworks/framework-visual-hosts.spec.ts',
+      'tests/product-workflows/forms.spec.ts',
       'apps/docs/src/pages/index.astro',
       'docs/playgrounds.md',
       'packages/compose/CHANGELOG.md',
@@ -184,6 +192,22 @@ test('only reviewed component owners can invalidate a single local screenshot', 
     for (const next of [
       keys(blob('tokens/lumen.tokens.json')),
       keys(blob('new-source')),
+      keys(
+        blob(
+          platform === 'apple'
+            ? 'apps/playground-apple/UITests/CatalogParityInteractionTests.swift'
+            : 'packages/compose/src/androidTest/Navigation.kt'
+        )
+      ),
+      keys(
+        blob(
+          platform === 'apple'
+            ? 'apps/playground-apple/Sources/LumenApplePlayground/App.swift'
+            : 'apps/playground-android/app/src/main/App.kt'
+        )
+      ),
+      keys(blob('tests/fixtures/shared.json')),
+      keys(blob('tests/visual-extra/check.mjs')),
       keys(blob('scripts/verify-phone-captures.sh')),
       keys('', 'another device'),
       keys('', 'device', 'dark'),
@@ -250,7 +274,7 @@ test('committed Android cache plans cover exactly the committed Android phone re
   for (const slug of previews) assert.ok(apple.includes(slug), `Apple plan drops preview ${slug}`)
 })
 
-test('only a clean scheduled update at the pushed revision can use device images', async t => {
+test('only a clean scheduled push at the pushed revision can use device images', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'lumen-capture-inputs-'))
   t.after(() => rm(cwd, { force: true, recursive: true }))
   const env = { PATH: process.env.PATH, HOME: cwd, QUALITY_HOOK: 'pre-push', LUMEN_SCHEDULED_CAPTURES: '1' }
@@ -273,6 +297,19 @@ test('only a clean scheduled update at the pushed revision can use device images
     captureInputs('android', 'light', { cwd, env: { ...env, ...changes }, runtime })
   assert.equal(inputs().head, env.QUALITY_PUSH_HEAD)
   assert.deepEqual([...inputs().keys.keys()], ['button', 'data-table'])
+  const creation = {
+    QUALITY_PUSH_HEAD: undefined,
+    QUALITY_PUSH_BASE: undefined,
+    LUMEN_CAPTURE_TARGET: 'refs/heads/release',
+    LUMEN_CAPTURE_CREATE_HEAD: env.QUALITY_PUSH_HEAD
+  }
+  const first = inputs(creation)
+  assert.equal(first.head, env.QUALITY_PUSH_HEAD)
+  assert.deepEqual(inputs(creation), first)
+  assert.notDeepEqual(inputs({ ...creation, LUMEN_CAPTURE_TARGET: 'refs/heads/other' }).keys, first.keys)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_CREATE_HEAD: env.QUALITY_PUSH_BASE }), undefined)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_TARGET: '' }), undefined)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_CREATE_HEAD: '' }), undefined)
   for (const changes of [
     { QUALITY_HOOK: '' },
     { LUMEN_SCHEDULED_CAPTURES: '' },
@@ -289,6 +326,7 @@ test('only a clean scheduled update at the pushed revision can use device images
   )
   await writeFile(join(cwd, 'untracked'), 'extra')
   assert.equal(inputs(), undefined)
+  assert.equal(inputs(creation), undefined)
   await rm(join(cwd, 'untracked'))
   await writeFile(join(cwd, 'shared'), 'two')
   assert.equal(inputs(), undefined)

@@ -66,7 +66,7 @@ jobs:
         run: node .github/scripts/deployment-guard.mjs --target docs --on-stale skip
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
 
       - name: Compare against the last recorded deployment
         id: plan
@@ -108,7 +108,7 @@ jobs:
           filter: blob:none
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: ${{ env.NODE_VERSION }}
@@ -222,7 +222,7 @@ jobs:
         run: node .github/scripts/deployment-guard.mjs --target docs
 
       - name: Set up the lockfile-pinned deployment tool
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           install-filter: "@santi020k/lumen-root>wrangler"
           install-ignore-scripts: "true"
@@ -230,7 +230,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
 
       - name: Restore this run's built docs
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -262,7 +262,7 @@ jobs:
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
           test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
-          quality deploy run --target docs --skip-build --force
+          quality deploy run --target docs --skip-build --force --require-revision-check
 
   # A metadata or navigation failure should retry just the public checks.
   verify:
@@ -280,15 +280,23 @@ jobs:
 
       - name: Confirm the public revision before inspecting it
         run: |
-          live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)"
-          test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"
+          for attempt in 1 2 3; do
+            echo "Checking the public revision (attempt $attempt of 3)"
+            if live="$(curl --fail --silent --show-error --max-time 30 https://lumen.santi020k.com/release.json)" &&
+              test "$(jq -r .revision <<< "$live")" = "$GITHUB_SHA"; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
+          done
+          echo "::error::https://lumen.santi020k.com/release.json does not serve $GITHUB_SHA"
+          exit 1
 
       - name: Confirm the live /dots page follows PUBLIC_DOTS_URL
         run: |
           for attempt in 1 2 3; do
             echo "Checking Dots navigation (attempt $attempt of 3)"
             node .github/scripts/docs-dots-switch.mjs check "$PUBLIC_SITE_URL" && exit 0
-            sleep 10
+            if [ "$attempt" -lt 3 ]; then sleep 10; fi
           done
           exit 1
 
@@ -296,7 +304,7 @@ jobs:
       # sitemap. The deployment is already recorded, so a failure here reports the live site and
       # does not hold the next deployment back.
       - name: Inspect the live docs metadata
-        uses: santi020k/quality/actions/inspect-metadata@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/inspect-metadata@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           urls: https://lumen.santi020k.com/
           sitemap: true

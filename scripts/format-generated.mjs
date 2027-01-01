@@ -12,6 +12,7 @@ const repositoryRoot = fileURLToPath(new URL('..', import.meta.url))
 const biomeFormattedExtensions = new Set([
   '.cjs',
   '.css',
+  '.grit',
   '.cts',
   '.js',
   '.json',

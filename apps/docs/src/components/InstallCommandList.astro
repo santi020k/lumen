@@ -49,6 +49,7 @@ const action = actionLabels[pkg.manager] ?? 'install command'
   <InstallCommand
     command={pkg.command}
     managers={pkg.manager === 'npm'}
+    operation={pkg.devDependency ? 'dev' : 'add'}
     label={`${name} ${preview && !latest ? `v${pkg.version} ` : ''}${action}`}
     prompt=""
   />

@@ -1,7 +1,7 @@
 {
   "workflow": "release-canary.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     "package.json",

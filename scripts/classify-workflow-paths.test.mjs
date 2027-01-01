@@ -705,7 +705,11 @@ test('publish dry runs target only changed packages unless shared tooling change
 
   assert.deepEqual(classifyChangedNpmPackages(['packages/dots/src/index.ts']), ['@santi020k/lumen-dots'])
   assert.deepEqual(classifyChangedNpmPackages(['apps/dots/src/pages/index.astro']), [])
-  assert.equal(classifyChangedNpmPackages(['package.json']).length, 11)
+  assert.deepEqual(
+    classifyChangedNpmPackages(['packages/eslint-plugin-lumen/index.js', 'packages/lumen-biome/recommended.grit']),
+    ['@santi020k/eslint-plugin-lumen', '@santi020k/lumen-biome']
+  )
+  assert.equal(classifyChangedNpmPackages(['package.json']).length, 13)
 
   for (const path of [
     'scripts/check-bundle-size.mjs',
@@ -715,7 +719,7 @@ test('publish dry runs target only changed packages unless shared tooling change
     'scripts/react-hook-form-consumer.mjs',
     'scripts/classify-workflow-paths.mjs'
   ]) {
-    assert.equal(classifyChangedNpmPackages([path]).length, 11, path)
+    assert.equal(classifyChangedNpmPackages([path]).length, 13, path)
   }
 })
 
@@ -725,6 +729,8 @@ test('packed consumer helpers select the same release and CI gates as their runn
   for (const path of [
     'scripts/consumer-cli-workflows.mjs',
     'scripts/consumer-mcp-recipes.mjs',
+    'scripts/consumer-focus-browser.mjs',
+    'scripts/consumer-linters.mjs',
     'scripts/consumer-records-browser.mjs',
     'scripts/starter-consumer.mjs',
     'scripts/react-hook-form-consumer.mjs'

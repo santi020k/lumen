@@ -1,7 +1,7 @@
 {
   "workflow": "gpui-theme.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     ".quality-version",
@@ -86,6 +86,8 @@
     "scripts/lib/docs-performance.mjs",
     "scripts/ci-reuse-policy.test.mjs",
     "scripts/canary-browser-matrix.mjs",
+    "scripts/consumer-focus-browser.mjs",
+    "scripts/consumer-linters.mjs",
     "scripts/consumer-records-browser.mjs",
     "scripts/incremental-*.json",
     "CONTRIBUTING.md",

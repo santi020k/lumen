@@ -272,11 +272,12 @@ function lineageScope(cwd, env, head, record) {
 }
 
 // A task and the main checkout can push the same destination under different local names.
-export function verifiedPushBranch(cwd, env, record) {
-  if (env.QUALITY_HOOK !== 'pre-push' || !env.QUALITY_PUSH_BASE) return
+export function verifiedPush(cwd, env, record) {
+  if (env.QUALITY_HOOK !== 'pre-push') return
   try {
     const head = git(cwd, 'rev-parse', '--verify', 'HEAD').trim()
-    return lineageScope(cwd, env, head, record)?.[0][1]
+    const target = lineageScope(cwd, env, head, record)?.[0][1]
+    if (target) return { head, target }
   } catch {
     // Only share captures across local branch names after verifying Git's update.
   }
@@ -445,7 +446,7 @@ export function cachedCheck(
 ) {
   if (typeof explain !== 'boolean') throw new Error('Invalid cached check explain')
   if (passTime !== undefined && typeof passTime !== 'function') throw new Error('Invalid cached check passTime')
-  const file = join(directory, digest(args))
+  if (onReuse !== undefined && typeof onReuse !== 'function') throw new Error('Invalid cached check onReuse')
   const label = args.join(' ')
   let noted
   const note = explain
@@ -454,6 +455,9 @@ export function cachedCheck(
       }
     : undefined
   const before = combinedIdentity(identity, dependencies, note)
+  // A different verified destination, runtime or set of source inputs must not evict
+  // a completed check when its own attempt starts, fails or is interrupted.
+  const file = join(directory, digest(before?.lineage ? [args, before.key] : args))
   let reused
   let reason = `no verified identity${noted ? ` (${noted})` : ''}`
   if (before) {
@@ -482,7 +486,7 @@ export function cachedCheck(
   }
   const save = status => {
     if (status === 0 && before) {
-      const after = combinedIdentity(identity, dependencies)
+      const after = combinedIdentity(identity, dependencies, note)
       const time =
         after?.key === before.key && after.head === before.head && after.base === before.base
           ? evidenceTime(reused ? () => Number(reused) : passTime, maxAge)
@@ -492,6 +496,10 @@ export function cachedCheck(
           directory,
           file,
           before.lineage ? `${before.key} ${time} ${before.head} ${before.base ?? '-'}` : `${before.key} ${time}`
+        )
+      else if (explain)
+        process.stdout.write(
+          `Not recording ${label}: ${noted ?? 'inputs, revision or runtime changed during the check'}\n`
         )
     }
     return status

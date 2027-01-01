@@ -1,6 +1,8 @@
 import { spawnSync } from 'node:child_process'
 
 const allPackages = [
+  '@santi020k/eslint-plugin-lumen',
+  '@santi020k/lumen-biome',
   '@santi020k/lumen',
   '@santi020k/lumen-core',
   '@santi020k/lumen-dots',

@@ -1,0 +1,70 @@
+{
+  "name": "@santi020k/eslint-plugin-lumen",
+  "version": "7.3.0",
+  "description": "ESLint rules for Lumen UI imports, primitives and design tokens.",
+  "keywords": [
+    "eslint",
+    "eslint-plugin",
+    "eslintplugin",
+    "lumen",
+    "ui"
+  ],
+  "homepage": "https://github.com/santi020k/lumen/tree/main/packages/eslint-plugin-lumen#readme",
+  "bugs": {
+    "url": "https://github.com/santi020k/lumen/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santi020k/lumen.git",
+    "directory": "packages/eslint-plugin-lumen"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Santiago Molina",
+    "url": "https://santi020k.com"
+  },
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./src/index.js"
+    },
+    "./registry": "./src/registry.js",
+    "./package.json": "./package.json",
+    "./css": {
+      "types": "./src/styles.d.ts",
+      "import": "./src/styles.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.d.ts",
+    "src",
+    "!src/**/*.test.mjs",
+    "README.md",
+    "RULES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "postcss": "catalog:",
+    "postcss-selector-parser": "catalog:"
+  },
+  "devDependencies": {
+    "@types/estree": "catalog:",
+    "astro-eslint-parser": "catalog:",
+    "eslint": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": ">=9.0.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

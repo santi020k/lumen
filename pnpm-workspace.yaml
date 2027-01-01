@@ -10,6 +10,7 @@ catalog:
   "@biomejs/biome": 2.6.12
   "@astrojs/check": ^0.9.12
   "@astrojs/compiler": ^4.0.0
+  "@babel/parser": 7.29.21
   "@astrojs/markdown-satteri": 0.5.1
   "@astrojs/sitemap": ^3.7.8
   "@astrojs/ts-plugin": ^1.11.1
@@ -40,6 +41,7 @@ catalog:
   "@tailwindcss/vite": ^4.3.5
   "@tanstack/react-form": 1.33.6
   "@tanstack/react-table": 9.3.7
+  "@types/estree": 1.0.11
   "@types/express": ^5.0.6
   "@types/node": ^26.6.12
   "@types/react": 19.3.4
@@ -49,6 +51,7 @@ catalog:
   "@vitest/eslint-plugin": ^1.6.28
   ajv: ^8.20.0
   astro: ^7.5.3
+  astro-eslint-parser: 3.2.0
   axe-core: ^4.14.1
   esbuild: ^0.28.2
   eslint: ^10.17.0

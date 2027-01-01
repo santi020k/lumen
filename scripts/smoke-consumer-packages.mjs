@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 import { checkCliWorkflows } from './consumer-cli-workflows.mjs'
+import { checkConsumerLinters } from './consumer-linters.mjs'
 import { checkMcpRecipes } from './consumer-mcp-recipes.mjs'
 import { checkHookFormConsumer } from './react-hook-form-consumer.mjs'
 import { checkStarterConsumer } from './starter-consumer.mjs'
@@ -202,7 +203,7 @@ const smoke = async () => {
 
     await measureSubscribeForm(consumerDirectory)
 
-    // The motion lane already installs Chromium and WebKit alongside these packed dependencies.
+    // The motion lane installs all three engines alongside these packed dependencies.
     const { checkRecordsBrowser } = await import('./consumer-records-browser.mjs')
 
     await checkRecordsBrowser(consumerDirectory)
@@ -548,6 +549,8 @@ export default function Page() {
 
     // Fixtures go under temporaryRoot, outside the consumer that Astro and Next.js build below.
     const icon = await checkStarterConsumer({ archives, publishedPackageSpecs, consumerDirectory, temporaryRoot, run })
+    // Lint the installed React starters with the packed ESLint and Biome plugins.
+    await checkConsumerLinters({ temporaryRoot, requestedPackages, run })
     await checkCliWorkflows({ consumerDirectory, temporaryRoot, icon, run })
     await checkMcpRecipes({ consumerDirectory, run })
   }

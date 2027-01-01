@@ -35,8 +35,11 @@ pnpm run hooks:install
 pnpm run dev
 ```
 
-Install [Quality CLI 5.3.0](https://github.com/santi020k/quality/releases/tag/v5.3.0) before running the hook installer.
-`.quality-version` pins that release, and newer 5.x releases warn about an older pin.
+Install [Quality CLI 6.0.0](https://github.com/santi020k/quality/releases/tag/v6.0.0) before running the hook installer.
+`.quality-version` pins that release. Git hooks prefer the exact pin and can fall back to a newer stable
+release when it is unavailable. Quality 6 treats warnings as failures and needs a `reason` beside every
+`required: false`, `check: false` or `enabled: false` in `quality.yml`. The `reported` and `off` shorthands
+cannot carry one. Run `quality doctor` after changing `quality.yml`.
 The docs app is the fastest way to inspect components while working. Use the
 [repository map](docs/repository-map.md) to find the source of truth for a package, script or generated
 file before changing it.
@@ -213,6 +216,10 @@ Android device checks start first, beside Node compatibility when capacity allow
 - The Android checks share Gradle outputs, the iPhone, iPad and Watch UI tests share the
   simulators, and the Figma plugin checks share their outputs.
 
+To inspect an interrupted push, run `tail -60 "$(git rev-parse --git-path lumen-pre-push.log)"`
+in the worktree that started it. Grouped checks log their start and outcome with a UTC timestamp
+and process ID. Only verified passes in the shared cache can authorize reuse.
+
 A failed member prints its exit status, duration and the `bash …` command that reruns it. The
 summary lists each result and duration, including which checks were reused or skipped.
 Accessibility, editorial, product workflow, portable editorial and rendered audit checks each
@@ -229,11 +236,30 @@ The targets are under two hours for a full release from validation through publi
 slow local checks. A new tree still requires workspace validation. A slow check or a changed
 input can take a retry over budget. There is no time-based exemption.
 
+For a slow push, compare the hook’s elapsed time with the checks on its longest dependency
+path. Parallel jobs overlap, so adding their durations overstates the delay. For docs deployments,
+compare the plan, build, deploy and verify jobs separately. The deploy job includes the upload
+and live checks. Its duration alone cannot tell you how much time the Quality CLI adds.
+
 A verified single-branch push can reuse a successful source check across linked worktrees
-while its inputs match. Git's common directory keeps the last pass for each command without
+while its inputs match. Git's common directory keeps separate passes for each command, destination and input key without
 a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A retry may have the same push base
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
+
+The first push of a branch checks the full native catalog. On a verified single-branch creation
+or update, Apple and Android can resume completed screenshot groups after an interruption.
+Each saved group must have passed comparison. Resumed runs still compare both full appearances
+when checking the full catalog.
+
+Edits confined to Playwright visual, framework, accessibility, editorial, product workflow or
+rendered audit suites preserve matching Apple and Android device results and raw screenshots.
+Shared fixtures still invalidate those results. The Apple consumer builds also reuse passes
+after unrelated Rust, Compose, motion spec or site presentation changes. Their identity includes
+the CocoaPods version. Conversely, changes limited to Apple playground sources or UI tests,
+or the Android playground app's source tree, preserve matching browser motion, interaction,
+framework, audit and mobile performance results. Changes to shared previews, store assets
+or catalogs still invalidate them.
 
 The four recipe and rendered audit suites use Turbo to restore matching package builds
 from the compatibility step. Node.js, pnpm, platform and architecture all contribute to the
@@ -387,6 +413,10 @@ It rejects a Pawl baseline, warnings, and runs where Biome or ESLint didn't exec
 The pre-commit hook runs `pawl fix` and Tilde on staged files. `pawl fix` fails on every finding
 it can't fix, with the same exit code as `pawl check`, so a second check would only repeat it.
 
+`lint`, `lint:fix`, `check:pawl` and the pre-commit hook set `NODE_COMPILE_CACHE` to
+`node_modules/.cache/lumen-lint`, so Node reuses compiled bytecode for the linters and starts faster.
+The cache holds only compiled code, never lint results, so each run still checks all selected files.
+
 Warnings fail every check and no baseline is accepted. Fix the code instead of suppressing a rule;
 a necessary suppression needs a one-line reason beside it.
 
@@ -416,13 +446,9 @@ coverage without running watchOS UI tests. Full Apple release qualification stay
 
 CI, mobile performance, Apple native checks, Dioxus, GPUI, Figma and release canaries use
 [Quality’s incremental planner](https://github.com/santi020k/quality/blob/main/docs/incremental-ci.md).
-Quality 5.3 cannot read the recorded base step. Until the 5.4 action ships, these workflows
-verify the checksum of `scripts/quality/incremental-ci.mjs` before running it. This is the
-standalone planner from Quality commit `da73d7b75c9fd63d9eb4bc50565318c47e66f2a8`, with local
-support for `maxAgeHours: null`. When the shared Quality pin supports both the recorded base
-and input-based reuse without expiry, switch the seven planning
-steps back to the pinned action and the policy fixtures back to the CLI, then remove
-`scripts/quality/` and its path filters. The Figma gate still uses the pinned action.
+The seven workflows use the pinned Quality 6 action and a 168-hour reuse window.
+The first step of the Plan job records the pull request base for later runs.
+Local policy fixtures exercise the same planner with `quality ci incremental plan`.
 
 Each workflow reads its
 `scripts/incremental-*.json` file from the checkout. CI and Apple run the planner as a step of their
@@ -442,8 +468,9 @@ groups and the `Compare the complete native catalog` step of **Apple captures** 
 because `needs` links them. A focused comparison never supplies full-catalog evidence. A skipped
 step looks back to the last real execution. Missing or ambiguous evidence requires a fresh run.
 
-The seven PR policies set `maxAgeHours` to `null`. The planner looks through up to 30 recent
-workflow runs for the branch, subject to GitHub retention, without an age cutoff. Results must
+The seven PR policies set `maxAgeHours` to `168`. The planner looks through up to 30 recent
+workflow runs for the branch and accepts only runs created less than seven days earlier. If no eligible success remains,
+the selected checks run again. Results must
 come from the same PR, workflow and base. The planner compares the last successful ancestor
 with the new head. Missing evidence, a failed lane or an uncertain comparison triggers a retry.
 GitHub can update its hosted images independently of the repository. Add `ci:full` before the next run to
@@ -491,8 +518,8 @@ Run `pnpm run test:release-workflows` for local replay fixtures. See
 
 ### Quality impact adoption
 
-All shared Quality workflows and setup actions are pinned to the published v5.3.0 source revision
-`f453f04baa50a91d6ba47a37ff853fc64fe1c82a`. Workflows that run the CLI itself use
+All shared Quality workflows and setup actions are pinned to the published v6.0.0 source revision
+`f7607c02b5cb73387f4c689429cb3a1be291c6a5`. Workflows that run the CLI itself use
 `santi020k/quality/actions/setup-quality`, which installs the checksum-verified release that `.quality-version`
 pins. CI's build job runs `quality stack check`, which fails when one of the santi020k tools is
 outdated, incompatible, or deprecated for that release, or when its setup is missing. The separate
@@ -969,7 +996,7 @@ respectively while an unchanged `lumen-tokens` stays at 6.0.0.
 
 The shared major applies to the following members.
 
-- every `packages/*/package.json` named `@santi020k/lumen*` that isn't `"private": true`;
+- every `packages/*/package.json` named `@santi020k/lumen*` or `@santi020k/eslint-plugin-lumen` that isn't `"private": true`;
 - the Compose and Wear Maven artifacts, versioned by `lumenComposeVersion` in
   `packages/compose/gradle.properties`;
 - the `lumen-dioxus` crate, versioned in the `[package]` table of `packages/dioxus/Cargo.toml`;

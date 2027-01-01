@@ -109,6 +109,34 @@ test('a stale window keeps its edits instead of overwriting a newer save', () =>
   }
 })
 
+test('a busy notebook lock leaves the draft available for an explicit retry', async () => {
+  let busy = true
+  const request = vi.fn((_name: string, _options: LockOptions, write: (lock: object | null) => void) => {
+    write(busy ? null : { name: key })
+    return Promise.resolve()
+  })
+  vi.stubGlobal('navigator', { locks: { request } })
+  const app = mount(Notebook)
+  const save = () =>
+    act(async () => {
+      app.click('Save all')
+      await Promise.resolve()
+    })
+  try {
+    typeBody('waiting draft')
+    await save()
+    expect(request).toHaveBeenCalledWith(key, { ifAvailable: true }, expect.any(Function))
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Another window is saving/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('waiting draft')
+    busy = false
+    await save()
+    expect(localStorage.getItem(key)).toMatch(/"body":"waiting draft"/u)
+  } finally {
+    app.unmount()
+  }
+})
+
 test('repeated saves from the same window succeed', () => {
   const app = mount(Notebook)
   try {
@@ -119,6 +147,43 @@ test('repeated saves from the same window succeed', () => {
     app.click('Save all')
     expect(localStorage.getItem(key)).toMatch(/"body":"second"/u)
     expect(document.querySelector('[role="status"]')?.textContent).toBe('Saved on this device.')
+  } finally {
+    app.unmount()
+  }
+})
+
+test('a failed write keeps the edit and a retry saves it', () => {
+  const app = mount(Notebook)
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Storage is full', 'QuotaExceededError')
+  })
+  try {
+    typeBody('retry me')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Storage unavailable/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('retry me')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"retry me"/u)
+    expect(document.querySelector('[role="status"]')?.textContent).toBe('Saved on this device.')
+  } finally {
+    write.mockRestore()
+    app.unmount()
+  }
+})
+
+test('a stale window keeps its draft without recreating deleted notes', () => {
+  const app = mount(Notebook)
+  try {
+    typeBody('saved')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toMatch(/"body":"saved"/u)
+    localStorage.removeItem(key)
+    typeBody('draft')
+    app.click('Save all')
+    expect(localStorage.getItem(key)).toBeNull()
+    expect(document.querySelector('[role="status"]')?.textContent).toMatch(/Saved notes changed/u)
+    expect(document.querySelector<HTMLTextAreaElement>('#note-body')?.value).toBe('draft')
   } finally {
     app.unmount()
   }

@@ -111,7 +111,7 @@ jobs:
 
       - name: Install the pinned Quality CLI
         if: steps.pr.outputs.skip != 'true'
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
 
       - name: Check readiness
         id: doctor
@@ -134,16 +134,13 @@ jobs:
           ready=false
           if [[ "$status" -eq 0 ]]; then ready=true; fi
           if [[ "$ready" == 'false' ]]; then
-            # Only diagnosis needs conditional jobs. Older Quality CLIs treat every listed job as mandatory.
-            policy=quality-readiness.json
-            if [[ "$(<.quality-version)" != 5.[0-3].* ]]; then
-              policy="$RUNNER_TEMP/diagnosis-policy.json"
-              jq --slurpfile lanes scripts/ci-retries.json '
-                (.[] | select(.workflow.path == ".github/workflows/ci.yml") | .jobs) |=
-                  (map(if .name == "Build and validate (22.x)" then .needs += ($lanes[0] | map(.name)) else . end)
-                   + ($lanes[0] | map(. + {required: false, needs: ["Fast repository checks / pnpm CI"]})))
-              ' quality-readiness.json > "$policy"
-            fi
+            # Only diagnosis needs conditional jobs. Keep the release gate unchanged.
+            policy="$RUNNER_TEMP/diagnosis-policy.json"
+            jq --slurpfile lanes scripts/ci-retries.json '
+              (.[] | select(.workflow.path == ".github/workflows/ci.yml") | .jobs) |=
+                (map(if .name == "Build and validate (22.x)" then .needs += ($lanes[0] | map(.name)) else . end)
+                 + ($lanes[0] | map(. + {required: false, needs: ["Fast repository checks / pnpm CI"]})))
+            ' quality-readiness.json > "$policy"
             quality ci diagnose --pr "$PR" --format json --policy "$policy" > "$out/diagnose.json" || {
               status=$?
               if [[ "$status" -ne 1 ]]; then exit "$status"; fi

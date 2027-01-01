@@ -1,6 +1,6 @@
 // Checks that every published Lumen package shares the major version of @santi020k/lumen.
 //
-// The family is every public `@santi020k/lumen*` package under packages/, the Compose and Wear Maven
+// The family is `@santi020k/eslint-plugin-lumen` and every public `@santi020k/lumen*` package under packages/, the Compose and Wear Maven
 // artifacts, the lumen-dioxus, lumen-gpui-fonts, lumen-gpui-theme, lumen-gpui and lumen-gpui-ce crates, the Swift package tag,
 // and the publicly distributed apps: the Lumen for Figma plugin, the Lumen UI Claude plugin and the store
 // playground apps.
@@ -80,7 +80,7 @@ const isBumpType = value => value === 'major' || value === 'minor' || value === 
 export const isNpmFamilyManifest = manifest =>
   isRecord(manifest) &&
   typeof manifest.name === 'string' &&
-  manifest.name.startsWith(familyNamePrefix) &&
+  (manifest.name.startsWith(familyNamePrefix) || manifest.name === '@santi020k/eslint-plugin-lumen') &&
   manifest.private !== true
 
 /**

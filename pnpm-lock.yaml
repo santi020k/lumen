@@ -198,6 +198,9 @@ catalogs:
     '@astrojs/ts-plugin':
       specifier: ^1.11.1
       version: 1.11.1
+    '@babel/parser':
+      specifier: 7.29.21
+      version: 7.29.21
     '@biomejs/biome':
       specifier: 2.6.12
       version: 2.6.12
@@ -276,6 +279,9 @@ catalogs:
     '@tanstack/react-table':
       specifier: 9.3.7
       version: 9.3.7
+    '@types/estree':
+      specifier: 1.0.11
+      version: 1.0.11
     '@types/express':
       specifier: ^5.0.6
       version: 5.0.6
@@ -303,6 +309,9 @@ catalogs:
     astro:
       specifier: ^7.5.3
       version: 7.5.3
+    astro-eslint-parser:
+      specifier: 3.2.0
+      version: 3.2.0
     axe-core:
       specifier: ^4.14.1
       version: 4.14.1
@@ -1305,6 +1314,25 @@ importers:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
+  packages/eslint-plugin-lumen:
+    dependencies:
+      postcss:
+        specifier: 8.5.35
+        version: 8.5.35
+      postcss-selector-parser:
+        specifier: 'catalog:'
+        version: 7.2.1
+    devDependencies:
+      '@types/estree':
+        specifier: 'catalog:'
+        version: 1.0.11
+      astro-eslint-parser:
+        specifier: 'catalog:'
+        version: 3.2.0(supports-color@10.2.2)
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0(jiti@2.7.0)(supports-color@10.2.2)
+
   packages/icons-brand:
     dependencies:
       '@fortawesome/free-brands-svg-icons':
@@ -1384,6 +1412,25 @@ importers:
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(jsdom@31.3.0)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+
+  packages/lumen-biome:
+    dependencies:
+      '@astrojs/compiler':
+        specifier: 'catalog:'
+        version: 4.0.0
+      '@babel/parser':
+        specifier: 'catalog:'
+        version: 7.29.21
+      postcss:
+        specifier: 8.5.35
+        version: 8.5.35
+      postcss-selector-parser:
+        specifier: 'catalog:'
+        version: 7.2.1
+    devDependencies:
+      '@biomejs/biome':
+        specifier: 'catalog:'
+        version: 2.6.12
 
   packages/mcp:
     dependencies:

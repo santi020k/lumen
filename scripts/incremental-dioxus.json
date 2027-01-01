@@ -1,7 +1,7 @@
 {
   "workflow": "dioxus.yml",
   "fullLabels": ["ci:full"],
-  "maxAgeHours": null,
+  "maxAgeHours": 168,
   "baseFromPlanStep": true,
   "shared": [
     ".quality-version",
@@ -33,6 +33,8 @@
     "packages/core/src/*.test.ts",
     "packages/core/src/**/*.test.ts",
     "packages/core/src/filter-builder.ts",
+    "scripts/consumer-focus-browser.mjs",
+    "scripts/consumer-linters.mjs",
     "scripts/consumer-records-browser.mjs",
     "docs/**",
     ".changeset/*.md",

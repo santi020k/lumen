@@ -128,16 +128,14 @@ jobs:
 
       - name: Check earlier CI jobs for this pull request
         id: incremental
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          echo "801cb89f28569095701781a660f793c55a5046283456f8602fdc65550e47c788  scripts/quality/incremental-ci.mjs" | sha256sum --check
-          node scripts/quality/incremental-ci.mjs plan --config scripts/incremental-ci.json
+        uses: santi020k/quality/actions/incremental-ci@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
+        with:
+          config: scripts/incremental-ci.json
 
   preflight:
     name: Fast repository checks
     needs: classify
-    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+    uses: santi020k/quality/.github/workflows/reusable-pnpm-ci.yml@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
     with:
       cache-save: default-branch
       node-version: 22.x
@@ -166,7 +164,7 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -198,7 +196,8 @@ jobs:
     name: Compose device checks (${{ matrix.suite }})
     # Instrumentation and captures build from source, so they run beside the library gates. Each suite
     # boots its own emulator: run one after the other, they took about 25 minutes. The light and dark
-    # captures are separate suites, so the catalog's two appearances also run side by side.
+    # captures are separate suites, so the catalog's two appearances also run side by side. Within a
+    # suite, Gradle compiles the device-free outputs while the emulator boots.
     needs: [classify, preflight]
     if: needs.classify.outputs.run-native-android-device == 'true'
     runs-on: ubuntu-latest
@@ -224,7 +223,9 @@ jobs:
         uses: ./.github/actions/compose-gradle-cache
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        # Only screenshot comparisons need the JavaScript workspace. Instrumentation runs in Gradle.
+        if: matrix.suite != 'instrumentation'
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -268,60 +269,22 @@ jobs:
 
           "$emulator" -list-avds | grep -Fx lumen-ci # cspell:ignore avds
 
-          if [[ -e /dev/kvm ]]; then
-            sudo chmod 666 /dev/kvm
-          fi
-
-          "$emulator" -avd lumen-ci \
-            -no-window \
-            -no-audio \
-            -no-snapshot-save \
-            -no-boot-anim \
-            -gpu swiftshader_indirect \
-            > "$RUNNER_TEMP/lumen-emulator.log" 2>&1 &
-          emulator_pid=$!
-          trap '"$adb" emu kill >/dev/null 2>&1 || kill "$emulator_pid" >/dev/null 2>&1 || true' EXIT
-
-          if ! timeout 240 "$adb" wait-for-device; then
-            cat "$RUNNER_TEMP/lumen-emulator.log" >&2
-            exit 1
-          fi
-          booted=false
-          for _ in {1..120}; do
-            if [[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then
-              booted=true
-              break
-            fi
-            sleep 2
-          done
-
-          if [[ "$booted" != "true" ]]; then
-            cat "$RUNNER_TEMP/lumen-emulator.log" >&2
-            exit 1
-          fi
-
-          # Prepare the disposable emulator for real window input after boot.
-          # cspell:words keyevent keyguard stayon
-          "$adb" shell svc power stayon true
-          "$adb" shell settings put system screen_off_timeout 2147483647
-          "$adb" shell input keyevent 224
-          "$adb" shell wm dismiss-keyguard
-          "$adb" shell dumpsys power > "$RUNNER_TEMP/lumen-emulator-power.log"
-
           # Hosted runners occasionally fail to download the Compose compiler Gradle plugin. Only the
-          # consumer install retries, once, and only for that resolution error; any other failure stops.
+          # consumer build and install retry, once, and only for that resolution error; any other failure stops.
           set -o pipefail
+          plugin_retried=0
           compose_plugin_miss="could not resolve plugin artifact 'org.jetbrains.kotlin.plugin.compose:"
           run_phase() {
             local label="$1"
             shift
             local started=$SECONDS
             echo "::group::$label"
-            if [[ "$label" == 'Android consumer install' ]]; then
+            if [[ "$label" == 'Android consumer install' || "$label" == 'Android consumer build' ]]; then
               local log status=0
               log="$(mktemp)"
               "$@" 2>&1 | tee "$log" || status=$?
-              if (( status != 0 )) && grep -Fqi -- "$compose_plugin_miss" "$log"; then
+              if (( status != 0 && plugin_retried == 0 )) && grep -Fqi -- "$compose_plugin_miss" "$log"; then
+                plugin_retried=1
                 echo "::warning::$label could not resolve the Compose compiler plugin; retrying once"
                 status=0
                 "$@" || status=$?
@@ -337,13 +300,75 @@ jobs:
             echo "$label completed in $(( SECONDS - started )) seconds"
             echo "::endgroup::"
           }
+
+          if [[ -e /dev/kvm ]]; then
+            sudo chmod 666 /dev/kvm
+          fi
+
+          "$emulator" -avd lumen-ci \
+            -no-window \
+            -no-audio \
+            -no-snapshot-save \
+            -no-boot-anim \
+            -gpu swiftshader_indirect \
+            > "$RUNNER_TEMP/lumen-emulator.log" 2>&1 &
+          emulator_pid=$!
+          # Check readiness during compilation, with the same boot deadlines as a serial run.
+          prepare_device() {
+            local started=$SECONDS
+            if ! timeout 240 "$adb" wait-for-device; then
+              cat "$RUNNER_TEMP/lumen-emulator.log" >&2
+              exit 1
+            fi
+            booted=false
+            for _ in {1..120}; do
+              if [[ "$("$adb" shell getprop sys.boot_completed | tr -d '\r')" == "1" ]]; then
+                booted=true
+                break
+              fi
+              sleep 2
+            done
+
+            if [[ "$booted" != "true" ]]; then
+              cat "$RUNNER_TEMP/lumen-emulator.log" >&2
+              exit 1
+            fi
+
+            # Prepare the disposable emulator for real window input after boot.
+            # cspell:words keyevent keyguard stayon
+            "$adb" shell svc power stayon true
+            "$adb" shell settings put system screen_off_timeout 2147483647
+            "$adb" shell input keyevent 224
+            "$adb" shell wm dismiss-keyguard
+            "$adb" shell dumpsys power > "$RUNNER_TEMP/lumen-emulator-power.log"
+            echo "Emulator ready in $(( SECONDS - started )) seconds"
+          }
+          prepare_device &
+          ready_pid=$!
+          cleanup() {
+            if [[ -n "$ready_pid" ]]; then kill "$ready_pid" 2>/dev/null || true; fi
+            "$adb" emu kill >/dev/null 2>&1 || kill "$emulator_pid" >/dev/null 2>&1 || true
+          }
+          trap cleanup EXIT
+
+          # Compile only the selected suite while Android starts. Gradle rechecks its inputs in the device phase.
           if [[ "$SUITE" == instrumentation ]]; then
-            run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
+            run_phase 'Compose instrumentation build' ./gradlew assembleDebugAndroidTest
           else
             if [[ "$SUITE" != "captures-$APPEARANCE" ]]; then
               echo "Unknown Compose device suite: $SUITE ($APPEARANCE)" >&2
               exit 1
             fi
+            run_phase 'Android consumer build' ./gradlew -p ../../apps/playground-android :app:assembleDebug
+          fi
+          wait_started=$SECONDS
+          wait "$ready_pid"
+          echo "Remaining device wait after build: $(( SECONDS - wait_started )) seconds"
+          ready_pid=''
+
+          if [[ "$SUITE" == instrumentation ]]; then
+            run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest
+          else
             if [[ -n "$LUMEN_CAPTURE_COMPONENTS" ]]; then
               echo "Selected Android components: $LUMEN_CAPTURE_COMPONENTS"
             fi
@@ -400,7 +425,7 @@ jobs:
 
       - name: Set up pnpm workspace
         if: env.RUN_BROWSER_LANE == 'true'
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -415,8 +440,8 @@ jobs:
         if: matrix.lane != 'coverage' && env.RUN_BROWSER_LANE == 'true'
         uses: ./.github/actions/setup-playwright
         with:
-          # The motion lane also runs packed consumer tests in Chromium and WebKit.
-          browsers: ${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' || (matrix.lane == 'frameworks' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
+          # The motion lane also runs packed consumer tests in Chromium, Firefox and WebKit.
+          browsers: ${{ matrix.lane == 'motion' && 'chromium firefox webkit' || matrix.lane == 'motion-webkit' && 'chromium webkit' || (matrix.lane == 'frameworks' || needs.classify.outputs.chromium-only == 'true') && 'chromium' || 'chromium firefox webkit' }}
 
       - name: Limit static documentation changes to desktop and mobile Chromium
         if: startsWith(matrix.lane, 'interactions-') && needs.classify.outputs.chromium-only == 'true'
@@ -500,7 +525,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -565,7 +590,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -612,7 +637,7 @@ jobs:
 
       # pnpm and Vitest need a newer Node than the published server.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -642,7 +667,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: 22.x
@@ -696,7 +721,7 @@ jobs:
       # Turbo's remote cache serves the task outputs. A GitHub Actions copy of .turbo/cache saved here
       # would belong to this pull request alone and push main's shared caches out of the 10 GB limit.
       - name: Set up pnpm workspace
-        uses: santi020k/quality/actions/setup-pnpm@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-pnpm@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
         with:
           cache-save: default-branch
           node-version: ${{ matrix.node-version }}
@@ -707,7 +732,7 @@ jobs:
           echo "QUALITY_TASK_RUNTIME=$(node --version)-$(pnpm --version)-$(node -p 'process.platform + "/" + process.arch')" >> "$GITHUB_ENV"
 
       - name: Set up Quality
-        uses: santi020k/quality/actions/setup-quality@f453f04baa50a91d6ba47a37ff853fc64fe1c82a # v5.3.0
+        uses: santi020k/quality/actions/setup-quality@f7607c02b5cb73387f4c689429cb3a1be291c6a5 # v6.0.0
 
       - name: Resolve release pull request scope
         id: release-scope

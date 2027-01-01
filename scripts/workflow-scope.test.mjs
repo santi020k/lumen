@@ -6,6 +6,7 @@ import { join, matchesGlob, resolve } from 'node:path'
 import test from 'node:test'
 
 import { readClaudeReleaseSnapshot } from './check-claude-plugin-release.mjs'
+import { readPublicPackages } from './release-scope.mjs'
 
 // cspell:words predev vnext
 
@@ -384,9 +385,13 @@ test('primitive motion has browser coverage for ordinary and release pull reques
 
   assert.match(ciBrowser, /run: pnpm run test:motion/u)
 
-  assert.ok(ciBrowser.includes("(matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit'"))
+  assert.ok(
+    ciBrowser.includes(
+      "matrix.lane == 'motion' && 'chromium firefox webkit' || matrix.lane == 'motion-webkit' && 'chromium webkit'"
+    )
+  )
 
-  assert.match(releaseBrowser, /browsers: chromium webkit/u)
+  assert.match(releaseBrowser, /browsers: chromium firefox webkit/u)
 
   assert.match(
     releaseBrowser,
@@ -411,9 +416,16 @@ test('prepared package versions trigger publication without pending Changesets',
   const manifest = JSON.parse(await readRepositoryFile('registry/release-manifest.json'))
   const packages = Object.keys(manifest.release.npm.packages)
 
+  const packagePaths = new Map(
+    (await readPublicPackages()).map(({ name, directory }) => [name, `packages/${directory}/package.json`])
+  )
+
+  assert.ok(packages.length > 0, 'The release manifest must list npm packages')
+
   for (const name of packages) {
-    const directory = name === '@santi020k/lumen' ? 'lumen' : name.replace('@santi020k/lumen-', '')
-    const path = `packages/${directory}/package.json`
+    const path = packagePaths.get(name)
+
+    assert.ok(path, `${name} must match a public package manifest under packages/`)
 
     assert.ok(
       patterns.some(pattern => matchesGlob(path, pattern)),
@@ -631,7 +643,7 @@ test('manual release canaries classify every surface without a pull request base
       assert.equal(outputs[surface], 'true', `${surface} must run for a manual canary`)
     }
 
-    assert.equal(JSON.parse(outputs['npm-packages']).length, 11)
+    assert.equal(JSON.parse(outputs['npm-packages']).length, 13)
   } finally {
     await rm(directory, { recursive: true })
   }
@@ -1372,15 +1384,15 @@ for name in $MOCK_FETCHED; do printf deb > "$LUMEN_APT_ARCHIVES/$name"; done
   }
 })
 
-test('shared Quality actions use the published immutable v5.3.0 revision', async () => {
+test('shared Quality actions use the published immutable v6.0.0 revision', async () => {
   for (const name of await readdir(resolve(repositoryRoot, '.github/workflows'))) {
     if (!name.endsWith('.yml')) continue
 
     const workflow = await readRepositoryFile(`.github/workflows/${name}`)
 
     for (const reference of workflow.matchAll(/santi020k\/quality[^\s]*@([a-f0-9]+|v[0-9.]+)( # v[0-9.]+)?/gu)) {
-      assert.equal(reference[1], 'f453f04baa50a91d6ba47a37ff853fc64fe1c82a', name)
-      assert.equal(reference[2], ' # v5.3.0', name)
+      assert.equal(reference[1], 'f7607c02b5cb73387f4c689429cb3a1be291c6a5', name)
+      assert.equal(reference[2], ' # v6.0.0', name)
     }
   }
 })
@@ -1390,7 +1402,7 @@ test('workflows install the Quality release that .quality-version pins', async (
   const workflow = await readRepositoryFile('.github/workflows/ci.yml')
   const step = workflow.split('uses: santi020k/quality/actions/setup-quality@')[1]?.split('\n      - ')[0]
 
-  assert.equal(pinned, '5.3.0')
+  assert.equal(pinned, '6.0.0')
   assert.ok(step)
   assert.ok(step.includes(`# v${pinned}`))
   // Omitting version and version-file selects .quality-version from the checkout.
@@ -1472,7 +1484,7 @@ test('docs deployment runs for a Quality change or a changed live Dots switch', 
 
   assert.match(deploy, /deployments: write/u)
 
-  assert.match(deploy, /quality deploy run --target docs --skip-build --force/u)
+  assert.match(deploy, /quality deploy run --target docs --skip-build --force --require-revision-check\n/u)
 
   assert.match(quality, /\n {4}docs:\n {6}package: "@santi020k\/lumen-docs"/u)
 
@@ -1870,10 +1882,12 @@ test('CI browser contracts run every suite exactly once across parallel lanes', 
 
   assert.match(job, /fail-fast: false/u)
 
-  // The packed consumer in the motion lane launches both browsers, even for Chromium-only changes.
+  // The packed consumer in the motion lane launches all three browsers, even for Chromium-only changes.
   const browsers = job.split('browsers: ')[1].split('\n')[0]
   assert.ok(
-    browsers.startsWith("${{ (matrix.lane == 'motion' || matrix.lane == 'motion-webkit') && 'chromium webkit' ||")
+    browsers.startsWith(
+      "${{ matrix.lane == 'motion' && 'chromium firefox webkit' || matrix.lane == 'motion-webkit' && 'chromium webkit' ||"
+    )
   )
   assert.ok(
     browsers.endsWith(
@@ -2060,6 +2074,30 @@ test('Compose library gates and device checks run as independent jobs', async ()
     assert.ok(device.includes(command), command)
   }
 
+  assert.ok(
+    device.includes("if: matrix.suite != 'instrumentation'\n        uses: santi020k/quality/actions/setup-pnpm@")
+  )
+  // Both builds overlap boot. Neither suite may use the device until all readiness checks pass.
+  let previous = -1
+  for (const command of [
+    'emulator_pid=$!',
+    'if ! timeout 240 "$adb" wait-for-device',
+    'lumen-emulator-power.log',
+    'prepare_device &',
+    'ready_pid=$!',
+    'trap cleanup EXIT',
+    "run_phase 'Compose instrumentation build' ./gradlew assembleDebugAndroidTest",
+    "run_phase 'Android consumer build' ./gradlew -p ../../apps/playground-android :app:assembleDebug",
+    'wait "$ready_pid"',
+    "run_phase 'Compose instrumentation' ./gradlew connectedDebugAndroidTest",
+    "run_phase 'Android consumer install'",
+    'bash ../../scripts/verify-phone-captures.sh android'
+  ]) {
+    const index = device.indexOf(command)
+    assert.ok(index > previous, command)
+    previous = index
+  }
+
   // The component scope comes from the whole pull request diff, and release or full runs keep the catalog.
   assert.ok(ci.includes(`android-capture-components: \${{ steps.android-captures.outputs.components }}`))
   const scope = ci.slice(ci.indexOf('- name: Scope Android captures'), ci.indexOf('- name: Check earlier CI jobs'))
@@ -2105,7 +2143,7 @@ test('Compose library gates and device checks run as independent jobs', async ()
   }
 })
 
-test('Compose consumer install retries once only for a missing Compose compiler plugin', async () => {
+test('Compose consumer build and install share one retry for a missing Compose compiler plugin', async () => {
   const device = ci.slice(ci.indexOf('\n  native-android-device:\n'), ci.indexOf('\n  browser-contracts:\n'))
   const start = device.indexOf('          set -o pipefail\n')
   const end = device.indexOf('\n          }\n', device.indexOf('          run_phase() {\n'))
@@ -2132,10 +2170,27 @@ esac
   )
 
   try {
+    const build = 'Android consumer build'
     const install = 'Android consumer install'
     const captures = 'Android light component captures'
 
+    const sharedCount = join(directory, crypto.randomUUID())
+    const shared = spawnSync(
+      'bash',
+      ['-e', '-c', `${runPhase}\nrun_phase "${build}" "$STUB"\nrun_phase "${install}" "$STUB"`],
+      {
+        encoding: 'utf8',
+        env: { ...process.env, STUB: stub, STUB_COUNT: sharedCount, STUB_OUTCOMES: 'miss,ok,miss,ok' }
+      }
+    )
+    assert.equal(shared.status, 1, shared.stderr)
+    assert.equal(Number(await readFile(sharedCount, 'utf8')), 3)
+
     for (const [label, outcomes, status, attempts] of [
+      [build, 'miss,ok', 0, 2],
+      [build, 'error', 3, 1],
+      [build, 'miss,error', 3, 2],
+      ['Compose instrumentation build', 'miss,ok', 1, 1],
       [install, 'ok', 0, 1],
       [install, 'error', 3, 1],
       [install, 'miss,ok', 0, 2],
@@ -2159,7 +2214,11 @@ esac
         assert.equal(result.status, status, `${scenario}: ${result.stderr}`)
         assert.equal(Number(await readFile(count, 'utf8')), attempts, scenario)
         assert.equal(result.stdout.includes('reached-end'), status === 0, scenario)
-        assert.equal(result.stdout.includes('retrying once'), label === install && attempts === 2, scenario)
+        assert.equal(
+          result.stdout.includes('retrying once'),
+          (label === install || label === build) && attempts === 2,
+          scenario
+        )
       }
     }
   } finally {
@@ -2363,18 +2422,22 @@ esac
     event: 'push',
     conclusion: 'success'
   }
-  const restore = overrides => {
+  const summary = join(cwd, 'summary.md')
+  const restore = async overrides => {
+    await writeFile(summary, '')
     const result = spawnSync('bash', [script, digest], {
       cwd,
       encoding: 'utf8',
       env: {
         PATH: `${cwd}:${process.env.PATH}`,
         GITHUB_REPOSITORY: 'owner/repo',
+        GITHUB_STEP_SUMMARY: summary,
         DIGEST: digest,
         RUN: JSON.stringify({ ...trusted, ...overrides })
       }
     })
     assert.equal(result.status, 0, result.stderr)
+    return readFile(summary, 'utf8')
   }
   for (const override of [
     { event: 'pull_request' },
@@ -2383,9 +2446,15 @@ esac
     { conclusion: 'failure' },
     { head_repository: { full_name: 'fork/repo' } }
   ]) {
-    restore(override)
+    assert.match(await restore(override), /Social card index: No matching deployment index/u)
     assert.deepEqual(await readdir(join(cwd, 'apps/docs')), [])
   }
-  restore({})
+  assert.match(await restore({}), /Social card index: Restored the card index from docs deployment 123\./u)
+  assert.equal((await readFile(join(cwd, 'apps/docs/.og-cache.json'), 'utf8')).trim(), '{}')
+  // A cache-restored index is kept as is and reported as such.
+  assert.match(
+    await restore({ conclusion: 'failure' }),
+    /Social card index: Reused the index restored from the Actions cache\./u
+  )
   assert.equal((await readFile(join(cwd, 'apps/docs/.og-cache.json'), 'utf8')).trim(), '{}')
 })

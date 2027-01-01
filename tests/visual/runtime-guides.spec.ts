@@ -6,11 +6,39 @@ for (const width of [390, 1440]) {
       await page.setViewportSize({ width, height: 1000 })
       await page.emulateMedia({ reducedMotion: 'reduce' })
 
-      for (const route of ['/docs/web', '/docs/frameworks/astro']) {
+      for (const route of ['/docs/web', '/docs/frameworks/astro', '/docs/forms']) {
         await page.goto(route)
         await page.evaluate(value => {
           document.documentElement.dataset.theme = value
         }, theme)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route).toBe(true)
+
+        if (route === '/docs/forms') {
+          const summaryLink = page
+            .locator('.validation-examples')
+            .getByRole('link', { name: 'This email is already in use.' })
+          await summaryLink.scrollIntoViewIfNeeded()
+          await summaryLink.focus()
+          await page.keyboard.press('Enter')
+          await expect(page.locator('#server-mode-email')).toBeFocused()
+          await expect(page.locator('#server-mode-email')).toHaveAttribute(
+            'aria-describedby',
+            'server-mode-email-error'
+          )
+          continue
+        }
+
+        if (route === '/docs/web') {
+          const samples = page.getByLabel('The same components in light and dark themes')
+          const light = samples.locator('[data-theme="light"]')
+          const dark = samples.locator('[data-theme="dark"]')
+          await expect(light.getByLabel('Workspace name')).toHaveValue('Lumen Labs')
+          await expect(dark.getByLabel('Workspace name')).toHaveValue('Lumen Labs')
+          const lightBackground = await light.evaluate(element => getComputedStyle(element).backgroundColor)
+          const darkBackground = await dark.evaluate(element => getComputedStyle(element).backgroundColor)
+          expect(lightBackground).not.toBe(darkBackground)
+        }
+
         const examples = page.locator('[data-runtime-examples]')
         const overview = examples.getByRole('tab', { name: 'Overview', exact: true })
         await overview.focus()

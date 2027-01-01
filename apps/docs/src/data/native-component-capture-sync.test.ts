@@ -37,54 +37,55 @@ const writePlaygroundCatalogs = async (
   await writeFile(captures, appleCaptures.map(name => `${name}\n`).join(''))
 }
 
-test.each(['widget-text', 'widget-icon', 'widget-badge', 'widget-compact-stat'])(
-  '%s sync requires a WidgetKit host capture instead of a standalone primitive preview',
-  async slug => {
-    const root = await mkdtemp(join(tmpdir(), 'lumen-widget-host-'))
-    const docs = join(root, 'apps/docs')
-    const script = join(docs, 'scripts/sync-native-component-captures.mjs')
-    const manifest = join(docs, 'src/data/native-component-captures.json')
-    const previewDirectory = join(root, 'apps/playground-apple/Screenshots/widgets')
-    const hostDirectory = join(root, 'apps/playground-apple/Screenshots/widget-host')
+test('widget sync requires every WidgetKit host capture instead of standalone previews', async () => {
+  const slugs = ['widget-badge', 'widget-compact-stat', 'widget-icon', 'widget-text']
+  const root = await mkdtemp(join(tmpdir(), 'lumen-widget-host-'))
+  const docs = join(root, 'apps/docs')
+  const script = join(docs, 'scripts/sync-native-component-captures.mjs')
+  const manifest = join(docs, 'src/data/native-component-captures.json')
+  const previewDirectory = join(root, 'apps/playground-apple/Screenshots/widgets')
+  const hostDirectory = join(root, 'apps/playground-apple/Screenshots/widget-host')
 
-    try {
-      for (const directory of [dirname(script), dirname(manifest), previewDirectory, hostDirectory]) {
-        await mkdir(directory, { recursive: true })
-      }
-      await writeFile(
-        script,
-        await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
-      )
-      await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
-      await writePlaygroundCatalogs(root)
-      // The fixture module is fixed code; the component list it returns is data in a JSON file.
-      await writeFile(join(dirname(manifest), 'native-components.json'), JSON.stringify([{ name: 'Widget', slug }]))
-      await writeFile(join(dirname(manifest), 'native-components.ts'), nativeComponentsFixture)
-      await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
-      const preview = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#ffffff' } })
-        .png()
-        .toBuffer()
-      await writeFile(join(previewDirectory, `${slug}.png`), preview)
-      const arguments_ = [script, '--platform=apple', `--components=${slug}`]
-
-      await expect(execute(process.execPath, arguments_)).rejects.toThrow(
-        'Native component capture coverage is incomplete'
-      )
-
-      await sharp({ create: { width: 80, height: 40, channels: 3, background: '#223344' } })
-        .png()
-        .toFile(join(hostDirectory, `${slug}.png`))
-      await execute(process.execPath, arguments_)
-      const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
-      expect(updated).toMatchObject({
-        captures: [{ slug, device: 'iPhone simulator (WidgetKit Home Screen)', width: 80, height: 40 }]
-      })
-      expect(await readFile(join(previewDirectory, `${slug}.png`))).toEqual(preview)
-    } finally {
-      await rm(root, { force: true, recursive: true })
+  try {
+    for (const directory of [dirname(script), dirname(manifest), previewDirectory, hostDirectory]) {
+      await mkdir(directory, { recursive: true })
     }
+    await writeFile(
+      script,
+      await readFile(new URL('../../scripts/sync-native-component-captures.mjs', import.meta.url))
+    )
+    await symlink(fileURLToPath(new URL('../../node_modules', import.meta.url)), join(docs, 'node_modules'), 'dir')
+    await writePlaygroundCatalogs(root)
+    // The fixture module is fixed code; the component list it returns is data in a JSON file.
+    await writeFile(
+      join(dirname(manifest), 'native-components.json'),
+      JSON.stringify(slugs.map(slug => ({ name: 'Widget', slug })))
+    )
+    await writeFile(join(dirname(manifest), 'native-components.ts'), nativeComponentsFixture)
+    await writeFile(manifest, JSON.stringify({ schemaVersion: 1, captures: [] }))
+    const preview = await sharp({ create: { width: 40, height: 20, channels: 3, background: '#ffffff' } })
+      .png()
+      .toBuffer()
+    for (const slug of slugs) await writeFile(join(previewDirectory, `${slug}.png`), preview)
+    const arguments_ = [script, '--platform=apple', `--components=${slugs.join(',')}`]
+    const missing = execute(process.execPath, arguments_)
+    await expect(missing).rejects.toThrow('Native component capture coverage is incomplete')
+    for (const slug of slugs) await expect(missing).rejects.toThrow(`widget-host/${slug}.png`)
+
+    const host = await sharp({ create: { width: 80, height: 40, channels: 3, background: '#223344' } })
+      .png()
+      .toBuffer()
+    for (const slug of slugs) await writeFile(join(hostDirectory, `${slug}.png`), host)
+    await execute(process.execPath, arguments_)
+    const updated: unknown = JSON.parse(await readFile(manifest, 'utf8'))
+    expect(updated).toMatchObject({
+      captures: slugs.map(slug => ({ slug, device: 'iPhone simulator (WidgetKit Home Screen)', width: 80, height: 40 }))
+    })
+    for (const slug of slugs) expect(await readFile(join(previewDirectory, `${slug}.png`))).toEqual(preview)
+  } finally {
+    await rm(root, { force: true, recursive: true })
   }
-)
+})
 
 test('Apple playground previews sync, check, and compare both modes without documentation pages', {
   timeout: 30_000
@@ -140,11 +141,23 @@ test('Apple playground previews sync, check, and compare both modes without docu
     const compare = [script, '--compare', '--platform=apple', '--source=default', '--tolerance=0.12', selection]
     expect((await execute(process.execPath, compare)).stdout).toContain('Compared 2')
     expect((await execute(process.execPath, [...compare, '--compare-dark'])).stdout).toContain('Compared 2')
+    // A small change passes the pixel comparison but must still fail exact comparison.
+    await writeFile(join(sourceDirectory, 'waffle-chart.png'), await png('#eeeeee'))
+    expect((await execute(process.execPath, compare)).stdout).toContain('Compared 2')
+    await expect(
+      execute(
+        process.execPath,
+        compare.filter(arg => !arg.startsWith('--tolerance='))
+      )
+    ).rejects.toThrow('Native capture changed: apple:waffle-chart')
+    await writeFile(join(sourceDirectory, 'waffle-chart.png'), await png('#ffffff'))
     await writeFile(join(sourceDirectory, 'dark/treemap.png'), await png('#ffffff'))
     const failures = join(root, 'mismatches')
     const options = { env: { ...process.env, LUMEN_CAPTURE_FAILURES: failures } }
     await expect(execute(process.execPath, [...compare, '--compare-dark'], options)).rejects.toThrow('beyond tolerance')
     expect(await readFile(failures, 'utf8')).toBe('treemap\n')
+    const diff = sharp(join(sourceDirectory, 'dark/differences/treemap-diff.png'))
+    expect(await diff.metadata()).toMatchObject({ width: 360, height: 800, channels: 4 })
     await rm(failures)
     await writeFile(join(sourceDirectory, 'dark/waffle-chart.png'), await png('#eeeeee'))
     await expect(execute(process.execPath, [...compare, '--compare-dark'], options)).rejects.toThrow('beyond tolerance')

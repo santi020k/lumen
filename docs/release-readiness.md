@@ -86,10 +86,9 @@ workspace, use `bash scripts/pre-push-web.sh coverage` for coverage or
 On GitHub, use **Re-run failed jobs** to retry the same revision. After a fix, the incremental
 planner checks which successful lanes have unchanged inputs. Use `ci:full` for a fresh run.
 
-The release doctor always uses the four policies in `quality-readiness.json`. Quality 5.1
-treats every listed job as required, so the workflow looks up conditional job commands for
-the summary separately. With Quality 5.4, the workflow also adds those lanes to a temporary
-diagnosis policy with `"required": false`. This lets Quality trace a blocked aggregate to the
+The release doctor always uses the four policies in `quality-readiness.json`.
+For diagnosis, Quality 6 uses a temporary policy that adds conditional lanes with
+`"required": false`. This lets Quality trace a blocked aggregate to the
 failed lane. The aggregate remains required and checks every selected result.
 
 The broader `pnpm run validate:repo` includes the release contract checks.

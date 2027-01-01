@@ -153,6 +153,11 @@ the push passed in under ten minutes, even when the report predates revision tra
 pnpm run report:release-timing --local --push "$push_id"
 ```
 
+Look for the three slowest timed steps and any failed steps in the pre-push report.
+For a grouped step, use the schedule summary to find the individual command that failed
+or held up other work. Parallel checks overlap, so use the hook duration for elapsed time.
+Keep the first failed run ID alongside the successful retry to see how much time recovery took.
+
 From the checkout that ran the checks, use the validation start printed by `pnpm run validate`,
 the run ID from `quality ci history --hook pre-push` and the numeric IDs from GitHub Actions.
 Select every CI run for the pushed commit and every publication run for its release, including

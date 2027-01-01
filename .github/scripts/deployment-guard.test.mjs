@@ -161,6 +161,23 @@ test('docs plan and delivery both stop stale revisions before secrets', async ()
   assert.match(verify, /inspect-metadata/u)
   assert.match(verify, /docs-dots-switch.mjs check/u)
   assert.doesNotMatch(verify, /secrets\.|quality deploy run|deployments: write/u)
+
+  // Both live checks retry at most three times and never sleep after the last attempt.
+  const revision = verify.split('- name: Confirm the public revision before inspecting it\n')[1].split('\n\n')[0]
+  const navigation = verify.split('- name: Confirm the live /dots page follows PUBLIC_DOTS_URL\n')[1].split('\n\n')[0]
+  assert.match(revision, /for attempt in 1 2 3; do/u)
+  assert.match(
+    revision,
+    /curl --fail --silent --show-error --max-time 30 https:\/\/lumen\.santi020k\.com\/release\.json/u
+  )
+  assert.match(revision, /test "\$\(jq -r \.revision <<< "\$live"\)" = "\$GITHUB_SHA"; then\n\s+exit 0/u)
+  assert.match(revision, /done\n.*\n\s+exit 1$/u)
+  for (const step of [revision, navigation]) {
+    assert.match(step, /if \[ "\$attempt" -lt 3 \]; then sleep 10; fi/u)
+    assert.doesNotMatch(step, /^\s+sleep /mu)
+  }
+  // The exact revision must match before the navigation check runs.
+  assert.ok(verify.indexOf('release.json') < verify.indexOf('docs-dots-switch.mjs check'))
 })
 
 test('Dots builds once, delivers the verified archive and retries without rebuilding', async () => {
@@ -338,4 +355,10 @@ test('MCP checks staleness and live evidence before approval and keeps its relea
   assert.match(deployment, /wrangler deploy --config wrangler\.mcp\.jsonc/u)
 
   assert.ok(deployment.lastIndexOf('node scripts/check-hosted-mcp.mjs') > deployment.indexOf('wrangler deploy'))
+
+  // Only the check after the upload waits out edge propagation; pre-approval checks stay single-shot.
+  assert.ok(deployment.lastIndexOf('node scripts/check-hosted-mcp.mjs --retry') > deployment.indexOf('wrangler deploy'))
+
+  assert.ok(!publication.includes('--retry'))
+  assert.ok(deployment.indexOf('--retry') > deployment.indexOf('wrangler deploy'))
 })

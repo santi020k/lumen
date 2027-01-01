@@ -3,6 +3,7 @@
 # Run `quality doctor` after changing this file or the tools it calls.
 # This file defines no Git hooks, so installing dependencies never changes them.
 version: 1
+profile: recommended
 tools:
   tilde:
     enabled: true
@@ -12,6 +13,9 @@ tools:
     enabled: true
     required: true
 tasks:
+  auto-build:
+    enabled: false
+    reason: CI runs build:production after validation to check production settings before building.
   # Biome lint and formatting through pawl.config.ts. `validate` runs `pawl sync` first.
   pawl:
     name: Pawl

@@ -109,6 +109,35 @@ This section is the single list of open work. Add new items here instead of crea
 top-level backlog file. Each item links to the archived record that holds its original evidence
 and acceptance criteria. Remove an item once its acceptance work has landed.
 
+### Lumen 7.3 priorities
+
+Focus 7.3 on using Lumen in real projects, catching mistakes early and shortening the time
+from a fix to a verified deployment. Prioritize failures in these workflows over new components.
+
+- **Release time.** Two retained local pre-push reports (`run-1798662514353` and
+  `run-1798675990958`) failed after 62 and 60 minutes. The platform group took 45 and
+  42 minutes respectively. Neither report records a revision. On the next slow push, use the
+  schedule summary to identify the longest chain of checks and record why each ran again.
+  Compare a clean run, a one-file fix and a retry with unchanged inputs. Confirm changed
+  inputs invalidate the affected results and failed checks always run again. The
+  [local fixtures](archive/lumen-73-workflows.md#release-checks) cover those decisions.
+- **Deployments.** [Measure release time](continuous-validation.md#measure-release-time) against
+  the existing targets of under 10 minutes for an incremental push, 15 minutes for a retry
+  through CI and two hours from validation through publication. Record the first attempt and
+  all retries so a fast final run cannot hide a day of failures. Track docs, Dots and MCP
+  delivery separately.
+
+### Lumen 7.3 workflow acceptance
+
+The [7.3 workflow review](archive/lumen-73-workflows.md) records the installed starter,
+linter, browser, notebook, native settings and Orbit benchmark results.
+
+- **Physical devices.** Repeat the Expo and SwiftUI settings flows with native input on
+  iPhone. Check scene restoration and VoiceOver speech. On a physical Android device, run
+  the Compose settings starter, retry the same draft after **Simulate offline** and check
+  activity recreation and TalkBack speech. Record input events and timings. Add only
+  reviewed component results to the quality dashboard.
+
 ### Lumen 7.2 application workflows
 
 The [workflow review](archive/lumen-72-workflows.md) records the implementation and local
