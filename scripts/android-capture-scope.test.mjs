@@ -274,7 +274,7 @@ test('committed Android cache plans cover exactly the committed Android phone re
   for (const slug of previews) assert.ok(apple.includes(slug), `Apple plan drops preview ${slug}`)
 })
 
-test('only a clean scheduled update at the pushed revision can use device images', async t => {
+test('only a clean scheduled push at the pushed revision can use device images', async t => {
   const cwd = await mkdtemp(join(tmpdir(), 'lumen-capture-inputs-'))
   t.after(() => rm(cwd, { force: true, recursive: true }))
   const env = { PATH: process.env.PATH, HOME: cwd, QUALITY_HOOK: 'pre-push', LUMEN_SCHEDULED_CAPTURES: '1' }
@@ -297,6 +297,19 @@ test('only a clean scheduled update at the pushed revision can use device images
     captureInputs('android', 'light', { cwd, env: { ...env, ...changes }, runtime })
   assert.equal(inputs().head, env.QUALITY_PUSH_HEAD)
   assert.deepEqual([...inputs().keys.keys()], ['button', 'data-table'])
+  const creation = {
+    QUALITY_PUSH_HEAD: undefined,
+    QUALITY_PUSH_BASE: undefined,
+    LUMEN_CAPTURE_TARGET: 'refs/heads/release',
+    LUMEN_CAPTURE_CREATE_HEAD: env.QUALITY_PUSH_HEAD
+  }
+  const first = inputs(creation)
+  assert.equal(first.head, env.QUALITY_PUSH_HEAD)
+  assert.deepEqual(inputs(creation), first)
+  assert.notDeepEqual(inputs({ ...creation, LUMEN_CAPTURE_TARGET: 'refs/heads/other' }).keys, first.keys)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_CREATE_HEAD: env.QUALITY_PUSH_BASE }), undefined)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_TARGET: '' }), undefined)
+  assert.equal(inputs({ ...creation, LUMEN_CAPTURE_CREATE_HEAD: '' }), undefined)
   for (const changes of [
     { QUALITY_HOOK: '' },
     { LUMEN_SCHEDULED_CAPTURES: '' },
@@ -313,6 +326,7 @@ test('only a clean scheduled update at the pushed revision can use device images
   )
   await writeFile(join(cwd, 'untracked'), 'extra')
   assert.equal(inputs(), undefined)
+  assert.equal(inputs(creation), undefined)
   await rm(join(cwd, 'untracked'))
   await writeFile(join(cwd, 'shared'), 'two')
   assert.equal(inputs(), undefined)

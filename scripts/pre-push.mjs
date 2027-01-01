@@ -1,8 +1,8 @@
-import { spawn, spawnSync } from 'node:child_process'
-import { fstatSync, readFileSync } from 'node:fs'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
+import { appendFileSync, fstatSync, readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 
-import { parallelChecks, verifiedPushBranch } from './lib/parallel-hooks.mjs'
+import { parallelChecks, verifiedPush } from './lib/parallel-hooks.mjs'
 import { runPushStep } from './lib/push-retry.mjs'
 import { memberCommand, platformJobs, platformPlan, scheduleEnvironment } from './lib/push-schedule.mjs'
 import { isValidated } from './lib/validation-stamp.mjs'
@@ -129,7 +129,27 @@ export function groupSummary(members, report, milliseconds) {
   ].join('\n')
 }
 
+// Quality can buffer a whole group until it exits. This worktree-local log is diagnostic only.
+function progressLog() {
+  try {
+    const path = execFileSync('git', ['rev-parse', '--git-path', 'lumen-pre-push.log'], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore']
+    }).trimEnd()
+    return (member, state) => {
+      try {
+        appendFileSync(path, `${new Date().toISOString()} ${process.pid} ${state} ${memberCommand(member)}\n`)
+      } catch {
+        // Missing diagnostics must never change the outcome of a check.
+      }
+    }
+  } catch {
+    // Outside a Git worktree there is no local progress log.
+  }
+}
+
 async function runGroup(members, jobs, options, runOne) {
+  const log = process.env.QUALITY_HOOK === 'pre-push' ? progressLog() : undefined
   const report = new Map()
   const started = Date.now()
   const status = await parallelChecks(
@@ -141,10 +161,12 @@ async function runGroup(members, jobs, options, runOne) {
       try {
         entry.status = await runOne(member, () => {
           entry.ran = true
+          log?.(member, 'started')
         })
         return entry.status
       } finally {
         entry.milliseconds = Date.now() - begun
+        log?.(member, memberState(entry))
       }
     },
     jobs,
@@ -174,8 +196,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (args.length && (Object.hasOwn(groupJobs, args[0]) || args[0] === '--schedule')) {
     const { members, jobs, options, env } = group(args[0], args.slice(1))
     const record = pushRecord()
-    if (args[0] === '--schedule')
-      env.LUMEN_CAPTURE_TARGET = verifiedPushBranch(process.cwd(), process.env, record) ?? ''
+    if (args[0] === '--schedule') {
+      const push = verifiedPush(process.cwd(), process.env, record)
+      env.LUMEN_CAPTURE_TARGET = push?.target ?? ''
+      // A creation has no remote base. Keep Quality's range empty so selection still covers every component.
+      env.LUMEN_CAPTURE_CREATE_HEAD = push && !env.QUALITY_PUSH_BASE ? push.head : ''
+    }
     process.exitCode = await runGroup(members, jobs, options, (member, started) =>
       runPushStep(
         process.cwd(),
