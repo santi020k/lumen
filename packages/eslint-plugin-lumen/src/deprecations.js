@@ -3,18 +3,12 @@
 // update both linters by editing this file and running `node scripts/generate-lumen-linters.mjs`.
 
 export const scope = '@santi020k/'
-export const astroModule = '@santi020k/lumen-astro'
-export const elementsModule = '@santi020k/lumen-elements'
-export const reactModule = '@santi020k/lumen-react'
+const astroModule = '@santi020k/lumen-astro'
+const elementsModule = '@santi020k/lumen-elements'
+const reactModule = '@santi020k/lumen-react'
 
 /** Packages that ship `styles/components/<slug>.css`. */
-export const stylesheetPackages = [
-  '@santi020k/lumen',
-  astroModule,
-  '@santi020k/lumen-core',
-  elementsModule,
-  reactModule
-]
+const stylesheetPackages = ['@santi020k/lumen', astroModule, '@santi020k/lumen-core', elementsModule, reactModule]
 
 /**
  * @typedef {object} ComponentDeprecation

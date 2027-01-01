@@ -60,6 +60,21 @@ const internalPattern = () => {
   return new RegExp(`^${match[1]}$`, 'u')
 }
 
+test('the Biome CSS preferences carry only the CSS token data', async () => {
+  const css = await import('../packages/lumen-biome/css/preferences.js')
+
+  assert.deepEqual(Object.keys(css).sort(), [
+    'colorFunctions',
+    'colorProperties',
+    'neutralLengths',
+    'radiusProperties',
+    'radiusTokens',
+    'spaceProperties',
+    'spaceTokens'
+  ])
+  assert.deepEqual(css.spaceTokens, spaceTokens)
+})
+
 test('recommended.grit matches the deprecation list', () => {
   assert.equal(grit, renderBiomePlugin(), 'Run node scripts/generate-lumen-linters.mjs')
 })

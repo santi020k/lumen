@@ -54,6 +54,7 @@
     "postcss-selector-parser": "catalog:"
   },
   "devDependencies": {
+    "@types/estree": "catalog:",
     "astro-eslint-parser": "catalog:",
     "eslint": "catalog:"
   },
