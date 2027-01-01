@@ -38,7 +38,7 @@ export const patterns = {
     message: 'Use Lumen motion tokens such as var(--ui-duration) and var(--ui-ease).'
   },
   'require-accessible-name': {
-    pattern: String.raw`^<(?:Button|button)${attr}\s*>\s*<(?:Icon|[A-Z]\w*Icon|svg)${attr}\s*/>\s*</(?:Button|button)>$`,
+    pattern: String.raw`^<(?:Button|button)${attr}\s*>\s*<(?:Icon|svg)${attr}\s*/>\s*</(?:Button|button)>$`,
     message: 'Give this icon-only button a visible label, aria-label or aria-labelledby.'
   },
   'no-internal-selectors': {

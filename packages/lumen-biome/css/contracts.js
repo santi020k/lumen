@@ -189,6 +189,47 @@ function needsFieldLabel({ tag, props, framework }) {
   return typeof value !== 'string' || !value.trim()
 }
 
+const hasText = node => node.children.some(child => child.type === 'JSXText' && child.value.trim())
+// Inline SVG parts that render no text of their own. `title` and text elements can name an SVG.
+const svgParts = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'ellipse',
+  'line',
+  'polygon',
+  'polyline',
+  'rect',
+  'defs',
+  'clipPath',
+  'mask',
+  'linearGradient',
+  'radialGradient',
+  'stop',
+  'desc'
+])
+
+// True only when this content certainly adds nothing to the button's accessible name. Dynamic
+// values, spreads, unknown components and anything that might carry text count as a possible name.
+function silent(item) {
+  const { node, tag, props, framework } = item
+  if (item.spread) return false
+  if (props.has('aria-hidden')) {
+    const hidden = props.get('aria-hidden')
+    if (hidden === true || hidden === 'true') return true
+    if (hidden !== false && hidden !== 'false') return false
+  }
+  if (named(item) || item.uncertain) return false
+  if (tag === 'title') return node.children.every(child => child.type === 'JSXText' && !child.value.trim())
+  if (framework) {
+    // Lumen Icon is decorative unless it receives a label or opts out of decoration.
+    if (tag !== 'Icon' || props.has('label') || props.has('living')) return false
+    if (props.has('decorative') && props.get('decorative') !== true) return false
+  } else if (!svgParts.has(tag)) return false
+  return !hasText(node) && item.children.every(silent)
+}
+
 function accessibility(item, labels, report) {
   const { node, tag, props } = item
   // Neither framework links DialogTitle to its dialog, so children never supply the accessible name.
@@ -211,12 +252,7 @@ function accessibility(item, labels, report) {
   }
   if (!['Button', 'button'].includes(tag)) return
   const tooltip = ancestor(item, parent => parent.tag === 'Tooltip')
-  const onlyIcon = node.children.every(child => {
-    if (child.type === 'JSXText') return !child.value.trim()
-    const name = child.openingElement?.name.name
-    return name === 'svg' || (typeof name === 'string' && name.endsWith('Icon'))
-  })
-  if (tooltip && !named(item) && onlyIcon && !item.uncertain) {
+  if (tooltip && !named(item) && !item.uncertain && !hasText(node) && item.children.every(silent)) {
     report(node, 'no-tooltip-only-label', 'Name the button directly. Tooltip content alone does not label its trigger.')
   }
 }

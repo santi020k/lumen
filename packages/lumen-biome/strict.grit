@@ -36,7 +36,7 @@ or {
     register_diagnostic(span=$node, message="[lumen/prefer-motion-tokens] Use Lumen motion tokens such as var(--ui-duration) and var(--ui-ease).", severity="warn")
   },
   JsxElement() as $node where {
-    $node <: r"^<(?:Button|button)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*>\s*<(?:Icon|[A-Z]\w*Icon|svg)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*/>\s*</(?:Button|button)>$",
+    $node <: r"^<(?:Button|button)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*>\s*<(?:Icon|svg)(?:\s+(?:class(?:Name)?|type|variant|size|id|role|name|color|width|height|strokeWidth|focusable|aria-hidden|data-testid)\s*=\s*[\x22'\x60][^\x22'\x60]*[\x22'\x60])*\s*/>\s*</(?:Button|button)>$",
     register_diagnostic(span=$node, message="[lumen/require-accessible-name] Give this icon-only button a visible label, aria-label or aria-labelledby.", severity="error")
   },
   JsCallExpression() as $node where {

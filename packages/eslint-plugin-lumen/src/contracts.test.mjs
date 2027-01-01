@@ -155,6 +155,48 @@ const reactInputs = [
   '</>'
 ]
 
+// A named inline SVG labels its button, while hidden or unnamed artwork leaves only the tooltip.
+const reactTooltips = [
+  "import { Button, Icon, Tooltip, TooltipContent } from '@santi020k/lumen-react'",
+  "import { SaveIcon } from './icons'",
+  'export const View = () => <>',
+  '<Tooltip><Button><svg role="img" aria-label="Save" /></Button><TooltipContent>Save</TooltipContent></Tooltip>',
+  '<Tooltip><Button><svg aria-labelledby="save-label"><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg><title>Save</title><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-label={label} /></Button></Tooltip>',
+  '<Tooltip><Button><svg><title>{label}</title></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg {...icon} /></Button></Tooltip>',
+  '<Tooltip><Button><SaveIcon /></Button></Tooltip>',
+  '<Tooltip><Button><Icon name="save" label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-hidden={hidden} aria-label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-hidden="true" aria-label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-hidden aria-label="Save"><title>Save</title></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-label=""><title> </title></svg></Button></Tooltip>',
+  '<Tooltip><Button><Icon name="save" decorative={true} /></Button></Tooltip>',
+  '<Tooltip><Button><Icon name="save" decorative /><svg aria-hidden="true" /></Button></Tooltip>',
+  '<Tooltip><Button>Save<svg /></Button></Tooltip>',
+  '</>'
+]
+
+const astroTooltips = [
+  '---',
+  "import { Button, Icon, Tooltip } from '@santi020k/lumen-astro'",
+  "import SaveIcon from '../icons/SaveIcon.astro'",
+  '---',
+  '<Tooltip><Button><svg role="img" aria-label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-labelledby="save-label"><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg><title>Save</title><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-label={label} /></Button></Tooltip>',
+  '<Tooltip><Button><svg {...icon} /></Button></Tooltip>',
+  '<Tooltip><Button><SaveIcon /></Button></Tooltip>',
+  '<Tooltip><Button><Icon name="save" label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg><path /></svg></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-hidden="true" aria-label="Save" /></Button></Tooltip>',
+  '<Tooltip><Button><svg aria-hidden="true"><title>Save</title></svg></Button></Tooltip>',
+  '<Tooltip><Button><Icon name="save" decorative={true} /></Button></Tooltip>'
+]
+
 function compare(t, file, lines, expected, preset = 'strict') {
   const dir = mkdtempSync(join(tmpdir(), 'lumen-contracts-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -262,6 +304,26 @@ test('React button-like inputs can name themselves while other inputs still need
     [18, 'require-field-label'],
     [19, 'require-field-label'],
     [20, 'require-field-label']
+  ])
+})
+
+test('React tooltip buttons accept names from inline SVG and stay quiet on unknown icons', t => {
+  compare(t, 'Tooltips.jsx', reactTooltips, [
+    [13, 'no-tooltip-only-label'],
+    [14, 'no-tooltip-only-label'],
+    [15, 'no-tooltip-only-label'],
+    [16, 'no-tooltip-only-label'],
+    [17, 'no-tooltip-only-label'],
+    [18, 'no-tooltip-only-label']
+  ])
+})
+
+test('Astro tooltip buttons accept names from inline SVG and stay quiet on unknown icons', t => {
+  compare(t, 'Tooltips.astro', astroTooltips, [
+    [12, 'no-tooltip-only-label'],
+    [13, 'no-tooltip-only-label'],
+    [14, 'no-tooltip-only-label'],
+    [15, 'no-tooltip-only-label']
   ])
 })
 
