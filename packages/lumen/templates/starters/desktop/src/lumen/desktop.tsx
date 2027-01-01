@@ -50,7 +50,9 @@ const notebookRevision = (expected?: number, write?: () => boolean) =>
     open.onupgradeneeded = () => {
       open.result.createObjectStore('versions')
     }
-    open.onerror = () => { reject(open.error ?? new Error('Cannot open notebook revisions')); }
+    open.onerror = () => {
+      reject(open.error ?? new Error('Cannot open notebook revisions'))
+    }
     open.onsuccess = () => {
       const db = open.result
       const transaction = db.transaction('versions', write ? 'readwrite' : 'readonly')
@@ -58,8 +60,12 @@ const notebookRevision = (expected?: number, write?: () => boolean) =>
       const store = transaction.objectStore('versions')
       const read = store.get(storageKey)
       let revision = 0
-      transaction.onabort = () => { reject(transaction.error ?? new Error('Notebook save aborted')); }
-      transaction.oncomplete = () => { resolve(revision); }
+      transaction.onabort = () => {
+        reject(transaction.error ?? new Error('Notebook save aborted'))
+      }
+      transaction.oncomplete = () => {
+        resolve(revision)
+      }
       read.onsuccess = () => {
         const current: unknown = read.result
         if (current !== undefined && (typeof current !== 'number' || current < 0 || !Number.isSafeInteger(current))) {
