@@ -216,6 +216,10 @@ Android device checks start first, beside Node compatibility when capacity allow
 - The Android checks share Gradle outputs, the iPhone, iPad and Watch UI tests share the
   simulators, and the Figma plugin checks share their outputs.
 
+To inspect an interrupted push, run `tail -60 "$(git rev-parse --git-path lumen-pre-push.log)"`
+in the worktree that started it. Grouped checks log their start and outcome with a UTC timestamp
+and process ID. Only verified passes in the shared cache can authorize reuse.
+
 A failed member prints its exit status, duration and the `bash …` command that reruns it. The
 summary lists each result and duration, including which checks were reused or skipped.
 Accessibility, editorial, product workflow, portable editorial and rendered audit checks each
@@ -238,10 +242,15 @@ compare the plan, build, deploy and verify jobs separately. The deploy job inclu
 and live checks. Its duration alone cannot tell you how much time the Quality CLI adds.
 
 A verified single-branch push can reuse a successful source check across linked worktrees
-while its inputs match. Git's common directory keeps the last pass for each command without
+while its inputs match. Git's common directory keeps separate passes for each command, destination and input key without
 a time limit under `lumen/cache/pre-push/`. Each check explains its decision. A retry may have the same push base
 or start at the last verified commit on that destination branch. A hit keeps the original
 time. Multiple refs, manual runs, failures and uncertain input identities run fresh checks.
+
+The first push of a branch checks the full native catalog. On a verified single-branch creation
+or update, Apple and Android can resume completed screenshot groups after an interruption.
+Each saved group must have passed comparison. Resumed runs still compare both full appearances
+when checking the full catalog.
 
 Edits confined to Playwright visual, framework, accessibility, editorial, product workflow or
 rendered audit suites preserve matching Apple and Android device results and raw screenshots.

@@ -9,7 +9,7 @@ import test from 'node:test'
 import { isDeepStrictEqual } from 'node:util'
 
 import { captureShard } from '../.github/scripts/apple-capture-shard.mjs'
-import { cachedCheck, parallelChecks, pushKey, verifiedPushBranch } from './lib/parallel-hooks.mjs'
+import { cachedCheck, parallelChecks, pushKey, verifiedPush } from './lib/parallel-hooks.mjs'
 import {
   captureInputs,
   deviceTestInputs,
@@ -224,9 +224,16 @@ test('linked worktrees share step passes only for the same installation, and a m
   assert.equal(run(cwd, 0), 0)
   assert.equal(run(other, 1), 0, 'the same inputs and installation in another worktree')
   const record = `refs/heads/other ${head} refs/heads/release ${base}\n`
-  assert.equal(verifiedPushBranch(other, env(other), record), 'refs/heads/release')
-  assert.equal(verifiedPushBranch(cwd, env(cwd), record), undefined)
-  assert.equal(verifiedPushBranch(other, env(other), record + record), undefined)
+  const expected = { head, target: 'refs/heads/release' }
+  assert.deepEqual(verifiedPush(other, env(other), record), expected)
+  const creation = `refs/heads/other ${head} refs/heads/release ${'0'.repeat(head.length)}\n`
+  const hook = { QUALITY_HOOK: 'pre-push' }
+  assert.deepEqual(verifiedPush(other, hook, creation), expected)
+  assert.equal(verifiedPush(other, env(other), creation), undefined)
+  assert.equal(verifiedPush(other, hook, creation + creation), undefined)
+  assert.equal(verifiedPush(other, {}, creation), undefined)
+  assert.equal(verifiedPush(cwd, env(cwd), record), undefined)
+  assert.equal(verifiedPush(other, env(other), record + record), undefined)
   // Another checkout's binaries on PATH are an external difference.
   assert.equal(run(other, 2, undefined, env(other, top(cwd))), 2)
   assert.equal(run(other, 0), 0)
@@ -301,6 +308,15 @@ test('a web edit reuses verified native results only for the same catalog and to
   assert.equal(calls, 2, 'same catalog and native inputs on the next verified push')
   assert.equal(attempt(full, page, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
   assert.equal(calls, 3)
+  assert.equal(attempt(full, page), 0)
+  assert.equal(calls, 3, 'a different runtime keeps the original verified pass')
+  const other = `refs/heads/topic ${page} refs/heads/other ${full}\n`
+  assert.equal(
+    runPushStep(cwd, member, environment(full, page), () => 1, other),
+    1
+  )
+  assert.equal(attempt(full, page), 0)
+  assert.equal(calls, 3, 'a failed push to another branch cannot erase this pass')
   await put('registry/native-components.json', '[]')
   const shared = commit('shared native catalog')
   assert.equal(attempt(page, shared, { PLAYWRIGHT_BROWSERS_PATH: 'different' }), 0)
@@ -1466,6 +1482,11 @@ for (const mode of ['--parallel', '--sequential'])
     assert.equal(retry.status, 1, retry.stderr)
     assert.deepEqual([runs('one'), runs('two')], [2, 1])
     assert.ok(retry.stdout.includes('Reusing passed two.sh'), retry.stdout)
+    const progress = readFileSync(resolve(cwd, '.git/lumen-pre-push.log'), 'utf8')
+    assert.match(progress, /started bash one\.sh/)
+    assert.match(progress, /failed bash one\.sh/)
+    assert.match(progress, /passed bash two\.sh/)
+    assert.match(progress, /reused bash two\.sh/)
 
     await rm(fail)
 
