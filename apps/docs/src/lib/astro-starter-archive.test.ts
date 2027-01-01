@@ -156,7 +156,7 @@ test('ships a standalone source project with every route, its content, and insta
   const pin = archive[`${prefix}.quality-version`]
   if (!pin) throw new Error('Missing Quality version pin.')
   const qualityVersion = strFromU8(pin).trim()
-  expect(qualityVersion).toMatch(/^5\.\d+\.\d+$/u)
+  expect(qualityVersion).toMatch(/^6\.\d+\.\d+$/u)
   expect(metadata).toHaveProperty(['devDependencies', '@santi020k/quality'], qualityVersion)
   const lockfile = archive[`${prefix}pnpm-lock.yaml`]
 

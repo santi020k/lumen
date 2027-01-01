@@ -118,6 +118,19 @@ test('includes required npm peers and keeps the optional native picker separate'
   ])
 })
 
+test('installs the lint integrations as development dependencies with their tools', () => {
+  for (const [name, tool] of [
+    ['@santi020k/eslint-plugin-lumen', 'eslint'],
+    ['@santi020k/lumen-biome', '@biomejs/biome']
+  ] as const) {
+    expect(getPackageGuide(name)).toMatchObject({
+      command: `${name} ${tool}`,
+      devDependency: true,
+      href: '/docs/packages#lint-setup'
+    })
+  }
+})
+
 test('gives every install a unique anchor, a registry link, a README and a setup guide', () => {
   const anchors = new Set(allPackageGuides.map(pkg => `#${pkg.slug}`))
 
