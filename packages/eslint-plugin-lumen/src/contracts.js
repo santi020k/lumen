@@ -52,29 +52,34 @@ function element(node, bindings) {
   }
 }
 
+const functions = new Set(['FunctionDeclaration', 'FunctionExpression', 'ArrowFunctionExpression'])
+
 function collect(program, bindings, report) {
   const items = []
-  function visit(node, parent) {
+  function visit(node, parent, inFunction = false) {
     if (!node?.type) return
     if (node.type === 'JSXAttribute' && node.name.name === 'style') inlineStyle(node, report)
     if (node.type === 'JSXElement') {
       const item = element(node, bindings)
       item.parent = parent
+      // JSX built inside a function can be rendered under ancestors defined elsewhere.
+      item.extracted = parent ? parent.extracted : inFunction
       items.push(item)
       parent?.children.push(item)
-      for (const child of node.children) visit(child, item)
+      for (const child of node.children) visit(child, item, inFunction)
       // A JSX element passed as a prop is not a DOM descendant.
-      for (const attribute of node.openingElement.attributes) visit(attribute)
+      for (const attribute of node.openingElement.attributes) visit(attribute, undefined, inFunction)
       return
     }
     if (node.type === 'JSXExpressionContainer' && node.expression.type !== 'JSXEmptyExpression' && parent) {
       parent.uncertain = true
     }
+    const nested = inFunction || functions.has(node.type)
     for (const [key, child] of Object.entries(node)) {
       if (['parent', 'tokens', 'comments', 'loc', 'range'].includes(key)) continue
       if (Array.isArray(child)) {
-        for (const part of child) visit(part, parent)
-      } else if (child?.type) visit(child, parent)
+        for (const part of child) visit(part, parent, nested)
+      } else if (child?.type) visit(child, parent, nested)
     }
   }
   visit(program)
@@ -89,6 +94,9 @@ function ancestor(item, predicate) {
 const named = item =>
   ['aria-label', 'aria-labelledby', 'title'].some(key => item.props.has(key) && item.props.get(key) !== '')
 const tabParts = new Set(['TabsList', 'TabsTrigger', 'TabsPanel'])
+// React exports TabsContent as an alias of TabsPanel.
+const tabPanel = item => item.tag === 'TabsPanel' || (item.tag === 'TabsContent' && item.framework === 'react')
+const tabPart = item => tabParts.has(item.tag) || tabPanel(item)
 const dialogParts = new Set(['DialogTitle', 'DialogBody', 'DialogHeader', 'DialogFooter', 'DialogClose'])
 const dialog = item => item.tag === 'Dialog' || item.tag === 'AlertDialog'
 
@@ -101,7 +109,7 @@ function tabs(root, report) {
     if (item.uncertain || !item.tag || item.tag === 'slot') uncertain = true
     for (const part of item.children) {
       if (part.tag === 'Tabs') continue
-      if (part.tag !== 'TabsTrigger' && part.tag !== 'TabsPanel') {
+      if (part.tag !== 'TabsTrigger' && !tabPanel(part)) {
         scan(part)
         continue
       }
@@ -219,10 +227,13 @@ export function contracts(program, report) {
     if (!tag || item.spread) continue
     if (framework === 'astro') astroContract(item, report)
     if (tag === 'Tabs') tabs(item, report)
+    // React context reaches parts in extracted components, so their rendered root is unknown here.
+    const unknownRoot = framework === 'react' && item.extracted
     if (
-      (tabParts.has(tag) && !ancestor(item, parent => parent.tag === 'Tabs')) ||
-      (dialogParts.has(tag) && !ancestor(item, dialog)) ||
-      (tag === 'TooltipContent' && !ancestor(item, parent => parent.tag === 'Tooltip'))
+      !unknownRoot &&
+      ((tabPart(item) && !ancestor(item, parent => parent.tag === 'Tabs')) ||
+        (dialogParts.has(tag) && !ancestor(item, dialog)) ||
+        (tag === 'TooltipContent' && !ancestor(item, parent => parent.tag === 'Tooltip')))
     ) {
       report(node, 'valid-component-composition', `Place ${tag} inside its matching Lumen root.`)
     }

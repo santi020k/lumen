@@ -58,6 +58,27 @@ const react = [
   '</>'
 ]
 
+const reactParts = [
+  "import { Button, Dialog, DialogHeader, DialogTitle, Tabs, TabsContent, TabsList, TabsPanel, TabsTrigger, Tooltip, TooltipContent } from '@santi020k/lumen-react'",
+  'function Trigger() { return <TabsTrigger value="a" /> }',
+  'const Title = () => <DialogHeader><DialogTitle>Settings</DialogTitle></DialogHeader>',
+  'const Hint = function () { return <span><TooltipContent>Save</TooltipContent></span> }',
+  'const render = value => <TabsContent value={value} />',
+  'export const View = () => <>',
+  '<Tabs defaultValue="a"><TabsList><TabsTrigger value="a" /></TabsList><TabsContent value="a" /></Tabs>',
+  '<Tabs><TabsList><TabsTrigger value="b" /></TabsList><TabsContent value="b" /><TabsContent value="b" /></Tabs>',
+  '<Tabs><TabsList><TabsTrigger value="c" /></TabsList><TabsContent value="d" /></Tabs>',
+  '<Tabs><TabsList><TabsTrigger value="e" /></TabsList><TabsPanel value="e" /><TabsContent value="e" /></Tabs>',
+  '<Tabs><TabsList><Trigger /></TabsList><TabsContent value="a" /></Tabs>',
+  '<Dialog aria-label="Settings"><Title /></Dialog>',
+  '<Tooltip><Button aria-label="Save">S</Button><Hint /></Tooltip>',
+  '</>',
+  'export const loose = <TabsContent value="x" />',
+  'export const title = <DialogTitle>Orphan</DialogTitle>',
+  'export const hint = <TooltipContent>Orphan</TooltipContent>',
+  'export const trigger = <TabsTrigger value="y" />'
+]
+
 function compare(t, file, lines, expected, preset = 'strict') {
   const dir = mkdtempSync(join(tmpdir(), 'lumen-contracts-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -105,6 +126,19 @@ test('JSX controls and React-specific props', t => {
     [10, 'prefer-loading-prop'],
     [11, 'prefer-layout-primitives'],
     [12, 'valid-initial-value']
+  ])
+})
+
+test('React TabsContent aliases TabsPanel and extracted parts keep their unknown root', t => {
+  compare(t, 'Parts.jsx', reactParts, [
+    [8, 'no-duplicate-tab-values'],
+    [9, 'valid-tab-values'],
+    [9, 'valid-tab-values'],
+    [10, 'no-duplicate-tab-values'],
+    [15, 'valid-component-composition'],
+    [16, 'valid-component-composition'],
+    [17, 'valid-component-composition'],
+    [18, 'valid-component-composition']
   ])
 })
 
