@@ -109,19 +109,20 @@ export const preferDesignTokens = {
       // A semicolon inside a quoted CSS string or URL is not a declaration boundary.
       if (/['"]/u.test(text) || /url\(/iu.test(text)) return
 
-      const [start] = sourceCode.getRange(node)
+      // ESLint supplies node ranges even on versions without SourceCode#getRange.
+      const start = node.range?.[0]
       // Offsets inside the value only line up with the source when the literal has no escapes.
       const isVerbatim = sourceCode.getText(node).slice(1, -1) === text
 
       for (const { end, property, start: offset, value } of declarations(text)) {
-        /** @type {[number, number]} */
-        const range = [start + 1 + offset, start + 1 + end]
+        /** @type {[number, number] | undefined} */
+        const range = start === undefined ? undefined : [start + 1 + offset, start + 1 + end]
 
         check(
           node,
           property,
           value,
-          isVerbatim ? replacement => fixer => fixer.replaceTextRange(range, replacement) : undefined
+          isVerbatim && range ? replacement => fixer => fixer.replaceTextRange(range, replacement) : undefined
         )
       }
     }

@@ -79,6 +79,33 @@ const reactParts = [
   'export const trigger = <TabsTrigger value="y" />'
 ]
 
+// Lumen does not link DialogTitle to its dialog, so only the dialog's own props name it.
+const astroDialogs = [
+  '---',
+  "import { AlertDialog, Dialog, DialogHeader, DialogTitle } from '@santi020k/lumen-astro'",
+  '---',
+  '<Dialog><DialogHeader><DialogTitle>Settings</DialogTitle></DialogHeader></Dialog>',
+  '<Dialog><DialogTitle>Settings</DialogTitle></Dialog>',
+  '<AlertDialog><DialogTitle>Delete?</DialogTitle>{content}</AlertDialog>',
+  '<Dialog aria-labelledby="settings-title"><DialogTitle id="settings-title">Settings</DialogTitle></Dialog>',
+  '<AlertDialog aria-label="Delete"><DialogTitle>Delete?</DialogTitle></AlertDialog>',
+  '<Dialog title="Settings"><DialogHeader /></Dialog>',
+  '<Dialog aria-labelledby=""><DialogTitle>Settings</DialogTitle></Dialog>'
+]
+
+const reactDialogs = [
+  "import { AlertDialog, Dialog, DialogHeader, DialogTitle } from '@santi020k/lumen-react'",
+  'const Title = () => <DialogTitle id="title">Settings</DialogTitle>',
+  'export const View = () => <>',
+  '<Dialog><DialogHeader><DialogTitle>Settings</DialogTitle></DialogHeader></Dialog>',
+  '<AlertDialog><DialogTitle>Delete?</DialogTitle></AlertDialog>',
+  '<Dialog><Title /></Dialog>',
+  '<Dialog>{children}</Dialog>',
+  '<Dialog aria-labelledby="title"><Title /></Dialog>',
+  '<AlertDialog aria-label="Delete"><DialogHeader><DialogTitle>Delete?</DialogTitle></DialogHeader></AlertDialog>',
+  '</>'
+]
+
 function compare(t, file, lines, expected, preset = 'strict') {
   const dir = mkdtempSync(join(tmpdir(), 'lumen-contracts-'))
   t.after(() => rmSync(dir, { recursive: true, force: true }))
@@ -139,6 +166,24 @@ test('React TabsContent aliases TabsPanel and extracted parts keep their unknown
     [16, 'valid-component-composition'],
     [17, 'valid-component-composition'],
     [18, 'valid-component-composition']
+  ])
+})
+
+test('Astro dialogs need their own name even with a DialogTitle or DialogHeader', t => {
+  compare(t, 'Dialogs.astro', astroDialogs, [
+    [4, 'require-dialog-name'],
+    [5, 'require-dialog-name'],
+    [6, 'require-dialog-name'],
+    [10, 'require-dialog-name']
+  ])
+})
+
+test('React dialogs need their own name even with a DialogTitle or DialogHeader', t => {
+  compare(t, 'Dialogs.jsx', reactDialogs, [
+    [4, 'require-dialog-name'],
+    [5, 'require-dialog-name'],
+    [6, 'require-dialog-name'],
+    [7, 'require-dialog-name']
   ])
 })
 

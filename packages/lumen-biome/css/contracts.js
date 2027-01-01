@@ -175,13 +175,9 @@ function interactive(item) {
 }
 
 function accessibility(item, labels, report) {
-  const { node, tag, props, children } = item
-  if (
-    dialog(item) &&
-    !named(item) &&
-    !item.uncertain &&
-    !children.some(child => !child.tag || child.tag === 'DialogTitle' || child.tag === 'DialogHeader')
-  ) {
+  const { node, tag, props } = item
+  // Neither framework links DialogTitle to its dialog, so children never supply the accessible name.
+  if (dialog(item) && !named(item)) {
     report(node, 'require-dialog-name', 'Name the dialog with aria-label or aria-labelledby pointing to its title.')
   }
   if (

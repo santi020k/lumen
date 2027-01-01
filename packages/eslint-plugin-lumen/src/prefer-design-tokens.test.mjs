@@ -145,6 +145,41 @@ new RuleTester({ languageOptions }).run('prefer-design-tokens', preferDesignToke
 })
 
 describe('prefer-design-tokens style strings', () => {
+  it('suggests string fixes without SourceCode#getRange, which ESLint 9.0 to 9.7 lack', () => {
+    /** @type {import('eslint').Rule.RuleModule} */
+    const legacy = {
+      ...preferDesignTokens,
+      create(context) {
+        const sourceCode = new Proxy(context.sourceCode, {
+          get(target, key) {
+            if (key === 'getRange') throw new Error('SourceCode#getRange is unavailable before ESLint 9.8')
+            const value = Reflect.get(target, key)
+            return typeof value === 'function' ? value.bind(target) : value
+          }
+        })
+        return preferDesignTokens.create(Object.create(context, { sourceCode: { value: sourceCode } }))
+      }
+    }
+    const code = 'const view = <div style="color: #111; padding: 8px 12px;" />'
+    const config = {
+      languageOptions,
+      plugins: { lumen: { rules: { 'prefer-design-tokens': legacy } } },
+      rules: { 'lumen/prefer-design-tokens': 'warn' }
+    }
+    const messages = new Linter().verify(code, [config], 'page.js')
+
+    assert.deepEqual(
+      messages.map(({ messageId }) => messageId),
+      ['hardcodedColor', 'spacing']
+    )
+    const [fix] = messages[1].suggestions.map(suggestion => suggestion.fix)
+
+    assert.equal(
+      code.slice(0, fix.range[0]) + fix.text + code.slice(fix.range[1]),
+      'const view = <div style="color: #111; padding: var(--ui-space-sm) var(--ui-space-md);" />'
+    )
+  })
+
   it('scans an adversarially long style string in linear time', () => {
     const code = `<div style="${'::;'.repeat(50_000)}color: ${'#'.repeat(50_000)}${' a'.repeat(50_000)}; padding: ${'1rem '.repeat(50_000)}x" />`
     const config = {
